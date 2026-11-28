@@ -55,11 +55,11 @@ Private, decentralized, **end-to-end encrypted by design** family messaging on *
 
 Maximize useful work per run: fix CI, close test gaps, advance the **current** work package from HANDOVER, update status docs. Stop only when blocked on product/security decisions listed in ADRs (e.g. expiry policy ADR 0006) or on human review gates.
 
-## 2026-11-28 — Concrete trailing and indefinite-length examples
+## 2026-11-28 — Expanded tests and missing-field examples
 
-- `develop/agent-ready` (PR #5) now includes pasteable trailing-bytes and indefinite-length mutation examples in the negative-test outline.
-- Latest Android CI on this branch remains green.
+- Feature branch now includes expanded CanonicalBase64Url rejection tests and concrete missing-field/oversized examples in the negative-test outline.
+- Latest Android CI on develop/agent-ready remains green.
 - Complete primitive KAT set (0001–0004) remains checked in.
 - Integration candidate PR #2 remains Draft at head `f47634412bf0f2c9b967a1f55fe6cdf567b79244` with its own green CI.
-- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
+- Historical Room fixtures and migration CASCADE coverage are validated on develop/agent-ready.
 - Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
