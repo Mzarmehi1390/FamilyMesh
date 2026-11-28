@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -141,6 +143,41 @@ class EnrollmentNonceDaoInstrumentedTest {
     }
 
     @Test
+    fun persistDecision_sameSignedArtifactWithDifferentRecordedAtConflicts() = runBlocking {
+        // ADR 0014 notes that full entity equality includes observer-only recordedAtEpochMillis.
+        // Sequential re-import of the same signed decision with a different local receipt time
+        // currently conflicts. This documents present behavior; no idempotency change is made.
+        assertTrue(dao.consumeNonce(nonce(), pending(), nowEpochMillis = 1_500L))
+
+        val first = decision(recordedAtEpochMillis = 1_600L)
+        assertEquals("RECORDED", dao.persistDecision(first, nowEpochMillis = 1_600L))
+
+        val second = first.copy(recordedAtEpochMillis = 1_700L)
+        assertEquals("CONFLICT", dao.persistDecision(second, nowEpochMillis = 1_700L))
+
+        assertEquals(first, dao.getDecision(FAMILY_ID, REQUEST_ID))
+        assertNull(dao.getPendingRequest(FAMILY_ID, REQUEST_ID))
+    }
+
+    @Test
+    fun persistDecision_concurrentSameArtifactDifferentReceiptTimes_oneRecordsOneConflicts() = runBlocking {
+        assertTrue(dao.consumeNonce(nonce(), pending(), nowEpochMillis = 1_500L))
+
+        val first = decision(recordedAtEpochMillis = 1_600L)
+        val second = first.copy(recordedAtEpochMillis = 1_700L)
+
+        val results = listOf(
+            async { dao.persistDecision(first, nowEpochMillis = 1_600L) },
+            async { dao.persistDecision(second, nowEpochMillis = 1_700L) },
+        ).awaitAll()
+
+        assertEquals(setOf("RECORDED", "CONFLICT"), results.toSet())
+        val stored = dao.getDecision(FAMILY_ID, REQUEST_ID)
+        assertTrue(stored == first || stored == second)
+        assertNull(dao.getPendingRequest(FAMILY_ID, REQUEST_ID))
+    }
+
+    @Test
     fun finalizeAuthenticatedDevice_isIdempotentAndRejectsConflictingReplay() = runBlocking {
         assertTrue(dao.consumeNonce(nonce(), pending(), nowEpochMillis = 1_500L))
         val device = AuthenticatedFamilyDeviceEntity(
@@ -219,7 +256,7 @@ class EnrollmentNonceDaoInstrumentedTest {
         receivedAtEpochMillis = 1_500L,
     )
 
-    private fun decision() = EnrollmentDecisionEntity(
+    private fun decision(recordedAtEpochMillis: Long = 1_600L) = EnrollmentDecisionEntity(
         familySpaceId = FAMILY_ID,
         requestId = REQUEST_ID,
         applicantDeviceKeyId = "applicant-key",
@@ -227,7 +264,7 @@ class EnrollmentNonceDaoInstrumentedTest {
         outcome = "APPROVED",
         decidedAtEpochMillis = 1_600L,
         signatureBase64 = "c2ln",
-        recordedAtEpochMillis = 1_600L,
+        recordedAtEpochMillis = recordedAtEpochMillis,
     )
 
     private companion object {
