@@ -1,5 +1,25 @@
 # FamilyMesh Work Log
 
+## 2026-11-28 — Expanded payload encoding sketches and concrete negative/DER cases
+
+### Observation / Action
+
+- Payload schema proposal had an encoding sketch only for the enrollment-proof payload; negative-test outline and low-S notes lacked concrete non-preferred integer and minimal invalid DER examples.
+- Added deterministic CBOR encoding sketches for the remaining three artifact payloads, concrete non-preferred integer encoding and zero-scalar rejection examples to the negative-test outline, and minimal invalid DER byte sequences to the low-S conversion notes.
+- Documentation-only. No runtime codec, schema, cryptographic implementation, or authorization changes.
+
+### Impact
+
+- Reviewers have pasteable sketches for all four payloads and additional concrete rejection cases for deterministic CBOR and DER conversion without any claim of parser implementation or profile approval.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Continue protocol-review support (refine schema with feedback, complete positive vectors once labels discussed, additional corpus details).
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-11-28 — Full high-S complements and CanonicalBase64Url test hardening
 
 ### Observation / Action
@@ -11,26 +31,6 @@
 ### Impact
 
 - Reviewers have pasteable high-S values for every primitive KAT; existing Base64URL fail-closed boundary has slightly stronger unit coverage.
-- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
-
-### Next
-
-- Continue protocol-review support (refine schema with feedback, complete positive vectors once labels discussed, additional corpus details).
-- Keep v8 implementation blocked pending ADR gates.
-
----
-
-## 2026-11-28 — Concrete high-S values and payload size analysis for COSE v2 review
-
-### Observation / Action
-
-- Low-S conversion notes previously described high-S construction only abstractly; payload schema proposal lacked size estimates and an encoding sketch.
-- Added concrete `n - s` high-S complements for KAT 0001 and KAT 0002, a matching concrete high-S example in the negative-test outline, approximate maximum encoded sizes under deterministic CBOR, and a toy enrollment-proof payload encoding sketch.
-- Documentation-only. No runtime, schema, cryptographic implementation, or authorization changes.
-
-### Impact
-
-- Reviewers have pasteable high-S values and a size/encoding aid for discussing payload schemas without any claim of parser implementation or profile approval.
 - Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
 
 ### Next

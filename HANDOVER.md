@@ -1,9 +1,9 @@
-## 2026-11-28 — Full high-S complements and CanonicalBase64Url test hardening
+## 2026-11-28 — Expanded payload encoding sketches and concrete negative/DER cases
 
-- Recorded explicit `n - s` high-S complements for all four primitive KATs (0001–0004) in the low-S conversion review notes.
-- Updated the negative-test outline to note full high-S coverage.
-- Added unit tests rejecting internal whitespace and standard Base64 alphabet characters in CanonicalBase64Url.
-- Documentation and test-only changes. No runtime codec change, no parser, no profile approval.
+- Added deterministic CBOR encoding sketches for the remaining three artifact payloads (initial-owner trust, owner decision, applicant acceptance) to the review-only schema proposal.
+- Expanded the negative-test outline with concrete non-preferred integer encoding and zero-scalar rejection examples.
+- Added minimal concrete invalid DER examples to the low-S conversion notes.
+- Documentation-only protocol-review support. No parser, executable tests, or profile approval.
 - Latest Android CI on this branch remains green.
 - Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
 - Do not implement proposed v8 owner-ledger/FMJA1 digest or change expiry until ADR 0006/0008/0012 are explicitly approved. Authorization remains fail-closed; do not replace lost device keys.
