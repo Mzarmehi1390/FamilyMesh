@@ -41,6 +41,41 @@ class CanonicalBase64UrlTest {
     }
 
     @Test
+    fun rejectsLeadingAndTrailingWhitespace() {
+        val bytes = byteArrayOf(1, 2, 3)
+        val canonical = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+        assertThrows(IllegalArgumentException::class.java) {
+            CanonicalBase64Url.decode(" $canonical")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            CanonicalBase64Url.decode("$canonical ")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            CanonicalBase64Url.decode("\n$canonical\n")
+        }
+    }
+
+    @Test
+    fun rejectsControlCharacters() {
+        assertThrows(IllegalArgumentException::class.java) {
+            CanonicalBase64Url.decode("abc\u0000def")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            CanonicalBase64Url.decode("abc\u0001")
+        }
+    }
+
+    @Test
+    fun rejectsMixedValidAndInvalidSequences() {
+        assertThrows(IllegalArgumentException::class.java) {
+            CanonicalBase64Url.decode("valid-but-then+invalid")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            CanonicalBase64Url.decode("abc=def")
+        }
+    }
+
+    @Test
     fun rejectsPaddedAliasOfCanonicalValue() {
         val bytes = byteArrayOf(1, 2, 3, 4, 5)
         val canonical = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
