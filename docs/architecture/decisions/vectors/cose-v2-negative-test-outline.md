@@ -34,6 +34,8 @@ All cases start from the exact bytes of any of the four primitive KATs (enrollme
 15. **Duplicate keys**: Encode a map with the same key twice. Reject.
 16. **Non-preferred integer encoding**: Encode a small integer (e.g. alg -9 or protocol version 2) with a longer-than-necessary CBOR integer form. Reject under deterministic rules.
 17. **Zero or out-of-range scalar**: Present a signature whose R or S is zero or >= n. Reject before or during verification.
+18. **Missing required field**: Omit a required label from a payload map (for example omit nonce or created-at-ms from an enrollment-proof payload). Reject.
+19. **Oversized identifier**: Encode a tstr identifier longer than the proposed 256-byte limit. Reject.
 
 ## Concrete mutation examples (from KAT 0001)
 
@@ -218,6 +220,31 @@ a3013866
 
 Replace the R component of any KAT signature with 32 zero bytes while keeping S unchanged. A future parser must reject because R must satisfy `1 <= R < n`. The same applies to a zero S.
 
+### 18. Missing required field
+
+A minimal enrollment-proof payload sketch from the schema proposal includes label 9 (nonce). Omitting it (or any other required label) produces an incomplete map that a future parser must reject. Example of a map that is missing the nonce label (illustrative only; not a complete signed object):
+```
+a8          # map(8) instead of 9
+   01 02
+   02 01
+   03 63 72 71 31
+   04 63 66 6d 31
+   05 58 20 aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e
+   06 66 4d 45 4d 42 45 52
+   07 1a 00000001
+   08 1a 00000002
+   # label 9 omitted
+```
+
+### 19. Oversized identifier
+
+A tstr longer than the proposed 256-byte limit must be rejected. Example of an oversized request-id (257 ASCII 'A' bytes, length encoding 0x79 0x01 0x01):
+```
+03 79 0101 41...41 (257 times)
+```
+
+A future parser must reject before signature verification.
+
 These examples make the checklist more actionable for reviewers without adding executable tests or approving the draft profile.
 
 ## Lessons from current v1 fail-closed boundaries
@@ -234,7 +261,7 @@ These mappings support the review checklist only. They do not constitute additio
 ## Remaining gates
 
 These cases support review only. Still required before any implementation approval:
-- Complete payload schemas and positive vectors for all four artifacts (primitive KATs now cover all four contexts; a review proposal for labels/types is now available, including a size analysis, encoding sketches for all four payloads, and concrete non-preferred/zero-scalar/trailing/indefinite examples).
+- Complete payload schemas and positive vectors for all four artifacts (primitive KATs now cover all four contexts; a review proposal for labels/types is now available, including a size analysis, encoding sketches for all four payloads, and concrete non-preferred/zero-scalar/trailing/indefinite/missing-field/oversized examples).
 - Independent second CBOR/COSE implementation reproducing the vectors.
 - Android Keystore instrumentation.
 - Explicit approval of time, replay, owner-authority, revocation, and recovery policies (ADR 0006 and related).
