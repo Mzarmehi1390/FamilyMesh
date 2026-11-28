@@ -107,6 +107,32 @@ class EnrollmentAcceptanceTest {
         }
     }
 
+    @Test
+    fun nonCanonicalBase64UrlIsRejected() = runBlocking {
+        val encoded = EnrollmentAcceptanceTextCodec.encode(signedAcceptance())
+        val payload = encoded.removePrefix("FMJA1.")
+        try {
+            EnrollmentAcceptanceTextCodec.decode("FMJA1." + payload + "=")
+            throw AssertionError("Expected padded Base64URL to be rejected")
+        } catch (_: IllegalArgumentException) {
+            // Expected.
+        }
+    }
+
+    @Test
+    fun wrongVersionIsRejected() = runBlocking {
+        val encoded = EnrollmentAcceptanceTextCodec.encode(signedAcceptance())
+        val raw = Base64.getUrlDecoder().decode(encoded.removePrefix("FMJA1."))
+        raw[3] = 2
+        val altered = "FMJA1." + Base64.getUrlEncoder().withoutPadding().encodeToString(raw)
+        try {
+            EnrollmentAcceptanceTextCodec.decode(altered)
+            throw AssertionError("Expected wrong version to be rejected")
+        } catch (_: IllegalArgumentException) {
+            // Expected.
+        }
+    }
+
     private suspend fun signedAcceptance(at: Long = 400L): SignedEnrollmentAcceptance =
         EnrollmentAcceptanceSigner(DeviceMessageSigner { sign(applicantPair.private, it) })
             .sign(decision(), applicantIdentity, at)
