@@ -1,5 +1,26 @@
 # FamilyMesh Work Log
 
+## 2026-11-28 — Expanded CanonicalBase64Url tests and missing-field/oversized examples
+
+### Observation / Action
+
+- CanonicalBase64Url tests covered internal whitespace and alphabet issues but not leading/trailing whitespace or control characters.
+- Negative-test outline lacked concrete examples for missing required payload fields and oversized identifiers.
+- Added unit tests for leading/trailing whitespace, control characters, and mixed sequences; expanded the outline with pasteable missing-field and oversized examples.
+- Documentation and test-only. No runtime codec, schema, cryptographic implementation, or authorization changes.
+
+### Impact
+
+- Fail-closed Base64URL boundary has stronger unit coverage; reviewers have additional concrete rejection cases for schema constraints without any claim of parser implementation or profile approval.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Continue protocol-review support (refine schema with feedback, complete positive vectors once labels discussed, additional corpus details).
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-11-28 — Concrete trailing-bytes and indefinite-length mutation examples
 
 ### Observation / Action
