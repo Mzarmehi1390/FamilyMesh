@@ -176,11 +176,26 @@ A future parser must reject the object because the profile admits only crv = 1. 
 
 ### 13. Trailing bytes
 
-Original complete tagged COSE_Sign1 (KAT 0001) ends with the 64-byte signature. Appending a single extra byte (for example `00`) after the complete object must cause the parser to reject the input. The same applies to any non-empty trailing data.
+Original complete tagged COSE_Sign1 from KAT 0001 (ends with the 64-byte signature):
+```
+d2845859a301280378306170706c69636174696f6e2f766e642e66616d696c796d6573682e656e726f6c6c6d656e742d70726f6f662b63626f72045820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6ea04aa30102020103436b61745840ce1b5c8f1d4df03943493d10dbfb7732bcd63557d9d8eca5f77e7b30cfd645f4193ed0dfc2fa72851f01b6ee6fecc32bc9cabde4537b13a721fd76caab338a4b
+```
+
+Mutated (append a single extra byte `00`):
+```
+d2845859a301280378306170706c69636174696f6e2f766e642e66616d696c796d6573682e656e726f6c6c6d656e742d70726f6f662b63626f72045820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6ea04aa30102020103436b61745840ce1b5c8f1d4df03943493d10dbfb7732bcd63557d9d8eca5f77e7b30cfd645f4193ed0dfc2fa72851f01b6ee6fecc32bc9cabde4537b13a721fd76caab338a4b00
+```
+
+A future parser must reject the input because of trailing data after the complete tagged object. The same applies to any non-empty trailing data.
 
 ### 14. Indefinite length
 
-Original protected-header bstr uses definite-length encoding (`58 59` followed by 89 content bytes). Replacing any definite-length bstr or array with the indefinite-length encoding (for example starting a bstr with `5f` and terminating with `ff`) must be rejected under the draft deterministic-CBOR rules. A future parser must fail closed on the first indefinite-length item.
+Original protected-header bstr uses definite-length encoding (`58 59` followed by 89 content bytes). An indefinite-length alternative begins a bstr with `5f` and terminates with `ff`:
+```
+5f 58 59 a301280378306170706c69636174696f6e2f766e642e66616d696c796d6573682e656e726f6c6c6d656e742d70726f6f662b63626f72045820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e ff
+```
+
+(The exact content bytes match the original protected header.) A future parser must reject any indefinite-length encoding under the draft deterministic-CBOR rules and fail closed on the first indefinite-length item.
 
 ### 15. Duplicate keys
 
@@ -219,7 +234,7 @@ These mappings support the review checklist only. They do not constitute additio
 ## Remaining gates
 
 These cases support review only. Still required before any implementation approval:
-- Complete payload schemas and positive vectors for all four artifacts (primitive KATs now cover all four contexts; a review proposal for labels/types is now available, including a size analysis, encoding sketches for all four payloads, and concrete non-preferred/zero-scalar examples).
+- Complete payload schemas and positive vectors for all four artifacts (primitive KATs now cover all four contexts; a review proposal for labels/types is now available, including a size analysis, encoding sketches for all four payloads, and concrete non-preferred/zero-scalar/trailing/indefinite examples).
 - Independent second CBOR/COSE implementation reproducing the vectors.
 - Android Keystore instrumentation.
 - Explicit approval of time, replay, owner-authority, revocation, and recovery policies (ADR 0006 and related).
