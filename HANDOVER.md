@@ -1,3 +1,11 @@
+## 2026-11-28 — Expanded negative unit tests for transfer codecs
+
+- Added unit tests rejecting non-canonical Base64URL (padding and standard-alphabet characters) and wrong protocol version for EnrollmentProofTextCodec, InitialOwnerTrustBundleCodec, EnrollmentDecisionTextCodec, and EnrollmentAcceptanceTextCodec.
+- Test-only hardening of existing fail-closed boundaries. No runtime codec change.
+- Latest Android CI on develop/agent-ready remains green; this branch's CI is expected to pass on the same unit-test job.
+- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
+- Do not implement proposed v8 owner-ledger/FMJA1 digest or change expiry until ADR 0006/0008/0012 are explicitly approved. Authorization remains fail-closed; do not replace lost device keys.
+
 ## 2026-11-28 — Concrete trailing-bytes and indefinite-length mutation examples
 
 - Added pasteable byte sequences for trailing data after a complete tagged COSE_Sign1 and for an indefinite-length bstr prefix (derived from KAT 0001) to the negative-test outline.
