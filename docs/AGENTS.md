@@ -55,6 +55,15 @@ Private, decentralized, **end-to-end encrypted by design** family messaging on *
 
 Maximize useful work per run: fix CI, close test gaps, advance the **current** work package from HANDOVER, update status docs. Stop only when blocked on product/security decisions listed in ADRs (e.g. expiry policy ADR 0006) or on human review gates.
 
+## 2026-11-28 — Expanded transfer-codec negative unit tests
+
+- Additional unit tests rejecting non-canonical Base64URL and wrong version across all four transfer codecs on `test/identity-codec-negative-hardening-20261128-v2`.
+- Test-only. Latest Android CI on develop/agent-ready remains green.
+- Complete primitive KAT set (0001–0004) remains checked in.
+- Integration candidate PR #2 remains Draft at head `f47634412bf0f2c9b967a1f55fe6cdf567b79244` with its own green CI.
+- Historical Room fixtures and migration CASCADE coverage are validated on develop/agent-ready.
+- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
+
 ## 2026-11-28 — Concrete trailing and indefinite-length examples
 
 - `develop/agent-ready` (PR #5) now includes pasteable trailing-bytes and indefinite-length mutation examples in the negative-test outline.
