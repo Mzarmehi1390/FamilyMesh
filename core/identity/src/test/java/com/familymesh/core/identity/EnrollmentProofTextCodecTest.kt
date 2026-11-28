@@ -77,6 +77,43 @@ class EnrollmentProofTextCodecTest {
     }
 
     @Test
+    fun nonCanonicalBase64UrlIsRejected() = runBlocking {
+        val proof = DeviceEnrollmentProofSigner(signer).sign(request(), identity)
+        val encoded = EnrollmentProofTextCodec.encode(proof, identity)
+        val payload = encoded.removePrefix("FMER1.")
+        // Padding
+        try {
+            EnrollmentProofTextCodec.decode("FMER1." + payload + "=")
+            throw AssertionError("Expected padded Base64URL to be rejected")
+        } catch (_: IllegalArgumentException) {
+            // Expected.
+        }
+        // Standard alphabet characters
+        try {
+            EnrollmentProofTextCodec.decode("FMER1." + payload.replaceFirst("-", "+"))
+            throw AssertionError("Expected standard Base64 alphabet to be rejected")
+        } catch (_: IllegalArgumentException) {
+            // Expected.
+        }
+    }
+
+    @Test
+    fun wrongVersionIsRejected() = runBlocking {
+        val proof = DeviceEnrollmentProofSigner(signer).sign(request(), identity)
+        val encoded = EnrollmentProofTextCodec.encode(proof, identity)
+        val raw = java.util.Base64.getUrlDecoder().decode(encoded.removePrefix("FMER1."))
+        // Flip version int from 1 to 2 (first 4 bytes)
+        raw[3] = 2
+        val altered = "FMER1." + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(raw)
+        try {
+            EnrollmentProofTextCodec.decode(altered)
+            throw AssertionError("Expected wrong version to be rejected")
+        } catch (_: IllegalArgumentException) {
+            // Expected.
+        }
+    }
+
+    @Test
     fun changingTransferredSignatureInvalidatesVerification() = runBlocking {
         val proof = DeviceEnrollmentProofSigner(signer).sign(request(), identity)
         val decoded = EnrollmentProofTextCodec.decode(EnrollmentProofTextCodec.encode(proof, identity))
