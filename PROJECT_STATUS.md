@@ -1,7 +1,8 @@
-## 2026-11-28 — Concrete trailing-bytes and indefinite-length mutation examples
+## 2026-11-28 — Expanded CanonicalBase64Url tests and missing-field/oversized examples
 
-- Negative-test outline now includes pasteable byte sequences for trailing data after a complete tagged COSE_Sign1 and for an indefinite-length bstr prefix (from KAT 0001).
-- Documentation-only; does not implement a parser or approve the draft profile.
+- CanonicalBase64Url unit tests now reject leading/trailing whitespace, control characters, and mixed sequences.
+- Negative-test outline includes concrete examples for missing required fields and oversized identifiers.
+- Documentation and test-only; does not implement a parser or approve the draft profile.
 - Latest Android CI on develop/agent-ready remains green.
 - Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on head `f47634412bf0f2c9b967a1f55fe6cdf567b79244`.
 - Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
@@ -39,7 +40,7 @@ production authorization are not implemented.
 | Signed owner decision | IMPLEMENTED_AND_TESTED | Service resolves the pin itself; tests reject missing, mismatched, and ambiguous pins |
 | Applicant acceptance + owner finalization | IMPLEMENTED_AND_TESTED | Both signatures verified; local Room v7 record |
 | Production membership authorization | BLOCKED | No trusted resolver; default denies all |
-| Canonical COSE protocol | IN_PROGRESS | Draft v2 profile + four primitive KATs (all artifact contexts) + negative-test outline with concrete mutation examples (including non-preferred encodings, zero scalars, trailing bytes, and indefinite lengths) + review-only payload schema proposal (with size analysis and encoding sketches for all four payloads) + low-S conversion notes with full concrete complements and DER rejection examples; not production |
+| Canonical COSE protocol | IN_PROGRESS | Draft v2 profile + four primitive KATs (all artifact contexts) + negative-test outline with concrete mutation examples (including non-preferred encodings, zero scalars, trailing bytes, indefinite lengths, missing fields, and oversized identifiers) + review-only payload schema proposal (with size analysis and encoding sketches for all four payloads) + low-S conversion notes with full concrete complements and DER rejection examples; not production |
 | Invitations / revocation / recovery | NOT_STARTED | Requires reviewed lifecycle and authority model |
 | E2EE messaging | NOT_STARTED | No message crypto implementation |
 | BLE / Wi-Fi Direct / internet P2P / relay | NOT_STARTED | No transport implementation |
