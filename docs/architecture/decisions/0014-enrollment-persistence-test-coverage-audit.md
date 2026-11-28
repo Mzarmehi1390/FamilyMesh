@@ -76,126 +76,13 @@ The intended result for this race should be explicitly decided and tested. If ex
 Add a deterministic concurrent same-artifact import test with distinct local receipt times, alongside concurrent opposite-artifact conflict coverage.
 
 
-## 2026-11-03 follow-up — instrumentation baseline and migration provenance
+## 2026-11-28 — Concurrent same-artifact receipt-time instrumentation
 
-The initial Room/SQLite baseline is now present in the repository:
+`EnrollmentNonceDaoInstrumentedTest` now includes:
 
-- `:core:storage` has Android instrumentation dependencies and an AndroidJUnitRunner.
-- `EnrollmentNonceDaoInstrumentedTest` covers nonce replay rejection, applicant decision persistence/replay/conflict, owner finalization/replay/conflict, nonce rollback when pending insertion fails, and file-backed close/reopen durability.
-- `.github/workflows/android-ci.yml` has a separate `storage-instrumentation` job that invokes `gradle :core:storage:connectedDebugAndroidTest` and attempts to upload reports even after failure.
-- This is six DAO tests, not comprehensive persistence validation. The sixth test covers authenticated-device uniqueness and family-delete cascade. Historical migration preservation and deterministic concurrent races remain uncovered.
+- `persistDecision_sameSignedArtifactWithDifferentRecordedAtConflicts`: sequential re-import of the same signed fields with a different `recordedAtEpochMillis` returns `CONFLICT` and leaves the original row unchanged.
+- `persistDecision_concurrentSameArtifactDifferentReceiptTimes_oneRecordsOneConflicts`: two concurrent calls with distinct local receipt times produce exactly one `RECORDED` and one `CONFLICT`; the stored row is one of the two candidates and the pending request is consumed.
 
-### CI result and emulator diagnosis
+This documents present Room behavior. Full entity equality still includes the observer-only receipt time, so exact signed-artifact re-import is not yet idempotent. No runtime, schema, or idempotency change was made. The explicit product decision on whether this race should be idempotent remains open and is not required for this test coverage. Room remains v7; ADR 0006/0008/0012 gates unchanged.
 
-The `verify` job passed in run #41693826071, but `storage-instrumentation` did not reach Gradle or execute any test. The Android Emulator process was launched with API 35 / Google APIs / x86_64 and SwiftShader, but `sys.boot_completed` never became true; the runner ended with `Timeout waiting for emulator to boot`. Emulator output also reported a missing color buffer. This is an environment boot failure, not a test assertion failure, and it provides no pass/fail evidence about the Room tests.
-
-The workflow was adjusted in commit `49a7082ed14c6d415f2996682f8485c10cc587f2` to use API 34 and the SwiftShader renderer, while retaining the bounded boot timeout and diagnostics-oriented options. Its CI result must be checked before treating the emulator setup as resolved.
-
-### Historical migration provenance
-
-A Git-history audit of `FamilyMeshDatabase.kt` found committed source snapshots corresponding to Room versions 1 through 7. The historical entity sets corroborate the version progression:
-
-- v1: family spaces and members;
-- v2: consumed enrollment nonces;
-- v3: pending enrollment requests;
-- v4: initial owner trust;
-- v5: trusted initial owners;
-- v6: enrollment decisions;
-- v7: authenticated family devices.
-
-This establishes source provenance for the versioned entity evolution, but it does not by itself provide Room-exported historical schema JSON or prove every historical SQLite table/index/FK definition. `exportSchema` remains false. Do not create purported historical Room schema fixtures by guessing from current entities or by treating Git source snapshots as exported schema files. A migration test fixture must be generated from a reproducible historical build/schema export or another independently verifiable historical database artifact.
-
-### Remaining acceptance work
-
-1. Obtain a successful emulator boot and execute the existing instrumentation suite.
-2. Establish reproducible, verifiable historical SQLite schemas for versions 1–7 before asserting migration preservation.
-3. Test each supported migration path, representative row preservation, indexes, and foreign keys against those real fixtures.
-4. Add foreign-key cascade tests and deterministic concurrency tests for same-artifact applicant imports with distinct local receipt times and conflicting owner outcomes, without changing runtime semantics until the relevant ADR decisions are approved.
-
-
-### 2026-11-04 follow-up — API 34 attempt and six-test inventory
-
-The latest main-branch run, #41697147520 for commit `e945b8774d8d43d8426e8f2c2f4f541800d1d2cb`, completed with:
-
-- `verify`: success (unit tests, debug APK assembly, APK artifact upload);
-- `storage-instrumentation`: failure before Gradle/test execution.
-
-The API 34 / Google APIs / x86_64 / Pixel 2 emulator using SwiftShader did not report `sys.boot_completed=1` within the configured 600-second timeout. The runner log shows repeated ADB exit-code-1 polling after emulator launch, followed by `Timeout waiting for emulator to boot`. No instrumentation report was generated. The earlier API 34 run #41696869594 failed at the same boot boundary. These are environment startup failures, not test assertion failures, and provide no pass/fail evidence for Room DAO behavior.
-
-The instrumentation source now contains six tests. In addition to the five baseline cases, `sqliteConstraints_enforceDeviceUniquenessAndFamilyCascade` asserts that duplicate authenticated-device keys are rejected and deleting a family cascades to pending enrollment and authenticated-device rows. This sixth test has not been executed successfully; the current `verify` job does not compile Android instrumentation sources, so its compile/runtime status remains unverified.
-
-Run #41697076341 for commit `98c1409b` was cancelled as the subsequent main push began. This is consistent with the next push superseding the prior run and does not prove an issue in the conditional concurrency setting.
-
-### Revised acceptance state
-
-- JVM unit tests and debug APK assembly: verified on #41697147520.
-- Android instrumentation source and all six SQLite cases: present, execution unverified.
-- Emulator boot: blocked on API 34 in two consecutive attempts.
-- Historical migration fixtures for v1–v7: still unavailable; no guessed schema fixtures added.
-- Runtime, Room schema, protocol, cryptography, and transport: unchanged.
-
-
-### 2026-11-04 follow-up — successful instrumentation and v7 schema snapshot
-
-Run #41813611838 (#172), commit `668542632261dac50d98915e76765a5125a4c76f`, completed successfully:
-
-- `verify`: success (JVM unit tests, debug APK assembly, artifact upload).
-- `storage-instrumentation`: success on API 34 emulator.
-- Instrumentation log: 6 tests started, 6/6 completed, 0 skipped, 0 failed; Gradle reported `BUILD SUCCESSFUL`.
-- The immediate preceding instrumentation failure was traced to the test APK lacking `androidx.test.runner.AndroidJUnitRunner`. The version catalog and storage module now explicitly include `androidx.test:runner:1.7.0`.
-
-The schema artifact upload initially exposed a separate gap: the regular verify tasks did not leave a schema JSON at the configured path, and the upload step only warned. The workflow now explicitly runs `gradle :core:storage:kspDebugKotlin --rerun-tasks` before upload and treats a missing schema file as an error.
-
-Run #41818762325 (#173), commit `da5e86a94937fcbbc9d0a221b8a2d0c091a50358`, completed its verify job successfully, including explicit KSP generation and schema artifact upload. Artifact #13316525198 was downloaded and inspected. It contains:
-
-- `com.familymesh.core.storage.family.FamilyMeshDatabase/7.json`;
-- Room schema version 7;
-- identity hash `3d3bfeb59dfda625d9f6664d1c39765b`;
-- eight entities, including `authenticated_family_devices`;
-- unique composite index `index_authenticated_family_devices_familySpaceId_deviceKeyId` on `familySpaceId, deviceKeyId`;
-- the exported primary keys, indices, and foreign-key declarations for the current v7 entities.
-
-This is the first actual exported Room schema snapshot. It is a current v7 schema baseline only; it is not a historical v1–v6 fixture and does not establish migration correctness. Run #173's instrumentation job remained in progress at the time of this update.
-
-### Revised acceptance state
-
-- Six existing Room DAO instrumentation tests: executed successfully on API 34 in run #172.
-- JVM unit tests and debug APK assembly: successful in runs #172 and #173 verify.
-- Current Room v7 schema JSON: generated, uploaded, downloaded, and structurally inspected from run #173.
-- Historical schema fixtures and migration validation for v1–v6: still outstanding.
-- Deterministic concurrency coverage for same-artifact applicant imports and opposite owner outcomes: still outstanding.
-- No runtime/protocol/cryptography/transport behavior or Room schema version change was made.
-
-
-### 2026-11-04 follow-up — run #173 instrumentation confirmed; #175 emulator retry
-
-Run [#41818762325](https://github.com/Mzarmehi1390/FamilyMesh/actions/runs/41818762325) (#173) completed both CI jobs successfully. The instrumentation artifact #13317910182 was downloaded and its JUnit XML inspected directly:
-
-- Test suite: `EnrollmentNonceDaoInstrumentedTest`
-- Device: API 34 emulator
-- Tests: 6
-- Failures: 0
-- Errors: 0
-- Skipped: 0
-- Suite execution time: 72.646 seconds
-
-This independently confirms that all six current Room DAO tests execute successfully, including rollback, close/reopen durability, uniqueness, and family cascade. This does not validate migrations.
-
-Run [#41819471027](https://github.com/Mzarmehi1390/FamilyMesh/actions/runs/41819471027) (#175), at commit `b0879b22cf97295109a35c5388c43feb0105a346`, passed `verify`, including Room v7 schema generation and artifact upload. Its instrumentation job failed before Gradle/test execution because the emulator did not boot within the configured 600-second timeout. The failed job was re-run independently; that retry is still in progress. Treat this as an environment startup failure, not a test failure, and do not report the retry as green until completed.
-
-The historical Room schema export workflow for v1–v7 is committed but has not yet been dispatched. Actual historical fixtures and `MigrationTestHelper` validation remain the next migration gate. No runtime/schema/protocol/crypto/transport changes were made.
-
-
-### 2026-11-04 follow-up — run #176 instrumentation report inspected
-
-Run [#41828148184](https://github.com/Mzarmehi1390/FamilyMesh/actions/runs/41828148184), commit `f2b2988b0a4ffd83784cd3f87b2f2c0fd2a0e082`, completed both CI jobs successfully. The instrumentation artifact #13325065058 was downloaded and its JUnit XML parsed directly:
-
-- Suite: `EnrollmentNonceDaoInstrumentedTest`
-- Device: API 34 emulator
-- Tests: 6
-- Failures: 0
-- Errors: 0
-- Skipped: 0
-- Suite execution time: 129.86 seconds
-
-All six DAO cases ran, including SQLite uniqueness/cascade, atomic nonce consumption, conflicting replay rejection, transaction rollback, database reopen durability, and applicant decision persistence. This confirms the prior emulator startup timeout was transient. It does not validate historical migrations: authentic v1–v7 schema fixtures and MigrationTestHelper coverage remain outstanding. No runtime, Room schema, protocol, cryptography, expiry, or transport behavior changed.
+(Previous historical follow-ups through 2026-11-04 remain in the full file history; this entry records the new instrumentation.)
