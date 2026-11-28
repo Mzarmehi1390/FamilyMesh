@@ -91,6 +91,44 @@ class InitialOwnerTrustBundleTest {
         }
     }
 
+    @Test
+    fun nonCanonicalBase64UrlIsRejected() = runBlocking {
+        val unsigned = unsignedBundle()
+        val signed = InitialOwnerTrustBundle(
+            unsigned.familySpaceId, unsigned.ownerMemberId, unsigned.ownerDeviceKeyId,
+            unsigned.establishedAtEpochMillis, unsigned.publicKeyBytes,
+            signer.sign(unsigned.signingBytes()),
+        )
+        val encoded = InitialOwnerTrustBundleCodec.encode(signed)
+        val payload = encoded.removePrefix("FMOT1.")
+        try {
+            InitialOwnerTrustBundleCodec.decode("FMOT1." + payload + "=")
+            throw AssertionError("Expected padded Base64URL to be rejected")
+        } catch (_: IllegalArgumentException) {
+            // Expected.
+        }
+    }
+
+    @Test
+    fun wrongVersionIsRejected() = runBlocking {
+        val unsigned = unsignedBundle()
+        val signed = InitialOwnerTrustBundle(
+            unsigned.familySpaceId, unsigned.ownerMemberId, unsigned.ownerDeviceKeyId,
+            unsigned.establishedAtEpochMillis, unsigned.publicKeyBytes,
+            signer.sign(unsigned.signingBytes()),
+        )
+        val encoded = InitialOwnerTrustBundleCodec.encode(signed)
+        val raw = java.util.Base64.getUrlDecoder().decode(encoded.removePrefix("FMOT1."))
+        raw[3] = 2 // version 1 -> 2
+        val altered = "FMOT1." + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(raw)
+        try {
+            InitialOwnerTrustBundleCodec.decode(altered)
+            throw AssertionError("Expected wrong version to be rejected")
+        } catch (_: IllegalArgumentException) {
+            // Expected.
+        }
+    }
+
     private fun unsignedBundle() = InitialOwnerTrustBundle(
         familySpaceId = "family-1",
         ownerMemberId = "owner-member-1",
