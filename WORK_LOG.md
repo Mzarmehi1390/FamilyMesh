@@ -1,5 +1,25 @@
 # FamilyMesh Work Log
 
+## 2026-11-28 — Expanded negative unit tests for transfer codecs
+
+### Observation / Action
+
+- Existing transfer-codec tests covered trailing bytes and oversized input but lacked explicit coverage for non-canonical Base64URL and wrong version across all four envelopes.
+- Added unit tests rejecting padded Base64URL, standard-alphabet characters, and version ≠ 1 for EnrollmentProofTextCodec, InitialOwnerTrustBundleCodec, EnrollmentDecisionTextCodec, and EnrollmentAcceptanceTextCodec.
+- Test-only. No runtime codec, schema, cryptographic implementation, or authorization changes.
+
+### Impact
+
+- Existing fail-closed Base64URL and version boundaries now have stronger unit coverage across all four transfer envelopes.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Continue protocol-review support (refine schema with feedback, complete positive vectors once labels discussed, additional corpus details).
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-11-28 — Concrete trailing-bytes and indefinite-length mutation examples
 
 ### Observation / Action
