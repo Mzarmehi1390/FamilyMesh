@@ -50,6 +50,13 @@ From HANDOVER (verify against latest `main` each run):
 4. Commit via GitHub tools; refresh HANDOVER/PROJECT_STATUS/WORK_LOG when status changes
 5. Reply to the owner in **Persian** with commits, CI links, and remaining blockers
 
+## 2026-11-28 — Expanded transfer-codec negative unit tests
+
+- Additional unit tests rejecting non-canonical Base64URL and wrong version across all four transfer codecs.
+- Test-only. Latest Android CI on develop/agent-ready remains green.
+- PR #2 remains the integration candidate.
+- Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
+
 ## 2026-11-28 — Concrete trailing and indefinite-length examples
 
 - Pasteable trailing-bytes and indefinite-length mutation examples added to the negative-test outline.
