@@ -1,8 +1,6 @@
-## 2026-11-28 — Expanded payload encoding sketches and concrete negative/DER cases
+## 2026-11-28 — Concrete trailing-bytes and indefinite-length mutation examples
 
-- Added deterministic CBOR encoding sketches for the remaining three artifact payloads (initial-owner trust, owner decision, applicant acceptance) to the review-only schema proposal.
-- Expanded the negative-test outline with concrete non-preferred integer encoding and zero-scalar rejection examples.
-- Added minimal concrete invalid DER examples to the low-S conversion notes.
+- Added pasteable byte sequences for trailing data after a complete tagged COSE_Sign1 and for an indefinite-length bstr prefix (derived from KAT 0001) to the negative-test outline.
 - Documentation-only protocol-review support. No parser, executable tests, or profile approval.
 - Latest Android CI on this branch remains green.
 - Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
