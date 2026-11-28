@@ -32,6 +32,8 @@ All cases start from the exact bytes of any of the four primitive KATs (enrollme
 13. **Trailing bytes**: Append extra data after the complete tagged COSE_Sign1. Reject.
 14. **Indefinite length**: Replace a definite-length bstr or array with indefinite encoding. Reject.
 15. **Duplicate keys**: Encode a map with the same key twice. Reject.
+16. **Non-preferred integer encoding**: Encode a small integer (e.g. alg -9 or protocol version 2) with a longer-than-necessary CBOR integer form. Reject under deterministic rules.
+17. **Zero or out-of-range scalar**: Present a signature whose R or S is zero or >= n. Reject before or during verification.
 
 ## Concrete mutation examples (from KAT 0001)
 
@@ -184,6 +186,23 @@ Original protected-header bstr uses definite-length encoding (`58 59` followed b
 
 Original protected-header map encodes each label exactly once. Encoding the same map with label 1 appearing twice (even with identical values) produces a duplicate-key violation. A future parser must reject the object under the closed deterministic-CBOR profile. The same rule applies to any map in the COSE_Key or payload.
 
+### 16. Non-preferred integer encoding
+
+Original protected-header starts with the shortest encoding of alg = -9:
+```
+a30128
+```
+
+Mutated (encode the same integer -9 using a longer form, e.g. major type 1 with additional length bytes that are not preferred):
+```
+a3013866
+```
+(or any other non-shortest representation of -9). A future parser must reject under deterministic-CBOR rules even though the semantic value is identical.
+
+### 17. Zero scalar
+
+Replace the R component of any KAT signature with 32 zero bytes while keeping S unchanged. A future parser must reject because R must satisfy `1 <= R < n`. The same applies to a zero S.
+
 These examples make the checklist more actionable for reviewers without adding executable tests or approving the draft profile.
 
 ## Lessons from current v1 fail-closed boundaries
@@ -200,7 +219,7 @@ These mappings support the review checklist only. They do not constitute additio
 ## Remaining gates
 
 These cases support review only. Still required before any implementation approval:
-- Complete payload schemas and positive vectors for all four artifacts (primitive KATs now cover all four contexts; a review proposal for labels/types is now available, including a size analysis and encoding sketch).
+- Complete payload schemas and positive vectors for all four artifacts (primitive KATs now cover all four contexts; a review proposal for labels/types is now available, including a size analysis, encoding sketches for all four payloads, and concrete non-preferred/zero-scalar examples).
 - Independent second CBOR/COSE implementation reproducing the vectors.
 - Android Keystore instrumentation.
 - Explicit approval of time, replay, owner-authority, revocation, and recovery policies (ADR 0006 and related).

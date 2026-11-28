@@ -81,6 +81,23 @@ Candidate media type: `application/vnd.familymesh.initial-owner-trust+cbor`
 | 6 | established-at-ms | int | >= 0 | yes |
 | 7 | owner-public-key | map | deterministic COSE_Key (EC2/P-256 only) | yes |
 
+### Concrete encoding sketch (minimal example)
+
+```
+a7          # map(7)
+   01 02    # 1: 2
+   02 02    # 2: 2 (initial-owner-trust)
+   03 63 66 6d 31  # 3: tstr "fm1"
+   04 63 6f 77 31  # 4: tstr "ow1"
+   05 58 20 aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e  # 5: 32-byte owner-key-id
+   06 1a 00000001  # 6: established-at-ms = 1
+   07 a4    # 7: nested COSE_Key map(4)
+      01 02 # kty: 2
+      20 01 # crv: 1
+      21 58 20 6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296  # x
+      22 58 20 4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5  # y
+```
+
 ## 3. Owner decision payload
 
 Candidate media type: `application/vnd.familymesh.owner-decision+cbor`
@@ -96,6 +113,20 @@ Candidate media type: `application/vnd.familymesh.owner-decision+cbor`
 | 7 | outcome | tstr | "APPROVED" or "REJECTED" | yes |
 | 8 | decided-at-ms | int | >= 0 | yes |
 
+### Concrete encoding sketch (minimal example)
+
+```
+a8          # map(8)
+   01 02    # 1: 2
+   02 03    # 2: 3 (owner-decision)
+   03 63 66 6d 31  # 3: tstr "fm1"
+   04 63 72 71 31  # 4: tstr "rq1"
+   05 58 20 aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e  # 5: applicant-key-id
+   06 58 20 aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e  # 6: owner-key-id (illustrative)
+   07 68 41 50 50 52 4f 56 45 44  # 7: tstr "APPROVED"
+   08 1a 00000003  # 8: decided-at-ms = 3
+```
+
 ## 4. Applicant acceptance payload
 
 Candidate media type: `application/vnd.familymesh.applicant-acceptance+cbor`
@@ -110,6 +141,22 @@ Candidate media type: `application/vnd.familymesh.applicant-acceptance+cbor`
 | 6 | accepted-at-ms | int | >= 0 | yes |
 
 The nested owner decision must itself verify under the owner-decision profile before the acceptance signature is accepted.
+
+### Concrete encoding sketch (minimal example)
+
+```
+a6          # map(6)
+   01 02    # 1: 2
+   02 04    # 2: 4 (applicant-acceptance)
+   03 58 20 0000000000000000000000000000000000000000000000000000000000000001  # 3: illustrative 32-byte exact-decision bstr (real size larger)
+   04 58 20 aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e  # 4: applicant-key-id
+   05 a4    # 5: nested COSE_Key
+      01 02
+      20 01
+      21 58 20 6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296
+      22 58 20 4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5
+   06 1a 00000004  # 6: accepted-at-ms = 4
+```
 
 ## Open review items (not resolved by this proposal)
 

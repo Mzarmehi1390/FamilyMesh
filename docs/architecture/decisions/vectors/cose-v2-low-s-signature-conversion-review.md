@@ -53,6 +53,17 @@ Concrete complements (reviewers can paste these directly):
 
 A future parser that accepts a 64-byte signature whose S component is any of the high-S values above must reject it under the proposed low-S policy.
 
+## Concrete invalid DER examples (review aid)
+
+These minimal byte sequences illustrate cases that a future converter must reject before producing an R||S. They are not complete signatures.
+
+- Trailing byte after SEQUENCE: `30200201010102010100` (valid two-INTEGER SEQUENCE followed by an extra `00`).
+- Overlong INTEGER (leading zero not required): `300a02020100020101` (INTEGER 0 encoded with an unnecessary leading zero byte).
+- Zero scalar: `3006020100020100` (both r and s are zero).
+- Extra field inside SEQUENCE: `3008020101020101010101` (three INTEGERs).
+
+A future implementation must fail closed on any of these before attempting cryptographic verification or padding.
+
 ## Kid mismatch concrete example (from KAT 0001)
 
 Original kid (32 bytes) in the protected header:
@@ -74,6 +85,7 @@ A future parser that accepts the mutated protected header with the original COSE
 - r or s equal to zero or equal to n
 - Signature bstr of length other than 64 (already covered in the negative-test outline)
 - High-S as described above
+- Non-preferred integer encodings in any CBOR map (see negative-test outline)
 
 These notes accelerate review of the signature-representation gate in ADR 0003. They do not constitute vectors, a parser, or approval.
 
