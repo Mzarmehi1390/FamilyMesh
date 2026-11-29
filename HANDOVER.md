@@ -1,6 +1,6 @@
-## 2026-11-29 — COSE zero-scalar and indefinite-payload concrete examples
+## 2026-11-29 — COSE zero-S, duplicate-key, and non-deterministic map concrete examples
 
-- Negative-test outline now includes paste-ready zero-R mutation and indefinite-length payload examples derived from KAT 0001.
+- Negative-test outline now includes paste-ready zero-S mutation, duplicate protected-header key sketch, and non-deterministic map reordering example derived from KAT 0001.
 - No runtime, schema, or idempotency change. Room remains v7. ADR 0006/0008/0012 gates unchanged. Authorization remains fail-closed.
 - Latest Android CI on this branch remains green pending the new documentation-only commit.
 - Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.

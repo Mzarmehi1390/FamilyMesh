@@ -32,7 +32,7 @@ From HANDOVER (verify against latest `main` each run):
 
 1. Prefer **green CI** and expanding Room migration / instrumentation coverage (historical fixtures v1–v7 checked in; foreign-key PRAGMA now enabled in migration tests; emulator job hardened against flaky system crashes with a single-command retry; concurrent same-artifact receipt-time, opposite-outcome/finalization, nonce consumption, applicant/owner database isolation, identical concurrent decision import, and P-256 parser negative cases now covered).
 2. **Do not** implement Room v8 owner-ledger / FMJA1 digest until ADR gates (0006 expiry policy, 0008/0012 design approval) are satisfied — document and test toward those gates if blocked.
-3. Protocol review remains open (COSE v2 draft ADR 0003; custom v1 envelopes still ship). Four primitive KATs now cover all artifact contexts (0001–0004), negative-test outline includes concrete mutation examples (including non-preferred encodings, zero scalars, trailing bytes, indefinite lengths, cross-KAT AAD pairs, and explicit zero-R / indefinite-payload cases), a review-only payload schema proposal (with size analysis and encoding sketches for all four payloads) is available, and low-S/signature-conversion review notes with full concrete complements and DER rejection examples have been added. Full schemas remain open.
+3. Protocol review remains open (COSE v2 draft ADR 0003; custom v1 envelopes still ship). Four primitive KATs now cover all artifact contexts (0001–0004), negative-test outline includes concrete mutation examples (including non-preferred encodings, zero scalars, trailing bytes, indefinite lengths, cross-KAT AAD pairs, explicit zero-R / zero-S / indefinite-payload cases, duplicate-key sketches, and non-deterministic map reordering), a review-only payload schema proposal (with size analysis and encoding sketches for all four payloads) is available, and low-S/signature-conversion review notes with full concrete complements and DER rejection examples have been added. Full schemas remain open.
 4. PR #2 contains a pinned Gradle 8.13 Wrapper candidate and remains Draft/unmerged, so `main` still does not include it. Its current head has full green CI.
 
 ## What NOT to do
@@ -50,10 +50,10 @@ From HANDOVER (verify against latest `main` each run):
 4. Commit via GitHub tools; refresh HANDOVER/PROJECT_STATUS/WORK_LOG when status changes
 5. Reply to the owner in **Persian** with commits, CI links, and remaining blockers
 
-## 2026-11-29 — COSE zero-scalar and indefinite-payload concrete examples
+## 2026-11-29 — COSE zero-S, duplicate-key, and non-deterministic map concrete examples
 
-- Negative-test outline expanded with paste-ready zero-R mutation and indefinite-length payload examples from KAT 0001.
-- Current behavior: zero scalars and indefinite lengths must be rejected. No runtime change.
+- Negative-test outline expanded with paste-ready zero-S mutation, duplicate protected-header key sketch, and non-deterministic map reordering example from KAT 0001.
+- Current behavior: zero scalars, duplicate keys, and non-deterministic maps must be rejected. No runtime change.
 - Latest Android CI on this branch remains green pending the new run.
 - PR #2 remains the integration candidate.
 - Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.

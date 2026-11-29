@@ -154,9 +154,20 @@ A future parser that accepts the mutated protected header together with the orig
 
 Original protected-header map uses bytewise lexicographic key ordering (labels 1, 3, 4). Reordering the map keys (for example encoding label 4 before label 1) produces a non-deterministic CBOR encoding that must be rejected under the draft deterministic-CBOR rules, even if the semantic content is identical.
 
+Concrete reordering sketch (label 4 encoded before label 1; content otherwise identical):
+```
+a4045820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e01280378306170706c69636174696f6e2f766e642e66616d696c796d6573682e656e726f6c6c6d656e742d70726f6f662b63626f72
+```
+(A future parser must reject any map whose key encodings are not in ascending bytewise order.)
+
 ### 10. Unknown label
 
 Adding an unrecognized label (for example label 99 with a zero-length bstr) to the protected-header map or to the COSE_Key map produces a closed-profile violation. A future parser must reject the object. The same rule applies to unknown payload labels once schemas are frozen.
+
+Concrete unknown-label sketch (label 99 = empty bstr appended to protected map):
+```
+a401280378306170706c69636174696f6e2f766e642e66616d696c796d6573682e656e726f6c6c6d656e742d70726f6f662b63626f72045820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e186340
+```
 
 ### 11. Invalid point
 
@@ -210,6 +221,11 @@ Original protected-header bstr uses definite-length encoding (`58 59` followed b
 
 Original protected-header map encodes each label exactly once. Encoding the same map with label 1 appearing twice (even with identical values) produces a duplicate-key violation. A future parser must reject the object under the closed deterministic-CBOR profile. The same rule applies to any map in the COSE_Key or payload.
 
+Concrete duplicate-key sketch (label 1 repeated):
+```
+a4012801280378306170706c69636174696f6e2f766e642e66616d696c796d6573682e656e726f6c6c6d656e742d70726f6f662b63626f72045820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e
+```
+
 ### 16. Non-preferred integer encoding
 
 Original protected-header starts with the shortest encoding of alg = -9:
@@ -245,6 +261,15 @@ Mutated (R replaced by 32 zero bytes, S unchanged):
 
 A future parser must reject this signature because R = 0 is outside the valid range `1 <= R < n`. The same rejection applies if S is replaced by zeros.
 
+### Zero-S mutation
+
+Mutated (S replaced by 32 zero bytes, R unchanged):
+```
+ce1b5c8f1d4df03943493d10dbfb7732bcd63557d9d8eca5f77e7b30cfd645f40000000000000000000000000000000000000000000000000000000000000000
+```
+
+A future parser must reject this signature because S = 0 is outside the valid range `1 <= S < n`.
+
 ### Indefinite-length payload
 
 Original payload bstr (definite length):
@@ -273,7 +298,7 @@ These mappings support the review checklist only. They do not constitute additio
 ## Remaining gates
 
 These cases support review only. Still required before any implementation approval:
-- Complete payload schemas and positive vectors for all four artifacts (primitive KATs now cover all four contexts; a review proposal for labels/types is now available, including a size analysis, encoding sketches for all four payloads, and concrete non-preferred/zero-scalar/trailing/indefinite examples).
+- Complete payload schemas and positive vectors for all four artifacts (primitive KATs now cover all four contexts; a review proposal for labels/types is now available, including a size analysis, encoding sketches for all four payloads, and concrete non-preferred/zero-scalar/trailing/indefinite/duplicate-key/non-deterministic examples).
 - Independent second CBOR/COSE implementation reproducing the vectors.
 - Android Keystore instrumentation.
 - Explicit approval of time, replay, owner-authority, revocation, and recovery policies (ADR 0006 and related).
