@@ -1,8 +1,8 @@
-## 2026-11-29 — P-256 parser exact re-encoding hardening (CI unit-test fix)
+## 2026-11-29 — Decision and finalization reopen durability instrumentation
 
-- `P256PublicKeyParser` now requires byte-identical JCA re-encoding of an accepted SPKI before returning the key. This rejects trailing bytes and other non-exact representations that `X509EncodedKeySpec` previously accepted.
-- Fixes the failing `rejectsExtraTrailingBytesAfterValidSpki` unit test that was red on Android CI. Local `:core:identity:testDebugUnitTest` is green after the change.
-- No schema, protocol, idempotency, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged. Authorization remains fail-closed.
+- Added file-backed reopen tests in `EnrollmentNonceDaoInstrumentedTest` for recorded decisions and finalized authenticated devices.
+- Both confirm that the artifact survives close/reopen, the pending request is gone, and post-reopen exact/conflicting calls behave as expected (ALREADY_* / CONFLICT).
+- No schema, protocol, idempotency, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 - Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft.
 - Do not implement proposed v8 owner-ledger/FMJA1 digest or change expiry until ADR 0006/0008/0012 are explicitly approved.
 
@@ -14,4 +14,4 @@ Default branch: `main`
 
 ## Next exact engineering action
 
-Confirm the new Android CI run on develop/agent-ready is fully green (verify + storage-instrumentation). Continue protocol-review support (additional KAT negative cases or schema sketches) and storage instrumentation gaps (further concurrency or isolation cases as designs allow) without claiming production COSE/E2EE/P2P. Keep v8 implementation blocked pending ADR gates.
+Confirm the new Android CI run on develop/agent-ready is fully green (verify + storage-instrumentation) after the reopen durability tests. Continue protocol-review support (additional KAT negative cases or schema sketches) and storage instrumentation gaps (further concurrency or isolation cases as designs allow) without claiming production COSE/E2EE/P2P. Keep v8 implementation blocked pending ADR gates.
