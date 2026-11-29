@@ -88,6 +88,40 @@ class EnrollmentNonceDaoInstrumentedTest {
     }
 
     @Test
+    fun consumeNonce_concurrentSameNonce_oneSucceedsOneFails() = runBlocking {
+        val sharedNonce = nonce()
+        val pending1 = pending()
+        val pending2 = pending(requestId = "request-2", deviceKeyId = "device-2")
+
+        val results = listOf(
+            async { dao.consumeNonce(sharedNonce, pending1, nowEpochMillis = 1_500L) },
+            async { dao.consumeNonce(sharedNonce, pending2, nowEpochMillis = 1_500L) },
+        ).awaitAll()
+
+        assertEquals(setOf(true, false), results.toSet())
+        val stored1 = dao.getPendingRequest(FAMILY_ID, "request-1")
+        val stored2 = dao.getPendingRequest(FAMILY_ID, "request-2")
+        assertTrue((stored1 != null) xor (stored2 != null))
+    }
+
+    @Test
+    fun consumeNonce_concurrentDistinctNonces_bothSucceed() = runBlocking {
+        val nonce1 = nonce(nonceDigest = "nonce-digest-1")
+        val nonce2 = nonce(nonceDigest = "nonce-digest-2")
+        val pending1 = pending(requestId = "request-1", deviceKeyId = "device-1")
+        val pending2 = pending(requestId = "request-2", deviceKeyId = "device-2")
+
+        val results = listOf(
+            async { dao.consumeNonce(nonce1, pending1, nowEpochMillis = 1_500L) },
+            async { dao.consumeNonce(nonce2, pending2, nowEpochMillis = 1_500L) },
+        ).awaitAll()
+
+        assertEquals(listOf(true, true), results)
+        assertEquals(pending1, dao.getPendingRequest(FAMILY_ID, "request-1"))
+        assertEquals(pending2, dao.getPendingRequest(FAMILY_ID, "request-2"))
+    }
+
+    @Test
     fun databaseReopen_preservesPendingEnrollmentAndNonceReplayState() = runBlocking {
         database.close()
         context.deleteDatabase(DATABASE_NAME)
@@ -144,9 +178,6 @@ class EnrollmentNonceDaoInstrumentedTest {
 
     @Test
     fun persistDecision_sameSignedArtifactWithDifferentRecordedAtConflicts() = runBlocking {
-        // ADR 0014 notes that full entity equality includes observer-only recordedAtEpochMillis.
-        // Sequential re-import of the same signed decision with a different local receipt time
-        // currently conflicts. This documents present behavior; no idempotency change is made.
         assertTrue(dao.consumeNonce(nonce(), pending(), nowEpochMillis = 1_500L))
 
         val first = decision(recordedAtEpochMillis = 1_600L)
@@ -179,8 +210,6 @@ class EnrollmentNonceDaoInstrumentedTest {
 
     @Test
     fun persistDecision_concurrentOppositeOutcomes_oneRecordsOneConflicts() = runBlocking {
-        // Documents current concurrent opposite-outcome behavior for applicant decision import.
-        // One of the two distinct signed artifacts is recorded; the other conflicts. No runtime change.
         assertTrue(dao.consumeNonce(nonce(), pending(), nowEpochMillis = 1_500L))
 
         val approved = decision(recordedAtEpochMillis = 1_600L)
@@ -226,8 +255,6 @@ class EnrollmentNonceDaoInstrumentedTest {
 
     @Test
     fun finalizeAuthenticatedDevice_concurrentConflictingSignatures_oneFinalizesOneConflicts() = runBlocking {
-        // Concurrent finalization attempts with different acceptance signatures on the same request.
-        // Current behavior: one FINALIZED and one CONFLICT. No runtime change.
         assertTrue(dao.consumeNonce(nonce(), pending(), nowEpochMillis = 1_500L))
 
         val first = AuthenticatedFamilyDeviceEntity(
