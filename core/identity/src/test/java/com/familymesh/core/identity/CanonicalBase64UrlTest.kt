@@ -120,7 +120,7 @@ class CanonicalBase64UrlTest {
 
     @Test
     fun rejectsLengthNotMultipleOfFourResidual() {
-        // Residual lengths that decode to extra zero bits are non-canonical
+        // Residual lengths 1-3 and 5-7 are non-canonical under unpadded Base64URL rules
         assertThrows(IllegalArgumentException::class.java) {
             CanonicalBase64Url.decode("A")
         }
@@ -130,9 +130,6 @@ class CanonicalBase64UrlTest {
         assertThrows(IllegalArgumentException::class.java) {
             CanonicalBase64Url.decode("ABC")
         }
-        assertThrows(IllegalArgumentException::class.java) {
-            CanonicalBase64Url.decode("ABCD")
-        } // length 4 but may be invalid residual depending on content; explicit short residuals
         assertThrows(IllegalArgumentException::class.java) {
             CanonicalBase64Url.decode("ABCDE")
         }
