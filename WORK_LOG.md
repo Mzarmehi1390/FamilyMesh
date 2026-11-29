@@ -1,5 +1,26 @@
 # FamilyMesh Work Log
 
+## 2026-11-29 — Canonical Base64URL round-trip expansion and concurrent identical decision instrumentation
+
+### Observation / Action
+
+- CanonicalBase64Url already rejected non-canonical forms. Expanded unit tests with exhaustive 1–16 byte round-trips and residual-length rejections for 5–7 characters.
+- Added instrumentation test for concurrent identical persistDecision calls on the same decision entity and timestamp. Current behavior is one RECORDED and one ALREADY_RECORDED; the stored row matches and the pending request is consumed.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- Fail-closed Base64URL decoding and concurrent exact decision import are more thoroughly documented by tests.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the new unit and instrumentation tests pass in CI.
+- Continue protocol-review support and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-11-29 — Canonical Base64URL negative-test expansion
 
 ### Observation / Action
@@ -17,47 +38,6 @@
 
 - Confirm the new unit tests pass in CI.
 - Continue protocol-review support and additional storage coverage as designs allow.
-- Keep v8 implementation blocked pending ADR gates.
-
----
-
-## 2026-11-29 — Applicant/owner database isolation instrumentation
-
-### Observation / Action
-
-- ADR 0009/0014 called for verifying that applicant and owner repositories backed by separate database instances remain isolated.
-- Added instrumentation test for two independent in-memory Room databases: applicant-side persistDecision records the decision and consumes its pending row; owner-side database retains its independent pending request and has no decision.
-- No runtime, schema, or idempotency change.
-
-### Impact
-
-- Cross-installation isolation for applicant decision import is now explicitly instrumented.
-- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
-
-### Next
-
-- Confirm the new instrumentation test passes in CI.
-- Continue protocol-review support and additional storage coverage as designs allow.
-- Keep v8 implementation blocked pending ADR gates.
-
----
-
-## 2026-11-29 — Concurrent nonce consumption instrumentation
-
-### Observation / Action
-
-- Added concurrent instrumentation tests for consumeNonce on the same nonce digest and on distinct nonces.
-- Current behavior for the same nonce is exactly one success and one failure; both distinct nonces succeed and persist independent pending requests. No runtime, schema, or idempotency change.
-
-### Impact
-
-- Additional concurrent race cases for nonce consumption are now instrumented and their present fail-closed outcomes are explicit.
-- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
-
-### Next
-
-- Confirm the new instrumentation tests pass in CI.
-- Continue protocol-review support and additional storage concurrency coverage as designs allow.
 - Keep v8 implementation blocked pending ADR gates.
 
 ---
