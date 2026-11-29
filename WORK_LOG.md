@@ -1,5 +1,29 @@
 # FamilyMesh Work Log
 
+## 2026-11-29 — Concurrent finalization and nonce instrumentation
+
+### Observation / Action
+
+- ADR 0014 and HANDOVER called for further concurrency cases beyond the same-artifact receipt-time race.
+- Added three instrumentation tests in EnrollmentNonceDaoInstrumentedTest:
+  - concurrent exact same-device finalization (idempotent: one FINALIZED, one ALREADY_FINALIZED);
+  - concurrent conflicting finalization signatures (one FINALIZED, one CONFLICT);
+  - concurrent same-nonce consumption (one success, one failure).
+- Current Room behavior is documented. No runtime, schema, or idempotency change.
+
+### Impact
+
+- Additional concurrent DAO paths are now instrumented and their present fail-closed or idempotent outcomes are explicit.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the new instrumentation tests pass in CI.
+- Continue protocol-review support and additional storage concurrency coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-11-28 — Concurrent same-artifact receipt-time instrumentation
 
 ### Observation / Action
@@ -17,26 +41,6 @@
 
 - Confirm the new instrumentation tests pass in CI.
 - Continue protocol-review support and additional storage concurrency coverage as designs allow.
-- Keep v8 implementation blocked pending ADR gates.
-
----
-
-## 2026-11-28 — Concrete trailing-bytes and indefinite-length mutation examples
-
-### Observation / Action
-
-- Negative-test outline described trailing bytes and indefinite length but lacked pasteable concrete sequences derived from a full KAT object.
-- Added exact byte sequences (complete tagged COSE_Sign1 from KAT 0001 with trailing `00`, and an indefinite-length bstr prefix) to the outline.
-- Documentation-only. No runtime codec, schema, cryptographic implementation, or authorization changes.
-
-### Impact
-
-- Reviewers have pasteable rejection cases for trailing data and indefinite-length encodings without any claim of parser implementation or profile approval.
-- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
-
-### Next
-
-- Continue protocol-review support (refine schema with feedback, complete positive vectors once labels discussed, additional corpus details).
 - Keep v8 implementation blocked pending ADR gates.
 
 ---

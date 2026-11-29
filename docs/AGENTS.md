@@ -55,11 +55,11 @@ Private, decentralized, **end-to-end encrypted by design** family messaging on *
 
 Maximize useful work per run: fix CI, close test gaps, advance the **current** work package from HANDOVER, update status docs. Stop only when blocked on product/security decisions listed in ADRs (e.g. expiry policy ADR 0006) or on human review gates.
 
-## 2026-11-28 — Concurrent same-artifact receipt-time instrumentation
+## 2026-11-29 — Concurrent finalization and nonce instrumentation
 
-- `develop/agent-ready` (PR #5) now includes sequential and concurrent instrumentation tests for same signed FMOD1 with distinct local recordedAtEpochMillis.
-- Current behavior is one RECORDED and one CONFLICT. No runtime change.
+- `test/concurrent-finalization-instrumentation` (new PR) adds concurrent exact/conflicting finalization and concurrent same-nonce instrumentation tests.
+- Current behavior is documented: exact concurrent finalization is idempotent; conflicting finalization and same-nonce races fail closed. No runtime change.
 - Complete primitive KAT set (0001–0004) remains checked in.
 - Integration candidate PR #2 remains Draft at head `f47634412bf0f2c9b967a1f55fe6cdf567b79244` with its own green CI.
-- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
+- Historical Room fixtures and migration CASCADE coverage are validated on develop/agent-ready.
 - Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
