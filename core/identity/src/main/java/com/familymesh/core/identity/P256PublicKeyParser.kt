@@ -14,6 +14,10 @@ import java.security.spec.X509EncodedKeySpec
  *
  * The current protocol profile is P-256 ECDSA/SHA-256. Accepting arbitrary EC
  * curves at verification boundaries would silently broaden that profile.
+ *
+ * Trailing bytes after a valid encoding are rejected even if the underlying
+ * JCA provider would accept them, ensuring fail-closed behavior across
+ * platforms.
  */
 internal object P256PublicKeyParser {
     fun decode(encoded: ByteArray): ECPublicKey? {
@@ -21,6 +25,10 @@ internal object P256PublicKeyParser {
             val key = KeyFactory.getInstance("EC")
                 .generatePublic(X509EncodedKeySpec(encoded)) as? ECPublicKey
                 ?: return null
+            // Reject trailing or otherwise non-canonical encodings. Some JCA
+            // providers accept extra bytes after a valid SPKI; we require the
+            // re-encoded form to match the input length exactly.
+            if (key.encoded.size != encoded.size) return null
             val expected = AlgorithmParameters.getInstance("EC").run {
                 init(ECGenParameterSpec("secp256r1"))
                 getParameterSpec(ECParameterSpec::class.java)
