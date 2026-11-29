@@ -155,6 +155,88 @@ class EnrollmentNonceDaoInstrumentedTest {
     }
 
     @Test
+    fun databaseReopen_preservesDecisionAfterPersist() = runBlocking {
+        database.close()
+        context.deleteDatabase(DATABASE_NAME)
+        database = Room.databaseBuilder(
+            context,
+            FamilyMeshDatabase::class.java,
+            DATABASE_NAME,
+        ).build()
+        dao = database.enrollmentNonceDao()
+        database.familySpaceDao().insertFamilySpace(
+            FamilySpaceEntity(FAMILY_ID, "Test family", 1_000L)
+        )
+        assertTrue(dao.consumeNonce(nonce(), pending(), nowEpochMillis = 1_500L))
+        val approval = decision(recordedAtEpochMillis = 1_600L)
+        assertEquals("RECORDED", dao.persistDecision(approval, nowEpochMillis = 1_600L))
+        database.close()
+
+        database = Room.databaseBuilder(
+            context,
+            FamilyMeshDatabase::class.java,
+            DATABASE_NAME,
+        ).build()
+        dao = database.enrollmentNonceDao()
+
+        assertEquals(approval, dao.getDecision(FAMILY_ID, REQUEST_ID))
+        assertNull(dao.getPendingRequest(FAMILY_ID, REQUEST_ID))
+        assertEquals(
+            "ALREADY_RECORDED",
+            dao.persistDecision(approval, nowEpochMillis = 1_600L),
+        )
+        assertEquals(
+            "CONFLICT",
+            dao.persistDecision(
+                approval.copy(outcome = "REJECTED", signatureBase64 = "c2lnMg=="),
+                nowEpochMillis = 1_700L,
+            ),
+        )
+    }
+
+    @Test
+    fun databaseReopen_preservesAuthenticatedDeviceAfterFinalization() = runBlocking {
+        database.close()
+        context.deleteDatabase(DATABASE_NAME)
+        database = Room.databaseBuilder(
+            context,
+            FamilyMeshDatabase::class.java,
+            DATABASE_NAME,
+        ).build()
+        dao = database.enrollmentNonceDao()
+        database.familySpaceDao().insertFamilySpace(
+            FamilySpaceEntity(FAMILY_ID, "Test family", 1_000L)
+        )
+        assertTrue(dao.consumeNonce(nonce(), pending(), nowEpochMillis = 1_500L))
+        val device = AuthenticatedFamilyDeviceEntity(
+            familySpaceId = FAMILY_ID,
+            requestId = REQUEST_ID,
+            deviceKeyId = "applicant-key",
+            publicKeyBase64 = "cHVibGlj",
+            role = "MEMBER",
+            joinedAtEpochMillis = 1_600L,
+            acceptanceSignatureBase64 = "c2ln",
+        )
+        assertEquals("FINALIZED", dao.finalizeAuthenticatedDevice(device))
+        database.close()
+
+        database = Room.databaseBuilder(
+            context,
+            FamilyMeshDatabase::class.java,
+            DATABASE_NAME,
+        ).build()
+        dao = database.enrollmentNonceDao()
+
+        assertEquals(device, dao.getAuthenticatedDevice(FAMILY_ID, REQUEST_ID))
+        assertNull(dao.getPendingRequest(FAMILY_ID, REQUEST_ID))
+        assertEquals("ALREADY_FINALIZED", dao.finalizeAuthenticatedDevice(device))
+        assertEquals(
+            "CONFLICT",
+            dao.finalizeAuthenticatedDevice(device.copy(acceptanceSignatureBase64 = "b3RoZXI=")),
+        )
+    }
+
+    @Test
     fun persistDecision_recordsAndResolvesPendingRequestAtomically() = runBlocking {
         assertTrue(dao.consumeNonce(nonce(), pending(), nowEpochMillis = 1_500L))
 
