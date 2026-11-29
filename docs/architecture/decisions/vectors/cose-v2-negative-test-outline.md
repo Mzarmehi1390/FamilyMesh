@@ -229,6 +229,36 @@ Replace the R component of any KAT signature with 32 zero bytes while keeping S 
 
 These examples make the checklist more actionable for reviewers without adding executable tests or approving the draft profile.
 
+## Additional concrete zero-scalar and indefinite-payload examples (KAT 0001)
+
+### Zero-R mutation
+
+Original 64-byte signature from KAT 0001 (R || low-S):
+```
+ce1b5c8f1d4df03943493d10dbfb7732bcd63557d9d8eca5f77e7b30cfd645f4193ed0dfc2fa72851f01b6ee6fecc32bc9cabde4537b13a721fd76caab338a4b
+```
+
+Mutated (R replaced by 32 zero bytes, S unchanged):
+```
+0000000000000000000000000000000000000000000000000000000000000000193ed0dfc2fa72851f01b6ee6fecc32bc9cabde4537b13a721fd76caab338a4b
+```
+
+A future parser must reject this signature because R = 0 is outside the valid range `1 <= R < n`. The same rejection applies if S is replaced by zeros.
+
+### Indefinite-length payload
+
+Original payload bstr (definite length):
+```
+4aa30102020103436b6174
+```
+
+Indefinite-length alternative (begins with `5f`, ends with `ff`):
+```
+5f 4a a30102020103436b6174 ff
+```
+
+A future parser must reject the resulting COSE object on the first indefinite-length item under deterministic-CBOR rules.
+
 ## Lessons from current v1 fail-closed boundaries
 
 The existing v1 enrollment codecs and parsers already enforce several fail-closed rules that the v2 profile must preserve or strengthen. These are documented here so reviewers can map them to the cases above without claiming that v1 is the production wire format.
