@@ -178,6 +178,30 @@ class EnrollmentNonceDaoInstrumentedTest {
     }
 
     @Test
+    fun persistDecision_concurrentOppositeOutcomes_oneRecordsOneConflicts() = runBlocking {
+        // Documents current concurrent opposite-outcome behavior for applicant decision import.
+        // One of the two distinct signed artifacts is recorded; the other conflicts. No runtime change.
+        assertTrue(dao.consumeNonce(nonce(), pending(), nowEpochMillis = 1_500L))
+
+        val approved = decision(recordedAtEpochMillis = 1_600L)
+        val rejected = approved.copy(
+            outcome = "REJECTED",
+            signatureBase64 = "c2lnMg==",
+            recordedAtEpochMillis = 1_700L,
+        )
+
+        val results = listOf(
+            async { dao.persistDecision(approved, nowEpochMillis = 1_600L) },
+            async { dao.persistDecision(rejected, nowEpochMillis = 1_700L) },
+        ).awaitAll()
+
+        assertEquals(setOf("RECORDED", "CONFLICT"), results.toSet())
+        val stored = dao.getDecision(FAMILY_ID, REQUEST_ID)
+        assertTrue(stored == approved || stored == rejected)
+        assertNull(dao.getPendingRequest(FAMILY_ID, REQUEST_ID))
+    }
+
+    @Test
     fun finalizeAuthenticatedDevice_isIdempotentAndRejectsConflictingReplay() = runBlocking {
         assertTrue(dao.consumeNonce(nonce(), pending(), nowEpochMillis = 1_500L))
         val device = AuthenticatedFamilyDeviceEntity(
@@ -198,6 +222,34 @@ class EnrollmentNonceDaoInstrumentedTest {
             "CONFLICT",
             dao.finalizeAuthenticatedDevice(device.copy(acceptanceSignatureBase64 = "b3RoZXI=")),
         )
+    }
+
+    @Test
+    fun finalizeAuthenticatedDevice_concurrentConflictingSignatures_oneFinalizesOneConflicts() = runBlocking {
+        // Concurrent finalization attempts with different acceptance signatures on the same request.
+        // Current behavior: one FINALIZED and one CONFLICT. No runtime change.
+        assertTrue(dao.consumeNonce(nonce(), pending(), nowEpochMillis = 1_500L))
+
+        val first = AuthenticatedFamilyDeviceEntity(
+            familySpaceId = FAMILY_ID,
+            requestId = REQUEST_ID,
+            deviceKeyId = "applicant-key",
+            publicKeyBase64 = "cHVibGlj",
+            role = "MEMBER",
+            joinedAtEpochMillis = 1_600L,
+            acceptanceSignatureBase64 = "c2ln",
+        )
+        val second = first.copy(acceptanceSignatureBase64 = "b3RoZXI=", joinedAtEpochMillis = 1_650L)
+
+        val results = listOf(
+            async { dao.finalizeAuthenticatedDevice(first) },
+            async { dao.finalizeAuthenticatedDevice(second) },
+        ).awaitAll()
+
+        assertEquals(setOf("FINALIZED", "CONFLICT"), results.toSet())
+        val stored = dao.getAuthenticatedDevice(FAMILY_ID, REQUEST_ID)
+        assertTrue(stored == first || stored == second)
+        assertNull(dao.getPendingRequest(FAMILY_ID, REQUEST_ID))
     }
 
     @Test
