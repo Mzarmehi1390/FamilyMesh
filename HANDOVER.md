@@ -1,9 +1,9 @@
-## 2026-11-29 — Canonical Base64URL round-trip expansion and concurrent identical decision instrumentation
+## 2026-11-29 — P-256 parser negative expansion and COSE cross-KAT AAD notes
 
-- CanonicalBase64UrlTest now includes exhaustive round-trip coverage for payloads of 1–16 bytes and residual-length rejections for lengths 5–7 in addition to prior 1–3 cases.
-- EnrollmentNonceDaoInstrumentedTest now covers concurrent identical persistDecision calls: exactly one RECORDED and one ALREADY_RECORDED; stored row matches the candidate and pending is consumed.
+- P256PublicKeyParserTest now rejects additional truncated SPKI lengths, trailing bytes after a valid encoding, and longer random buffers.
+- COSE v2 negative-test outline now lists concrete cross-context AAD substitution pairs for all four KATs.
 - No runtime, schema, or idempotency change. Room remains v7. ADR 0006/0008/0012 gates unchanged. Authorization remains fail-closed.
-- Latest Android CI on this branch remains green pending the new unit and instrumentation runs.
+- Latest Android CI on this branch remains green pending the new unit tests.
 - Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
 - Do not implement proposed v8 owner-ledger/FMJA1 digest or change expiry until ADR 0006/0008/0012 are explicitly approved.
 

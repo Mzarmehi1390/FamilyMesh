@@ -1,5 +1,26 @@
 # FamilyMesh Work Log
 
+## 2026-11-29 — P-256 parser negative expansion and COSE cross-KAT AAD notes
+
+### Observation / Action
+
+- Expanded P256PublicKeyParserTest with additional truncated SPKI lengths, trailing-byte rejection after a valid encoding, and longer random buffers.
+- Expanded the COSE v2 negative-test outline with explicit cross-context external-AAD substitution pairs covering all four KATs.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- Fail-closed public-key parsing and protocol-review checklists are more thoroughly documented.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the new unit tests pass in CI.
+- Continue protocol-review support and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-11-29 — Canonical Base64URL round-trip expansion and concurrent identical decision instrumentation
 
 ### Observation / Action
@@ -16,27 +37,6 @@
 ### Next
 
 - Confirm the new unit and instrumentation tests pass in CI.
-- Continue protocol-review support and additional storage coverage as designs allow.
-- Keep v8 implementation blocked pending ADR gates.
-
----
-
-## 2026-11-29 — Canonical Base64URL negative-test expansion
-
-### Observation / Action
-
-- CanonicalBase64Url (used by all four enrollment transfer envelopes) already rejected padding, non-alphabet characters, and non-canonical re-encodings.
-- Added unit tests for residual lengths of 1–3 characters and partial padding to make the non-canonical residual cases explicit.
-- No runtime, schema, or idempotency change.
-
-### Impact
-
-- Fail-closed decoding of transfer envelopes is more thoroughly documented by tests.
-- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
-
-### Next
-
-- Confirm the new unit tests pass in CI.
 - Continue protocol-review support and additional storage coverage as designs allow.
 - Keep v8 implementation blocked pending ADR gates.
 
