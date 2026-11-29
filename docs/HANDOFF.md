@@ -30,7 +30,7 @@ FamilyMesh is a **native Android** app for private family messaging. Milestone 0
 
 From HANDOVER (verify against latest `main` each run):
 
-1. Prefer **green CI** and expanding Room migration / instrumentation coverage (historical fixtures v1–v7 checked in; foreign-key PRAGMA now enabled in migration tests; emulator job hardened against flaky system crashes with a single-command retry; concurrent same-artifact receipt-time, opposite-outcome/finalization, nonce consumption, applicant/owner database isolation, identical concurrent decision import, and P-256 parser negative cases now covered). The P-256 parser now also rejects non-exact re-encodings (trailing bytes).
+1. Prefer **green CI** and expanding Room migration / instrumentation coverage (historical fixtures v1–v7 checked in; foreign-key PRAGMA now enabled in migration tests; emulator job hardened against flaky system crashes with a single-command retry; concurrent same-artifact receipt-time, opposite-outcome/finalization, nonce consumption, applicant/owner database isolation, identical concurrent decision import, P-256 parser negative cases, and file-backed reopen durability for decisions and finalizations now covered). The P-256 parser now also rejects non-exact re-encodings (trailing bytes).
 2. **Do not** implement Room v8 owner-ledger / FMJA1 digest until ADR gates (0006 expiry policy, 0008/0012 design approval) are satisfied — document and test toward those gates if blocked.
 3. Protocol review remains open (COSE v2 draft ADR 0003; custom v1 envelopes still ship). Four primitive KATs now cover all artifact contexts (0001–0004), negative-test outline includes concrete mutation examples (including non-preferred encodings, zero scalars, trailing bytes, indefinite lengths, cross-KAT AAD pairs, explicit zero-R / zero-S / indefinite-payload cases, duplicate-key sketches, and non-deterministic map reordering), a review-only payload schema proposal (with size analysis and encoding sketches for all four payloads) is available, and low-S/signature-conversion review notes with full concrete complements and DER rejection examples have been added. Full schemas remain open.
 4. PR #2 contains a pinned Gradle 8.13 Wrapper candidate and remains Draft/unmerged, so `main` still does not include it. Its current head has full green CI.
@@ -50,10 +50,9 @@ From HANDOVER (verify against latest `main` each run):
 4. Commit via GitHub tools; refresh HANDOVER/PROJECT_STATUS/WORK_LOG when status changes
 5. Reply to the owner in **Persian** with commits, CI links, and remaining blockers
 
-## 2026-11-29 — P-256 parser exact re-encoding hardening (CI unit-test fix)
+## 2026-11-29 — Decision and finalization reopen durability instrumentation
 
-- Parser now requires byte-identical JCA re-encoding; trailing bytes and non-canonical DER are rejected.
-- Fixes the previously red unit test `rejectsExtraTrailingBytesAfterValidSpki`.
-- Local identity unit tests green. CI re-running on develop/agent-ready.
+- File-backed reopen tests now cover recorded decisions and finalized authenticated devices.
+- CI re-running on develop/agent-ready.
 - PR #2 remains the integration candidate.
 - Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
