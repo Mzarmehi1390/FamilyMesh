@@ -1,5 +1,25 @@
 # FamilyMesh Work Log
 
+## 2026-11-29 — COSE zero-scalar and indefinite-payload concrete examples
+
+### Observation / Action
+
+- Expanded the COSE v2 negative-test outline with a paste-ready zero-R signature mutation and an indefinite-length payload example derived from KAT 0001.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- Protocol-review checklist for fail-closed scalar range and deterministic-CBOR rules is more concrete.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the documentation-only commit does not affect CI.
+- Continue protocol-review support and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-11-29 — P-256 parser negative expansion and COSE cross-KAT AAD notes
 
 ### Observation / Action
