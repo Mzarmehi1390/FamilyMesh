@@ -1,16 +1,16 @@
-## 2026-11-28 — Concurrent same-artifact receipt-time instrumentation
+## 2026-11-29 — Concurrent opposite-outcome and conflicting-finalization instrumentation
 
-- EnrollmentNonceDaoInstrumentedTest now covers sequential and concurrent imports of the same signed FMOD1 with distinct local recordedAtEpochMillis.
-- Current behavior is one RECORDED and one CONFLICT; exact signed-artifact re-import is not yet idempotent. No runtime or schema change.
+- EnrollmentNonceDaoInstrumentedTest now covers concurrent opposite-outcome decision imports and concurrent conflicting finalization signatures.
+- Current behavior is one success and one CONFLICT; exact concurrent re-import of distinct artifacts is not idempotent. No runtime or schema change.
 - Latest Android CI on develop/agent-ready remains green pending the new instrumentation run.
 - Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on head `f47634412bf0f2c9b967a1f55fe6cdf567b79244`.
 - Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
 
 # FamilyMesh Project Status
 
-Last verified: 2026-11-28
+Last verified: 2026-11-29
 Repository: https://github.com/Mzarmehi1390/FamilyMesh
-Branch: `main` (source) / `develop/agent-ready` (docs + fixtures + CI hardening + concurrent receipt-time tests)
+Branch: `main` (source) / `develop/agent-ready` (docs + fixtures + CI hardening + concurrent receipt-time and opposite-outcome tests)
 Latest repository commit on main: `968b580283b2ce17d0deda83beab4675ec55b845`
 Integration candidate: PR #2 head `f47634412bf0f2c9b967a1f55fe6cdf567b79244` (green CI)
 Protocol review drafts: ADR 0003 and ADR 0006 (proposals only; not production-approved)
@@ -31,7 +31,7 @@ production authorization are not implemented.
 |---|---|---|
 | Native Android + Compose foundation | IMPLEMENTED_AND_TESTED | CI builds debug APK |
 | Modular Gradle architecture | IMPLEMENTED_AND_TESTED | Five modules present |
-| Room / DataStore local storage | IMPLEMENTED_AND_INSTRUMENTED | Room schema v7; historical fixtures v1–v7 checked in; MigrationTestHelper coverage present and CASCADE assertions now correct; emulator job hardened; concurrent same-artifact receipt-time race now instrumented (current behavior: CONFLICT) |
+| Room / DataStore local storage | IMPLEMENTED_AND_INSTRUMENTED | Room schema v7; historical fixtures v1–v7 checked in; MigrationTestHelper coverage present and CASCADE assertions now correct; emulator job hardened; concurrent same-artifact receipt-time race and opposite-outcome/finalization races now instrumented (current behavior: one success + CONFLICT) |
 | Android Keystore device signing | IMPLEMENTED_AND_INSTRUMENTED | P-256-only verification enforced; API 31 and API 34 instrumentation green on PR #2 |
 | Signed enrollment proof | IMPLEMENTED_AND_TESTED | Bounded local codec and verifier tests |
 | Local nonce replay protection | IMPLEMENTED_AND_TESTED | One database only; not distributed |

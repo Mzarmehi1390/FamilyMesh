@@ -55,10 +55,10 @@ Private, decentralized, **end-to-end encrypted by design** family messaging on *
 
 Maximize useful work per run: fix CI, close test gaps, advance the **current** work package from HANDOVER, update status docs. Stop only when blocked on product/security decisions listed in ADRs (e.g. expiry policy ADR 0006) or on human review gates.
 
-## 2026-11-28 — Concurrent same-artifact receipt-time instrumentation
+## 2026-11-29 — Concurrent opposite-outcome and conflicting-finalization instrumentation
 
-- `develop/agent-ready` (PR #5) now includes sequential and concurrent instrumentation tests for same signed FMOD1 with distinct local recordedAtEpochMillis.
-- Current behavior is one RECORDED and one CONFLICT. No runtime change.
+- `develop/agent-ready` now includes concurrent instrumentation tests for opposite-outcome decision imports and conflicting finalization signatures.
+- Current behavior is one success and one CONFLICT. No runtime change.
 - Complete primitive KAT set (0001–0004) remains checked in.
 - Integration candidate PR #2 remains Draft at head `f47634412bf0f2c9b967a1f55fe6cdf567b79244` with its own green CI.
 - Historical Room fixtures and migration CASCADE coverage are validated on this branch.
