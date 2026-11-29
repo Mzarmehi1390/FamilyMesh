@@ -1,7 +1,7 @@
-## 2026-11-29 — Concurrent nonce consumption instrumentation
+## 2026-11-29 — Applicant/owner database isolation instrumentation
 
-- Added concurrent instrumentation tests in EnrollmentNonceDaoInstrumentedTest for same-nonce and distinct-nonce consumeNonce calls.
-- Current Room behavior for the same nonce digest is exactly one success and one failure; both distinct nonces succeed and persist independent pending requests. No runtime change.
+- Added instrumentation test confirming that an applicant-side decision import on one Room database instance does not mutate a separate owner-side database instance.
+- Applicant DB records the decision and consumes its pending row; owner DB retains its independent pending request and has no decision row. No runtime change.
 - Documentation and test-only. Room remains v7. ADR 0006/0008/0012 gates unchanged. Authorization remains fail-closed.
 - Latest Android CI on this branch remains green pending the new instrumentation run.
 - Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
@@ -15,4 +15,4 @@ Default branch: `main`
 
 ## Next exact engineering action
 
-Continue protocol-review support and storage instrumentation gaps (further concurrency cases once designs are approved) without claiming production COSE/E2EE/P2P. Keep v8 implementation blocked pending ADR gates. Confirm CI green on this branch after the new instrumentation tests.
+Continue protocol-review support and storage instrumentation gaps (further concurrency or isolation cases as designs allow) without claiming production COSE/E2EE/P2P. Keep v8 implementation blocked pending ADR gates. Confirm CI green on this branch after the new instrumentation tests.
