@@ -219,3 +219,12 @@ This documents present Room behavior. Full entity equality still includes the ob
 - `consumeNonce_concurrentDistinctNonces_bothSucceed`: two concurrent calls with distinct nonce digests both return `true` and persist independent pending requests.
 
 This documents present Room behavior. No runtime, schema, or idempotency change was made. Room remains v7; ADR 0006/0008/0012 gates unchanged.
+
+
+## 2026-11-29 — Applicant/owner database isolation instrumentation
+
+`EnrollmentNonceDaoInstrumentedTest` now includes:
+
+- `applicantAndOwnerDatabasesRemainIsolated`: two independent in-memory Room databases are seeded with the same pending request. Applicant-side `persistDecision` records the decision and consumes its pending row. The owner-side database retains its independent pending request and has no decision row.
+
+This documents present isolation behavior. No runtime, schema, or idempotency change was made. Room remains v7; ADR 0006/0008/0012 gates unchanged.
