@@ -77,6 +77,22 @@ class EnrollmentProofTextCodecTest {
     }
 
     @Test
+    fun wrongVersionIsRejected() = runBlocking {
+        val proof = DeviceEnrollmentProofSigner(signer).sign(request(), identity)
+        val encoded = EnrollmentProofTextCodec.encode(proof, identity)
+        val raw = java.util.Base64.getUrlDecoder().decode(encoded.removePrefix("FMER1."))
+        // First 4 bytes are the int version (big-endian 1). Flip it to 2.
+        raw[3] = 2
+        val altered = "FMER1." + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(raw)
+        try {
+            EnrollmentProofTextCodec.decode(altered)
+            throw AssertionError("Expected wrong version to be rejected")
+        } catch (_: IllegalArgumentException) {
+            // Expected.
+        }
+    }
+
+    @Test
     fun changingTransferredSignatureInvalidatesVerification() = runBlocking {
         val proof = DeviceEnrollmentProofSigner(signer).sign(request(), identity)
         val decoded = EnrollmentProofTextCodec.decode(EnrollmentProofTextCodec.encode(proof, identity))
