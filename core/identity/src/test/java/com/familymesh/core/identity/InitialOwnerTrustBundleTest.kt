@@ -91,6 +91,26 @@ class InitialOwnerTrustBundleTest {
         }
     }
 
+    @Test
+    fun codecRejectsWrongVersion() = runBlocking {
+        val unsigned = unsignedBundle()
+        val signed = InitialOwnerTrustBundle(
+            unsigned.familySpaceId, unsigned.ownerMemberId, unsigned.ownerDeviceKeyId,
+            unsigned.establishedAtEpochMillis, unsigned.publicKeyBytes,
+            signer.sign(unsigned.signingBytes()),
+        )
+        val encoded = InitialOwnerTrustBundleCodec.encode(signed)
+        val raw = java.util.Base64.getUrlDecoder().decode(encoded.removePrefix("FMOT1."))
+        raw[3] = 2 // version int was 1
+        val altered = "FMOT1." + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(raw)
+        try {
+            InitialOwnerTrustBundleCodec.decode(altered)
+            throw AssertionError("Expected wrong version to be rejected")
+        } catch (_: IllegalArgumentException) {
+            // Expected.
+        }
+    }
+
     private fun unsignedBundle() = InitialOwnerTrustBundle(
         familySpaceId = "family-1",
         ownerMemberId = "owner-member-1",
