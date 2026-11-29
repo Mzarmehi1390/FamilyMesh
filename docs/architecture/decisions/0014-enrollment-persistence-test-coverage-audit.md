@@ -238,3 +238,13 @@ This documents present isolation behavior. No runtime, schema, or idempotency ch
 - `finalizeAuthenticatedDevice_concurrentIdentical_oneFinalizesOneAlreadyFinalized`: two concurrent calls with the exact same authenticated-device entity produce exactly one `FINALIZED` and one `ALREADY_FINALIZED`; the stored row matches and the pending request is consumed.
 
 This documents present Room behavior for exact concurrent re-import / re-finalization. No runtime, schema, or idempotency change was made. Room remains v7; ADR 0006/0008/0012 gates unchanged.
+
+
+## 2026-11-29 — Decision and finalization reopen durability instrumentation
+
+`EnrollmentNonceDaoInstrumentedTest` now includes:
+
+- `databaseReopen_preservesDecisionAfterPersist`: a file-backed database records a decision, is closed, and is reopened. The stored decision matches, the pending request is gone, and subsequent exact re-import returns `ALREADY_RECORDED` while a conflicting outcome returns `CONFLICT`.
+- `databaseReopen_preservesAuthenticatedDeviceAfterFinalization`: a file-backed database finalizes an authenticated device, is closed, and is reopened. The stored device matches, the pending request is gone, and subsequent exact re-finalization returns `ALREADY_FINALIZED` while a conflicting signature returns `CONFLICT`.
+
+This documents present durable persistence across process/database recreation for both decision and finalization paths. No runtime, schema, or idempotency change was made. Room remains v7; ADR 0006/0008/0012 gates unchanged.
