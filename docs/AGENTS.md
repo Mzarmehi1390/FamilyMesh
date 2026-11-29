@@ -55,10 +55,9 @@ Private, decentralized, **end-to-end encrypted by design** family messaging on *
 
 Maximize useful work per run: fix CI, close test gaps, advance the **current** work package from HANDOVER, update status docs. Stop only when blocked on product/security decisions listed in ADRs (e.g. expiry policy ADR 0006) or on human review gates.
 
-## 2026-11-29 — P-256 parser exact re-encoding hardening (CI unit-test fix)
+## 2026-11-29 — Decision and finalization reopen durability instrumentation
 
-- `P256PublicKeyParser` now requires byte-identical JCA re-encoding; trailing bytes and non-canonical DER are rejected at the import boundary.
-- This fixes the previously failing unit test that made Android CI red.
+- File-backed reopen tests now cover recorded decisions and finalized authenticated devices in `EnrollmentNonceDaoInstrumentedTest`.
 - Complete primitive KAT set (0001–0004) remains checked in.
 - Integration candidate PR #2 remains Draft at head `f47634412bf0f2c9b967a1f55fe6cdf567b79244` with its own green CI.
 - Historical Room fixtures and migration CASCADE coverage are validated on this branch.
