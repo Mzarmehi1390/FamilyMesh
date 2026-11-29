@@ -183,7 +183,7 @@ This independently confirms that all six current Room DAO tests execute successf
 
 Run [#41819471027](https://github.com/Mzarmehi1390/FamilyMesh/actions/runs/41819471027) (#175), at commit `b0879b22cf97295109a35c5388c43feb0105a346`, passed `verify`, including Room v7 schema generation and artifact upload. Its instrumentation job failed before Gradle/test execution because the emulator did not boot within the configured 600-second timeout. The failed job was re-run independently; that retry is still in progress. Treat this as an environment startup failure, not a test failure, and do not report the retry as green until completed.
 
-The historical Room schema export workflow for v1–v7 is committed but has not yet been dispatched. Actual historical fixtures and `MigrationTestHelper` validation remain the next migration gate. No runtime/schema/protocol/crypto/transport changes were made.
+The historical Room schema export workflow for v1–7 is committed but has not yet been dispatched. Actual historical fixtures and `MigrationTestHelper` validation remain the next migration gate. No runtime/schema/protocol/crypto/transport changes were made.
 
 
 ### 2026-11-04 follow-up — run #176 instrumentation report inspected
@@ -228,3 +228,13 @@ This documents present Room behavior. No runtime, schema, or idempotency change 
 - `applicantAndOwnerDatabasesRemainIsolated`: two independent in-memory Room databases are seeded with the same pending request. Applicant-side `persistDecision` records the decision and consumes its pending row. The owner-side database retains its independent pending request and has no decision row.
 
 This documents present isolation behavior. No runtime, schema, or idempotency change was made. Room remains v7; ADR 0006/0008/0012 gates unchanged.
+
+
+## 2026-11-29 — Concurrent identical decision and finalization instrumentation
+
+`EnrollmentNonceDaoInstrumentedTest` now includes:
+
+- `persistDecision_concurrentIdentical_oneRecordsOneAlreadyRecorded`: two concurrent calls with the exact same decision entity and timestamp produce exactly one `RECORDED` and one `ALREADY_RECORDED`; the stored row matches the candidate and the pending request is consumed.
+- `finalizeAuthenticatedDevice_concurrentIdentical_oneFinalizesOneAlreadyFinalized`: two concurrent calls with the exact same authenticated-device entity produce exactly one `FINALIZED` and one `ALREADY_FINALIZED`; the stored row matches and the pending request is consumed.
+
+This documents present Room behavior for exact concurrent re-import / re-finalization. No runtime, schema, or idempotency change was made. Room remains v7; ADR 0006/0008/0012 gates unchanged.
