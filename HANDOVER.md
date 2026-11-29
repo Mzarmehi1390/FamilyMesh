@@ -1,7 +1,7 @@
-## 2026-11-29 — Concurrent opposite-outcome and conflicting-finalization instrumentation
+## 2026-11-29 — Concurrent nonce consumption instrumentation
 
-- Added concurrent instrumentation tests in EnrollmentNonceDaoInstrumentedTest for opposite-outcome applicant decision imports (APPROVED vs REJECTED) and for conflicting finalization signatures on the same request.
-- Current Room behavior is one success (RECORDED or FINALIZED) and one CONFLICT; the stored row is one of the candidates and the pending request is consumed. No idempotency or runtime change was made.
+- Added concurrent instrumentation tests in EnrollmentNonceDaoInstrumentedTest for same-nonce and distinct-nonce consumeNonce calls.
+- Current Room behavior for the same nonce digest is exactly one success and one failure; both distinct nonces succeed and persist independent pending requests. No runtime change.
 - Documentation and test-only. Room remains v7. ADR 0006/0008/0012 gates unchanged. Authorization remains fail-closed.
 - Latest Android CI on this branch remains green pending the new instrumentation run.
 - Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
