@@ -55,10 +55,10 @@ Private, decentralized, **end-to-end encrypted by design** family messaging on *
 
 Maximize useful work per run: fix CI, close test gaps, advance the **current** work package from HANDOVER, update status docs. Stop only when blocked on product/security decisions listed in ADRs (e.g. expiry policy ADR 0006) or on human review gates.
 
-## 2026-11-29 — P-256 parser negative expansion and COSE cross-KAT AAD notes
+## 2026-11-29 — COSE zero-scalar and indefinite-payload concrete examples
 
-- `develop/agent-ready` now includes additional truncated/trailing SPKI rejection coverage for P256PublicKeyParser and explicit cross-KAT external-AAD substitution notes in the COSE v2 negative outline.
-- Only P-256 SPKI is accepted. Mismatched AAD must fail. No runtime change.
+- `develop/agent-ready` now includes explicit zero-R signature and indefinite-length payload rejection examples in the COSE v2 negative outline.
+- Zero scalars and indefinite lengths must be rejected. No runtime change.
 - Complete primitive KAT set (0001–0004) remains checked in.
 - Integration candidate PR #2 remains Draft at head `f47634412bf0f2c9b967a1f55fe6cdf567b79244` with its own green CI.
 - Historical Room fixtures and migration CASCADE coverage are validated on this branch.
