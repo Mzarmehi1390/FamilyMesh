@@ -111,6 +111,21 @@ class EnrollmentDecisionTest {
         }
     }
 
+    @Test
+    fun codecRejectsWrongVersion() {
+        val encoded = EnrollmentDecisionTextCodec.encode(signedDecision())
+        val raw = Base64.getUrlDecoder().decode(encoded.removePrefix("FMOD1."))
+        raw[3] = 2 // version int was 1
+        val altered = "FMOD1." + Base64.getUrlEncoder().withoutPadding().encodeToString(raw)
+
+        try {
+            EnrollmentDecisionTextCodec.decode(altered)
+            throw AssertionError("Expected wrong version to be rejected")
+        } catch (_: IllegalArgumentException) {
+            // Expected.
+        }
+    }
+
     private fun signedDecision(at: Long = 300L): SignedEnrollmentDecision {
         val unsigned = SignedEnrollmentDecision(
             request.familySpaceId, request.requestId, request.deviceKeyId,
