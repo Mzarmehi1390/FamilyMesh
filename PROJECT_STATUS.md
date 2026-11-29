@@ -1,8 +1,8 @@
-## 2026-11-29 — P-256 parser exact re-encoding hardening (CI unit-test fix)
+## 2026-11-29 — Decision and finalization reopen durability instrumentation
 
-- `P256PublicKeyParser` now requires byte-identical JCA re-encoding before accepting an SPKI. Trailing bytes and non-canonical DER are rejected at the import boundary.
-- This fixes the previously failing `rejectsExtraTrailingBytesAfterValidSpki` unit test. Local identity unit tests are green.
-- Latest Android CI on develop/agent-ready will re-run on this change; previous runs were red on unit tests.
+- `EnrollmentNonceDaoInstrumentedTest` now covers file-backed database reopen after decision persistence and after authenticated-device finalization.
+- Both tests confirm durable storage of the artifact, consumption of the pending request, and correct post-reopen status for exact and conflicting calls.
+- Latest Android CI on develop/agent-ready will re-run on this change.
 - Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on head `f47634412bf0f2c9b967a1f55fe6cdf567b79244`.
 - Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
 
@@ -10,7 +10,7 @@
 
 Last verified: 2026-11-29
 Repository: https://github.com/Mzarmehi1390/FamilyMesh
-Branch: `main` (source) / `develop/agent-ready` (docs + fixtures + CI hardening + concurrent receipt-time, opposite-outcome, nonce, isolation, Base64URL, identical-decision, and P-256 parser tests)
+Branch: `main` (source) / `develop/agent-ready` (docs + fixtures + CI hardening + concurrent receipt-time, opposite-outcome, nonce, isolation, Base64URL, identical-decision, P-256 parser, and reopen durability tests)
 Latest repository commit on main: `968b580283b2ce17d0deda83beab4675ec55b845`
 Integration candidate: PR #2 head `f47634412bf0f2c9b967a1f55fe6cdf567b79244` (green CI)
 Protocol review drafts: ADR 0003 and ADR 0006 (proposals only; not production-approved)
@@ -31,7 +31,7 @@ production authorization are not implemented.
 |---|---|---|
 | Native Android + Compose foundation | IMPLEMENTED_AND_TESTED | CI builds debug APK |
 | Modular Gradle architecture | IMPLEMENTED_AND_TESTED | Five modules present |
-| Room / DataStore local storage | IMPLEMENTED_AND_INSTRUMENTED | Room schema v7; historical fixtures v1–v7 checked in; MigrationTestHelper coverage present and CASCADE assertions now correct; emulator job hardened; concurrent same-artifact receipt-time race, opposite-outcome/finalization races, nonce consumption races, applicant/owner database isolation, and identical concurrent decision import now instrumented (current behavior: one success + CONFLICT or ALREADY_RECORDED or failure; isolation holds) |
+| Room / DataStore local storage | IMPLEMENTED_AND_INSTRUMENTED | Room schema v7; historical fixtures v1–v7 checked in; MigrationTestHelper coverage present and CASCADE assertions now correct; emulator job hardened; concurrent same-artifact receipt-time race, opposite-outcome/finalization races, nonce consumption races, applicant/owner database isolation, identical concurrent decision import, and file-backed reopen durability for decisions and finalizations now instrumented (current behavior: one success + CONFLICT or ALREADY_RECORDED or failure; isolation and durability hold) |
 | Android Keystore device signing | IMPLEMENTED_AND_INSTRUMENTED | P-256-only verification enforced; API 31 and API 34 instrumentation green on PR #2 |
 | Signed enrollment proof | IMPLEMENTED_AND_TESTED | Bounded local codec and verifier tests; CanonicalBase64Url residual-length, partial-padding, and round-trip coverage expanded; P-256 parser now rejects non-exact re-encodings (trailing bytes, non-canonical DER) in addition to prior negative cases |
 | Local nonce replay protection | IMPLEMENTED_AND_TESTED | One database only; not distributed |
@@ -45,7 +45,7 @@ production authorization are not implemented.
 | BLE / Wi-Fi Direct / internet P2P / relay | NOT_STARTED | No transport implementation |
 | Cross-device synchronization | NOT_STARTED | Manual text transfer only |
 | Gradle Wrapper | IN_PROGRESS | Pinned 8.13 wrapper on PR #2 (green CI); not yet on main |
-| Android instrumentation / device validation | PARTIALLY_VERIFIED | Storage job on this branch now includes emulator resource and retry hardening (single-command script); full suite green on PR #2 candidate; new identical-decision, Base64URL, and P-256 parser tests pending CI confirmation after the exact-reencoding fix |
+| Android instrumentation / device validation | PARTIALLY_VERIFIED | Storage job on this branch now includes emulator resource and retry hardening (single-command script); full suite green on PR #2 candidate; new identical-decision, Base64URL, P-256 parser, and reopen durability tests pending CI confirmation |
 
 ## Immediate priority
 
