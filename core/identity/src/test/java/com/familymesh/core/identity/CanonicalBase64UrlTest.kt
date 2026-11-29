@@ -52,6 +52,16 @@ class CanonicalBase64UrlTest {
     }
 
     @Test
+    fun rejectsPartialPadding() {
+        val bytes = byteArrayOf(1, 2, 3)
+        val canonical = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+        val partiallyPadded = canonical + "="
+        assertThrows(IllegalArgumentException::class.java) {
+            CanonicalBase64Url.decode(partiallyPadded)
+        }
+    }
+
+    @Test
     fun rejectsNonBase64UrlAlphabet() {
         assertThrows(IllegalArgumentException::class.java) {
             CanonicalBase64Url.decode("ab+c/")
@@ -96,6 +106,20 @@ class CanonicalBase64UrlTest {
     fun rejectsEmptyDecodedBytes() {
         assertThrows(IllegalArgumentException::class.java) {
             CanonicalBase64Url.decode(Base64.getUrlEncoder().withoutPadding().encodeToString(byteArrayOf()))
+        }
+    }
+
+    @Test
+    fun rejectsLengthNotMultipleOfFourResidual() {
+        // Residual lengths that decode to extra zero bits are non-canonical
+        assertThrows(IllegalArgumentException::class.java) {
+            CanonicalBase64Url.decode("A")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            CanonicalBase64Url.decode("AB")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            CanonicalBase64Url.decode("ABC")
         }
     }
 }
