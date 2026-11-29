@@ -55,10 +55,10 @@ Private, decentralized, **end-to-end encrypted by design** family messaging on *
 
 Maximize useful work per run: fix CI, close test gaps, advance the **current** work package from HANDOVER, update status docs. Stop only when blocked on product/security decisions listed in ADRs (e.g. expiry policy ADR 0006) or on human review gates.
 
-## 2026-11-29 — Applicant/owner database isolation instrumentation
+## 2026-11-29 — Canonical Base64URL negative-test expansion
 
-- `develop/agent-ready` now includes an instrumentation test for separate applicant and owner Room database instances.
-- Applicant-side decision import does not mutate the owner installation. No runtime change.
+- `develop/agent-ready` now includes residual-length (1–3) and partial-padding rejection tests for CanonicalBase64Url.
+- Only the single canonical unpadded encoding is accepted. No runtime change.
 - Complete primitive KAT set (0001–0004) remains checked in.
 - Integration candidate PR #2 remains Draft at head `f47634412bf0f2c9b967a1f55fe6cdf567b79244` with its own green CI.
 - Historical Room fixtures and migration CASCADE coverage are validated on this branch.
