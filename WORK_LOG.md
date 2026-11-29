@@ -1,5 +1,26 @@
 # FamilyMesh Work Log
 
+## 2026-11-29 — P-256 trailing-bytes rejection hardening
+
+### Observation / Action
+
+- Android CI unit tests failed on develop/agent-ready after the trailing-bytes test was added, because some JCA providers accept extra bytes after a valid SubjectPublicKeyInfo.
+- Updated P256PublicKeyParser to reject inputs whose re-encoded form has a different length from the original input.
+- No schema or authorization change.
+
+### Impact
+
+- Fail-closed public-key parsing is now consistent across platforms.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the unit tests pass in CI after this fix.
+- Continue protocol-review support and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-11-29 — P-256 parser negative expansion and COSE cross-KAT AAD notes
 
 ### Observation / Action
@@ -16,27 +37,6 @@
 ### Next
 
 - Confirm the new unit tests pass in CI.
-- Continue protocol-review support and additional storage coverage as designs allow.
-- Keep v8 implementation blocked pending ADR gates.
-
----
-
-## 2026-11-29 — Canonical Base64URL round-trip expansion and concurrent identical decision instrumentation
-
-### Observation / Action
-
-- CanonicalBase64Url already rejected non-canonical forms. Expanded unit tests with exhaustive 1–16 byte round-trips and residual-length rejections for 5–7 characters.
-- Added instrumentation test for concurrent identical persistDecision calls on the same decision entity and timestamp. Current behavior is one RECORDED and one ALREADY_RECORDED; the stored row matches and the pending request is consumed.
-- No runtime, schema, or idempotency change.
-
-### Impact
-
-- Fail-closed Base64URL decoding and concurrent exact decision import are more thoroughly documented by tests.
-- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
-
-### Next
-
-- Confirm the new unit and instrumentation tests pass in CI.
 - Continue protocol-review support and additional storage coverage as designs allow.
 - Keep v8 implementation blocked pending ADR gates.
 
