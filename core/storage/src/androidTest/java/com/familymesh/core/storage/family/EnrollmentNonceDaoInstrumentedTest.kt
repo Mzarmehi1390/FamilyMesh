@@ -270,6 +270,30 @@ class EnrollmentNonceDaoInstrumentedTest {
     }
 
     @Test
+    fun finalizeAuthenticatedDevice_concurrentIdentical_oneFinalizesOneAlreadyFinalized() = runBlocking {
+        assertTrue(dao.consumeNonce(nonce(), pending(), nowEpochMillis = 1_500L))
+
+        val device = AuthenticatedFamilyDeviceEntity(
+            familySpaceId = FAMILY_ID,
+            requestId = REQUEST_ID,
+            deviceKeyId = "applicant-key",
+            publicKeyBase64 = "cHVibGlj",
+            role = "MEMBER",
+            joinedAtEpochMillis = 1_600L,
+            acceptanceSignatureBase64 = "c2ln",
+        )
+
+        val results = listOf(
+            async { dao.finalizeAuthenticatedDevice(device) },
+            async { dao.finalizeAuthenticatedDevice(device) },
+        ).awaitAll()
+
+        assertEquals(setOf("FINALIZED", "ALREADY_FINALIZED"), results.toSet())
+        assertEquals(device, dao.getAuthenticatedDevice(FAMILY_ID, REQUEST_ID))
+        assertNull(dao.getPendingRequest(FAMILY_ID, REQUEST_ID))
+    }
+
+    @Test
     fun finalizeAuthenticatedDevice_concurrentConflictingSignatures_oneFinalizesOneConflicts() = runBlocking {
         assertTrue(dao.consumeNonce(nonce(), pending(), nowEpochMillis = 1_500L))
 
