@@ -1,9 +1,9 @@
-## 2026-11-29 — Decision and finalization reopen durability instrumentation
+## 2026-11-29 — COSE negative-test outline restored and expanded
 
-- `EnrollmentNonceDaoInstrumentedTest` now covers file-backed database reopen after decision persistence and after authenticated-device finalization.
-- Both tests confirm durable storage of the artifact, consumption of the pending request, and correct post-reopen status for exact and conflicting calls.
+- Full negative-test outline restored and expanded with concrete KAT 0002 mutations and short payload-schema sketches.
+- Protocol-review checklist for fail-closed behavior is more complete across artifact contexts.
 - Latest Android CI on develop/agent-ready will re-run on this change.
-- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on head `f47634412bf0f2c9b967a1f55fe6cdf567b79244`.
+- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
 - Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
 
 # FamilyMesh Project Status
@@ -39,7 +39,7 @@ production authorization are not implemented.
 | Signed owner decision | IMPLEMENTED_AND_TESTED | Service resolves the pin itself; tests reject missing, mismatched, and ambiguous pins |
 | Applicant acceptance + owner finalization | IMPLEMENTED_AND_TESTED | Both signatures verified; local Room v7 record |
 | Production membership authorization | BLOCKED | No trusted resolver; default denies all |
-| Canonical COSE protocol | IN_PROGRESS | Draft v2 profile + four primitive KATs (all artifact contexts) + negative-test outline with concrete mutation examples (including non-preferred encodings, zero scalars, trailing bytes, indefinite lengths, cross-KAT AAD pairs, explicit zero-R / zero-S / indefinite-payload cases, duplicate-key sketches, and non-deterministic map reordering) + review-only payload schema proposal (with size analysis and encoding sketches for all four payloads) + low-S conversion notes with full concrete complements and DER rejection examples; not production |
+| Canonical COSE protocol | IN_PROGRESS | Draft v2 profile + four primitive KATs (all artifact contexts) + negative-test outline with concrete mutation examples (including non-preferred encodings, zero scalars, trailing bytes, indefinite lengths, cross-KAT AAD pairs, explicit zero-R / zero-S / indefinite-payload cases, duplicate-key sketches, non-deterministic map reordering, and KAT 0002 concrete mutations) + review-only payload schema proposal (with size analysis and encoding sketches for all four payloads) + low-S conversion notes with full concrete complements and DER rejection examples; not production |
 | Invitations / revocation / recovery | NOT_STARTED | Requires reviewed lifecycle and authority model |
 | E2EE messaging | NOT_STARTED | No message crypto implementation |
 | BLE / Wi-Fi Direct / internet P2P / relay | NOT_STARTED | No transport implementation |

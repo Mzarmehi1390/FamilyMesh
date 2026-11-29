@@ -1,10 +1,10 @@
 # FamilyMesh Work Log
 
-## 2026-11-29 — COSE negative-outline expansion with KAT 0002 and payload-schema sketches
+## 2026-11-29 — COSE negative-test outline restored and expanded with KAT 0002 mutations
 
 ### Observation / Action
 
-- Expanded `docs/architecture/decisions/vectors/cose-v2-negative-test-outline.md` with concrete paste-ready mutations derived from KAT 0002 (payload bit-flip, trailing bytes, zero-R, kid mismatch) and short payload-schema negative sketches based on the review proposal.
+- Restored the full `docs/architecture/decisions/vectors/cose-v2-negative-test-outline.md` (previously reduced to a placeholder) and expanded it with concrete paste-ready mutations from KAT 0002 (payload bit-flip, trailing bytes, zero-R, kid mismatch) plus short payload-schema negative sketches based on the review proposal.
 - No runtime, schema, or idempotency change.
 
 ### Impact
@@ -15,7 +15,7 @@
 ### Next
 
 - Confirm the documentation-only commit does not affect CI.
-- Continue protocol-review support (remaining KAT concrete examples or complete-payload sketches) and additional storage coverage as designs allow.
+- Continue protocol-review support (remaining KAT concrete examples for 0003/0004 or complete-payload sketches) and additional storage coverage as designs allow.
 - Keep v8 implementation blocked pending ADR gates.
 
 ---
