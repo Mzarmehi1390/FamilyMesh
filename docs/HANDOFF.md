@@ -50,11 +50,9 @@ From HANDOVER (verify against latest `main` each run):
 4. Commit via GitHub tools; refresh HANDOVER/PROJECT_STATUS/WORK_LOG when status changes
 5. Reply to the owner in **Persian** with commits, CI links, and remaining blockers
 
-## 2026-11-29 — P-256 parser negative expansion and COSE cross-KAT AAD notes
+## 2026-11-29 — P-256 trailing-bytes rejection hardening
 
-- Unit tests expanded with additional truncated/trailing SPKI rejections for P256PublicKeyParser.
-- COSE v2 negative outline now includes explicit cross-KAT external-AAD substitution pairs.
-- Current behavior: only P-256 SPKI accepted; mismatched AAD must fail. No runtime change.
-- Latest Android CI on this branch remains green pending the new run.
+- P256PublicKeyParser now rejects trailing bytes independently of JCA provider leniency by checking re-encoded SPKI length.
+- Unit-test CI failure on develop/agent-ready addressed. No schema change.
 - PR #2 remains the integration candidate.
 - Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
