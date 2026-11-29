@@ -305,6 +305,42 @@ class EnrollmentNonceDaoInstrumentedTest {
         assertEquals(0, rowCount("authenticated_family_devices"))
     }
 
+    @Test
+    fun applicantAndOwnerDatabasesRemainIsolated() = runBlocking {
+        // Applicant and owner each hold an independent local Room database.
+        // An applicant-side decision import must not mutate the owner installation.
+        val applicantDb = Room.inMemoryDatabaseBuilder(context, FamilyMeshDatabase::class.java)
+            .allowMainThreadQueries().build()
+        val ownerDb = Room.inMemoryDatabaseBuilder(context, FamilyMeshDatabase::class.java)
+            .allowMainThreadQueries().build()
+        try {
+            val applicantDao = applicantDb.enrollmentNonceDao()
+            val ownerDao = ownerDb.enrollmentNonceDao()
+
+            applicantDb.familySpaceDao().insertFamilySpace(
+                FamilySpaceEntity(FAMILY_ID, "Test family", 1_000L)
+            )
+            ownerDb.familySpaceDao().insertFamilySpace(
+                FamilySpaceEntity(FAMILY_ID, "Test family", 1_000L)
+            )
+
+            assertTrue(applicantDao.consumeNonce(nonce(), pending(), nowEpochMillis = 1_500L))
+            assertTrue(ownerDao.consumeNonce(nonce(), pending(), nowEpochMillis = 1_500L))
+
+            val approval = decision()
+            assertEquals("RECORDED", applicantDao.persistDecision(approval, nowEpochMillis = 1_600L))
+            assertEquals(approval, applicantDao.getDecision(FAMILY_ID, REQUEST_ID))
+            assertNull(applicantDao.getPendingRequest(FAMILY_ID, REQUEST_ID))
+
+            // Owner installation is unchanged: still pending, no decision row.
+            assertEquals(pending(), ownerDao.getPendingRequest(FAMILY_ID, REQUEST_ID))
+            assertNull(ownerDao.getDecision(FAMILY_ID, REQUEST_ID))
+        } finally {
+            applicantDb.close()
+            ownerDb.close()
+        }
+    }
+
     private fun rowCount(tableName: String): Int {
         database.openHelper.readableDatabase.query(
             "SELECT COUNT(*) FROM $tableName"
