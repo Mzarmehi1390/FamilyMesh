@@ -209,6 +209,22 @@ class EnrollmentNonceDaoInstrumentedTest {
     }
 
     @Test
+    fun persistDecision_concurrentIdentical_oneRecordsOneAlreadyRecorded() = runBlocking {
+        assertTrue(dao.consumeNonce(nonce(), pending(), nowEpochMillis = 1_500L))
+
+        val approval = decision(recordedAtEpochMillis = 1_600L)
+
+        val results = listOf(
+            async { dao.persistDecision(approval, nowEpochMillis = 1_600L) },
+            async { dao.persistDecision(approval, nowEpochMillis = 1_600L) },
+        ).awaitAll()
+
+        assertEquals(setOf("RECORDED", "ALREADY_RECORDED"), results.toSet())
+        assertEquals(approval, dao.getDecision(FAMILY_ID, REQUEST_ID))
+        assertNull(dao.getPendingRequest(FAMILY_ID, REQUEST_ID))
+    }
+
+    @Test
     fun persistDecision_concurrentOppositeOutcomes_oneRecordsOneConflicts() = runBlocking {
         assertTrue(dao.consumeNonce(nonce(), pending(), nowEpochMillis = 1_500L))
 

@@ -14,6 +14,15 @@ class CanonicalBase64UrlTest {
     }
 
     @Test
+    fun roundTripsAllLengthsOneToSixteenBytes() {
+        for (len in 1..16) {
+            val bytes = ByteArray(len) { (it + 1).toByte() }
+            val encoded = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+            assertArrayEquals("length $len", bytes, CanonicalBase64Url.decode(encoded))
+        }
+    }
+
+    @Test
     fun rejectsEmptyString() {
         assertThrows(IllegalArgumentException::class.java) {
             CanonicalBase64Url.decode("")
@@ -120,6 +129,28 @@ class CanonicalBase64UrlTest {
         }
         assertThrows(IllegalArgumentException::class.java) {
             CanonicalBase64Url.decode("ABC")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            CanonicalBase64Url.decode("ABCD")
+        } // length 4 but may be invalid residual depending on content; explicit short residuals
+        assertThrows(IllegalArgumentException::class.java) {
+            CanonicalBase64Url.decode("ABCDE")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            CanonicalBase64Url.decode("ABCDEF")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            CanonicalBase64Url.decode("ABCDEFG")
+        }
+    }
+
+    @Test
+    fun rejectsLeadingOrTrailingInvalidCharacters() {
+        assertThrows(IllegalArgumentException::class.java) {
+            CanonicalBase64Url.decode(".ABC")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            CanonicalBase64Url.decode("ABC.")
         }
     }
 }
