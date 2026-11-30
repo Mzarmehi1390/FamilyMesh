@@ -1,3 +1,10 @@
+## 2026-11-30 — Payload schema size analysis and schema-derived rejection sketches
+
+- Per-artifact size estimates and schema-derived rejection sketches added to protocol-review support docs.
+- CI re-running on develop/agent-ready.
+- PR #2 remains the integration candidate.
+- Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
+
 # FamilyMesh — AI / automation handoff
 
 **Repository:** https://github.com/Mzarmehi1390/FamilyMesh  

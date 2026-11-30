@@ -1,5 +1,26 @@
 # FamilyMesh Work Log
 
+## 2026-11-30 — Payload schema size analysis and schema-derived rejection sketches
+
+### Observation / Action
+
+- Expanded `docs/architecture/decisions/vectors/cose-v2-payload-schema-proposal.md` with per-artifact maximum payload size estimates under the proposed constraints.
+- Appended concrete schema-derived rejection sketches (missing required labels, over-limit tstr, type mismatches, extra labels, time constraints, wrong crv, empty/oversize nested decision) to `cose-v2-negative-test-outline.md`.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- Protocol-review checklist for fail-closed behavior is more complete and better mapped to the payload schema proposal.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the documentation-only commit does not affect CI.
+- Continue protocol-review support (independent second-implementation vectors or further cross-binding cases) and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-11-30 — COSE negative-test outline expanded with concrete KAT 0003 and 0004 mutations
 
 ### Observation / Action
@@ -17,26 +38,6 @@
 
 - Confirm the documentation-only commit does not affect CI.
 - Continue protocol-review support (complete-payload sketches or additional cross-binding cases) and additional storage coverage as designs allow.
-- Keep v8 implementation blocked pending ADR gates.
-
----
-
-## 2026-11-29 — COSE negative-test outline restored and expanded with KAT 0002 mutations
-
-### Observation / Action
-
-- Restored the full `docs/architecture/decisions/vectors/cose-v2-negative-test-outline.md` (previously reduced to a placeholder) and expanded it with concrete paste-ready mutations from KAT 0002 (payload bit-flip, trailing bytes, zero-R, kid mismatch) plus short payload-schema negative sketches based on the review proposal.
-- No runtime, schema, or idempotency change.
-
-### Impact
-
-- Protocol-review checklist for fail-closed behavior is more complete across artifact contexts and maps more clearly to the payload schema proposal.
-- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
-
-### Next
-
-- Confirm the documentation-only commit does not affect CI.
-- Continue protocol-review support (remaining KAT concrete examples for 0003/0004 or complete-payload sketches) and additional storage coverage as designs allow.
 - Keep v8 implementation blocked pending ADR gates.
 
 ---

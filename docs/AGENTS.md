@@ -1,3 +1,11 @@
+## 2026-11-30 — Payload schema size analysis and schema-derived rejection sketches
+
+- Size estimates and schema-derived rejection sketches added to protocol-review support.
+- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
+- Integration candidate PR #2 remains Draft at head with its own green CI.
+- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
+- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
+
 # Agent guide (AI and automation)
 
 Concise rules for automated coding agents working on FamilyMesh.
