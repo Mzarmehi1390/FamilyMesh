@@ -1,5 +1,26 @@
 # FamilyMesh Work Log
 
+## 2026-11-30 — Complete-payload CBOR sketches
+
+### Observation / Action
+
+- Added `docs/architecture/decisions/vectors/cose-v2-complete-payload-sketches.md` with self-contained deterministic CBOR encodings for the four proposed artifact payloads (enrollment-proof, initial-owner-trust, owner-decision, applicant-acceptance) under the review-only schema labels.
+- Updated `cose-v2-complete-payload-vector-guidance.md` to link the sketches as concrete starting material for independent second-implementation vectors.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- Protocol-review checklist for the independent-vector gate now includes ready payload encodings.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the documentation-only commits do not affect CI.
+- Continue protocol-review support (produce full signed complete-payload vectors from the sketches or further cross-binding cases) and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-11-30 — Complete-payload COSE v2 vector guidance
 
 ### Observation / Action
