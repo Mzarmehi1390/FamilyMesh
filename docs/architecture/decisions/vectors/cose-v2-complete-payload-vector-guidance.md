@@ -2,7 +2,7 @@
 
 - Status: **Documentation support for protocol review — not approved for implementation or production use**
 - Profile: draft ADR 0003
-- Related: [payload schema proposal](cose-v2-payload-schema-proposal.md), [primitive KATs 0001–0004](cose-v2-primitive-kat-0001.md), [negative-test outline](cose-v2-negative-test-outline.md)
+- Related: [payload schema proposal](cose-v2-payload-schema-proposal.md), [complete-payload sketches](cose-v2-complete-payload-sketches.md), [primitive KATs 0001–0004](cose-v2-primitive-kat-0001.md), [negative-test outline](cose-v2-negative-test-outline.md)
 - Date: 2026-11-30
 
 This note records the concrete steps and acceptance criteria that a second independent implementation must satisfy before complete (non-primitive) payload vectors can be accepted as review evidence. It does **not** freeze schemas, does **not** implement a parser or signer, and does **not** approve the draft profile.
@@ -11,11 +11,13 @@ This note records the concrete steps and acceptance criteria that a second indep
 
 Primitive KATs 0001–0004 already demonstrate deterministic CBOR assembly, key-ID derivation, Sig_structure construction, low-S ECDSA, and tagged COSE_Sign1 for a minimal fixture payload. Complete vectors must additionally exercise the full semantic fields proposed in the payload schema proposal for each of the four artifact contexts.
 
+Concrete deterministic payload encodings under the proposed labels are now available as review sketches in [cose-v2-complete-payload-sketches.md](cose-v2-complete-payload-sketches.md). A second implementation can use those exact payload bytes as the starting point when constructing protected headers, Sig_structure, and complete tagged COSE_Sign1 objects.
+
 ## Required inputs for a complete vector (per artifact)
 
 A reviewer or second implementation must start from the same public constants and produce byte-identical results for:
 
-1. Deterministic CBOR of the complete payload map (labels, types, and constraints from the schema proposal).
+1. Deterministic CBOR of the complete payload map (labels, types, and constraints from the schema proposal). The sketches provide ready examples.
 2. Protected header map (alg, content type, kid) encoded as a definite bstr.
 3. External AAD (domain-separated ASCII + NUL).
 4. Sig_structure CBOR.
