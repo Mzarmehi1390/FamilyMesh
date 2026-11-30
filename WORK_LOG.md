@@ -1,5 +1,26 @@
 # FamilyMesh Work Log
 
+## 2026-11-30 — COSE negative-test outline expanded with concrete KAT 0003 and 0004 mutations
+
+### Observation / Action
+
+- Expanded `docs/architecture/decisions/vectors/cose-v2-negative-test-outline.md` with concrete paste-ready mutations from KAT 0003 (applicant-acceptance) and KAT 0004 (initial-owner-trust): payload bit-flip, trailing bytes, zero-R, and kid mismatch.
+- Concrete mutation coverage is now present for all four artifact contexts.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- Protocol-review checklist for fail-closed behavior is complete across all four primitive KATs.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the documentation-only commit does not affect CI.
+- Continue protocol-review support (complete-payload sketches or additional cross-binding cases) and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-11-29 — COSE negative-test outline restored and expanded with KAT 0002 mutations
 
 ### Observation / Action
@@ -16,29 +37,6 @@
 
 - Confirm the documentation-only commit does not affect CI.
 - Continue protocol-review support (remaining KAT concrete examples for 0003/0004 or complete-payload sketches) and additional storage coverage as designs allow.
-- Keep v8 implementation blocked pending ADR gates.
-
----
-
-## 2026-11-29 — Decision and finalization reopen durability instrumentation
-
-### Observation / Action
-
-- Added two file-backed database reopen tests to `EnrollmentNonceDaoInstrumentedTest`:
-  - `databaseReopen_preservesDecisionAfterPersist`
-  - `databaseReopen_preservesAuthenticatedDeviceAfterFinalization`
-- Both verify that the stored artifact survives close/reopen, the pending request is consumed, exact re-import/re-finalization returns the already-recorded/finalized status, and conflicting variants return CONFLICT.
-- ADR 0014 updated to record the coverage.
-
-### Impact
-
-- Storage instrumentation now covers durable persistence of both decision and finalization paths across process/database recreation.
-- No schema, protocol, idempotency, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-### Next
-
-- Confirm the new Android CI run on develop/agent-ready is fully green (verify + storage-instrumentation).
-- Continue protocol-review support and additional storage coverage as designs allow.
 - Keep v8 implementation blocked pending ADR gates.
 
 ---
