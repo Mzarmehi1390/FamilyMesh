@@ -71,6 +71,34 @@ class P256PublicKeyParserTest {
         assertNull(P256PublicKeyParser.decode(byteArrayOf(0x30)))
     }
 
+    @Test
+    fun rejectsFlippedInternalByteInValidSpki() {
+        val pair = keyPair("secp256r1")
+        val encoded = pair.public.encoded.copyOf()
+        if (encoded.size > 20) {
+            encoded[20] = (encoded[20].toInt() xor 0x01).toByte()
+            assertNull(P256PublicKeyParser.decode(encoded))
+        }
+    }
+
+    @Test
+    fun rejectsValidSpkiWithLeadingZeroByte() {
+        val pair = keyPair("secp256r1")
+        val encoded = pair.public.encoded
+        val withLeading = byteArrayOf(0x00) + encoded
+        assertNull(P256PublicKeyParser.decode(withLeading))
+    }
+
+    @Test
+    fun rejectsValidSpkiWithInternalZeroInserted() {
+        val pair = keyPair("secp256r1")
+        val encoded = pair.public.encoded
+        if (encoded.size > 10) {
+            val mutated = encoded.copyOfRange(0, 10) + byteArrayOf(0x00) + encoded.copyOfRange(10, encoded.size)
+            assertNull(P256PublicKeyParser.decode(mutated))
+        }
+    }
+
     private fun keyPair(curve: String) = KeyPairGenerator.getInstance("EC").run {
         initialize(ECGenParameterSpec(curve))
         generateKeyPair()
