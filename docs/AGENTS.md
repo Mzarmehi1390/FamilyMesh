@@ -55,9 +55,9 @@ Private, decentralized, **end-to-end encrypted by design** family messaging on *
 
 Maximize useful work per run: fix CI, close test gaps, advance the **current** work package from HANDOVER, update status docs. Stop only when blocked on product/security decisions listed in ADRs (e.g. expiry policy ADR 0006) or on human review gates.
 
-## 2026-11-29 — COSE negative-test outline restored and expanded
+## 2026-11-30 — COSE negative-test outline expanded to all four KATs
 
-- Full outline restored and expanded with concrete KAT 0002 mutations and payload-schema sketches in `cose-v2-negative-test-outline.md`.
+- Concrete mutations (payload bit-flip, trailing bytes, zero-R, kid mismatch) now cover all four primitive KATs in `cose-v2-negative-test-outline.md`.
 - Complete primitive KAT set (0001–0004) remains checked in.
 - Integration candidate PR #2 remains Draft at head `f47634412bf0f2c9b967a1f55fe6cdf567b79244` with its own green CI.
 - Historical Room fixtures and migration CASCADE coverage are validated on this branch.
