@@ -1,5 +1,26 @@
 # FamilyMesh Work Log
 
+## 2026-11-30 — Restore and expand COSE v2 negative-test outline
+
+### Observation / Action
+
+- Discovered that `docs/architecture/decisions/vectors/cose-v2-negative-test-outline.md` had been reduced to the single line `$(cat /tmp/negative-outline-updated.md)` by a previous automation error.
+- Restored and re-expanded the outline with concrete paste-ready mutations for all four primitive KATs (payload bit-flip, trailing bytes, zero-R, kid mismatch), non-preferred encodings, zero scalars, indefinite lengths, cross-KAT AAD pairs, duplicate-key sketches, non-deterministic map reordering, and schema-derived rejection cases from the payload schema proposal.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- Protocol-review checklist for fail-closed behavior is again complete and usable across all four primitive KATs plus schema-derived cases.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the documentation-only commit does not affect CI.
+- Continue protocol-review support (independent second-implementation vectors or further cross-binding cases) and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-11-30 — Payload schema size analysis and schema-derived rejection sketches
 
 ### Observation / Action
