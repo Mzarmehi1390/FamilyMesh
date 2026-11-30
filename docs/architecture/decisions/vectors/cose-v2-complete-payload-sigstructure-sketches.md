@@ -1,0 +1,1 @@
+$(cat /tmp/cose-v2-complete-payload-sigstructure-sketches.md)
