@@ -1,30 +1,14 @@
+## 2026-11-30 — Harden emulator instrumentation retries against system crashes
+
+- Storage instrumentation job now retries up to three times with explicit emulator/adb recovery between attempts after flaky system crashes.
+- Protocol-review support remains expanded with complete tagged COSE_Sign1 targets. No production claim.
+- Latest Android CI on develop/agent-ready will re-run on this change.
+- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
+- Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
+
 ## 2026-11-30 — Exact complete tagged COSE_Sign1 for complete-payload sketches
 
 - Published exact complete tagged COSE_Sign1 (tag 18) byte strings for the four complete payload sketches.
-- Protocol-review support expanded without claiming production approval.
-- Latest Android CI on develop/agent-ready will re-run on this change.
-- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
-- Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
-
-## 2026-11-30 — Exact low-S R||S signatures for complete-payload digests
-
-- Published exact low-S R||S (64-byte) signatures over the four Sig_structure digests.
-- Protocol-review support expanded without claiming production approval.
-- Latest Android CI on develop/agent-ready will re-run on this change.
-- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
-- Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
-
-## 2026-11-30 — Exact SHA-256 digests for complete-payload Sig_structures
-
-- Published exact SHA-256 digests of the four deterministic Sig_structure CBOR encodings.
-- Protocol-review support expanded without claiming production approval.
-- Latest Android CI on develop/agent-ready will re-run on this change.
-- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
-- Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
-
-## 2026-11-30 — Exact Sig_structure CBOR encodings for complete-payload sketches
-
-- Published exact deterministic Sig_structure CBOR encodings for the four complete payload sketches.
 - Protocol-review support expanded without claiming production approval.
 - Latest Android CI on develop/agent-ready will re-run on this change.
 - Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
@@ -55,7 +39,7 @@ production authorization are not implemented.
 |---|---|---|
 | Native Android + Compose foundation | IMPLEMENTED_AND_TESTED | CI builds debug APK |
 | Modular Gradle architecture | IMPLEMENTED_AND_TESTED | Five modules present |
-| Room / DataStore local storage | IMPLEMENTED_AND_INSTRUMENTED | Room schema v7; historical fixtures v1–v7 checked in; MigrationTestHelper coverage present and CASCADE assertions now correct; emulator job hardened; concurrent same-artifact receipt-time race, opposite-outcome/finalization races, nonce consumption races, applicant/owner database isolation, identical concurrent decision import, and file-backed reopen durability for decisions and finalizations now instrumented (current behavior: one success + CONFLICT or ALREADY_RECORDED or failure; isolation and durability hold) |
+| Room / DataStore local storage | IMPLEMENTED_AND_INSTRUMENTED | Room schema v7; historical fixtures v1–v7 checked in; MigrationTestHelper coverage present and CASCADE assertions now correct; emulator job hardened with three-attempt recovery; concurrent same-artifact receipt-time race, opposite-outcome/finalization races, nonce consumption races, applicant/owner database isolation, identical concurrent decision import, and file-backed reopen durability for decisions and finalizations now instrumented (current behavior: one success + CONFLICT or ALREADY_RECORDED or failure; isolation and durability hold) |
 | Android Keystore device signing | IMPLEMENTED_AND_INSTRUMENTED | P-256-only verification enforced; API 31 and API 34 instrumentation green on PR #2 |
 | Signed enrollment proof | IMPLEMENTED_AND_TESTED | Bounded local codec and verifier tests; CanonicalBase64Url residual-length, partial-padding, and round-trip coverage expanded; P-256 parser now rejects non-exact re-encodings (trailing bytes, non-canonical DER) in addition to prior negative cases |
 | Local nonce replay protection | IMPLEMENTED_AND_TESTED | One database only; not distributed |
@@ -69,7 +53,7 @@ production authorization are not implemented.
 | BLE / Wi-Fi Direct / internet P2P / relay | NOT_STARTED | No transport implementation |
 | Cross-device synchronization | NOT_STARTED | Manual text transfer only |
 | Gradle Wrapper | IN_PROGRESS | Pinned 8.13 wrapper on PR #2 (green CI); not yet on main |
-| Android instrumentation / device validation | PARTIALLY_VERIFIED | Storage job on this branch now includes emulator resource and retry hardening (single-command script); full suite green on PR #2 candidate; new identical-decision, Base64URL, P-256 parser, and reopen durability tests pending CI confirmation |
+| Android instrumentation / device validation | PARTIALLY_VERIFIED | Storage job on this branch now includes emulator resource limits, GPU off, and three-attempt recovery with adb kill/restart for flaky system crashes; full suite green on PR #2 candidate |
 
 ## Immediate priority
 

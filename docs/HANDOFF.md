@@ -1,27 +1,13 @@
+## 2026-11-30 — Harden emulator instrumentation retries against system crashes
+
+- Storage instrumentation now retries up to three times with explicit emulator/adb recovery after flaky system crashes.
+- CI re-running on develop/agent-ready.
+- PR #2 remains the integration candidate.
+- Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
+
 ## 2026-11-30 — Exact complete tagged COSE_Sign1 for complete-payload sketches
 
 - Published exact complete tagged COSE_Sign1 (tag 18) byte strings for the four complete payload sketches.
-- CI re-running on develop/agent-ready.
-- PR #2 remains the integration candidate.
-- Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
-
-## 2026-11-30 — Exact low-S R||S signatures for complete-payload digests
-
-- Published exact low-S R||S (64-byte) signatures over the four Sig_structure digests.
-- CI re-running on develop/agent-ready.
-- PR #2 remains the integration candidate.
-- Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
-
-## 2026-11-30 — Exact SHA-256 digests for complete-payload Sig_structures
-
-- Published exact SHA-256 digests of the four deterministic Sig_structure CBOR encodings.
-- CI re-running on develop/agent-ready.
-- PR #2 remains the integration candidate.
-- Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
-
-## 2026-11-30 — Exact Sig_structure CBOR encodings for complete-payload sketches
-
-- Published exact deterministic Sig_structure CBOR encodings for the four complete payload sketches.
 - CI re-running on develop/agent-ready.
 - PR #2 remains the integration candidate.
 - Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
@@ -58,7 +44,7 @@ FamilyMesh is a **native Android** app for private family messaging. Milestone 0
 
 From HANDOVER (verify against latest `main` each run):
 
-1. Prefer **green CI** and expanding Room migration / instrumentation coverage (historical fixtures v1–v7 checked in; foreign-key PRAGMA now enabled in migration tests; emulator job hardened against flaky system crashes with a single-command retry; concurrent same-artifact receipt-time, opposite-outcome/finalization, nonce consumption, applicant/owner database isolation, identical concurrent decision import, P-256 parser negative cases, and file-backed reopen durability for decisions and finalizations now covered). The P-256 parser now also rejects non-exact re-encodings (trailing bytes).
+1. Prefer **green CI** and expanding Room migration / instrumentation coverage (historical fixtures v1–v7 checked in; foreign-key PRAGMA now enabled in migration tests; emulator job hardened against flaky system crashes with a three-attempt recovery script; concurrent same-artifact receipt-time, opposite-outcome/finalization, nonce consumption, applicant/owner database isolation, identical concurrent decision import, P-256 parser negative cases, and file-backed reopen durability for decisions and finalizations now covered). The P-256 parser now also rejects non-exact re-encodings (trailing bytes).
 2. **Do not** implement Room v8 owner-ledger / FMJA1 digest until ADR gates (0006 expiry policy, 0008/0012 design approval) are satisfied — document and test toward those gates if blocked.
 3. Protocol review remains open (COSE v2 draft ADR 0003; custom v1 envelopes still ship). Four primitive KATs now cover all artifact contexts (0001–0004), negative-test outline includes concrete mutation examples for all four KATs plus complete-payload sketches, exact Sig_structure CBOR encodings (non-signature), exact SHA-256 digests of those Sig_structures, exact low-S R||S signatures over the digests, and exact complete tagged COSE_Sign1 objects; a review-only payload schema proposal (with size analysis) is available, low-S/signature-conversion review notes have been added, and complete-payload vector guidance is present. Full schemas remain open.
 4. PR #2 contains a pinned Gradle 8.13 Wrapper candidate and remains Draft/unmerged, so `main` still does not include it. Its current head has full green CI.

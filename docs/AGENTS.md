@@ -1,30 +1,14 @@
+## 2026-11-30 — Harden emulator instrumentation retries against system crashes
+
+- Storage instrumentation now retries up to three times with explicit emulator/adb recovery after flaky system crashes.
+- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
+- Integration candidate PR #2 remains Draft at head with its own green CI.
+- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
+- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
+
 ## 2026-11-30 — Exact complete tagged COSE_Sign1 for complete-payload sketches
 
 - Published exact complete tagged COSE_Sign1 (tag 18) byte strings for the four complete payload sketches.
-- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
-- Integration candidate PR #2 remains Draft at head with its own green CI.
-- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
-- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
-
-## 2026-11-30 — Exact low-S R||S signatures for complete-payload digests
-
-- Published exact low-S R||S (64-byte) signatures over the four Sig_structure digests.
-- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
-- Integration candidate PR #2 remains Draft at head with its own green CI.
-- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
-- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
-
-## 2026-11-30 — Exact SHA-256 digests for complete-payload Sig_structures
-
-- Published exact SHA-256 digests of the four deterministic Sig_structure CBOR encodings.
-- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
-- Integration candidate PR #2 remains Draft at head with its own green CI.
-- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
-- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
-
-## 2026-11-30 — Exact Sig_structure CBOR encodings for complete-payload sketches
-
-- Published exact deterministic Sig_structure CBOR encodings for the four complete payload sketches.
 - Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
 - Integration candidate PR #2 remains Draft at head with its own green CI.
 - Historical Room fixtures and migration CASCADE coverage are validated on this branch.
@@ -80,7 +64,7 @@ Private, decentralized, **end-to-end encrypted by design** family messaging on *
 ## Build / CI notes
 
 - `main` / this branch still lack the Gradle Wrapper. PR #2 carries the pinned Gradle 8.13 wrapper candidate and remains Draft/unmerged; its latest head `f47634412bf0f2c9b967a1f55fe6cdf567b79244` has green Android CI ([#45943777424](https://github.com/Mzarmehi1390/FamilyMesh/actions/runs/45943777424)).
-- `android-ci.yml`: unit tests, assembleDebug, APK artifact; storage instrumentation on emulator (now with resource limits, `-gpu off`, and a single-command retry for flaky system crashes).
+- `android-ci.yml`: unit tests, assembleDebug, APK artifact; storage instrumentation on emulator (now with resource limits, `-gpu off`, and a three-attempt recovery script for flaky system crashes).
 - Do not treat a green `verify` job alone as full security or migration proof
 
 ## Throughput for hourly automations
