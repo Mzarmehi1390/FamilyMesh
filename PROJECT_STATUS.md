@@ -1,3 +1,11 @@
+## 2026-11-30 — Complete-payload COSE v2 vector guidance
+
+- Added review-only guidance for producing independent second-implementation vectors of complete (non-primitive) payloads once schemas are frozen.
+- Protocol-review support expanded without claiming production approval.
+- Latest Android CI on develop/agent-ready will re-run on this change.
+- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
+- Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
+
 ## 2026-11-30 — Restore and expand COSE v2 negative-test outline
 
 - Restored the corrupted `cose-v2-negative-test-outline.md` and re-expanded it with concrete mutations for all four KATs plus schema-derived rejection sketches.
@@ -48,7 +56,7 @@ production authorization are not implemented.
 | Signed owner decision | IMPLEMENTED_AND_TESTED | Service resolves the pin itself; tests reject missing, mismatched, and ambiguous pins |
 | Applicant acceptance + owner finalization | IMPLEMENTED_AND_TESTED | Both signatures verified; local Room v7 record |
 | Production membership authorization | BLOCKED | No trusted resolver; default denies all |
-| Canonical COSE protocol | IN_PROGRESS | Draft v2 profile + four primitive KATs (all artifact contexts) + negative-test outline with concrete mutation examples for all four KATs (payload bit-flip, trailing bytes, zero-R, kid mismatch) plus non-preferred encodings, zero scalars, indefinite lengths, cross-KAT AAD pairs, duplicate-key sketches, non-deterministic map reordering + review-only payload schema proposal (with size analysis and encoding sketches for all four payloads) + low-S conversion notes with full concrete complements and DER rejection examples; not production |
+| Canonical COSE protocol | IN_PROGRESS | Draft v2 profile + four primitive KATs (all artifact contexts) + negative-test outline with concrete mutation examples for all four KATs (payload bit-flip, trailing bytes, zero-R, kid mismatch) plus non-preferred encodings, zero scalars, indefinite lengths, cross-KAT AAD pairs, duplicate-key sketches, non-deterministic map reordering + review-only payload schema proposal (with size analysis and encoding sketches for all four payloads) + low-S conversion notes with full concrete complements and DER rejection examples + complete-payload vector guidance for independent second implementations; not production |
 | Invitations / revocation / recovery | NOT_STARTED | Requires reviewed lifecycle and authority model |
 | E2EE messaging | NOT_STARTED | No message crypto implementation |
 | BLE / Wi-Fi Direct / internet P2P / relay | NOT_STARTED | No transport implementation |
