@@ -1,5 +1,26 @@
 # FamilyMesh Work Log
 
+## 2026-11-30 — Exact SHA-256 digests for complete-payload Sig_structures
+
+### Observation / Action
+
+- Published exact SHA-256 digests of the four deterministic Sig_structure CBOR encodings in `cose-v2-complete-payload-sigstructure-digests.md`.
+- Updated `cose-v2-complete-payload-vector-guidance.md` to reference the digests as non-cryptographic targets for independent second implementations.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- Independent second-implementation vectors now have concrete digest targets for the complete payloads before ECDSA is applied.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the documentation-only commits do not affect CI.
+- Continue protocol-review support (full signed complete-payload vectors from these exact digest targets or further cross-binding cases) and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-11-30 — Exact Sig_structure CBOR encodings for complete-payload sketches
 
 ### Observation / Action
