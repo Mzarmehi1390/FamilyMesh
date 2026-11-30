@@ -11,7 +11,7 @@ This note records the concrete steps and acceptance criteria that a second indep
 
 Primitive KATs 0001–0004 already demonstrate deterministic CBOR assembly, key-ID derivation, Sig_structure construction, low-S ECDSA, and tagged COSE_Sign1 for a minimal fixture payload. Complete vectors must additionally exercise the full semantic fields proposed in the payload schema proposal for each of the four artifact contexts.
 
-Concrete deterministic payload encodings under the proposed labels are now available as review sketches in [cose-v2-complete-payload-sketches.md](cose-v2-complete-payload-sketches.md). Matching protected-header, external-AAD, and Sig_structure assembly sketches (non-signature portion) are available in [cose-v2-complete-payload-sigstructure-sketches.md](cose-v2-complete-payload-sigstructure-sketches.md). A second implementation can use those exact bytes as the starting point when constructing protected headers, Sig_structure, and complete tagged COSE_Sign1 objects.
+Concrete deterministic payload encodings under the proposed labels are now available as review sketches in [cose-v2-complete-payload-sketches.md](cose-v2-complete-payload-sketches.md). Matching protected-header, external-AAD, and **exact Sig_structure CBOR encodings** (the full four-element array bytes) are available in [cose-v2-complete-payload-sigstructure-sketches.md](cose-v2-complete-payload-sigstructure-sketches.md). A second implementation can use those exact bytes as the starting point when constructing protected headers, Sig_structure, and complete tagged COSE_Sign1 objects.
 
 ## Required inputs for a complete vector (per artifact)
 
@@ -20,7 +20,7 @@ A reviewer or second implementation must start from the same public constants an
 1. Deterministic CBOR of the complete payload map (labels, types, and constraints from the schema proposal). The sketches provide ready examples.
 2. Protected header map (alg, content type, kid) encoded as a definite bstr.
 3. External AAD (domain-separated ASCII + NUL).
-4. Sig_structure CBOR.
+4. Sig_structure CBOR (exact hex strings now published in the Sig_structure sketches).
 5. SHA-256 digest of the Sig_structure.
 6. ECDSA signature over that digest using the fixture private scalar 1 (RFC 6979 HMAC-SHA-256 nonce) with S normalized to the low half.
 7. Complete tagged COSE_Sign1 object (tag 18 + [protected, empty unprotected, payload, signature]).
