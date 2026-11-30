@@ -2,7 +2,7 @@
 
 - Status: **Documentation support for protocol review — not approved for implementation or production use**
 - Profile: draft ADR 0003
-- Related: [payload schema proposal](cose-v2-payload-schema-proposal.md), [low-S conversion notes](cose-v2-low-s-signature-conversion-review.md), [complete-payload sketches](cose-v2-complete-payload-sketches.md), [Sig_structure sketches](cose-v2-complete-payload-sigstructure-sketches.md), primitive KATs 0001–0004
+- Related: [payload schema proposal](cose-v2-payload-schema-proposal.md), [low-S conversion notes](cose-v2-low-s-signature-conversion-review.md), [complete-payload sketches](cose-v2-complete-payload-sketches.md), [Sig_structure sketches](cose-v2-complete-payload-sigstructure-sketches.md), [Sig_structure digests](cose-v2-complete-payload-sigstructure-digests.md), primitive KATs 0001–0004
 - Date: 2026-11-30 (expanded with complete-payload mutations)
 
 This outline collects concrete, paste-ready rejection cases that a future fail-closed COSE v2 parser/verifier must reject. It does **not** implement a parser, does **not** add executable tests, and does **not** approve the draft profile.
