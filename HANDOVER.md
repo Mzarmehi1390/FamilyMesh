@@ -1,3 +1,12 @@
+## 2026-11-30 — Restore and expand COSE v2 negative-test outline
+
+- Restored `cose-v2-negative-test-outline.md` after it had been reduced to a shell command by a previous automation error.
+- Re-expanded the outline with concrete paste-ready mutations for all four primitive KATs (payload bit-flip, trailing bytes, zero-R, kid mismatch), non-preferred encodings, zero scalars, indefinite lengths, cross-KAT AAD pairs, duplicate-key sketches, non-deterministic map reordering, and schema-derived rejection cases.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+- Latest Android CI on develop/agent-ready will re-run on this change.
+- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft.
+- Do not implement proposed v8 owner-ledger/FMJA1 digest or change expiry until ADR 0006/0008/0012 are explicitly approved.
+
 ## 2026-11-30 — Payload schema size analysis and schema-derived rejection sketches
 
 - Expanded `cose-v2-payload-schema-proposal.md` with per-artifact maximum payload size estimates under the proposed constraints.
