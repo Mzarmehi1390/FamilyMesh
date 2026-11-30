@@ -1,39 +1,15 @@
+## 2026-11-30 — Exact Sig_structure CBOR encodings for complete-payload sketches
+
+- Published exact deterministic Sig_structure CBOR encodings for the four complete payload sketches.
+- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
+- Integration candidate PR #2 remains Draft at head with its own green CI.
+- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
+- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
+
 ## 2026-11-30 — Complete-payload Sig_structure sketches and expanded negative mutations
 
 - Added Sig_structure assembly sketches (non-signature) for the four complete payload encodings.
 - Expanded negative-test outline with concrete mutations from those sketches.
-- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
-- Integration candidate PR #2 remains Draft at head with its own green CI.
-- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
-- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
-
-## 2026-11-30 — Complete-payload CBOR sketches
-
-- Added concrete deterministic CBOR sketches for the four proposed artifact payloads and linked them from the vector guidance.
-- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
-- Integration candidate PR #2 remains Draft at head with its own green CI.
-- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
-- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
-
-## 2026-11-30 — Complete-payload COSE v2 vector guidance
-
-- Added review-only guidance for independent second-implementation vectors of complete (non-primitive) payloads.
-- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
-- Integration candidate PR #2 remains Draft at head with its own green CI.
-- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
-- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
-
-## 2026-11-30 — Restore and expand COSE v2 negative-test outline
-
-- Restored the corrupted negative-test outline and re-expanded it with concrete mutations for all four KATs plus schema-derived cases.
-- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
-- Integration candidate PR #2 remains Draft at head with its own green CI.
-- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
-- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
-
-## 2026-11-30 — Payload schema size analysis and schema-derived rejection sketches
-
-- Size estimates and schema-derived rejection sketches added to protocol-review support.
 - Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
 - Integration candidate PR #2 remains Draft at head with its own green CI.
 - Historical Room fixtures and migration CASCADE coverage are validated on this branch.
