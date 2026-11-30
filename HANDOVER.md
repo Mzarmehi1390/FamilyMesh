@@ -1,3 +1,12 @@
+## 2026-11-30 — Complete-payload CBOR sketches
+
+- Added `docs/architecture/decisions/vectors/cose-v2-complete-payload-sketches.md` with self-contained deterministic CBOR encodings for the four proposed artifact payloads under the review-only schema.
+- Updated the complete-payload vector guidance to point at the sketches as starting material for independent second implementations.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+- Latest Android CI on develop/agent-ready will re-run on this change.
+- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft.
+- Do not implement proposed v8 owner-ledger/FMJA1 digest or change expiry until ADR 0006/0008/0012 are explicitly approved.
+
 ## 2026-11-30 — Complete-payload COSE v2 vector guidance
 
 - Added `docs/architecture/decisions/vectors/cose-v2-complete-payload-vector-guidance.md` describing required inputs, acceptance criteria, and non-goals for a second independent implementation to produce complete (non-primitive) payload vectors once schemas are frozen.
@@ -41,4 +50,4 @@ Default branch: `main`
 
 ## Next exact engineering action
 
-Continue protocol-review support (independent second-implementation vectors for complete payloads or further cross-binding cases) and storage instrumentation gaps (further concurrency or isolation cases as designs allow) without claiming production COSE/E2EE/P2P. Keep v8 implementation blocked pending ADR gates. Confirm any new CI runs remain green.
+Continue protocol-review support (independent second-implementation vectors for complete payloads using the new sketches, or further cross-binding cases) and storage instrumentation gaps (further concurrency or isolation cases as designs allow) without claiming production COSE/E2EE/P2P. Keep v8 implementation blocked pending ADR gates. Confirm any new CI runs remain green.
