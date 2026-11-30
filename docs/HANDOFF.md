@@ -1,35 +1,14 @@
+## 2026-11-30 — Exact Sig_structure CBOR encodings for complete-payload sketches
+
+- Published exact deterministic Sig_structure CBOR encodings for the four complete payload sketches.
+- CI re-running on develop/agent-ready.
+- PR #2 remains the integration candidate.
+- Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
+
 ## 2026-11-30 — Complete-payload Sig_structure sketches and expanded negative mutations
 
 - Added Sig_structure assembly sketches (non-signature) for the four complete payload encodings and linked them from the vector guidance.
 - Expanded negative-test outline with concrete mutations from the complete-payload sketches.
-- CI re-running on develop/agent-ready.
-- PR #2 remains the integration candidate.
-- Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
-
-## 2026-11-30 — Complete-payload CBOR sketches
-
-- Added concrete deterministic CBOR sketches for the four proposed artifact payloads and linked them from the vector guidance.
-- CI re-running on develop/agent-ready.
-- PR #2 remains the integration candidate.
-- Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
-
-## 2026-11-30 — Complete-payload COSE v2 vector guidance
-
-- Added review-only guidance for independent second-implementation vectors of complete (non-primitive) payloads.
-- CI re-running on develop/agent-ready.
-- PR #2 remains the integration candidate.
-- Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
-
-## 2026-11-30 — Restore and expand COSE v2 negative-test outline
-
-- Restored the corrupted negative-test outline and re-expanded it with concrete mutations for all four KATs plus schema-derived cases.
-- CI re-running on develop/agent-ready.
-- PR #2 remains the integration candidate.
-- Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
-
-## 2026-11-30 — Payload schema size analysis and schema-derived rejection sketches
-
-- Per-artifact size estimates and schema-derived rejection sketches added to protocol-review support docs.
 - CI re-running on develop/agent-ready.
 - PR #2 remains the integration candidate.
 - Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
@@ -68,7 +47,7 @@ From HANDOVER (verify against latest `main` each run):
 
 1. Prefer **green CI** and expanding Room migration / instrumentation coverage (historical fixtures v1–v7 checked in; foreign-key PRAGMA now enabled in migration tests; emulator job hardened against flaky system crashes with a single-command retry; concurrent same-artifact receipt-time, opposite-outcome/finalization, nonce consumption, applicant/owner database isolation, identical concurrent decision import, P-256 parser negative cases, and file-backed reopen durability for decisions and finalizations now covered). The P-256 parser now also rejects non-exact re-encodings (trailing bytes).
 2. **Do not** implement Room v8 owner-ledger / FMJA1 digest until ADR gates (0006 expiry policy, 0008/0012 design approval) are satisfied — document and test toward those gates if blocked.
-3. Protocol review remains open (COSE v2 draft ADR 0003; custom v1 envelopes still ship). Four primitive KATs now cover all artifact contexts (0001–0004), negative-test outline includes concrete mutation examples for all four KATs plus complete-payload sketches and Sig_structure assembly sketches (non-signature), a review-only payload schema proposal (with size analysis) is available, low-S/signature-conversion review notes have been added, and complete-payload vector guidance is present. Full schemas remain open.
+3. Protocol review remains open (COSE v2 draft ADR 0003; custom v1 envelopes still ship). Four primitive KATs now cover all artifact contexts (0001–0004), negative-test outline includes concrete mutation examples for all four KATs plus complete-payload sketches and exact Sig_structure CBOR encodings (non-signature), a review-only payload schema proposal (with size analysis) is available, low-S/signature-conversion review notes have been added, and complete-payload vector guidance is present. Full schemas remain open.
 4. PR #2 contains a pinned Gradle 8.13 Wrapper candidate and remains Draft/unmerged, so `main` still does not include it. Its current head has full green CI.
 
 ## What NOT to do
