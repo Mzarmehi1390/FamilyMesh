@@ -344,6 +344,126 @@ aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6f
 
 Key-ID binding must fail.
 
+## Concrete mutation examples (from KAT 0003 — applicant-acceptance)
+
+These examples use the exact fixture bytes of [KAT 0003](cose-v2-primitive-kat-0003.md). They are documentation only.
+
+### Payload bit flip (KAT 0003)
+
+Original minimal payload CBOR:
+```
+a30102020103436b6174
+```
+
+Mutated (last byte `74` → `75`):
+```
+a30102020103436b6175
+```
+
+Signature verification must fail on the resulting object.
+
+### Trailing bytes (KAT 0003)
+
+Original complete tagged COSE_Sign1 ends with the 64-byte signature:
+```
+d284585da301280378346170706c69636174696f6e2f766e642e66616d696c796d6573682e6170706c6963616e742d616363657074616e63652b63626f72045820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6ea04aa30102020103436b6174584000efd3a63fb56b285a69a77d0473a6201e4436de19c3e9ddb8cce6c135b248276a6e78fc2bf11d648200615da01bb1c9e5c6ea3ef68912657cf1135e02e7dc20
+```
+
+Mutated (append `00`):
+```
+d284585da301280378346170706c69636174696f6e2f766e642e66616d696c796d6573682e6170706c6963616e742d616363657074616e63652b63626f72045820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6ea04aa30102020103436b6174584000efd3a63fb56b285a69a77d0473a6201e4436de19c3e9ddb8cce6c135b248276a6e78fc2bf11d648200615da01bb1c9e5c6ea3ef68912657cf1135e02e7dc2000
+```
+
+A future parser must reject trailing data.
+
+### Zero-R (KAT 0003)
+
+Original 64-byte signature (R || low-S):
+```
+00efd3a63fb56b285a69a77d0473a6201e4436de19c3e9ddb8cce6c135b248276a6e78fc2bf11d648200615da01bb1c9e5c6ea3ef68912657cf1135e02e7dc20
+```
+
+Mutated (R = 32 zero bytes, S unchanged):
+```
+00000000000000000000000000000000000000000000000000000000000000006a6e78fc2bf11d648200615da01bb1c9e5c6ea3ef68912657cf1135e02e7dc20
+```
+
+Must be rejected because R = 0 is invalid.
+
+### Kid mismatch (KAT 0003)
+
+Original kid:
+```
+aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e
+```
+
+Mutated (final byte `6e` → `6f`):
+```
+aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6f
+```
+
+Key-ID binding must fail.
+
+## Concrete mutation examples (from KAT 0004 — initial-owner-trust)
+
+These examples use the exact fixture bytes of [KAT 0004](cose-v2-primitive-kat-0004.md). They are documentation only.
+
+### Payload bit flip (KAT 0004)
+
+Original minimal payload CBOR:
+```
+a30102020103436b6174
+```
+
+Mutated (last byte `74` → `75`):
+```
+a30102020103436b6175
+```
+
+Signature verification must fail on the resulting object.
+
+### Trailing bytes (KAT 0004)
+
+Original complete tagged COSE_Sign1 ends with the 64-byte signature:
+```
+d284585ca301280378336170706c69636174696f6e2f766e642e66616d696c796d6573682e696e697469616c2d6f776e65722d74727573742b63626f72045820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6ea04aa30102020103436b6174584087e0451f4a626e5e46e61ad4364c0b72e4c98d84bdd8a0d86889472cda5e5fcb03f80613b6b2c59272f495119245b29e29146d853d53603437855064e31a94b1
+```
+
+Mutated (append `00`):
+```
+d284585ca301280378336170706c69636174696f6e2f766e642e66616d696c796d6573682e696e697469616c2d6f776e65722d74727573742b63626f72045820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6ea04aa30102020103436b6174584087e0451f4a626e5e46e61ad4364c0b72e4c98d84bdd8a0d86889472cda5e5fcb03f80613b6b2c59272f495119245b29e29146d853d53603437855064e31a94b100
+```
+
+A future parser must reject trailing data.
+
+### Zero-R (KAT 0004)
+
+Original 64-byte signature (R || low-S):
+```
+87e0451f4a626e5e46e61ad4364c0b72e4c98d84bdd8a0d86889472cda5e5fcb03f80613b6b2c59272f495119245b29e29146d853d53603437855064e31a94b1
+```
+
+Mutated (R = 32 zero bytes, S unchanged):
+```
+000000000000000000000000000000000000000000000000000000000000000003f80613b6b2c59272f495119245b29e29146d853d53603437855064e31a94b1
+```
+
+Must be rejected because R = 0 is invalid.
+
+### Kid mismatch (KAT 0004)
+
+Original kid:
+```
+aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e
+```
+
+Mutated (final byte `6e` → `6f`):
+```
+aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6f
+```
+
+Key-ID binding must fail.
+
 ## Short payload-schema negative sketches (review only)
 
 Derived from the [payload schema proposal](cose-v2-payload-schema-proposal.md). These are illustrative CBOR fragments that any future schema-aware parser must reject; they are not complete signed objects.
@@ -371,7 +491,7 @@ These mappings support the review checklist only. They do not constitute additio
 ## Remaining gates
 
 These cases support review only. Still required before any implementation approval:
-- Complete payload schemas and positive vectors for all four artifacts (primitive KATs now cover all four contexts; a review proposal for labels/types is now available, including a size analysis, encoding sketches for all four payloads, and concrete non-preferred/zero-scalar/trailing/indefinite/duplicate-key/non-deterministic examples).
+- Complete payload schemas and positive vectors for all four artifacts (primitive KATs now cover all four contexts; a review proposal for labels/types is now available, including a size analysis, encoding sketches for all four payloads, and concrete mutations (payload bit-flip, trailing bytes, zero-R, kid mismatch) for all four primitive KATs plus non-preferred/zero-scalar/trailing/indefinite/duplicate-key/non-deterministic examples).
 - Independent second CBOR/COSE implementation reproducing the vectors.
 - Android Keystore instrumentation.
 - Explicit approval of time, replay, owner-authority, revocation, and recovery policies (ADR 0006 and related).
