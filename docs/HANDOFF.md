@@ -1,3 +1,10 @@
+## 2026-11-30 — Restore and expand COSE v2 negative-test outline
+
+- Restored the corrupted negative-test outline and re-expanded it with concrete mutations for all four KATs plus schema-derived cases.
+- CI re-running on develop/agent-ready.
+- PR #2 remains the integration candidate.
+- Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
+
 ## 2026-11-30 — Payload schema size analysis and schema-derived rejection sketches
 
 - Per-artifact size estimates and schema-derived rejection sketches added to protocol-review support docs.
