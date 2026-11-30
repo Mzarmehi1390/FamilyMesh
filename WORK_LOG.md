@@ -1,5 +1,26 @@
 # FamilyMesh Work Log
 
+## 2026-11-30 — Exact low-S R||S signatures for complete-payload digests
+
+### Observation / Action
+
+- Published exact low-S R||S (64-byte) signatures over the four Sig_structure digests in `cose-v2-complete-payload-signatures.md`.
+- Updated `cose-v2-complete-payload-vector-guidance.md` to reference the signatures as cryptographic targets for independent second implementations.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- Independent second-implementation vectors now have concrete signature targets for the complete payloads after ECDSA is applied under the low-S rule.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the documentation-only commits do not affect CI.
+- Continue protocol-review support (full tagged COSE_Sign1 objects from these exact signature targets or further cross-binding cases) and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-11-30 — Exact SHA-256 digests for complete-payload Sig_structures
 
 ### Observation / Action
@@ -38,29 +59,6 @@
 
 - Confirm the documentation-only commits do not affect CI.
 - Continue protocol-review support (full signed complete-payload vectors from these exact Sig_structure targets or further cross-binding cases) and additional storage coverage as designs allow.
-- Keep v8 implementation blocked pending ADR gates.
-
----
-
-## 2026-11-30 — Complete-payload Sig_structure sketches and expanded negative mutations
-
-### Observation / Action
-
-- Added `docs/architecture/decisions/vectors/cose-v2-complete-payload-sigstructure-sketches.md` recording the deterministic protected-header, external-AAD, and Sig_structure assembly (non-signature portion) for each of the four complete payload sketches, reusing the exact constants from the matching primitive KATs.
-- Expanded `cose-v2-negative-test-outline.md` with concrete paste-ready mutations derived from the complete-payload sketches (nonce bit-flip, missing/extra labels, outcome change, time-constraint violation, wrong nested curve).
-- Updated the complete-payload vector guidance to link the new sketches.
-- No runtime, schema, or idempotency change.
-
-### Impact
-
-- Independent second-implementation vectors now have exact non-signature byte targets for the complete payloads.
-- Fail-closed rejection checklist is more concrete for the full semantic fields.
-- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
-
-### Next
-
-- Confirm the documentation-only commits do not affect CI.
-- Continue protocol-review support (full signed complete-payload vectors from these sketches or further cross-binding cases) and additional storage coverage as designs allow.
 - Keep v8 implementation blocked pending ADR gates.
 
 ---
