@@ -1,5 +1,26 @@
 # FamilyMesh Work Log
 
+## 2026-11-30 — Exact complete tagged COSE_Sign1 for complete-payload sketches
+
+### Observation / Action
+
+- Published exact complete tagged COSE_Sign1 (tag 18) byte strings for the four complete payload sketches in `cose-v2-complete-payload-cose-sign1.md`.
+- Updated `cose-v2-complete-payload-vector-guidance.md` to reference the complete objects as full cryptographic targets for independent second implementations.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- Independent second-implementation vectors now have concrete complete tagged COSE_Sign1 targets for the complete payloads.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the documentation-only commits do not affect CI.
+- Continue protocol-review support (further cross-binding cases or independent second-implementation verification against these complete targets) and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-11-30 — Exact low-S R||S signatures for complete-payload digests
 
 ### Observation / Action

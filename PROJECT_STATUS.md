@@ -1,3 +1,11 @@
+## 2026-11-30 — Exact complete tagged COSE_Sign1 for complete-payload sketches
+
+- Published exact complete tagged COSE_Sign1 (tag 18) byte strings for the four complete payload sketches.
+- Protocol-review support expanded without claiming production approval.
+- Latest Android CI on develop/agent-ready will re-run on this change.
+- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
+- Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
+
 ## 2026-11-30 — Exact low-S R||S signatures for complete-payload digests
 
 - Published exact low-S R||S (64-byte) signatures over the four Sig_structure digests.
@@ -55,7 +63,7 @@ production authorization are not implemented.
 | Signed owner decision | IMPLEMENTED_AND_TESTED | Service resolves the pin itself; tests reject missing, mismatched, and ambiguous pins |
 | Applicant acceptance + owner finalization | IMPLEMENTED_AND_TESTED | Both signatures verified; local Room v7 record |
 | Production membership authorization | BLOCKED | No trusted resolver; default denies all |
-| Canonical COSE protocol | IN_PROGRESS | Draft v2 profile + four primitive KATs (all artifact contexts) + negative-test outline with concrete mutation examples for all four KATs plus complete-payload sketches + exact Sig_structure CBOR encodings (non-signature) + exact SHA-256 digests of those Sig_structures + exact low-S R||S signatures over the digests + schema-derived rejection cases; not production |
+| Canonical COSE protocol | IN_PROGRESS | Draft v2 profile + four primitive KATs (all artifact contexts) + negative-test outline with concrete mutation examples for all four KATs plus complete-payload sketches + exact Sig_structure CBOR encodings (non-signature) + exact SHA-256 digests of those Sig_structures + exact low-S R||S signatures over the digests + exact complete tagged COSE_Sign1 objects + schema-derived rejection cases; not production |
 | Invitations / revocation / recovery | NOT_STARTED | Requires reviewed lifecycle and authority model |
 | E2EE messaging | NOT_STARTED | No message crypto implementation |
 | BLE / Wi-Fi Direct / internet P2P / relay | NOT_STARTED | No transport implementation |
