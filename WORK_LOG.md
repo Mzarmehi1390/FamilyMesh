@@ -1,5 +1,25 @@
 # FamilyMesh Work Log
 
+## 2026-11-30 — Complete-payload COSE v2 vector guidance
+
+### Observation / Action
+
+- Added `docs/architecture/decisions/vectors/cose-v2-complete-payload-vector-guidance.md` describing required inputs, acceptance criteria, and non-goals for a second independent implementation to produce complete (non-primitive) payload vectors once the payload schemas are frozen.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- Protocol-review checklist for the independent-vector gate is more concrete.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the documentation-only commit does not affect CI.
+- Continue protocol-review support (produce or further specify complete-payload vectors) and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-11-30 — Restore and expand COSE v2 negative-test outline
 
 ### Observation / Action
