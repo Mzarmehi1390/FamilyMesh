@@ -1,3 +1,11 @@
+## 2026-11-30 — Harden emulator instrumentation against system crashes
+
+- Raised API 31 AVD memory to 3072 MiB and expanded the single-command retry to three attempts with adb restart between tries after a system-crash abort on develop/agent-ready.
+- Bumped checkout and setup-java to v5; cache key to v3.
+- No runtime, schema, or authorization change.
+- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
+- Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
+
 ## 2026-11-30 — Exact complete tagged COSE_Sign1 for complete-payload sketches
 
 - Published exact complete tagged COSE_Sign1 (tag 18) byte strings for the four complete payload sketches.
@@ -55,7 +63,7 @@ production authorization are not implemented.
 |---|---|---|
 | Native Android + Compose foundation | IMPLEMENTED_AND_TESTED | CI builds debug APK |
 | Modular Gradle architecture | IMPLEMENTED_AND_TESTED | Five modules present |
-| Room / DataStore local storage | IMPLEMENTED_AND_INSTRUMENTED | Room schema v7; historical fixtures v1–v7 checked in; MigrationTestHelper coverage present and CASCADE assertions now correct; emulator job hardened; concurrent same-artifact receipt-time race, opposite-outcome/finalization races, nonce consumption races, applicant/owner database isolation, identical concurrent decision import, and file-backed reopen durability for decisions and finalizations now instrumented (current behavior: one success + CONFLICT or ALREADY_RECORDED or failure; isolation and durability hold) |
+| Room / DataStore local storage | IMPLEMENTED_AND_INSTRUMENTED | Room schema v7; historical fixtures v1–v7 checked in; MigrationTestHelper coverage present and CASCADE assertions now correct; emulator job hardened (memory 3072 MiB + 3-attempt adb-restart retry); concurrent same-artifact receipt-time race, opposite-outcome/finalization races, nonce consumption races, applicant/owner database isolation, identical concurrent decision import, and file-backed reopen durability for decisions and finalizations now instrumented (current behavior: one success + CONFLICT or ALREADY_RECORDED or failure; isolation and durability hold) |
 | Android Keystore device signing | IMPLEMENTED_AND_INSTRUMENTED | P-256-only verification enforced; API 31 and API 34 instrumentation green on PR #2 |
 | Signed enrollment proof | IMPLEMENTED_AND_TESTED | Bounded local codec and verifier tests; CanonicalBase64Url residual-length, partial-padding, and round-trip coverage expanded; P-256 parser now rejects non-exact re-encodings (trailing bytes, non-canonical DER) in addition to prior negative cases |
 | Local nonce replay protection | IMPLEMENTED_AND_TESTED | One database only; not distributed |
@@ -69,7 +77,7 @@ production authorization are not implemented.
 | BLE / Wi-Fi Direct / internet P2P / relay | NOT_STARTED | No transport implementation |
 | Cross-device synchronization | NOT_STARTED | Manual text transfer only |
 | Gradle Wrapper | IN_PROGRESS | Pinned 8.13 wrapper on PR #2 (green CI); not yet on main |
-| Android instrumentation / device validation | PARTIALLY_VERIFIED | Storage job on this branch now includes emulator resource and retry hardening (single-command script); full suite green on PR #2 candidate; new identical-decision, Base64URL, P-256 parser, and reopen durability tests pending CI confirmation |
+| Android instrumentation / device validation | PARTIALLY_VERIFIED | Storage job now uses higher-memory three-attempt adb-restart retry; full suite green on PR #2 candidate; new identical-decision, Base64URL, P-256 parser, and reopen durability tests pending CI confirmation on the hardened branch |
 
 ## Immediate priority
 
