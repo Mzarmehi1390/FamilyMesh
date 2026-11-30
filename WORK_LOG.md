@@ -1,5 +1,27 @@
 # FamilyMesh Work Log
 
+## 2026-11-30 — Harden emulator instrumentation against system crashes
+
+### Observation / Action
+
+- Latest Android CI on develop/agent-ready (run #46467143943) failed in storage-instrumentation with `INSTRUMENTATION_ABORTED: System has crashed` after 17/18 tests and an emulator-console start failure; the existing two-attempt retry was insufficient.
+- Increased AVD memory to 3072 MiB, boot timeout to 1500 s, and retry count to 3 with explicit `adb kill-server` / `start-server` and longer settle times between attempts.
+- Bumped checkout and setup-java to v5; cache key to v3.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- Reduces likelihood of flaky system crashes on the API 31 storage instrumentation job while preserving the single-command script constraint of android-emulator-runner.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the new CI branch produces a green storage-instrumentation job.
+- Continue protocol-review support against the published complete tagged COSE_Sign1 targets and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-11-30 — Exact complete tagged COSE_Sign1 for complete-payload sketches
 
 ### Observation / Action
