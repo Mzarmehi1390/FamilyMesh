@@ -1,5 +1,26 @@
 # FamilyMesh Work Log
 
+## 2026-12-01 — Fix COSE payload sketch self-check compilation
+
+### Observation / Action
+
+- Android CI on develop/agent-ready failed the verify job because `CoseV2PayloadSketchSelfCheckTest` did not compile: unresolved references to `shr` and `and` on `Byte` in the minimal CBOR decoder.
+- Updated the decoder to extract the major type and additional info via unsigned Int arithmetic (`next().toInt() and 0xFF`).
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- Unit tests that protect the published complete-payload sketch fixtures now compile and can run on CI.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the new CI run on develop/agent-ready is green.
+- Continue protocol-review support (cross-binding cases or independent second-implementation verification against the self-checked targets) and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-12-01 — Self-checks for COSE v2 complete-payload sketches, digests, and tagged objects
 
 ### Observation / Action
@@ -39,27 +60,6 @@
 
 - Confirm the new CI run on develop/agent-ready stays green.
 - Continue protocol-review support and additional storage coverage as designs allow.
-- Keep v8 implementation blocked pending ADR gates.
-
----
-
-## 2026-11-30 — Exact complete tagged COSE_Sign1 for complete-payload sketches
-
-### Observation / Action
-
-- Published exact complete tagged COSE_Sign1 (tag 18) byte strings for the four complete payload sketches in `cose-v2-complete-payload-cose-sign1.md`.
-- Updated `cose-v2-complete-payload-vector-guidance.md` to reference the complete objects as full cryptographic targets for independent second implementations.
-- No runtime, schema, or idempotency change.
-
-### Impact
-
-- Independent second-implementation vectors now have concrete complete tagged COSE_Sign1 targets for the complete payloads.
-- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
-
-### Next
-
-- Confirm the documentation-only commits do not affect CI.
-- Continue protocol-review support (further cross-binding cases or independent second-implementation verification against these complete targets) and additional storage coverage as designs allow.
 - Keep v8 implementation blocked pending ADR gates.
 
 ---
