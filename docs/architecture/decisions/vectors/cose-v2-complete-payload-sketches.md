@@ -11,6 +11,8 @@ All encodings use preferred deterministic CBOR (shortest integers, definite leng
 
 Key material reuses the public P-256 generator point and key ID from the primitive KATs for consistency. Times and identifiers are toy values.
 
+Nested COSE_Key maps use the standard labels from RFC 8152 / RFC 9053: 1 = kty, -1 = crv, -2 = x, -3 = y. In preferred CBOR the negative labels encode as single bytes 0x20 (-1), 0x21 (-2) and 0x22 (-3).
+
 ## 1. Enrollment-proof payload (artifact-type 1)
 
 Candidate labels and types as proposed.
@@ -45,10 +47,10 @@ a7          # map(7)
    05 58 20 aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e  # 5: owner-key-id
    06 1a 00000001  # 6: established-at-ms = 1
    07 a4    # 7: nested COSE_Key map(4)
-      01 02 # kty: 2
-      20 01 # crv: 1
-      21 58 20 6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296  # x
-      22 58 20 4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5  # y
+      01 02 # 1 (kty): 2 (EC2)
+      20 01 # -1 (crv): 1 (P-256)
+      21 58 20 6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296  # -2 (x)
+      22 58 20 4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5  # -3 (y)
 ```
 
 Concatenated hex:
@@ -88,10 +90,10 @@ a6          # map(6)
    03 58 20 0000000000000000000000000000000000000000000000000000000000000001  # 3: illustrative 32-byte exact-decision bstr
    04 58 20 aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e  # 4: applicant-key-id
    05 a4    # 5: nested COSE_Key
-      01 02
-      20 01
-      21 58 20 6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296
-      22 58 20 4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5
+      01 02 # 1 (kty): 2
+      20 01 # -1 (crv): 1
+      21 58 20 6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296  # -2 (x)
+      22 58 20 4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5  # -3 (y)
    06 1a 00000004  # 6: accepted-at-ms = 4
 ```
 
