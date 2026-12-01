@@ -1,3 +1,11 @@
+## 2026-12-01 — Expand COSE sketch negative self-checks for indefinite length and unsupported major types
+
+- Added pure-Kotlin unit tests that reject indefinite-length maps, array major type in place of map, additional overlong integer mutations, and indefinite-length arrays inside tagged COSE_Sign1 objects. Strengthens the review-only self-check fixtures for independent second implementations.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+- Android CI on develop/agent-ready will re-run on this change.
+- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft.
+- Do not implement proposed v8 owner-ledger/FMJA1 digest or change expiry until ADR 0006/0008/0012 are explicitly approved.
+
 ## 2026-12-01 — Correct COSE payload sketches to preferred shortest integer encodings
 
 - Updated the review-only complete-payload sketch hex strings (and matching test constants) so small timestamp integers use the shortest preferred CBOR form instead of the previous overlong 4-byte form. The strict preferred-encoding decoder now accepts the published sketches, restoring green unit tests.
@@ -39,4 +47,4 @@ Default branch: `main`
 
 ## Next exact engineering action
 
-Confirm the preferred-encoding sketch correction keeps Android CI green on develop/agent-ready. Continue protocol-review support (further cross-binding or schema-rejection cases against the self-checked targets) and storage instrumentation gaps without claiming production COSE/E2EE/P2P. Keep v8 implementation blocked pending ADR gates.
+Confirm the expanded negative self-checks keep Android CI green on develop/agent-ready. Continue protocol-review support (further cross-binding or schema-rejection cases against the self-checked targets) and storage instrumentation gaps without claiming production COSE/E2EE/P2P. Keep v8 implementation blocked pending ADR gates.
