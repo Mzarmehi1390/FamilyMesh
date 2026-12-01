@@ -86,19 +86,28 @@ class CoseV2SketchNegativeSelfCheckTest {
                 else -> error("Unsupported major type $major")
             }
         }
-        private fun readUnsigned(info: Int): Int = when {
-            info < 24 -> info
-            info == 24 -> next().toInt() and 0xff
-            info == 25 -> (next().toInt() and 0xff shl 8) or (next().toInt() and 0xff)
-            info == 26 -> {
-                val v = (next().toInt() and 0xff shl 24) or
-                    (next().toInt() and 0xff shl 16) or
-                    (next().toInt() and 0xff shl 8) or
-                    (next().toInt() and 0xff)
-                if (v < 0) error("Unsigned exceeds range")
-                v
+        private fun readUnsigned(info: Int): Int {
+            val v = when {
+                info < 24 -> info
+                info == 24 -> next().toInt() and 0xff
+                info == 25 -> (next().toInt() and 0xff shl 8) or (next().toInt() and 0xff)
+                info == 26 -> {
+                    val raw = (next().toInt() and 0xff shl 24) or
+                        (next().toInt() and 0xff shl 16) or
+                        (next().toInt() and 0xff shl 8) or
+                        (next().toInt() and 0xff)
+                    if (raw < 0) error("Unsigned exceeds range")
+                    raw
+                }
+                else -> error("Unsupported additional info $info")
             }
-            else -> error("Unsupported additional info $info")
+            // Reject overlong preferred-CBOR encodings (RFC 8949 §4.2.1).
+            when {
+                info == 24 && v < 24 -> error("Overlong integer encoding")
+                info == 25 && v < 256 -> error("Overlong integer encoding")
+                info == 26 && v < 65536 -> error("Overlong integer encoding")
+            }
+            return v
         }
         private fun readBytes(info: Int): ByteArray {
             val len = readUnsigned(info)
