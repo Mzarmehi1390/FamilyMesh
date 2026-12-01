@@ -1,5 +1,26 @@
 # FamilyMesh Work Log
 
+## 2026-12-01 — Correct COSE payload sketches to preferred shortest integer encodings
+
+### Observation / Action
+
+- After adding overlong-encoding rejection, the positive self-check tests failed because the published sketch hex strings used overlong 4-byte encodings (`1a0000000N`) for the small timestamp integers.
+- Corrected the hex constants in `CoseV2PayloadSketchSelfCheckTest` and `CoseV2SketchNegativeSelfCheckTest`, and updated `cose-v2-complete-payload-sketches.md` to use the shortest preferred form (single byte). Dependent complete tagged COSE_Sign1 objects that embed the prior encodings remain for reference; their signatures cover the previous payloads.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- The self-check unit tests that protect the published complete-payload sketch fixtures now pass under the strict preferred-CBOR decoder, restoring expected green unit-test coverage on the branch.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the new CI run on develop/agent-ready is green.
+- Continue protocol-review support (further cross-binding or schema-rejection cases against the self-checked targets) and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-12-01 — Enforce preferred CBOR integer encoding in COSE sketch self-checks
 
 ### Observation / Action
