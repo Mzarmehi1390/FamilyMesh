@@ -1,3 +1,10 @@
+## 2026-12-01 — Additional schema-rejection and cross-binding negatives for COSE sketches
+
+- Extended pure-Kotlin negative self-checks to cover wrong artifact type, extra unknown labels, and private material in nested COSE_Key. Protocol-review support remains expanded with self-checked targets. No production claim.
+- Android CI will run on the associated PR.
+- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
+- Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
+
 ## 2026-12-01 — Correct COSE payload sketches to preferred shortest integer encodings
 
 - Corrected the review-only complete-payload sketch hex strings so small timestamp integers use the shortest preferred CBOR form. The strict preferred-encoding self-check decoder now accepts them. Protocol-review support remains expanded with self-checked targets. No production claim.
