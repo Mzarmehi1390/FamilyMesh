@@ -1,5 +1,26 @@
 # FamilyMesh Work Log
 
+## 2026-12-01 — Enforce preferred CBOR integer encoding in COSE sketch self-checks
+
+### Observation / Action
+
+- The negative self-check for overlong integer encodings was failing because the pure-Kotlin CBOR reader accepted non-shortest forms. Added RFC 8949 preferred-encoding checks so that additional-info 24/25/26 are rejected when the value fits in a shorter encoding.
+- Applied the same check to both `CoseV2SketchNegativeSelfCheckTest` and `CoseV2PayloadSketchSelfCheckTest` for consistency.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- Unit tests that protect the published complete-payload sketch fixtures now reject overlong encodings as intended, restoring expected green unit-test coverage on the branch.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the new CI run on develop/agent-ready is green.
+- Continue protocol-review support (further cross-binding or schema-rejection cases against the self-checked targets) and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-12-01 — Negative self-checks for COSE sketches and tagged objects
 
 ### Observation / Action

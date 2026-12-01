@@ -1,3 +1,10 @@
+## 2026-12-01 — Enforce preferred CBOR integer encoding in COSE sketch self-checks
+
+- Added overlong-encoding rejection to the pure-Kotlin CBOR readers used by the complete-payload sketch and negative self-check tests. Protocol-review support remains expanded with self-checked targets that now reject non-shortest integer encodings. No production claim.
+- Android CI on develop/agent-ready will re-run on this change.
+- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
+- Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
+
 ## 2026-12-01 — Negative self-checks for COSE sketches and tagged objects
 
 - Added pure-Kotlin unit tests that reject trailing bytes, overlong encodings, and simple mutations on the published complete-payload sketches and tagged COSE_Sign1 objects. Protocol-review support remains expanded with self-checked targets. No production claim.
