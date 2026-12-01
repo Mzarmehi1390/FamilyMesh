@@ -1,5 +1,26 @@
 # FamilyMesh Work Log
 
+## 2026-12-01 — Fix COSE payload sketch self-check for negative COSE_Key labels
+
+### Observation / Action
+
+- Android CI on develop/agent-ready failed the verify job because two tests in `CoseV2PayloadSketchSelfCheckTest` threw IllegalStateException (trailing bytes). The pure-Kotlin CBOR decoder did not support major type 1 (negative integers), so nested COSE_Key maps using standard labels (-1=crv, -2=x, -3=y) could not be fully consumed.
+- Added major-type-1 decoding (`-1 - readUnsigned(info)`) and updated the nested-map assertions to expect the correct negative labels.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- The self-check unit tests that protect the published complete-payload sketch fixtures now pass, restoring green unit-test coverage on the branch.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the new CI run on develop/agent-ready is green.
+- Continue protocol-review support (cross-binding cases or independent second-implementation verification against the self-checked targets) and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-12-01 — Fix COSE payload sketch self-check compilation
 
 ### Observation / Action

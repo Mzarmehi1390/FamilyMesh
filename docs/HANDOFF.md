@@ -1,3 +1,10 @@
+## 2026-12-01 — Fix COSE payload sketch self-check for negative COSE_Key labels
+
+- Decoder now supports major type 1 so nested COSE_Key maps with standard negative labels parse and the previously failing unit tests pass.
+- CI re-running on develop/agent-ready.
+- PR #2 remains the integration candidate.
+- Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
+
 ## 2026-12-01 — Fix COSE payload sketch self-check compilation
 
 - Fixed unresolved Byte bitwise ops in the pure-Kotlin CBOR decoder of `CoseV2PayloadSketchSelfCheckTest` so unit tests compile.
@@ -53,7 +60,7 @@ From HANDOVER (verify against latest `main` each run):
 
 1. Prefer **green CI** and expanding Room migration / instrumentation coverage (historical fixtures v1–v7 checked in; foreign-key PRAGMA now enabled in migration tests; emulator job hardened against flaky system crashes with a three-attempt recovery script; concurrent same-artifact receipt-time, opposite-outcome/finalization, nonce consumption, applicant/owner database isolation, identical concurrent decision import, P-256 parser negative cases, and file-backed reopen durability for decisions and finalizations now covered). The P-256 parser now also rejects non-exact re-encodings (trailing bytes, flipped internal byte, leading/inserted zero).
 2. **Do not** implement Room v8 owner-ledger / FMJA1 digest until ADR gates (0006 expiry policy, 0008/0012 design approval) are satisfied — document and test toward those gates if blocked.
-3. Protocol review remains open (COSE v2 draft ADR 0003; custom v1 envelopes still ship). Four primitive KATs now cover all artifact contexts (0001–0004), negative-test outline includes concrete mutation examples for all four KATs plus complete-payload sketches, exact Sig_structure CBOR encodings (non-signature), exact SHA-256 digests of those Sig_structures, exact low-S R||S signatures over the digests, exact complete tagged COSE_Sign1 objects, and unit-test self-checks for the sketches/digests/tagged objects; a review-only payload schema proposal (with size analysis) is available, low-S/signature-conversion review notes have been added, and complete-payload vector guidance is present. Full schemas remain open.
+3. Protocol review remains open (COSE v2 draft ADR 0003; custom v1 envelopes still ship). Four primitive KATs now cover all artifact contexts (0001–0004), negative-test outline includes concrete mutation examples for all four KATs plus complete-payload sketches, exact Sig_structure CBOR encodings (non-signature), exact SHA-256 digests of those Sig_structures, exact low-S R||S signatures over the digests, exact complete tagged COSE_Sign1 objects, and unit-test self-checks for the sketches/digests/tagged objects (negative COSE_Key labels now correctly handled); a review-only payload schema proposal (with size analysis) is available, low-S/signature-conversion review notes have been added, and complete-payload vector guidance is present. Full schemas remain open.
 4. PR #2 contains a pinned Gradle 8.13 Wrapper candidate and remains Draft/unmerged, so `main` still does not include it. Its current head has full green CI.
 
 ## What NOT to do
