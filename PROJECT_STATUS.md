@@ -1,3 +1,11 @@
+## 2026-12-01 — Fix COSE payload sketch self-check compilation
+
+- Fixed unresolved `shr`/`and` on `Byte` in the pure-Kotlin CBOR decoder inside `CoseV2PayloadSketchSelfCheckTest` by using unsigned Int arithmetic. Unit tests now compile.
+- Protocol-review support remains expanded with self-checked targets. No production claim.
+- Android CI on develop/agent-ready will re-run on this change.
+- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
+- Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
+
 ## 2026-12-01 — Self-checks for COSE v2 complete-payload sketches, digests, and tagged objects
 
 - Added unit tests that self-verify the published complete-payload CBOR sketches, Sig_structure digests, and tagged COSE_Sign1 objects, plus expanded P-256 parser negative cases for non-exact encodings.
@@ -10,14 +18,6 @@
 
 - Storage instrumentation job now retries up to three times with explicit emulator/adb recovery between attempts after flaky system crashes.
 - Protocol-review support remains expanded with complete tagged COSE_Sign1 targets. No production claim.
-- Latest Android CI on develop/agent-ready will re-run on this change.
-- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
-- Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
-
-## 2026-11-30 — Exact complete tagged COSE_Sign1 for complete-payload sketches
-
-- Published exact complete tagged COSE_Sign1 (tag 18) byte strings for the four complete payload sketches.
-- Protocol-review support expanded without claiming production approval.
 - Latest Android CI on develop/agent-ready will re-run on this change.
 - Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
 - Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
