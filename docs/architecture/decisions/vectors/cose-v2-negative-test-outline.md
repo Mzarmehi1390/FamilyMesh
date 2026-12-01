@@ -3,9 +3,11 @@
 - Status: **Documentation support for protocol review — not approved for implementation or production use**
 - Profile: draft ADR 0003
 - Related: [payload schema proposal](cose-v2-payload-schema-proposal.md), [low-S conversion notes](cose-v2-low-s-signature-conversion-review.md), [complete-payload sketches](cose-v2-complete-payload-sketches.md), [Sig_structure sketches](cose-v2-complete-payload-sigstructure-sketches.md), [Sig_structure digests](cose-v2-complete-payload-sigstructure-digests.md), primitive KATs 0001–0004
-- Date: 2026-11-30 (expanded with complete-payload mutations)
+- Date: 2026-12-01 (expanded with executable self-checks for selected schema rejections)
 
-This outline collects concrete, paste-ready rejection cases that a future fail-closed COSE v2 parser/verifier must reject. It does **not** implement a parser, does **not** add executable tests, and does **not** approve the draft profile.
+This outline collects concrete, paste-ready rejection cases that a future fail-closed COSE v2 parser/verifier must reject. It does **not** implement a parser, does **not** add executable tests beyond the pure-Kotlin self-checks already present for selected cases, and does **not** approve the draft profile.
+
+**Note (2026-12-01):** Pure-Kotlin unit tests in `CoseV2SketchNegativeSelfCheckTest` now exercise selected schema-rejection cases (extra labels, role type mismatch, expires-at equal to created-at, wrong curve in nested COSE_Key) against the published complete-payload sketches. These strengthen review fixtures but do not freeze schemas.
 
 All examples are derived from the existing primitive KATs, the complete-payload sketches, or the review-only payload schema proposal. Hex is lowercase and separator-free.
 
@@ -49,12 +51,12 @@ These mutations are derived from the deterministic payload encodings in `cose-v2
 
 Original payload (sketches):
 ```
-a90102020103637271310463666d31055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e06664d454d424552071a00000001081a000000020958200000000000000000000000000000000000000000000000000000000000000001
+a90102020103637271310463666d31055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e06664d454d424552070108020958200000000000000000000000000000000000000000000000000000000000000001
 ```
 
 Flip the last byte of the nonce (`01` → `02`):
 ```
-a90102020103637271310463666d31055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e06664d454d424552071a00000001081a000000020958200000000000000000000000000000000000000000000000000000000000000002
+a90102020103637271310463666d31055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e06664d454d424552070108020958200000000000000000000000000000000000000000000000000000000000000002
 ```
 
 ### Missing required label (enrollment-proof)
@@ -63,24 +65,24 @@ Reduce map count from 9 to 8 and omit the nonce label/value. The resulting encod
 
 ### Extra label (enrollment-proof)
 
-Append label 10 with any value after the nonce. The closed schema must reject the unknown label.
+Append label 10 with any value after the nonce. The closed schema must reject the unknown label. (Executable self-check now present.)
 
 ### Owner-decision outcome mutation
 
 Original outcome tstr "APPROVED":
 ```
-a8010202030363666d310463727131055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e065820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e0768415050524f564544081a00000003
+a8010202030363666d310463727131055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e065820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e0768415050524f5645440803
 ```
 
 Change to "REJECTED" (must be treated as a different artifact; verification of a signature over the original must fail).
 
 ### Time constraint violation (enrollment-proof)
 
-Set expires-at-ms equal to created-at-ms (both `1a00000001`). Must reject.
+Set expires-at-ms equal to created-at-ms. Must reject. (Executable self-check now present.)
 
 ### Nested COSE_Key wrong curve (initial-owner-trust)
 
-Change the nested crv from `01` to `02`. Must reject under the P-256-only rule.
+Change the nested crv from `01` to `02`. Must reject under the P-256-only rule. (Executable self-check now present.)
 
 ## Cross-KAT AAD / content-type binding
 
@@ -128,6 +130,7 @@ These apply once the review-only schemas in `cose-v2-payload-schema-proposal.md`
 - nonce as tstr instead of bstr
 - outcome as uint instead of tstr
 - public-key as bstr instead of map
+- requested-role as uint instead of tstr (executable self-check now present)
 
 ### Extra labels
 
