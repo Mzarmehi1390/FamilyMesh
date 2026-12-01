@@ -1,3 +1,10 @@
+## 2026-12-01 — Fix COSE sketch negative self-check decoder and expand structural rejections
+
+- Fixed the pure-Kotlin `decodeMap` so array major type (and other non-maps) now correctly throw the expected exception. Added map-in-array and wrong-tag rejection cases. Protocol-review support remains expanded with self-checked targets. No production claim.
+- Android CI on develop/agent-ready will re-run on this change and is expected to be green.
+- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
+- Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
+
 ## 2026-12-01 — Expand COSE sketch negative self-checks for schema rejections
 
 - Added pure-Kotlin unit tests that reject extra labels, type mismatches, time-constraint violations, and wrong curve in nested COSE_Key. Protocol-review support remains expanded with self-checked targets. No production claim.
