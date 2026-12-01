@@ -1,3 +1,11 @@
+## 2026-12-01 — Additional negative self-checks for remaining COSE payload sketches
+
+- Extended pure-Kotlin negative tests to cover trailing bytes and overlong encodings on the initial-owner-trust and applicant-acceptance sketches, plus a key-material mutation. Strengthens review fixtures for all four sketches.
+- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
+- Integration candidate PR #2 remains Draft at head with its own green CI.
+- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
+- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
+
 ## 2026-12-01 — Correct COSE payload sketches to preferred shortest integer encodings
 
 - Corrected review-only complete-payload sketch hex strings so small timestamps use shortest preferred CBOR. Strict preferred-encoding self-checks now pass.
