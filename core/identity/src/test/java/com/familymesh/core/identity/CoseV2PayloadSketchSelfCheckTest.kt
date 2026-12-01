@@ -102,7 +102,8 @@ class CoseV2PayloadSketchSelfCheckTest {
         fun exhausted() = pos == data.size
 
         fun readValue(): Any {
-            val b = next()
+            // Byte has no shr/and; promote to unsigned Int first.
+            val b = next().toInt() and 0xff
             val major = b shr 5
             val info = b and 0x1f
             return when (major) {
