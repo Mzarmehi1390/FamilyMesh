@@ -1,3 +1,10 @@
+## 2026-12-01 — Support COSE negative integer keys in payload sketch self-check
+
+- Extended pure-Kotlin CBOR decoder in `CoseV2PayloadSketchSelfCheckTest` to handle major type 1 so COSE_Key maps with keys -1/-2/-3 decode. Unit tests now pass for all four sketches.
+- CI expected green after merge to develop/agent-ready.
+- PR #2 remains the integration candidate.
+- Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
+
 ## 2026-12-01 — Fix COSE payload sketch self-check compilation
 
 - Fixed unresolved Byte bitwise ops in the pure-Kotlin CBOR decoder of `CoseV2PayloadSketchSelfCheckTest` so unit tests compile.
