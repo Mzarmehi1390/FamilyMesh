@@ -1,5 +1,26 @@
 # FamilyMesh Work Log
 
+## 2026-12-01 — Fix CBOR sketch self-check compile error
+
+### Observation / Action
+
+- Android CI on develop/agent-ready failed the verify job because `CoseV2PayloadSketchSelfCheckTest` did not compile: unresolved references to `shr` and `and` on a `Byte`.
+- Updated the minimal CBOR reader to promote each next byte to an unsigned `Int` (`toInt() and 0xff`) before extracting major type and additional info.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- The self-check unit tests for published complete-payload sketches now compile and can protect the documentation fixtures against drift.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the unit tests pass on CI.
+- Continue protocol-review support and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-12-01 — Self-checks for COSE v2 complete-payload sketches, digests, and tagged objects
 
 ### Observation / Action
