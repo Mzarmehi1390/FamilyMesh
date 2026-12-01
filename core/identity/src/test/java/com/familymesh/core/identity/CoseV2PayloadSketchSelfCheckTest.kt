@@ -11,6 +11,8 @@ import org.junit.Test
  * confirms that the published hex strings decode to the documented map
  * structure under preferred deterministic CBOR rules. A second independent
  * implementation can use the same bytes as a starting payload.
+ *
+ * Nested COSE_Key maps use standard labels: 1=kty, -1=crv, -2=x, -3=y.
  */
 class CoseV2PayloadSketchSelfCheckTest {
 
@@ -43,9 +45,9 @@ class CoseV2PayloadSketchSelfCheckTest {
         assertEquals(1, map[6])
         val nested = map[7] as Map<*, *>
         assertEquals(2, nested[1])
-        assertEquals(1, nested[20])
-        assertTrue((nested[21] as ByteArray).size == 32)
-        assertTrue((nested[22] as ByteArray).size == 32)
+        assertEquals(1, nested[-1])
+        assertTrue((nested[-2] as ByteArray).size == 32)
+        assertTrue((nested[-3] as ByteArray).size == 32)
     }
 
     @Test
@@ -74,9 +76,9 @@ class CoseV2PayloadSketchSelfCheckTest {
         assertTrue((map[4] as ByteArray).size == 32)
         val nested = map[5] as Map<*, *>
         assertEquals(2, nested[1])
-        assertEquals(1, nested[20])
-        assertTrue((nested[21] as ByteArray).size == 32)
-        assertTrue((nested[22] as ByteArray).size == 32)
+        assertEquals(1, nested[-1])
+        assertTrue((nested[-2] as ByteArray).size == 32)
+        assertTrue((nested[-3] as ByteArray).size == 32)
         assertEquals(4, map[6])
     }
 
@@ -107,6 +109,7 @@ class CoseV2PayloadSketchSelfCheckTest {
             val info = b and 0x1F
             return when (major) {
                 0 -> readUnsigned(info) // unsigned int
+                1 -> -1 - readUnsigned(info) // negative int (COSE_Key labels)
                 2 -> readBytes(info)    // bstr
                 3 -> String(readBytes(info), Charsets.UTF_8) // tstr
                 5 -> readMap(info)      // map
