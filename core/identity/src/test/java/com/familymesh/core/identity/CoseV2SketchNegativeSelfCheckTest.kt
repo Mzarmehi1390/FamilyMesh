@@ -9,8 +9,8 @@ import org.junit.Test
  * COSE_Sign1 objects.
  *
  * Confirms that the pure-Kotlin decoder and structure checks reject trailing
- * bytes, overlong integer encodings, and simple mutations. Does not implement
- * a production parser or verifier.
+ * bytes, overlong integer encodings, indefinite-length encodings, unsupported
+ * major types, and simple mutations. Does not implement a production parser or verifier.
  *
  * No production COSE, E2EE, or network transport is claimed.
  */
@@ -34,12 +34,39 @@ class CoseV2SketchNegativeSelfCheckTest {
     }
 
     @Test
+    fun enrollmentProofSketchRejectsIndefiniteLengthMap() {
+        // Replace definite map header a9 with indefinite bf
+        val mutated = ENROLLMENT_PROOF_HEX.replaceFirst("a9", "bf")
+        assertThrows(IllegalStateException::class.java) {
+            decodeMap(hexToBytes(mutated))
+        }
+    }
+
+    @Test
+    fun enrollmentProofSketchRejectsArrayMajorType() {
+        // Replace map major type 5 (a9) with array major type 4 (89)
+        val mutated = ENROLLMENT_PROOF_HEX.replaceFirst("a9", "89")
+        assertThrows(IllegalStateException::class.java) {
+            decodeMap(hexToBytes(mutated))
+        }
+    }
+
+    @Test
     fun ownerDecisionSketchRejectsMissingLabelByWrongMapSize() {
         // Reduce map header from a8 (8) to a7 (7) and drop last field
         val mutated = OWNER_DECISION_HEX.replaceFirst("a8", "a7").dropLast(10)
         assertThrows(Exception::class.java) {
             val map = decodeMap(hexToBytes(mutated))
             require(map.size == 8)
+        }
+    }
+
+    @Test
+    fun ownerDecisionSketchRejectsOverlongContext() {
+        // Context label 2 is encoded as 02; replace with overlong 0x1802
+        val mutated = OWNER_DECISION_HEX.replaceFirst("0203", "180203")
+        assertThrows(IllegalStateException::class.java) {
+            decodeMap(hexToBytes(mutated))
         }
     }
 
@@ -61,6 +88,15 @@ class CoseV2SketchNegativeSelfCheckTest {
         assertFalse(trailing.contentEquals(sig))
     }
 
+    @Test
+    fun coseSign1RejectsIndefiniteLengthArray() {
+        // Tagged COSE_Sign1 starts with d2 84 (tag 18 + array of 4). Replace 84 with 9f (indefinite array)
+        val mutated = ENROLLMENT_PROOF_COSE.replaceFirst("d284", "d29f")
+        assertThrows(IllegalStateException::class.java) {
+            decodeTaggedSign1(hexToBytes(mutated))
+        }
+    }
+
     // Minimal decoder copied from CoseV2PayloadSketchSelfCheckTest for isolation
     private fun decodeMap(bytes: ByteArray): Map<Int, Any> {
         val reader = CborReader(bytes)
@@ -68,6 +104,13 @@ class CoseV2SketchNegativeSelfCheckTest {
         require(reader.exhausted()) { "Trailing bytes in sketch" }
         @Suppress("UNCHECKED_CAST")
         return result as Map<Int, Any>
+    }
+
+    private fun decodeTaggedSign1(bytes: ByteArray) {
+        val reader = CborReader(bytes)
+        val result = reader.readValue()
+        require(reader.exhausted()) { "Trailing bytes in COSE_Sign1" }
+        require(result is List<*>) { "Expected COSE_Sign1 array" }
     }
 
     private class CborReader(private val data: ByteArray) {
@@ -82,11 +125,14 @@ class CoseV2SketchNegativeSelfCheckTest {
                 1 -> -1 - readUnsigned(info)
                 2 -> readBytes(info)
                 3 -> String(readBytes(info), Charsets.UTF_8)
+                4 -> readArray(info) // arrays only for COSE_Sign1 self-check
                 5 -> readMap(info)
+                6 -> readTag(info)   // tags only for COSE_Sign1 self-check
                 else -> error("Unsupported major type $major")
             }
         }
         private fun readUnsigned(info: Int): Int {
+            if (info == 31) error("Indefinite length not allowed")
             val v = when {
                 info < 24 -> info
                 info == 24 -> next().toInt() and 0xff
@@ -124,6 +170,15 @@ class CoseV2SketchNegativeSelfCheckTest {
                 map[key] = value
             }
             return map
+        }
+        private fun readArray(info: Int): List<Any> {
+            val size = readUnsigned(info)
+            return List(size) { readValue() }
+        }
+        private fun readTag(info: Int): Any {
+            val tag = readUnsigned(info)
+            require(tag == 18) { "Expected COSE_Sign1 tag 18" }
+            return readValue() // the array
         }
         private fun next(): Byte {
             require(pos < data.size) { "Unexpected end of CBOR" }
