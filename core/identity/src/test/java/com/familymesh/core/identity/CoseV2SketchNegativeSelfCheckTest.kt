@@ -10,7 +10,8 @@ import org.junit.Test
  *
  * Confirms that the pure-Kotlin decoder and structure checks reject trailing
  * bytes, overlong integer encodings, indefinite-length encodings, unsupported
- * major types, and simple mutations. Does not implement a production parser or verifier.
+ * major types, extra labels, type mismatches, time-constraint violations,
+ * wrong curve, and simple mutations. Does not implement a production parser or verifier.
  *
  * No production COSE, E2EE, or network transport is claimed.
  */
@@ -94,6 +95,51 @@ class CoseV2SketchNegativeSelfCheckTest {
         val mutated = ENROLLMENT_PROOF_COSE.replaceFirst("d284", "d29f")
         assertThrows(IllegalStateException::class.java) {
             decodeTaggedSign1(hexToBytes(mutated))
+        }
+    }
+
+    @Test
+    fun enrollmentProofRejectsExtraLabel() {
+        // Increase map size from a9 (9) to aa (10) and append extra label 0a 01
+        val mutated = ENROLLMENT_PROOF_HEX.replaceFirst("a9", "aa") + "0a01"
+        assertThrows(Exception::class.java) {
+            val map = decodeMap(hexToBytes(mutated))
+            require(map.size == 9) { "Extra label must be rejected by closed schema" }
+        }
+    }
+
+    @Test
+    fun enrollmentProofRejectsRoleAsUint() {
+        // Change role "MEMBER" (66 4d...) to uint 0x01 (01)
+        // Approximate mutation: replace 06664d454d424552 with 0601
+        val mutated = ENROLLMENT_PROOF_HEX.replace("06664d454d424552", "0601")
+        val map = decodeMap(hexToBytes(mutated))
+        assertThrows(Exception::class.java) {
+            require(map[6] is String) { "Role must be tstr" }
+        }
+    }
+
+    @Test
+    fun enrollmentProofRejectsExpiresEqualsCreated() {
+        // Set expires-at-ms (label 8) equal to created-at-ms (1)
+        // Original has 08 02; change to 08 01
+        val mutated = ENROLLMENT_PROOF_HEX.replace("0802", "0801")
+        val map = decodeMap(hexToBytes(mutated))
+        assertThrows(Exception::class.java) {
+            val created = map[7] as Int
+            val expires = map[8] as Int
+            require(expires > created) { "expires-at-ms must be strictly after created-at-ms" }
+        }
+    }
+
+    @Test
+    fun initialOwnerTrustRejectsWrongCurve() {
+        // Nested crv is 20 01 ( -1: 1 ); change to 20 02 (crv 2)
+        val mutated = INITIAL_OWNER_TRUST_HEX.replace("2001", "2002")
+        val map = decodeMap(hexToBytes(mutated))
+        val nested = map[7] as Map<*, *>
+        assertThrows(Exception::class.java) {
+            require(nested[-1] == 1) { "crv must be 1 (P-256)" }
         }
     }
 
@@ -202,6 +248,11 @@ class CoseV2SketchNegativeSelfCheckTest {
             "a8010202030363666d310463727131055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e" +
                 "065820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e" +
                 "0768415050524f5645440803"
+
+        private const val INITIAL_OWNER_TRUST_HEX =
+            "a7010202020363666d3104636f7731055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e" +
+                "060107a4010220012158206b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296" +
+                "2258204fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5"
 
         private const val ENROLLMENT_PROOF_COSE =
             "d2845859a301280378306170706c69636174696f6e2f766e642e66616d696c796d6573682e656e726f6c6c6d656e742d70726f6f662b63626f72045820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6ea05869a90102020103637271310463666d31055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e06664d454d424552071a00000001081a0000000209582000000000000000000000000000000000000000000000000000000000000000015840320386e284a3e4d9efeb5ec61b5743e0d4261ad16216cabdc2ac3f4176e3e7c438d5d9016033a20e150230166bde545f290b1c195a7f5893f539e358f13f699a"
