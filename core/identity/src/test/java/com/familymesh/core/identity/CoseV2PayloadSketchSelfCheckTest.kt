@@ -102,9 +102,9 @@ class CoseV2PayloadSketchSelfCheckTest {
         fun exhausted() = pos == data.size
 
         fun readValue(): Any {
-            val b = next()
+            val b = next().toInt() and 0xFF
             val major = b shr 5
-            val info = b and 0x1f
+            val info = b and 0x1F
             return when (major) {
                 0 -> readUnsigned(info) // unsigned int
                 2 -> readBytes(info)    // bstr
