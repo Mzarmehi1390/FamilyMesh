@@ -1,5 +1,27 @@
 # FamilyMesh Work Log
 
+## 2026-12-01 — Self-checks for COSE v2 complete-payload sketches, digests, and tagged objects
+
+### Observation / Action
+
+- Added pure-Kotlin unit tests that hard-code and self-verify the published review-only complete-payload CBOR sketches (`CoseV2PayloadSketchSelfCheckTest`), Sig_structure encodings and SHA-256 digests (`CoseV2VectorDigestSelfCheckTest`), and complete tagged COSE_Sign1 objects (`CoseV2CompleteCoseSign1SelfCheckTest`).
+- Expanded `P256PublicKeyParserTest` with additional negative cases rejecting non-exact SPKI encodings (flipped internal byte, leading zero byte, inserted internal zero).
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- Independent second-implementation vectors now have self-checked documentation fixtures that unit tests protect against accidental drift.
+- P-256 import boundary has broader negative coverage for non-canonical encodings.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the new unit tests pass on CI.
+- Continue protocol-review support (cross-binding cases or independent second-implementation verification against the self-checked targets) and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-11-30 — Harden emulator instrumentation retries against system crashes
 
 ### Observation / Action
