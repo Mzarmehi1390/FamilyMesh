@@ -1,5 +1,25 @@
 # FamilyMesh Work Log
 
+## 2026-12-01 — Additional negative self-checks for remaining COSE payload sketches
+
+### Observation / Action
+
+- The negative self-check suite covered trailing bytes and overlong encodings only for the enrollment-proof sketch. Extended the same pure-Kotlin decoder checks to the initial-owner-trust and applicant-acceptance sketches, and added a simple key-material mutation assertion on the enrollment-proof sketch.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- Protocol-review support remains expanded with self-checked rejection behavior for all four published complete-payload sketches. Independent second implementations can rely on the documented fixtures.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the new CI run on the feature branch is green.
+- Continue protocol-review support (further cross-binding or schema-rejection cases against the self-checked targets) and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-12-01 — Correct COSE payload sketches to preferred shortest integer encodings
 
 ### Observation / Action
