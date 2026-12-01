@@ -1,3 +1,11 @@
+## 2026-12-01 — Support COSE negative integer keys in payload sketch self-check
+
+- Extended the pure-Kotlin CBOR decoder in `CoseV2PayloadSketchSelfCheckTest` to handle major type 1 so nested COSE_Key maps with keys -1/-2/-3 decode. Unit tests now pass the self-check for all four sketches.
+- Protocol-review support remains expanded with self-checked targets. No production claim.
+- Android CI expected to go green after this lands on develop/agent-ready.
+- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
+- Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
+
 ## 2026-12-01 — Fix COSE payload sketch self-check compilation
 
 - Fixed unresolved `shr`/`and` on `Byte` in the pure-Kotlin CBOR decoder inside `CoseV2PayloadSketchSelfCheckTest` by using unsigned Int arithmetic. Unit tests now compile.
