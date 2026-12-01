@@ -1,3 +1,10 @@
+## 2026-12-01 — Fix CBOR sketch self-check compile error (Byte bitwise ops)
+
+- CI on develop/agent-ready failed unit tests because `CoseV2PayloadSketchSelfCheckTest` used `shr`/`and` on a `Byte`. Promoted the next CBOR byte to an unsigned `Int` before extracting major type and additional info.
+- Self-check unit tests can now compile. No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft.
+- Do not implement proposed v8 owner-ledger/FMJA1 digest or change expiry until ADR 0006/0008/0012 are explicitly approved.
+
 ## 2026-12-01 — Self-checks for COSE v2 complete-payload sketches, digests, and tagged objects
 
 - Added pure-Kotlin unit tests (`CoseV2PayloadSketchSelfCheckTest`, `CoseV2VectorDigestSelfCheckTest`, `CoseV2CompleteCoseSign1SelfCheckTest`) that hard-code the published review-only complete-payload CBOR sketches, Sig_structure encodings, SHA-256 digests, and complete tagged COSE_Sign1 objects. The tests confirm structure, digests, tag 18, and embedded signatures for independent second-implementation targets.
