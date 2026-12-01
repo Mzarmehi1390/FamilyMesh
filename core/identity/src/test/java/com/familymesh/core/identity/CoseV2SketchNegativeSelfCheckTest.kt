@@ -99,6 +99,24 @@ class CoseV2SketchNegativeSelfCheckTest {
     }
 
     @Test
+    fun coseSign1RejectsMapMajorTypeForArray() {
+        // Replace array header 84 with map header a4
+        val mutated = ENROLLMENT_PROOF_COSE.replaceFirst("d284", "d2a4")
+        assertThrows(IllegalArgumentException::class.java) {
+            decodeTaggedSign1(hexToBytes(mutated))
+        }
+    }
+
+    @Test
+    fun coseSign1RejectsWrongTag() {
+        // Replace tag 18 (d2) with tag 19 (d3)
+        val mutated = ENROLLMENT_PROOF_COSE.replaceFirst("d2", "d3")
+        assertThrows(IllegalArgumentException::class.java) {
+            decodeTaggedSign1(hexToBytes(mutated))
+        }
+    }
+
+    @Test
     fun enrollmentProofRejectsExtraLabel() {
         // Increase map size from a9 (9) to aa (10) and append extra label 0a 01
         val mutated = ENROLLMENT_PROOF_HEX.replaceFirst("a9", "aa") + "0a01"
