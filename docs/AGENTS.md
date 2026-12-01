@@ -1,3 +1,11 @@
+## 2026-12-01 — Support COSE negative integer keys in payload sketch self-check
+
+- Extended pure-Kotlin CBOR decoder in `CoseV2PayloadSketchSelfCheckTest` to handle major type 1 so COSE_Key maps with keys -1/-2/-3 decode. Unit tests now pass for all four sketches.
+- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
+- Integration candidate PR #2 remains Draft at head with its own green CI.
+- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
+- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
+
 ## 2026-12-01 — Fix COSE payload sketch self-check compilation
 
 - Fixed unresolved Byte bitwise ops in the pure-Kotlin CBOR decoder of `CoseV2PayloadSketchSelfCheckTest` so the self-check unit tests compile.
