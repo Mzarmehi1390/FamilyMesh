@@ -43,9 +43,9 @@ class CoseV2PayloadSketchSelfCheckTest {
         assertEquals(1, map[6])
         val nested = map[7] as Map<*, *>
         assertEquals(2, nested[1])
-        assertEquals(1, nested[20])
-        assertTrue((nested[21] as ByteArray).size == 32)
-        assertTrue((nested[22] as ByteArray).size == 32)
+        assertEquals(1, nested[-1]) // crv
+        assertTrue((nested[-2] as ByteArray).size == 32) // x
+        assertTrue((nested[-3] as ByteArray).size == 32) // y
     }
 
     @Test
@@ -74,9 +74,9 @@ class CoseV2PayloadSketchSelfCheckTest {
         assertTrue((map[4] as ByteArray).size == 32)
         val nested = map[5] as Map<*, *>
         assertEquals(2, nested[1])
-        assertEquals(1, nested[20])
-        assertTrue((nested[21] as ByteArray).size == 32)
-        assertTrue((nested[22] as ByteArray).size == 32)
+        assertEquals(1, nested[-1]) // crv
+        assertTrue((nested[-2] as ByteArray).size == 32) // x
+        assertTrue((nested[-3] as ByteArray).size == 32) // y
         assertEquals(4, map[6])
     }
 
@@ -107,6 +107,7 @@ class CoseV2PayloadSketchSelfCheckTest {
             val info = b and 0x1F
             return when (major) {
                 0 -> readUnsigned(info) // unsigned int
+                1 -> -1 - readUnsigned(info) // negative int (COSE_Key uses -1/-2/-3)
                 2 -> readBytes(info)    // bstr
                 3 -> String(readBytes(info), Charsets.UTF_8) // tstr
                 5 -> readMap(info)      // map
