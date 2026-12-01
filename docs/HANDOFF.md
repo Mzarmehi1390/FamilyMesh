@@ -1,3 +1,10 @@
+## 2026-12-01 — Fix COSE payload sketch self-check compilation
+
+- Fixed unresolved Byte bitwise ops in the pure-Kotlin CBOR decoder of `CoseV2PayloadSketchSelfCheckTest` so unit tests compile.
+- CI re-running on develop/agent-ready.
+- PR #2 remains the integration candidate.
+- Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
+
 ## 2026-12-01 — Self-checks for COSE v2 complete-payload sketches, digests, and tagged objects
 
 - Added unit tests that self-verify published complete-payload sketches, Sig_structure digests, and tagged COSE_Sign1 objects; expanded P-256 parser negative cases.
@@ -8,13 +15,6 @@
 ## 2026-11-30 — Harden emulator instrumentation retries against system crashes
 
 - Storage instrumentation now retries up to three times with explicit emulator/adb recovery after flaky system crashes.
-- CI re-running on develop/agent-ready.
-- PR #2 remains the integration candidate.
-- Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
-
-## 2026-11-30 — Exact complete tagged COSE_Sign1 for complete-payload sketches
-
-- Published exact complete tagged COSE_Sign1 (tag 18) byte strings for the four complete payload sketches.
 - CI re-running on develop/agent-ready.
 - PR #2 remains the integration candidate.
 - Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
