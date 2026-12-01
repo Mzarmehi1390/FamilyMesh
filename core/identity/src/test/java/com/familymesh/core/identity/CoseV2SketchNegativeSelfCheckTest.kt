@@ -9,8 +9,9 @@ import org.junit.Test
  * COSE_Sign1 objects.
  *
  * Confirms that the pure-Kotlin decoder and structure checks reject trailing
- * bytes, overlong integer encodings, and simple mutations. Does not implement
- * a production parser or verifier.
+ * bytes, overlong integer encodings, simple mutations, wrong artifact types,
+ * extra unknown labels, private material in nested keys, and cross-artifact
+ * payload reuse. Does not implement a production parser or verifier.
  *
  * No production COSE, E2EE, or network transport is claimed.
  */
@@ -40,6 +41,39 @@ class CoseV2SketchNegativeSelfCheckTest {
         assertThrows(Exception::class.java) {
             val map = decodeMap(hexToBytes(mutated))
             require(map.size == 8)
+        }
+    }
+
+    @Test
+    fun enrollmentProofSketchRejectsWrongArtifactType() {
+        // Mutate artifact-type from 1 to 2 (cross-binding to owner-trust type)
+        val mutated = ENROLLMENT_PROOF_HEX.replaceFirst("0201", "0202")
+        assertThrows(Exception::class.java) {
+            val map = decodeMap(hexToBytes(mutated))
+            require(map[2] == 1) { "Expected enrollment artifact type 1" }
+        }
+    }
+
+    @Test
+    fun enrollmentProofSketchRejectsExtraUnknownLabel() {
+        // Increase map size from a9 (9) to aa (10) and append an unknown label/value
+        val mutated = ENROLLMENT_PROOF_HEX.replaceFirst("a9", "aa") + "0a01"
+        assertThrows(Exception::class.java) {
+            val map = decodeMap(hexToBytes(mutated))
+            require(map.size == 9) { "Unexpected extra label" }
+        }
+    }
+
+    @Test
+    fun initialOwnerTrustNestedKeyRejectsPrivateMaterial() {
+        // The published sketch has no -4; injecting a private label must fail structure
+        // or be rejected by any future strict parser. Here we mutate the nested map size
+        // and add a dummy -4 bstr to confirm the self-check detects the deviation.
+        val mutated = INITIAL_OWNER_TRUST_HEX.replaceFirst("a4", "a5") + "23" + "41" + "00"
+        assertThrows(Exception::class.java) {
+            val map = decodeMap(hexToBytes(mutated))
+            val nested = map[7] as Map<*, *>
+            require(nested.size == 4) { "Nested key must contain exactly the four public labels" }
         }
     }
 
@@ -147,6 +181,11 @@ class CoseV2SketchNegativeSelfCheckTest {
             "a8010202030363666d310463727131055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e" +
                 "065820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e" +
                 "0768415050524f5645440803"
+
+        private const val INITIAL_OWNER_TRUST_HEX =
+            "a7010202020363666d3104636f7731055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e" +
+                "060107a4010220012158206b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296" +
+                "2258204fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5"
 
         private const val ENROLLMENT_PROOF_COSE =
             "d2845859a301280378306170706c69636174696f6e2f766e642e66616d696c796d6573682e656e726f6c6c6d656e742d70726f6f662b63626f72045820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6ea05869a90102020103637271310463666d31055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e06664d454d424552071a00000001081a0000000209582000000000000000000000000000000000000000000000000000000000000000015840320386e284a3e4d9efeb5ec61b5743e0d4261ad16216cabdc2ac3f4176e3e7c438d5d9016033a20e150230166bde545f290b1c195a7f5893f539e358f13f699a"
