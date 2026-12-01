@@ -1,3 +1,11 @@
+## 2026-12-01 — Fix COSE payload sketch self-check compilation
+
+- Fixed unresolved Byte bitwise ops in the pure-Kotlin CBOR decoder of `CoseV2PayloadSketchSelfCheckTest` so the self-check unit tests compile.
+- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
+- Integration candidate PR #2 remains Draft at head with its own green CI.
+- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
+- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
+
 ## 2026-12-01 — Self-checks for COSE v2 complete-payload sketches, digests, and tagged objects
 
 - Added unit tests that self-verify published complete-payload sketches, Sig_structure digests, and tagged COSE_Sign1 objects; expanded P-256 parser negative cases.
@@ -9,14 +17,6 @@
 ## 2026-11-30 — Harden emulator instrumentation retries against system crashes
 
 - Storage instrumentation now retries up to three times with explicit emulator/adb recovery after flaky system crashes.
-- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
-- Integration candidate PR #2 remains Draft at head with its own green CI.
-- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
-- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
-
-## 2026-11-30 — Exact complete tagged COSE_Sign1 for complete-payload sketches
-
-- Published exact complete tagged COSE_Sign1 (tag 18) byte strings for the four complete payload sketches.
 - Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
 - Integration candidate PR #2 remains Draft at head with its own green CI.
 - Historical Room fixtures and migration CASCADE coverage are validated on this branch.
