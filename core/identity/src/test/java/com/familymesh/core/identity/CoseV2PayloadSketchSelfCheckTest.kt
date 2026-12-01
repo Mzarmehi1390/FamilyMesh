@@ -13,6 +13,9 @@ import org.junit.Test
  * implementation can use the same bytes as a starting payload.
  *
  * Nested COSE_Key maps use standard labels: 1=kty, -1=crv, -2=x, -3=y.
+ *
+ * Small integer values (timestamps) now use shortest preferred encodings
+ * (single byte) so the strict preferred-CBOR decoder accepts them.
  */
 class CoseV2PayloadSketchSelfCheckTest {
 
@@ -167,26 +170,26 @@ class CoseV2PayloadSketchSelfCheckTest {
     }
 
     companion object {
-        // Exact concatenated hex from cose-v2-complete-payload-sketches.md
+        // Exact concatenated hex from cose-v2-complete-payload-sketches.md (preferred encodings)
         private const val ENROLLMENT_PROOF_HEX =
             "a90102020103637271310463666d31055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e" +
-                "06664d454d424552071a00000001081a000000020958200000000000000000000000000000000000000000000000000000000000000001"
+                "06664d454d424552070108020958200000000000000000000000000000000000000000000000000000000000000001"
 
         private const val INITIAL_OWNER_TRUST_HEX =
             "a7010202020363666d3104636f7731055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e" +
-                "061a0000000107a4010220012158206b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296" +
+                "060107a4010220012158206b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296" +
                 "2258204fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5"
 
         private const val OWNER_DECISION_HEX =
             "a8010202030363666d310463727131055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e" +
                 "065820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e" +
-                "0768415050524f564544081a00000003"
+                "0768415050524f5645440803"
 
         private const val APPLICANT_ACCEPTANCE_HEX =
             "a6010202040358200000000000000000000000000000000000000000000000000000000000000001" +
                 "045820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e" +
                 "05a4010220012158206b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296" +
                 "2258204fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5" +
-                "061a00000004"
+                "0604"
     }
 }
