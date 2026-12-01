@@ -1,3 +1,10 @@
+## 2026-12-01 — Fix CBOR sketch self-check compile error (Byte bitwise ops)
+
+- Promoted next CBOR byte to unsigned Int so sketch self-check unit tests compile.
+- CI will re-run on the fix branch / PR.
+- PR #2 remains the integration candidate.
+- Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
+
 ## 2026-12-01 — Self-checks for COSE v2 complete-payload sketches, digests, and tagged objects
 
 - Added unit tests that self-verify published complete-payload sketches, Sig_structure digests, and tagged COSE_Sign1 objects; expanded P-256 parser negative cases.
