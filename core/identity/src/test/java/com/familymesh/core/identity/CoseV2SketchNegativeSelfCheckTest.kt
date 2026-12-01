@@ -148,6 +148,7 @@ class CoseV2SketchNegativeSelfCheckTest {
         val reader = CborReader(bytes)
         val result = reader.readValue()
         require(reader.exhausted()) { "Trailing bytes in sketch" }
+        if (result !is Map<*, *>) error("Expected map, got ${result::class.simpleName}")
         @Suppress("UNCHECKED_CAST")
         return result as Map<Int, Any>
     }
