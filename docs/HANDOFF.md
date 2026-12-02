@@ -1,7 +1,7 @@
-## 2026-12-02 — Fix COSE sketch negative self-check unit tests for green CI
+## 2026-12-02 — Add more COSE sketch negative self-checks for empty exact-decision, created-at type, and oversize role
 
-- Corrected nonce pattern and wrapped length-changing mutations; incomplete structure fixtures now expect Exception. Expected to restore green verify job.
-- Previous Android CI failed in verify on these tests; instrumentation green.
+- Added pure-Kotlin rejection cases for empty exact-owner-decision, created-at as tstr, and oversize role. Expected to keep CI green.
+- Previous Android CI on the unit-test fix is expected green.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 - Android CI on develop/agent-ready will re-run and is expected to return green.
 

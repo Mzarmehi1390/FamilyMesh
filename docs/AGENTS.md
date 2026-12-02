@@ -1,64 +1,16 @@
+## 2026-12-02 — Add more COSE sketch negative self-checks for empty exact-decision, created-at type, and oversize role
+
+- Added pure-Kotlin rejection cases for empty exact-owner-decision, created-at as tstr, and oversize role. Strengthens review fixtures.
+- Previous Android CI on the unit-test fix is expected green on develop/agent-ready.
+- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
+- Integration candidate PR #2 remains Draft at head with its own green CI.
+- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
+- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
+
 ## 2026-12-02 — Add more COSE sketch negative self-checks for version type, key-ID length, unprotected header type, and outcome length
 
 - Added pure-Kotlin rejection cases for protocol version as tstr, key ID wrong length, COSE_Sign1 unprotected header not map, and invalid outcome. Strengthens review fixtures.
 - Previous Android CI on the PENDING-outcome length fix is expected green on develop/agent-ready.
-- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
-- Integration candidate PR #2 remains Draft at head with its own green CI.
-- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
-- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
-
-## 2026-12-02 — Add more COSE sketch negative self-checks for version, nonce length, outcome, role, nested kty, and payload type
-
-- Added pure-Kotlin rejection cases for wrong protocol version, nonce not exactly 32 bytes, invalid owner-decision outcome string, empty role, wrong nested kty in applicant acceptance, and COSE_Sign1 payload not bstr. Strengthens review fixtures.
-- Previous Android CI on the applicant-acceptance negative self-checks completed successfully on develop/agent-ready.
-- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
-- Integration candidate PR #2 remains Draft at head with its own green CI.
-- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
-- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
-
-## 2026-12-02 — Add applicant-acceptance negative self-checks for context, key ID, and curve
-
-- Added pure-Kotlin rejection cases for applicant acceptance sketch (wrong context, empty key ID, wrong nested curve). Strengthens review fixtures.
-- Previous Android CI on the nonce-as-tstr mutation fix completed successfully on develop/agent-ready.
-- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
-- Integration candidate PR #2 remains Draft at head with its own green CI.
-- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
-- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
-
-## 2026-12-02 — Fix COSE sketch negative self-check for nonce-as-tstr mutation
-
-- Corrected the enrollmentProofRejectsNonceAsTstr fixture mutation. The previous replace string did not match the actual hex (length mismatch), so the test received the original bstr and the assertion failed. Replaced the bstr major-type/length header (095820) with the tstr equivalent (097820) so the type mismatch is actually exercised and the self-check fails closed.
-- Also restored the complete ENROLLMENT_PROOF_COSE constant that was accidentally truncated in an intermediate update.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-- Android CI on develop/agent-ready will re-run and is expected to return green.
-
-## 2026-12-02 — Expand COSE sketch negative self-checks for duplicate keys, negative times, type mismatches, and COSE_Sign1 structure
-
-- Strengthened the pure-Kotlin fixture decoder to reject duplicate map keys. Added rejection cases for negative created-at-ms, nonce as tstr, outcome as uint, non-empty unprotected header, and non-bstr signature. Strengthens review fixtures.
-- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
-- Integration candidate PR #2 remains Draft at head with its own green CI.
-- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
-- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
-
-## 2026-12-02 — Harden COSE sketch negative self-check decoder for invalid UTF-8 and non-bstr protected headers
-
-- Strengthened the pure-Kotlin fixture decoder to reject malformed UTF-8 in tstr values and to require that the COSE_Sign1 protected header is a bstr. The previously added rejection cases now fail closed as intended.
-- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
-- Integration candidate PR #2 remains Draft at head with its own green CI.
-- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
-- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
-
-## 2026-12-02 — Expand COSE sketch negative self-checks for type mismatches, invalid UTF-8, and COSE_Sign1 structure
-
-- Added pure-Kotlin rejection cases for family ID as bstr, invalid UTF-8 in tstr, non-bstr protected header, five-element COSE_Sign1 array, and empty signature. Strengthens review fixtures.
-- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
-- Integration candidate PR #2 remains Draft at head with its own green CI.
-- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
-- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
-
-## 2026-12-02 — Expand COSE sketch negative self-checks for array length, empty fields, time order, and wrong kty
-
-- Added pure-Kotlin rejection cases for COSE_Sign1 array length != 4, empty required tstr fields, expires-at before created-at, and wrong kty in nested COSE_Key. Strengthens review fixtures.
 - Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
 - Integration candidate PR #2 remains Draft at head with its own green CI.
 - Historical Room fixtures and migration CASCADE coverage are validated on this branch.

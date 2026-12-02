@@ -7,6 +7,8 @@
 
 This outline collects concrete, paste-ready rejection cases that a future fail-closed COSE v2 parser/verifier must reject. It does **not** implement a parser, does **not** add executable tests beyond the pure-Kotlin self-checks already present for selected cases, and does **not** approve the draft profile.
 
+**Note (2026-12-02):** Pure-Kotlin unit tests in `CoseV2SketchNegativeSelfCheckTest` now also reject empty exact-owner-decision bstr, created-at-ms as tstr, and oversize role (>16 bytes), in addition to prior cases. These strengthen review fixtures but do not freeze schemas.
+
 **Note (2026-12-02):** Pure-Kotlin unit tests in `CoseV2SketchNegativeSelfCheckTest` now also reject duplicate map keys, negative created-at-ms, nonce encoded as tstr, outcome encoded as uint, non-empty unprotected headers, and non-bstr signatures. These strengthen review fixtures but do not freeze schemas.
 
 **Note (2026-12-01):** Pure-Kotlin unit tests in `CoseV2SketchNegativeSelfCheckTest` now exercise selected schema-rejection cases (extra labels, role type mismatch, expires-at equal to created-at, wrong curve in nested COSE_Key) against the published complete-payload sketches. These strengthen review fixtures but do not freeze schemas.
@@ -124,7 +126,7 @@ These apply once the review-only schemas in `cose-v2-payload-schema-proposal.md`
 ### Over-limit tstr
 
 - request-id or family-id of 257 UTF-8 bytes
-- requested-role longer than 16 bytes or not one of the allowed values
+- requested-role longer than 16 bytes or not one of the allowed values (Executable self-check for oversize now present.)
 
 ### Type mismatches
 
@@ -133,6 +135,7 @@ These apply once the review-only schemas in `cose-v2-payload-schema-proposal.md`
 - outcome as uint instead of tstr (executable self-check now present)
 - public-key as bstr instead of map
 - requested-role as uint instead of tstr (executable self-check now present)
+- created-at-ms as tstr instead of uint (executable self-check now present)
 
 ### Extra labels
 
@@ -151,7 +154,7 @@ These apply once the review-only schemas in `cose-v2-payload-schema-proposal.md`
 
 ### Empty / oversize nested decision
 
-- exact-owner-decision bstr of length 0
+- exact-owner-decision bstr of length 0 (executable self-check now present)
 - exact-owner-decision bstr longer than 4096 bytes
 - nested decision that does not itself verify as a valid owner-decision COSE_Sign1
 

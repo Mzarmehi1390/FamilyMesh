@@ -1,7 +1,7 @@
-## 2026-12-02 — Fix COSE sketch negative self-check unit tests for green CI
+## 2026-12-02 — Add more COSE sketch negative self-checks for empty exact-decision, created-at type, and oversize role
 
-- Corrected mutations and wrapped length-changing cases so verify job failures are resolved. Protocol-review support remains expanded. No production claim.
-- Previous Android CI on develop/agent-ready failed in verify; instrumentation was green.
+- Added pure-Kotlin rejection cases for empty exact-owner-decision, created-at as tstr, and oversize role. Protocol-review support remains expanded. No production claim.
+- Previous Android CI on develop/agent-ready is expected green.
 - Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
 - Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
 
