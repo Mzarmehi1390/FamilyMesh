@@ -1,4 +1,24 @@
 # FamilyMesh Work Log
+## 2026-12-02 — Add applicant-acceptance negative self-checks for context, key ID, and curve
+
+### Observation / Action
+
+- Added pure-Kotlin rejection cases to the review-only fixtures for the applicant acceptance sketch: wrong context value (not 4), empty key ID (not exactly 32 bytes), and wrong curve in the nested COSE_Key. Strengthens the self-check decoder and structure assertions.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- Protocol-review support remains expanded with stronger, correctly-failing self-check fixtures that independent second implementations can rely on for documented rejection behavior.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the new CI run on develop/agent-ready is green.
+- Continue protocol-review support (further cross-binding or schema-rejection cases against the self-checked targets) and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-12-02 — Fix COSE sketch negative self-check for nonce-as-tstr mutation
 
 - Corrected the enrollmentProofRejectsNonceAsTstr fixture mutation. The previous replace string did not match the actual hex (length mismatch), so the test received the original bstr and the assertion failed. Replaced the bstr major-type/length header (095820) with the tstr equivalent (097820) so the type mismatch is actually exercised and the self-check fails closed.
