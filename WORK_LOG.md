@@ -1,5 +1,25 @@
 # FamilyMesh Work Log
 
+## 2026-12-02 — Harden COSE sketch negative self-check decoder for invalid UTF-8 and non-bstr protected headers
+
+### Observation / Action
+
+- Strengthened the pure-Kotlin fixture decoder to reject malformed UTF-8 in tstr values (using a strict CharsetDecoder) and to require that the first element of a tagged COSE_Sign1 array is a bstr (protected header). The previously added rejection cases now fail closed as intended.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- Protocol-review support remains expanded with stronger, correctly-failing self-check fixtures that independent second implementations can rely on for documented rejection behavior.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the new CI run on develop/agent-ready is green.
+- Continue protocol-review support (further cross-binding or schema-rejection cases against the self-checked targets) and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-12-02 — Expand COSE sketch negative self-checks for type mismatches, invalid UTF-8, and COSE_Sign1 structure
 
 ### Observation / Action
