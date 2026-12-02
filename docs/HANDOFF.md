@@ -1,3 +1,10 @@
+## 2026-12-02 — Harden COSE sketch negative self-check decoder for invalid UTF-8 and non-bstr protected headers
+
+- Strengthened the pure-Kotlin fixture decoder to reject malformed UTF-8 in tstr values and to require that the COSE_Sign1 protected header is a bstr. The previously added rejection cases now fail closed as intended.
+- CI re-running on develop/agent-ready; expected green.
+- PR #2 remains the integration candidate.
+- Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
+
 ## 2026-12-02 — Expand COSE sketch negative self-checks for type mismatches, invalid UTF-8, and COSE_Sign1 structure
 
 - Added pure-Kotlin rejection cases for family ID as bstr, invalid UTF-8 in tstr, non-bstr protected header, five-element COSE_Sign1 array, and empty signature. Strengthens review fixtures.
