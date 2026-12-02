@@ -18,7 +18,8 @@ import java.nio.charset.CodingErrorAction
  * wrong curve, wrong kty, empty required fields, incorrect COSE_Sign1 array length,
  * invalid UTF-8, non-bstr protected headers, empty signatures, duplicate map keys,
  * negative times, nonce-as-tstr, outcome-as-uint, non-empty unprotected headers,
- * non-bstr signatures, simple mutations, applicant-acceptance wrong context/empty key ID/wrong curve, and further schema rejections.
+ * non-bstr signatures, simple mutations, applicant-acceptance wrong context/empty key ID/wrong curve/wrong kty,
+ * wrong version, wrong nonce length, invalid outcome, empty role, payload not bstr, and further schema rejections.
  * Does not implement a production parser or verifier.
  *
  * No production COSE, E2EE, or network transport is claimed.
@@ -354,6 +355,69 @@ class CoseV2SketchNegativeSelfCheckTest {
         val nested = map[5] as Map<*, *>
         assertThrows(Exception::class.java) {
             require(nested[-1] == 1) { "crv must be 1 (P-256)" }
+        }
+    }
+
+    @Test
+    fun enrollmentProofRejectsWrongVersion() {
+        // Version label 1 must be 2; change 0102 to 0101
+        val mutated = ENROLLMENT_PROOF_HEX.replace("0102", "0101")
+        val map = decodeMap(hexToBytes(mutated))
+        assertThrows(Exception::class.java) {
+            require(map[1] == 2) { "Protocol version must be 2" }
+        }
+    }
+
+    @Test
+    fun enrollmentProofRejectsNonceWrongLength() {
+        // Nonce must be exactly 32 bytes; replace 095820... with shorter bstr (09581f + 31 zeros)
+        val mutated = ENROLLMENT_PROOF_HEX.replace("095820000000000000000000000000000000000000000000000000000000000001", "09581f0000000000000000000000000000000000000000000000000000000000")
+        val map = decodeMap(hexToBytes(mutated))
+        assertThrows(Exception::class.java) {
+            val nonce = map[9] as ByteArray
+            require(nonce.size == 32) { "Nonce must be exactly 32 bytes" }
+        }
+    }
+
+    @Test
+    fun ownerDecisionRejectsInvalidOutcome() {
+        // Outcome must be "APPROVED" or "REJECTED"; change to "PENDING"
+        val mutated = OWNER_DECISION_HEX.replace("0768415050524f564544", "076850454e44494e47")
+        val map = decodeMap(hexToBytes(mutated))
+        assertThrows(Exception::class.java) {
+            val outcome = map[7] as String
+            require(outcome == "APPROVED" || outcome == "REJECTED") { "Outcome must be APPROVED or REJECTED" }
+        }
+    }
+
+    @Test
+    fun coseSign1RejectsPayloadNotBstr() {
+        // Payload (third element) must be bstr; replace with uint
+        val mutated = "d284404001" // tag 18 + [empty bstr, empty map, uint 1, uint 1] — simplified for structure
+        assertThrows(IllegalArgumentException::class.java) {
+            decodeTaggedSign1(hexToBytes(mutated))
+        }
+    }
+
+    @Test
+    fun applicantAcceptanceRejectsNestedKeyWrongKty() {
+        // Nested kty 0102 -> 0101
+        val mutated = APPLICANT_ACCEPTANCE_HEX.replace("0102", "0101")
+        val map = decodeMap(hexToBytes(mutated))
+        val nested = map[5] as Map<*, *>
+        assertThrows(Exception::class.java) {
+            require(nested[1] == 2) { "kty must be 2 (EC2)" }
+        }
+    }
+
+    @Test
+    fun enrollmentProofRejectsEmptyRole() {
+        // Role "MEMBER" (06664d454d424552) to empty tstr (0660)
+        val mutated = ENROLLMENT_PROOF_HEX.replace("06664d454d424552", "0660")
+        val map = decodeMap(hexToBytes(mutated))
+        assertThrows(Exception::class.java) {
+            val role = map[6] as String
+            require(role.isNotEmpty()) { "Role must be non-empty" }
         }
     }
 
