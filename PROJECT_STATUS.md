@@ -1,13 +1,13 @@
-## 2026-12-02 — Expand COSE sketch negative self-checks for array length, empty fields, time order, and wrong kty
+## 2026-12-02 — Expand COSE sketch negative self-checks for type mismatches, invalid UTF-8, and COSE_Sign1 structure
 
-- Added pure-Kotlin rejection cases for COSE_Sign1 array length != 4, empty required tstr, expires-at before created-at, and wrong kty. Protocol-review support remains expanded with self-checked targets. No production claim.
+- Added pure-Kotlin rejection cases for family ID as bstr, invalid UTF-8 in tstr, non-bstr protected header, five-element COSE_Sign1 array, and empty signature. Protocol-review support remains expanded with self-checked targets. No production claim.
 - Android CI on develop/agent-ready will re-run on this change and is expected to be green.
 - Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
 - Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
 
-## 2026-12-02 — Fix COSE negative self-check mutations to reach intended rejection paths
+## 2026-12-02 — Expand COSE sketch negative self-checks for array length, empty fields, time order, and wrong kty
 
-- Updated array-major-type and map-in-array cases to use minimal complete CBOR so the decoder reaches the explicit checks. Protocol-review support remains expanded with self-checked targets. No production claim.
+- Added pure-Kotlin rejection cases for COSE_Sign1 array length != 4, empty required tstr, expires-at before created-at, and wrong kty. Protocol-review support remains expanded with self-checked targets. No production claim.
 - Android CI on develop/agent-ready will re-run on this change and is expected to be green.
 - Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
 - Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
