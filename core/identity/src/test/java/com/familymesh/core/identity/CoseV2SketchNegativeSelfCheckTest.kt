@@ -45,8 +45,8 @@ class CoseV2SketchNegativeSelfCheckTest {
 
     @Test
     fun enrollmentProofSketchRejectsArrayMajorType() {
-        // Replace map major type 5 (a9) with array major type 4 (89)
-        val mutated = ENROLLMENT_PROOF_HEX.replaceFirst("a9", "89")
+        // Top-level array (complete) must be rejected by the map decoder
+        val mutated = "8101" // array of one unsigned integer 1
         assertThrows(IllegalStateException::class.java) {
             decodeMap(hexToBytes(mutated))
         }
@@ -100,8 +100,8 @@ class CoseV2SketchNegativeSelfCheckTest {
 
     @Test
     fun coseSign1RejectsMapMajorTypeForArray() {
-        // Replace array header 84 with map header a4
-        val mutated = ENROLLMENT_PROOF_COSE.replaceFirst("d284", "d2a4")
+        // Tagged COSE_Sign1 must contain an array; a complete map after the tag is rejected
+        val mutated = "d2a10101" // tag 18 + map of one pair (1:1)
         assertThrows(IllegalArgumentException::class.java) {
             decodeTaggedSign1(hexToBytes(mutated))
         }
