@@ -1,4 +1,24 @@
 # FamilyMesh Work Log
+## 2026-12-02 — Add more COSE sketch negative self-checks for version, nonce length, outcome, role, nested kty, and payload type
+
+### Observation / Action
+
+- Added pure-Kotlin rejection cases to the review-only fixtures for wrong protocol version, nonce not exactly 32 bytes, invalid owner-decision outcome string, empty role, wrong nested kty in applicant acceptance, and COSE_Sign1 payload not bstr. Strengthens the self-check decoder and structure assertions.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- Protocol-review support remains expanded with stronger, correctly-failing self-check fixtures that independent second implementations can rely on for documented rejection behavior.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the new CI run on develop/agent-ready is green.
+- Continue protocol-review support (further cross-binding or schema-rejection cases against the self-checked targets) and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-12-02 — Add applicant-acceptance negative self-checks for context, key ID, and curve
 
 ### Observation / Action
