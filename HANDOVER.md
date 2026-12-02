@@ -1,3 +1,10 @@
+## 2026-12-02 — Fix COSE sketch negative self-check for nonce-as-tstr mutation
+
+- Corrected the enrollmentProofRejectsNonceAsTstr fixture mutation. The previous replace string did not match the actual hex (length mismatch), so the test received the original bstr and the assertion failed. Replaced the bstr major-type/length header (095820) with the tstr equivalent (097820) so the type mismatch is actually exercised and the self-check fails closed.
+- Also restored the complete ENROLLMENT_PROOF_COSE constant that was accidentally truncated in an intermediate update.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+- Android CI on develop/agent-ready will re-run and is expected to return green.
+
 ## 2026-12-02 — Expand COSE sketch negative self-checks for duplicate keys, negative times, type mismatches, and COSE_Sign1 structure
 
 - Strengthened the pure-Kotlin fixture decoder to reject duplicate map keys. Added rejection cases for negative created-at-ms, nonce as tstr, outcome as uint, non-empty unprotected header, and non-bstr signature. Strengthens review fixtures against the published sketches.
