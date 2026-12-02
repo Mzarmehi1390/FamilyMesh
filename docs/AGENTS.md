@@ -1,3 +1,11 @@
+## 2026-12-02 — Expand COSE sketch negative self-checks for field lengths, binary types, indefinite encodings, and major-type rejections
+
+- Added pure-Kotlin rejection cases for wrong-length/non-bstr nonces and coordinates, indefinite text, float major type, duplicate keys, and COSE_Sign1 element types. Strengthens review fixtures.
+- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
+- Integration candidate PR #2 remains Draft at head with its own green CI.
+- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
+- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
+
 ## 2026-12-02 — Expand COSE sketch negative self-checks for type mismatches, invalid UTF-8, and COSE_Sign1 structure
 
 - Added pure-Kotlin rejection cases for family ID as bstr, invalid UTF-8 in tstr, non-bstr protected header, five-element COSE_Sign1 array, and empty signature. Strengthens review fixtures.

@@ -1,5 +1,25 @@
 # FamilyMesh Work Log
 
+## 2026-12-02 — Expand COSE sketch negative self-checks for field lengths, binary types, indefinite encodings, and major-type rejections
+
+### Observation / Action
+
+- Added pure-Kotlin rejection cases to the review-only fixtures for wrong-length or non-bstr nonces, wrong-length or non-bstr COSE_Key coordinates, indefinite-length text strings, float major type where integers are expected, duplicate map keys (documenting the production closed-schema requirement), and non-map/non-bstr elements inside tagged COSE_Sign1. Strengthens the self-check decoder and structure assertions.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- Protocol-review support remains expanded with stronger, correctly-failing self-check fixtures that independent second implementations can rely on for documented rejection behavior.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the new CI run is green.
+- Continue protocol-review support (further cross-binding or schema-rejection cases against the self-checked targets) and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-12-02 — Expand COSE sketch negative self-checks for type mismatches, invalid UTF-8, and COSE_Sign1 structure
 
 ### Observation / Action
