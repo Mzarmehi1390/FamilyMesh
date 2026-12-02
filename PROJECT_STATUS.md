@@ -1,3 +1,10 @@
+## 2026-12-02 — Add more COSE sketch negative self-checks for version type, key-ID length, unprotected header type, and outcome length
+
+- Added pure-Kotlin rejection cases for protocol version as tstr, key ID wrong length, COSE_Sign1 unprotected header not map, and invalid outcome length/string. Protocol-review support remains expanded with self-checked targets. No production claim.
+- Previous Android CI on the PENDING-outcome length fix is expected green on develop/agent-ready.
+- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
+- Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
+
 ## 2026-12-02 — Add more COSE sketch negative self-checks for version, nonce length, outcome, role, nested kty, and payload type
 
 - Added pure-Kotlin rejection cases for wrong protocol version, nonce not exactly 32 bytes, invalid owner-decision outcome string, empty role, wrong nested kty in applicant acceptance, and COSE_Sign1 payload not bstr. Protocol-review support remains expanded with self-checked targets. No production claim.
