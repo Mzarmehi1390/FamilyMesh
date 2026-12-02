@@ -11,7 +11,8 @@ import org.junit.Test
  * Confirms that the pure-Kotlin decoder and structure checks reject trailing
  * bytes, overlong integer encodings, indefinite-length encodings, unsupported
  * major types, extra labels, type mismatches, time-constraint violations,
- * wrong curve, and simple mutations. Does not implement a production parser or verifier.
+ * wrong curve, wrong kty, empty required fields, incorrect COSE_Sign1 array length,
+ * and simple mutations. Does not implement a production parser or verifier.
  *
  * No production COSE, E2EE, or network transport is claimed.
  */
@@ -117,6 +118,15 @@ class CoseV2SketchNegativeSelfCheckTest {
     }
 
     @Test
+    fun coseSign1RejectsWrongArrayLength() {
+        // Tagged COSE_Sign1 must be exactly 4 elements; a 3-element array is rejected
+        val mutated = "d283010203" // tag 18 + array of 3 integers
+        assertThrows(IllegalArgumentException::class.java) {
+            decodeTaggedSign1(hexToBytes(mutated))
+        }
+    }
+
+    @Test
     fun enrollmentProofRejectsExtraLabel() {
         // Increase map size from a9 (9) to aa (10) and append extra label 0a 01
         val mutated = ENROLLMENT_PROOF_HEX.replaceFirst("a9", "aa") + "0a01"
@@ -138,10 +148,33 @@ class CoseV2SketchNegativeSelfCheckTest {
     }
 
     @Test
+    fun enrollmentProofRejectsEmptyFamilyId() {
+        // Replace family ID "fm1" (63666d31) with empty string (60)
+        val mutated = ENROLLMENT_PROOF_HEX.replace("0463666d31", "0460")
+        val map = decodeMap(hexToBytes(mutated))
+        assertThrows(Exception::class.java) {
+            val familyId = map[4] as String
+            require(familyId.isNotEmpty()) { "Family ID must be non-empty" }
+        }
+    }
+
+    @Test
     fun enrollmentProofRejectsExpiresEqualsCreated() {
         // Set expires-at-ms (label 8) equal to created-at-ms (1)
         // Original has 08 02; change to 08 01
         val mutated = ENROLLMENT_PROOF_HEX.replace("0802", "0801")
+        val map = decodeMap(hexToBytes(mutated))
+        assertThrows(Exception::class.java) {
+            val created = map[7] as Int
+            val expires = map[8] as Int
+            require(expires > created) { "expires-at-ms must be strictly after created-at-ms" }
+        }
+    }
+
+    @Test
+    fun enrollmentProofRejectsExpiresBeforeCreated() {
+        // Set expires-at-ms (label 8) before created-at-ms (1); original 08 02 -> 08 00
+        val mutated = ENROLLMENT_PROOF_HEX.replace("0802", "0800")
         val map = decodeMap(hexToBytes(mutated))
         assertThrows(Exception::class.java) {
             val created = map[7] as Int
@@ -161,6 +194,17 @@ class CoseV2SketchNegativeSelfCheckTest {
         }
     }
 
+    @Test
+    fun initialOwnerTrustRejectsWrongKty() {
+        // Nested kty is 01 02 (1: 2 for EC2); change to 01 01 (kty 1)
+        val mutated = INITIAL_OWNER_TRUST_HEX.replace("0102", "0101")
+        val map = decodeMap(hexToBytes(mutated))
+        val nested = map[7] as Map<*, *>
+        assertThrows(Exception::class.java) {
+            require(nested[1] == 2) { "kty must be 2 (EC2)" }
+        }
+    }
+
     // Minimal decoder copied from CoseV2PayloadSketchSelfCheckTest for isolation
     private fun decodeMap(bytes: ByteArray): Map<Int, Any> {
         val reader = CborReader(bytes)
@@ -176,6 +220,7 @@ class CoseV2SketchNegativeSelfCheckTest {
         val result = reader.readValue()
         require(reader.exhausted()) { "Trailing bytes in COSE_Sign1" }
         require(result is List<*>) { "Expected COSE_Sign1 array" }
+        require(result.size == 4) { "COSE_Sign1 array must have exactly 4 elements" }
     }
 
     private class CborReader(private val data: ByteArray) {
