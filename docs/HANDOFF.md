@@ -1,21 +1,7 @@
-## 2026-12-01 — Fix COSE sketch negative self-check decoder and expand structural rejections
+## 2026-12-02 — Fix COSE negative self-check mutations to reach intended rejection paths
 
-- Fixed decodeMap to reject non-map values with the expected exception and added map-in-array / wrong-tag cases. Strengthens review fixtures.
-- CI re-running on develop/agent-ready; expected green after the exception-type fix.
-- PR #2 remains the integration candidate.
-- Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
-
-## 2026-12-01 — Expand COSE sketch negative self-checks for schema rejections
-
-- Added pure-Kotlin rejection cases for extra labels, type mismatches, time-constraint violations, and wrong curve in nested COSE_Key. Strengthens review fixtures.
-- CI re-running on develop/agent-ready.
-- PR #2 remains the integration candidate.
-- Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
-
-## 2026-12-01 — Expand COSE sketch negative self-checks for indefinite length and unsupported major types
-
-- Added pure-Kotlin rejection cases for indefinite-length maps, array major type in place of map, additional overlong integer mutations, and indefinite-length arrays inside tagged COSE_Sign1 objects. Strengthens review fixtures.
-- CI re-running on develop/agent-ready.
+- Updated array-major-type and map-in-array cases to complete CBOR so the decoder reaches the explicit checks. Strengthens review fixtures.
+- CI re-running on develop/agent-ready; expected green.
 - PR #2 remains the integration candidate.
 - Room remains v7. Keep ADR 0006/0008/0012 implementation gates closed. Authorization remains fail-closed; do not replace lost device keys.
 
