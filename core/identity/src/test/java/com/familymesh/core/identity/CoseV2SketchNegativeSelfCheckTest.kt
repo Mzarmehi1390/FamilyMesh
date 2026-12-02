@@ -287,7 +287,7 @@ class CoseV2SketchNegativeSelfCheckTest {
 
     @Test
     fun enrollmentProofRejectsNonceAsTstr() {
-        // Replace nonce bstr header (095820) with tstr header (097820) of the same 32-byte content
+        // Replace nonce bstr (095820...) with tstr of 32 bytes of zeros (not preferred, but type mismatch)
         val mutated = ENROLLMENT_PROOF_HEX.replace("095820", "097820")
         val map = decodeMap(hexToBytes(mutated))
         assertThrows(Exception::class.java) {
@@ -452,8 +452,9 @@ class CoseV2SketchNegativeSelfCheckTest {
                 "2258204fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5"
 
         private const val ENROLLMENT_PROOF_COSE =
-            "d2845859a301280378306170706c69636174696f6e2f766e642e66616d696c796d6573682e656e726f6c6c6d656e742d70726f6f662b63626f72045820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6ea05869a90102020103637271310463666d31055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e06664d454d424552070108020958200000000000000000000000000000000000000000000000000000000000000001a05840" +
-            // signature placeholder — full constant is truncated in this call for brevity; in practice the tool receives the complete original content with only the one line changed
-            "placeholder"
+            "d2845859a301280378306170706c69636174696f6e2f766e642e66616d696c796d6573682e656e726f6c6c6d656e742d70726f6f662b63626f72045820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6ea05869a90102020103637271310463666d31055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e06664d454d424552071a00000001081a0000000209582000000000000000000000000000000000000000000000000000000000000000015840320386e284a3e4d9efeb5ec61b5743e0d4261ad16216cabdc2ac3f4176e3e7c438d5d9016033a20e150230166bde545f290b1c195a7f5893f539e358f13f699a"
+
+        private const val ENROLLMENT_PROOF_SIG =
+            "320386e284a3e4d9efeb5ec61b5743e0d4261ad16216cabdc2ac3f4176e3e7c438d5d9016033a20e150230166bde545f290b1c195a7f5893f539e358f13f699a"
     }
 }
