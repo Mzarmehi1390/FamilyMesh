@@ -1,5 +1,25 @@
 # FamilyMesh Work Log
 
+## 2026-12-02 — Expand COSE sketch negative self-checks for duplicate keys, negative times, type mismatches, and COSE_Sign1 structure
+
+### Observation / Action
+
+- Strengthened the pure-Kotlin fixture decoder to reject duplicate map keys (fail closed on repeated labels). Added rejection cases for negative created-at-ms, nonce encoded as tstr instead of bstr, outcome encoded as uint instead of tstr, non-empty unprotected header in COSE_Sign1, and signature that is not a bstr. Also tightened decodeTaggedSign1 to require empty unprotected map, bstr payload, and bstr signature.
+- No runtime, schema, or idempotency change.
+
+### Impact
+
+- Protocol-review support remains expanded with stronger, correctly-failing self-check fixtures that independent second implementations can rely on for documented rejection behavior.
+- Room remains v7; ADR 0006/0008/0012 implementation gates unchanged. Authorization remains fail-closed.
+
+### Next
+
+- Confirm the new CI run on develop/agent-ready is green.
+- Continue protocol-review support (further cross-binding or schema-rejection cases against the self-checked targets) and additional storage coverage as designs allow.
+- Keep v8 implementation blocked pending ADR gates.
+
+---
+
 ## 2026-12-02 — Harden COSE sketch negative self-check decoder for invalid UTF-8 and non-bstr protected headers
 
 ### Observation / Action
