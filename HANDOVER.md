@@ -1,3 +1,10 @@
+## 2026-12-02 — Add more COSE sketch negative self-checks for version, nonce length, outcome, role, nested kty, and payload type
+
+- Added pure-Kotlin rejection cases for wrong protocol version, nonce not exactly 32 bytes, invalid owner-decision outcome string, empty role, wrong nested kty in applicant acceptance, and COSE_Sign1 payload not bstr. Strengthens review fixtures against the published sketches.
+- Previous Android CI on the applicant-acceptance negative self-checks completed successfully on develop/agent-ready.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+- Android CI on develop/agent-ready will re-run and is expected to return green.
+
 ## 2026-12-02 — Add applicant-acceptance negative self-checks for context, key ID, and curve
 
 - Added pure-Kotlin rejection cases for applicant acceptance sketch: wrong context value, empty key ID (not 32 bytes), and wrong curve in nested COSE_Key. Strengthens review fixtures against the published sketches.
@@ -52,4 +59,4 @@ Default branch: `main`
 
 ## Next exact engineering action
 
-Confirm the new applicant-acceptance negative self-checks keep Android CI green on develop/agent-ready. Continue protocol-review support (further cross-binding or schema-rejection cases against the self-checked targets) and storage instrumentation gaps without claiming production COSE/E2EE/P2P. Keep v8 implementation blocked pending ADR gates.
+Confirm the new version/nonce/outcome/role/kty/payload negative self-checks keep Android CI green on develop/agent-ready. Continue protocol-review support (further cross-binding or schema-rejection cases against the self-checked targets) and storage instrumentation gaps without claiming production COSE/E2EE/P2P. Keep v8 implementation blocked pending ADR gates.
