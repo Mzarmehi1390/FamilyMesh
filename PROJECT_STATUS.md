@@ -1,3 +1,10 @@
+## 2026-12-02 — Add applicant-acceptance negative self-checks for context, key ID, and curve
+
+- Added pure-Kotlin rejection cases for applicant acceptance sketch (wrong context, empty key ID, wrong nested curve). Protocol-review support remains expanded with self-checked targets. No production claim.
+- Previous Android CI on the nonce-as-tstr mutation fix completed successfully on develop/agent-ready.
+- Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
+- Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
+
 ## 2026-12-02 — Fix COSE sketch negative self-check for nonce-as-tstr mutation
 
 - Corrected the enrollmentProofRejectsNonceAsTstr fixture mutation. The previous replace string did not match the actual hex (length mismatch), so the test received the original bstr and the assertion failed. Replaced the bstr major-type/length header (095820) with the tstr equivalent (097820) so the type mismatch is actually exercised and the self-check fails closed.
