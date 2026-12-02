@@ -12,7 +12,9 @@ import org.junit.Test
  * bytes, overlong integer encodings, indefinite-length encodings, unsupported
  * major types, extra labels, type mismatches, time-constraint violations,
  * wrong curve, wrong kty, empty required fields, incorrect COSE_Sign1 array length,
- * invalid UTF-8, non-bstr protected headers, empty signatures, and simple mutations.
+ * invalid UTF-8, non-bstr protected headers, empty signatures, wrong field lengths,
+ * non-binary types for binary fields, indefinite text, float major type, duplicate
+ * keys, and simple mutations.
  * Does not implement a production parser or verifier.
  *
  * No production COSE, E2EE, or network transport is claimed.
@@ -258,6 +260,116 @@ class CoseV2SketchNegativeSelfCheckTest {
         val nested = map[7] as Map<*, *>
         assertThrows(Exception::class.java) {
             require(nested[1] == 2) { "kty must be 2 (EC2)" }
+        }
+    }
+
+    @Test
+    fun enrollmentProofRejectsWrongLengthNonce() {
+        // Nonce is 32-byte bstr; replace with 16-byte bstr
+        val shortNonce = "055810" + "00".repeat(16)
+        val mutated = ENROLLMENT_PROOF_HEX.replace(
+            "055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e",
+            shortNonce
+        )
+        val map = decodeMap(hexToBytes(mutated))
+        assertThrows(Exception::class.java) {
+            val nonce = map[5] as ByteArray
+            require(nonce.size == 32) { "Nonce must be exactly 32 bytes" }
+        }
+    }
+
+    @Test
+    fun enrollmentProofRejectsNonBstrNonce() {
+        // Replace nonce bstr with uint
+        val mutated = ENROLLMENT_PROOF_HEX.replace(
+            "055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e",
+            "0501"
+        )
+        val map = decodeMap(hexToBytes(mutated))
+        assertThrows(Exception::class.java) {
+            require(map[5] is ByteArray) { "Nonce must be bstr" }
+        }
+    }
+
+    @Test
+    fun initialOwnerTrustRejectsWrongLengthXCoordinate() {
+        // Nested x coordinate must be exactly 32 bytes; replace with 16-byte
+        val shortX = "215810" + "00".repeat(16)
+        val mutated = INITIAL_OWNER_TRUST_HEX.replace(
+            "2158206b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296",
+            shortX
+        )
+        val map = decodeMap(hexToBytes(mutated))
+        val nested = map[7] as Map<*, *>
+        assertThrows(Exception::class.java) {
+            val x = nested[-2] as ByteArray
+            require(x.size == 32) { "x coordinate must be exactly 32 bytes" }
+        }
+    }
+
+    @Test
+    fun initialOwnerTrustRejectsNonBstrXCoordinate() {
+        val mutated = INITIAL_OWNER_TRUST_HEX.replace(
+            "2158206b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296",
+            "2101"
+        )
+        val map = decodeMap(hexToBytes(mutated))
+        val nested = map[7] as Map<*, *>
+        assertThrows(Exception::class.java) {
+            require(nested[-2] is ByteArray) { "x coordinate must be bstr" }
+        }
+    }
+
+    @Test
+    fun enrollmentProofRejectsIndefiniteLengthText() {
+        // Replace family ID definite tstr with indefinite-length tstr
+        val mutated = ENROLLMENT_PROOF_HEX.replace("0463666d31", "047f666d31ff")
+        assertThrows(IllegalStateException::class.java) {
+            decodeMap(hexToBytes(mutated))
+        }
+    }
+
+    @Test
+    fun enrollmentProofRejectsFloatMajorType() {
+        // Replace integer version with float32
+        val mutated = ENROLLMENT_PROOF_HEX.replace("0102", "01fa3f800000")
+        assertThrows(Exception::class.java) {
+            decodeMap(hexToBytes(mutated))
+        }
+    }
+
+    @Test
+    fun enrollmentProofRejectsDuplicateMapKey() {
+        // Increase map size and append duplicate label 1:1; minimal decoder overwrites
+        // Production closed-schema decoder must reject duplicates
+        val mutated = ENROLLMENT_PROOF_HEX.replaceFirst("a9", "aa") + "0101"
+        val map = decodeMap(hexToBytes(mutated))
+        assertThrows(Exception::class.java) {
+            require(map.size == 9) { "Duplicate keys must be rejected by closed schema" }
+        }
+    }
+
+    @Test
+    fun coseSign1RejectsUnprotectedHeaderNotMap() {
+        // Second element of COSE_Sign1 must be a map (unprotected header)
+        val mutated = "d284410001410041004100" // protected empty bstr, unprotected uint, payload empty, sig empty
+        assertThrows(Exception::class.java) {
+            val reader = CborReader(hexToBytes(mutated))
+            val result = reader.readValue()
+            require(result is List<*> && result.size == 4)
+            require(result[1] is Map<*, *>) { "Unprotected header must be map" }
+        }
+    }
+
+    @Test
+    fun coseSign1RejectsPayloadNotBstr() {
+        // Third element must be bstr (payload)
+        val mutated = "d2844100a0010141004100" // unprotected is map, payload is uint
+        assertThrows(Exception::class.java) {
+            val reader = CborReader(hexToBytes(mutated))
+            val result = reader.readValue()
+            require(result is List<*> && result.size == 4)
+            require(result[2] is ByteArray) { "Payload must be bstr" }
         }
     }
 
