@@ -7,6 +7,8 @@
 
 This outline collects concrete, paste-ready rejection cases that a future fail-closed COSE v2 parser/verifier must reject. It does **not** implement a parser, does **not** add executable tests beyond the pure-Kotlin self-checks already present for selected cases, and does **not** approve the draft profile.
 
+**Note (2026-12-02):** Pure-Kotlin unit tests in `CoseV2SketchNegativeSelfCheckTest` now also reject duplicate map keys, negative created-at-ms, nonce encoded as tstr, outcome encoded as uint, non-empty unprotected headers, and non-bstr signatures. These strengthen review fixtures but do not freeze schemas.
+
 **Note (2026-12-01):** Pure-Kotlin unit tests in `CoseV2SketchNegativeSelfCheckTest` now exercise selected schema-rejection cases (extra labels, role type mismatch, expires-at equal to created-at, wrong curve in nested COSE_Key) against the published complete-payload sketches. These strengthen review fixtures but do not freeze schemas.
 
 All examples are derived from the existing primitive KATs, the complete-payload sketches, or the review-only payload schema proposal. Hex is lowercase and separator-free.
@@ -104,7 +106,7 @@ Example pairs (must reject):
 
 ## Duplicate-key and non-deterministic map sketches
 
-- Payload map with duplicate label 1: `a2 01 02 01 03 …` (must reject)
+- Payload map with duplicate label 1: `a2 01 02 01 03 …` (must reject) (Executable self-check now present.)
 - Protected header map with keys not in lexicographic order
 - Nested COSE_Key map with extra or reordered labels
 
@@ -127,8 +129,8 @@ These apply once the review-only schemas in `cose-v2-payload-schema-proposal.md`
 ### Type mismatches
 
 - protocol-version as tstr instead of uint
-- nonce as tstr instead of bstr
-- outcome as uint instead of tstr
+- nonce as tstr instead of bstr (executable self-check now present)
+- outcome as uint instead of tstr (executable self-check now present)
 - public-key as bstr instead of map
 - requested-role as uint instead of tstr (executable self-check now present)
 
@@ -139,7 +141,7 @@ These apply once the review-only schemas in `cose-v2-payload-schema-proposal.md`
 ### Time constraints
 
 - expires-at-ms ≤ created-at-ms
-- negative time values
+- negative time values (executable self-check now present)
 - non-integer time
 
 ### Wrong curve
