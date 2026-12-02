@@ -1,3 +1,9 @@
+## 2026-12-02 — Fix CBOR length in ownerDecisionRejectsInvalidOutcome negative self-check
+
+- Corrected the PENDING outcome mutation hex (0x68 → 0x67) so the test exercises the closed-schema rejection instead of failing on invalid CBOR. Previous verify job failed solely on this unit test; instrumentation stayed green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+- Android CI on develop/agent-ready will re-run and is expected to return green.
+
 ## 2026-12-02 — Add more COSE sketch negative self-checks for version, nonce length, outcome, role, nested kty, and payload type
 
 - Added pure-Kotlin rejection cases for wrong protocol version, nonce not exactly 32 bytes, invalid owner-decision outcome string, empty role, wrong nested kty in applicant acceptance, and COSE_Sign1 payload not bstr. Strengthens review fixtures.
