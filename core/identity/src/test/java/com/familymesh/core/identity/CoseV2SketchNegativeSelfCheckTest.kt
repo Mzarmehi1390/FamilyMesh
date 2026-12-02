@@ -3,6 +3,10 @@ package com.familymesh.core.identity
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import java.nio.ByteBuffer
+import java.nio.charset.CharacterCodingException
+import java.nio.charset.Charset
+import java.nio.charset.CodingErrorAction
 
 /**
  * Negative self-checks for the review-only complete-payload sketches and tagged
@@ -138,12 +142,10 @@ class CoseV2SketchNegativeSelfCheckTest {
 
     @Test
     fun coseSign1RejectsProtectedHeaderNotBstr() {
-        // Protected header must be bstr; replace the bstr header with a simple integer
-        // Minimal complete: tag + array of 4 where first element is uint
+        // Protected header must be bstr; a uint in its place is rejected
         val mutated = "d28401020304" // tag 18 + array [1, 2, 3, 4] — first is not bstr
-        assertThrows(Exception::class.java) {
+        assertThrows(IllegalArgumentException::class.java) {
             decodeTaggedSign1(hexToBytes(mutated))
-            // Additional explicit check would be done by a real decoder; here the structure check is enough for the fixture
         }
     }
 
@@ -277,6 +279,7 @@ class CoseV2SketchNegativeSelfCheckTest {
         require(reader.exhausted()) { "Trailing bytes in COSE_Sign1" }
         require(result is List<*>) { "Expected COSE_Sign1 array" }
         require(result.size == 4) { "COSE_Sign1 array must have exactly 4 elements" }
+        require(result[0] is ByteArray) { "Protected header must be bstr" }
     }
 
     private class CborReader(private val data: ByteArray) {
@@ -290,11 +293,21 @@ class CoseV2SketchNegativeSelfCheckTest {
                 0 -> readUnsigned(info)
                 1 -> -1 - readUnsigned(info)
                 2 -> readBytes(info)
-                3 -> String(readBytes(info), Charsets.UTF_8)
+                3 -> decodeUtf8(readBytes(info))
                 4 -> readArray(info) // arrays only for COSE_Sign1 self-check
                 5 -> readMap(info)
                 6 -> readTag(info)   // tags only for COSE_Sign1 self-check
                 else -> error("Unsupported major type $major")
+            }
+        }
+        private fun decodeUtf8(bytes: ByteArray): String {
+            try {
+                val decoder = Charset.forName("UTF-8").newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                return decoder.decode(ByteBuffer.wrap(bytes)).toString()
+            } catch (e: CharacterCodingException) {
+                error("Invalid UTF-8 in tstr")
             }
         }
         private fun readUnsigned(info: Int): Int {
