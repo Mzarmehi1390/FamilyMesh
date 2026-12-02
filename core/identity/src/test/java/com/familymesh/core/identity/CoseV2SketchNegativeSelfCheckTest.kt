@@ -382,7 +382,7 @@ class CoseV2SketchNegativeSelfCheckTest {
     @Test
     fun ownerDecisionRejectsInvalidOutcome() {
         // Outcome must be "APPROVED" or "REJECTED"; change to "PENDING"
-        val mutated = OWNER_DECISION_HEX.replace("0768415050524f564544", "076850454e44494e47")
+        val mutated = OWNER_DECISION_HEX.replace("0768415050524f564544", "076750454e44494e47")
         val map = decodeMap(hexToBytes(mutated))
         assertThrows(Exception::class.java) {
             val outcome = map[7] as String
@@ -464,15 +464,14 @@ class CoseV2SketchNegativeSelfCheckTest {
         private fun decodeUtf8(bytes: ByteArray): String {
             try {
                 val decoder = Charset.forName("UTF-8").newDecoder()
-                    .onMalformedInput(CodingErrorAction.REPORT)
-                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                decoder.onMalformedInput(CodingErrorAction.REPORT)
+                decoder.onUnmappableCharacter(CodingErrorAction.REPORT)
                 return decoder.decode(ByteBuffer.wrap(bytes)).toString()
             } catch (e: CharacterCodingException) {
                 error("Invalid UTF-8 in tstr")
             }
         }
         private fun readUnsigned(info: Int): Int {
-            if (info == 31) error("Indefinite length not allowed")
             val v = when {
                 info < 24 -> info
                 info == 24 -> next().toInt() and 0xff
@@ -482,12 +481,11 @@ class CoseV2SketchNegativeSelfCheckTest {
                         (next().toInt() and 0xff shl 16) or
                         (next().toInt() and 0xff shl 8) or
                         (next().toInt() and 0xff)
-                    if (raw < 0) error("Unsigned exceeds range")
+                    if (raw < 0) error("Unsigned value exceeds self-check range")
                     raw
                 }
                 else -> error("Unsupported additional info $info")
             }
-            // Reject overlong preferred-CBOR encodings (RFC 8949 §4.2.1).
             when {
                 info == 24 && v < 24 -> error("Overlong integer encoding")
                 info == 25 && v < 256 -> error("Overlong integer encoding")
@@ -501,25 +499,26 @@ class CoseV2SketchNegativeSelfCheckTest {
             for (i in 0 until len) out[i] = next()
             return out
         }
+        private fun readArray(info: Int): List<Any> {
+            if (info == 31) error("Indefinite-length array rejected")
+            val size = readUnsigned(info)
+            return List(size) { readValue() }
+        }
         private fun readMap(info: Int): Map<Int, Any> {
+            if (info == 31) error("Indefinite-length map rejected")
             val size = readUnsigned(info)
             val map = LinkedHashMap<Int, Any>(size)
             repeat(size) {
                 val key = readValue() as Int
                 if (map.containsKey(key)) error("Duplicate map key $key")
-                val value = readValue()
-                map[key] = value
+                map[key] = readValue()
             }
             return map
         }
-        private fun readArray(info: Int): List<Any> {
-            val size = readUnsigned(info)
-            return List(size) { readValue() }
-        }
         private fun readTag(info: Int): Any {
             val tag = readUnsigned(info)
-            require(tag == 18) { "Expected COSE_Sign1 tag 18" }
-            return readValue() // the array
+            if (tag != 18) error("Expected COSE_Sign1 tag 18")
+            return readValue()
         }
         private fun next(): Byte {
             require(pos < data.size) { "Unexpected end of CBOR" }
