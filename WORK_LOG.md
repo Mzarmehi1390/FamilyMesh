@@ -1,3 +1,21 @@
+## 2026-12-03 — Additional COSE sketch negative self-checks (Zero-R/S, missing nonce, kid mismatch)
+
+### Observation / Action
+
+- Extended `CoseV2SketchNegativeSelfCheckTest` with pure-Kotlin cases that reject zero-R and zero-S signature components, enrollment-proof sketches missing the required nonce label, and kid mismatch in the protected header.
+- Updated `cose-v2-negative-test-outline.md` to record the new executable coverage.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier.
+
+### Next
+
+- Continue protocol-review support and any remaining ADR 0009/0014 instrumentation gaps without implementing unapproved v8.
+
+---
+
 # FamilyMesh Work Log
 
 ## 2026-12-03 — Android CI fully green after unit-test hex-pattern fix
