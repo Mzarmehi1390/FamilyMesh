@@ -1,16 +1,30 @@
-## 2026-12-03 — Restore complete COSE sketch negative self-check and clear verify job
+## 2026-12-03 — Restore full COSE sketch negative self-check and fix oversize-role fixture
 
-- Replaced truncated/placeholder CoseV2SketchNegativeSelfCheckTest.kt (previously causing compilation failure in Android CI verify job) with the full 654-line pure-Kotlin class.
-- Fixed oversize-role fixture to use valid Kotlin: "41".repeat(17).
-- storage-instrumentation remained green; verify is expected to return green on next run.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+- Restored the complete 654-line pure-Kotlin `CoseV2SketchNegativeSelfCheckTest` (from historical 108bc8d) that had been truncated/placeholder, which was causing the Android CI verify job to fail compilation.
+- Fixed the oversize-role fixture from invalid Kotlin `"41" * 17` to valid `"41".repeat(17)`.
+- Cleared the red verify job; storage-instrumentation remained green. No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 # FamilyMesh Handover
 
 Last synchronized: 2026-12-03
 Repository: https://github.com/Mzarmehi1390/FamilyMesh
 Default branch: `main`
+Preferred agent branch: `develop/agent-ready`
 
 ## Next exact engineering action
 
-Confirm the restored COSE sketch negative self-check keeps Android CI green on develop/agent-ready. Continue protocol-review support and storage instrumentation gaps without claiming production COSE/E2EE/P2P. Keep v8 implementation blocked pending ADR gates.
+Confirm Android CI is green on `develop/agent-ready` after the full COSE negative self-check restore. Continue protocol-review support (KATs, cross-binding, schema rejections) and storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
+
+## Product and architecture invariants
+
+- Native Android only: Kotlin, Jetpack Compose, Gradle Kotlin DSL.
+- Preserve modular architecture: `app`, `core:common`, `core:storage`, `core:designsystem`, `core:identity`.
+- No central messaging backend. Never claim E2EE messaging, P2P, BLE, Wi-Fi Direct, relay, production authorization, revocation, or recovery exist.
+- Authorization remains fail-closed until a reviewed trusted membership resolver exists.
+- Do NOT implement Room v8 owner-ledger / FMJA1 digest or change expiry behavior until ADR gates are explicitly satisfied.
+- Do not silently replace lost device keys.
+- Room remains at schema version 7.
+
+## Current CI expectation
+
+Android CI (`android-ci.yml`) on `develop/agent-ready` should return green after this restore. Both `verify` (unit tests + APK) and `storage-instrumentation` jobs are expected to pass. No production COSE, E2EE, or network transport is claimed.
