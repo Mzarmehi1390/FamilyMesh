@@ -1,0 +1,27 @@
+--- a/core/identity/src/test/java/com/familymesh/core/identity/CoseV2SketchNegativeSelfCheckTest.kt
++++ b/core/identity/src/test/java/com/familymesh/core/identity/CoseV2SketchNegativeSelfCheckTest.kt
+@@ -341,7 +341,7 @@
+     fun applicantAcceptanceRejectsEmptyKeyId() {
+         // Replace first key ID bstr of 32 zeros with empty bstr
+         // Length-changing; may reject at decode or schema
+-        val mutated = APPLICANT_ACCEPTANCE_HEX.replace("0358200000000000000000000000000000000000000000000000000000000001", "0340")
++        val mutated = APPLICANT_ACCEPTANCE_HEX.replace("03582000000000000000000000000000000000000000000000000000000000000001", "0340")
+         assertThrows(Exception::class.java) {
+             val map = decodeMap(hexToBytes(mutated))
+             val kid = map[3] as ByteArray
+@@ -475,12 +475,12 @@
+         // Replace illustrative 32-byte exact-decision bstr with empty bstr
+         // Length-changing; may reject at decode or schema
+         val mutated = APPLICANT_ACCEPTANCE_HEX.replace(
+-            "0358200000000000000000000000000000000000000000000000000000000000000001",
+-            "0340"
++            "045820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e",
++            "0440"
+         )
+         assertThrows(Exception::class.java) {
+             val map = decodeMap(hexToBytes(mutated))
+-            val exact = map[3] as ByteArray
++            val exact = map[4] as ByteArray
+             require(exact.isNotEmpty()) { "exact-owner-decision must be non-empty" }
+         }
+     }
