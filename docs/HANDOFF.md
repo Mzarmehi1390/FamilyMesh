@@ -1,7 +1,7 @@
-## 2026-12-03 — CI consistency update and status sync
+## 2026-12-03 — Record current red Android CI verify job
 
-- Bumped historical Room schema export workflow to GitHub Actions v5 (Node 24 compatible) and switched to ./gradlew.
-- Synced PROJECT_STATUS to record Gradle 8.13 Wrapper as present.
+- Latest Android CI on develop/agent-ready shows verify (unit tests) red; storage-instrumentation green.
+- Next action is to diagnose and fix the unit-test failure.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 # FamilyMesh — AI / automation handoff
@@ -22,7 +22,7 @@ This file is the short entry point. Detailed history lives in the longer docs.
 
 ## Next exact engineering action
 
-Confirm Android CI is green on `develop/agent-ready` after the full COSE negative self-check restore and Actions v5 updates. Continue protocol-review support (KATs, cross-binding, schema rejections) and storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
+Diagnose and fix the unit-test failure keeping Android CI verify red on `develop/agent-ready`. Storage-instrumentation is green. Continue protocol-review support (KATs, cross-binding, schema rejections) and storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
 
 ## Hard invariants (never violate)
 
