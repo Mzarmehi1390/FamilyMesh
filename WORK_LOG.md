@@ -1,17 +1,18 @@
 # FamilyMesh Work Log
 
-## 2026-12-03 — Restore full COSE sketch negative self-check and fix oversize-role fixture
+## 2026-12-03 — CI consistency: bump historical schema workflow to Actions v5 and sync status
 
 ### Observation / Action
 
-- The Android CI verify job was red because `CoseV2SketchNegativeSelfCheckTest.kt` had been truncated to a 70-line placeholder with a NOTE about the full class. Recent commits claimed a restore but left the file incomplete and also wrote placeholder content into several handoff docs.
-- Restored the complete 654-line pure-Kotlin class from historical commit 108bc8d.
-- Fixed the oversize-role fixture from the invalid Kotlin expression `"41" * 17` to the valid `"41".repeat(17)`.
+- room-historical-schemas.yml still used Actions v4 (Node 20). Updated to v5 and ./gradlew for consistency with android-ci.yml and Node 24 compatibility.
+- PROJECT_STATUS still listed Gradle Wrapper as missing; corrected to present (official 8.13 checked in).
+- Refreshed HANDOVER and HANDOFF with accurate next action after COSE self-check restore.
 - No runtime, schema, protocol, or authorization change. Room remains v7.
 
 ### Impact
 
-- Clears the compilation failure in the verify job. Storage-instrumentation was already green.
+- Historical schema export workflow is now Node 24 ready.
+- Status docs accurately reflect current Wrapper and CI expectations.
 - Protocol-review support fixtures remain review-only. ADR 0006/0008/0012 gates unchanged. Authorization remains fail-closed.
 
 ### Next

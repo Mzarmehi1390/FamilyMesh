@@ -1,8 +1,9 @@
-## 2026-12-03 — Restore full COSE sketch negative self-check and fix oversize-role fixture
+## 2026-12-03 — CI consistency: bump historical schema workflow to Actions v5 and sync status
 
-- Restored the complete 654-line pure-Kotlin `CoseV2SketchNegativeSelfCheckTest` (from historical 108bc8d) that had been truncated/placeholder, which was causing the Android CI verify job to fail compilation.
-- Fixed the oversize-role fixture from invalid Kotlin `"41" * 17` to valid `"41".repeat(17)`.
-- Cleared the red verify job; storage-instrumentation remained green. No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+- Updated room-historical-schemas.yml to use actions/checkout@v5, setup-java@v5, setup-gradle@v5, and ./gradlew.
+- Corrected PROJECT_STATUS to record that the official Gradle 8.13 Wrapper is present.
+- Refreshed handoff docs to match live state after COSE negative self-check restore.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 # FamilyMesh Handover
 
@@ -13,7 +14,7 @@ Preferred agent branch: `develop/agent-ready`
 
 ## Next exact engineering action
 
-Confirm Android CI is green on `develop/agent-ready` after the full COSE negative self-check restore. Continue protocol-review support (KATs, cross-binding, schema rejections) and storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
+Confirm Android CI is green on `develop/agent-ready` after the full COSE negative self-check restore and Actions v5 updates. Continue protocol-review support (KATs, cross-binding, schema rejections) and storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
 
 ## Product and architecture invariants
 
@@ -27,15 +28,4 @@ Confirm Android CI is green on `develop/agent-ready` after the full COSE negativ
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready` should return green after this restore. Both `verify` (unit tests + APK) and `storage-instrumentation` jobs are expected to pass. No production COSE, E2EE, or network transport is claimed.
-## 2026-12-03 — Add official Gradle 8.13 Wrapper
-
-- Checked in the official Gradle 8.13 POSIX/Windows wrapper (gradlew, gradlew.bat, wrapper jar and properties with pinned distribution URL and SHA-256).
-- Matches the wrapper previously validated in PR #2. No build logic change. Room remains v7.
-
-
-## 2026-12-03 — Add Gradle 8.13 Wrapper and restore/update CI workflow
-
-- Checked in the official Gradle 8.13 Wrapper (gradlew, gradlew.bat, wrapper jar + properties with pinned SHA-256).
-- Restored the full android-ci.yml (was placeholder), bumped actions/checkout, setup-java, and setup-gradle to v5, switched all invocations to ./gradlew, and added develop/agent-ready to triggers.
-- Expected to keep both verify and storage-instrumentation green. No runtime or schema change. Room remains v7.
+Android CI (`android-ci.yml`) on `develop/agent-ready` should return green after the COSE restore and Actions v5 consistency updates. Both `verify` (unit tests + APK) and `storage-instrumentation` jobs are expected to pass. No production COSE, E2EE, or network transport is claimed.

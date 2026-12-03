@@ -1,8 +1,8 @@
-## 2026-12-03 — Restore full COSE sketch negative self-check and fix oversize-role fixture
+## 2026-12-03 — CI consistency update and status sync
 
-- Restored the complete 654-line pure-Kotlin `CoseV2SketchNegativeSelfCheckTest` (from historical 108bc8d) that had been truncated/placeholder, which was causing the Android CI verify job to fail compilation.
-- Fixed the oversize-role fixture from invalid Kotlin `"41" * 17` to valid `"41".repeat(17)`.
-- Cleared the red verify job; storage-instrumentation remained green. No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+- Bumped historical Room schema export workflow to GitHub Actions v5 (Node 24 compatible) and switched to ./gradlew.
+- Synced PROJECT_STATUS to record Gradle 8.13 Wrapper as present.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 # FamilyMesh — AI / automation handoff
 
@@ -22,7 +22,7 @@ This file is the short entry point. Detailed history lives in the longer docs.
 
 ## Next exact engineering action
 
-Confirm Android CI is green on `develop/agent-ready` after the full COSE negative self-check restore. Continue protocol-review support (KATs, cross-binding, schema rejections) and storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
+Confirm Android CI is green on `develop/agent-ready` after the full COSE negative self-check restore and Actions v5 updates. Continue protocol-review support (KATs, cross-binding, schema rejections) and storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
 
 ## Hard invariants (never violate)
 
