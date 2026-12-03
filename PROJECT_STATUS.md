@@ -27,3 +27,9 @@ Last updated: 2026-12-03
 3. Advance storage instrumentation / MigrationTestHelper coverage (ADR 0009/0014) without unapproved v8.
 4. Add and validate Gradle Wrapper.
 5. Security hardening of enrollment codecs/verifiers (canonical Base64URL, P-256, replay, parsers).
+
+## 2026-12-03 updates
+
+- Restored full CoseV2SketchNegativeSelfCheckTest (654 lines, valid "41".repeat(17) oversize fixture). Verify job expected green.
+- Added official Gradle 8.13 Wrapper. CI workflow restored, actions bumped to v5, switched to ./gradlew, triggers on develop/agent-ready.
+- Room remains v7. No production claims.
