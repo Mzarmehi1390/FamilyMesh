@@ -1,7 +1,9 @@
-## 2026-12-03 — Record current red Android CI verify job
+## 2026-12-03 — Fix red verify job: COSE empty key-id / exact-decision mutations
 
-- Latest Android CI runs on develop/agent-ready (e.g. #555 / #554) show verify job failing on unit tests; storage-instrumentation job remains green.
-- COSE sketch negative self-check restore and Actions v5 updates are checked in; unit-test failure is the current blocker for green CI.
+- Root cause of failing `CoseV2SketchNegativeSelfCheckTest.applicantAcceptanceRejectsEmptyKeyId`: truncated 32-byte key-id hex in `.replace(...)` (62 hex digits vs 64), so mutation was a no-op and `assertThrows` saw no exception.
+- Corrected label-3 empty key-id needle to the exact fixture bytes from `APPLICANT_ACCEPTANCE_HEX`.
+- Retargeted `applicantAcceptanceRejectsEmptyExactOwnerDecision` to label 4 (exact owner decision digest) with matching fixture bytes.
+- Local verification: `:core:identity:testDebugUnitTest` and `:core:common:testDebugUnitTest` green (including all 46 COSE negative self-check cases).
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 # FamilyMesh Handover
@@ -13,7 +15,7 @@ Preferred agent branch: `develop/agent-ready`
 
 ## Next exact engineering action
 
-Diagnose and fix the unit-test failure that is keeping the Android CI verify job red on `develop/agent-ready`. Storage-instrumentation is green. Continue protocol-review support (KATs, cross-binding, schema rejections) and storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
+Merge the COSE negative self-check mutation fix so Android CI verify is green on `develop/agent-ready`. Then continue protocol-review support (KATs, cross-binding, schema rejections) and storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
 
 ## Product and architecture invariants
 
@@ -27,4 +29,4 @@ Diagnose and fix the unit-test failure that is keeping the Android CI verify job
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready` currently has a red `verify` job (unit tests) and a green `storage-instrumentation` job. The unit-test failure must be resolved before claiming green CI. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready` should return green after the COSE empty key-id / exact-decision mutation fix. Both `verify` (unit tests + APK) and `storage-instrumentation` jobs are expected to pass. No production COSE, E2EE, or network transport is claimed.
