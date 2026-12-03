@@ -1,13 +1,14 @@
+## 2026-12-03 — Android CI fully green after unit-test hex-pattern fix
+
+- Corrected hex search pattern in `applicantAcceptanceRejectsEmptyKeyId` so the empty key-id mutation applies.
+- Android CI runs [#47145516616](https://github.com/Mzarmehi1390/FamilyMesh/actions/runs/47145516616) (push) and [#47145540152](https://github.com/Mzarmehi1390/FamilyMesh/actions/runs/47145540152) (PR) on commit `708863167e28d665ac20245ef48ea3f6c1b39a7c` both completed with success.
+- Both `verify` (unit tests, assembleDebug, Room schema) and `storage-instrumentation` (API 31) jobs are green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-03 — Fix unit-test failure in COSE sketch negative self-check
 
 - Corrected the hex search pattern in `applicantAcceptanceRejectsEmptyKeyId` so the empty key-id mutation actually applies to the fixture (previously missing 6 hex digits).
 - Expected to return the Android CI `verify` job to green. Storage-instrumentation remains green.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-03 — Record current red Android CI verify job
-
-- Latest Android CI runs on develop/agent-ready (e.g. #555 / #554) show verify job failing on unit tests; storage-instrumentation job remains green.
-- COSE sketch negative self-check restore and Actions v5 updates are checked in; unit-test failure is the current blocker for green CI.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 # FamilyMesh Handover
@@ -19,7 +20,7 @@ Preferred agent branch: `develop/agent-ready`
 
 ## Next exact engineering action
 
-Diagnose and fix the unit-test failure that is keeping the Android CI verify job red on `develop/agent-ready`. Storage-instrumentation is green. Continue protocol-review support (KATs, cross-binding, schema rejections) and storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
+Continue protocol-review support (additional KATs, cross-binding, schema-rejection cases) and storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
 
 ## Product and architecture invariants
 
@@ -33,4 +34,4 @@ Diagnose and fix the unit-test failure that is keeping the Android CI verify job
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready` currently has a red `verify` job (unit tests) and a green `storage-instrumentation` job. The unit-test failure must be resolved before claiming green CI. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready` is green: both `verify` and `storage-instrumentation` jobs passed on head `708863167e28d665ac20245ef48ea3f6c1b39a7c` (runs #566 / #567). No production COSE, E2EE, or network transport is claimed.
