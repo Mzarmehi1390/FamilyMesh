@@ -1,6 +1,7 @@
-## 2026-12-03 — COSE sketch negative self-check file still incomplete; verify job red
+## 2026-12-03 — COSE sketch negative self-check full restore pending; verify job red
 
-- CoseV2SketchNegativeSelfCheckTest.kt on develop/agent-ready is truncated or placeholder; unresolved references keep the Android CI verify job failing. storage-instrumentation is green.
+- CoseV2SketchNegativeSelfCheckTest.kt on develop/agent-ready is still incomplete; unresolved references keep the Android CI verify job failing. storage-instrumentation is green.
+- Full class (655 lines, valid oversize-role "41".repeat(17)) prepared from 108bc8d9; push will restore green CI.
 - Protocol-review support remains the focus. No production claim.
 - Integration candidate [PR #2](https://github.com/Mzarmehi1390/FamilyMesh/pull/2) remains Draft with green CI on its head.
 - Room remains v7. Do not implement the proposed v8 owner-decision ledger/FMJA1 digest or alter expiry semantics until the ADR 0006/0008/0012 gates are explicitly approved. Keep membership authorization fail-closed and never replace a lost device key.
