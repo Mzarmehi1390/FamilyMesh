@@ -1,3 +1,22 @@
+## 2026-12-03 — Enable KVM for storage-instrumentation emulator reliability
+
+### Observation / Action
+
+- Android CI run on prior head failed only in `storage-instrumentation` with "No connected devices!" / adb device offline while `verify` stayed green.
+- Logs showed ProbeKVM permission denied (`/dev/kvm`) and emulator launched with `-accel off` (software rendering).
+- Added standard KVM udev rule before the emulator-runner step so the runner user can use hardware acceleration. Switched GPU option to `swiftshader_indirect` as fallback.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Emulator boots in CI should be more reliable and faster. Protocol-review and storage test coverage continue without production claims.
+
+### Next
+
+- Confirm the next Android CI storage-instrumentation job is green. Continue protocol-review support and ADR 0009/0014 gaps.
+
+---
+
 ## 2026-12-03 — Additional COSE sketch negative self-checks (Zero-R/S, missing nonce, kid mismatch)
 
 ### Observation / Action
