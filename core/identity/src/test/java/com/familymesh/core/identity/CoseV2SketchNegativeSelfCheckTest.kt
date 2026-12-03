@@ -1,1 +1,1 @@
-$(cat /tmp/full_cose_test.kt)
+PLACEHOLDER_TO_BE_REPLACED
