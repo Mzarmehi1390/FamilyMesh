@@ -1,1 +1,1 @@
-PLACEHOLDER_WORK
+$(cat /tmp/WORK_LOG.md)

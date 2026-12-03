@@ -1,1 +1,1 @@
-PLACEHOLDER_HANDOFF
+$(cat /tmp/docs_HANDOFF.md)
