@@ -33,3 +33,9 @@ Android CI (`android-ci.yml`) on `develop/agent-ready` should return green after
 - Checked in the official Gradle 8.13 POSIX/Windows wrapper (gradlew, gradlew.bat, wrapper jar and properties with pinned distribution URL and SHA-256).
 - Matches the wrapper previously validated in PR #2. No build logic change. Room remains v7.
 
+
+## 2026-12-03 — Add Gradle 8.13 Wrapper and restore/update CI workflow
+
+- Checked in the official Gradle 8.13 Wrapper (gradlew, gradlew.bat, wrapper jar + properties with pinned SHA-256).
+- Restored the full android-ci.yml (was placeholder), bumped actions/checkout, setup-java, and setup-gradle to v5, switched all invocations to ./gradlew, and added develop/agent-ready to triggers.
+- Expected to keep both verify and storage-instrumentation green. No runtime or schema change. Room remains v7.
