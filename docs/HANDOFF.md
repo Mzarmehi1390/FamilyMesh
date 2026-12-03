@@ -1,3 +1,8 @@
+## 2026-12-03 — Additional COSE sketch negative self-checks
+
+- Added pure-Kotlin cases for Zero-R/S, missing required nonce, and kid mismatch.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-03 — Android CI fully green after unit-test fix
 
 - Android CI runs #566 (push) and #567 (PR) on `708863167e28d665ac20245ef48ea3f6c1b39a7c` both succeeded: verify and storage-instrumentation green.
