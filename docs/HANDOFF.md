@@ -1,12 +1,11 @@
+## 2026-12-03 — Enable KVM for storage-instrumentation emulator
+
+- Added KVM udev rule so hardware acceleration is available. Addresses prior "No connected devices" / device-offline failures in the API 31 instrumentation job.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-03 — Additional COSE sketch negative self-checks
 
 - Added pure-Kotlin cases for Zero-R/S, missing required nonce, and kid mismatch.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-03 — Android CI fully green after unit-test fix
-
-- Android CI runs #566 (push) and #567 (PR) on `708863167e28d665ac20245ef48ea3f6c1b39a7c` both succeeded: verify and storage-instrumentation green.
-- Hex-pattern fix in `applicantAcceptanceRejectsEmptyKeyId` restored unit tests.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 # FamilyMesh — AI / automation handoff
@@ -27,7 +26,7 @@ This file is the short entry point. Detailed history lives in the longer docs.
 
 ## Next exact engineering action
 
-Continue protocol-review support (KATs, cross-binding, schema rejections) and storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
+Confirm KVM-enabled storage-instrumentation returns green. Continue protocol-review support (KATs, cross-binding, schema rejections) and storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
 
 ## Hard invariants (never violate)
 
