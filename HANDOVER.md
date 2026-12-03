@@ -1,14 +1,14 @@
+## 2026-12-03 — Enable KVM for storage-instrumentation to reduce emulator flakiness
+
+- Added standard KVM udev rule (`99-kvm4all.rules`) before the emulator-runner step so `/dev/kvm` is usable.
+- Previous Android CI on `develop/agent-ready` (run #580 / head `fe5d713d41672354f9c0492e23295c361e1f5368`) failed only in `storage-instrumentation` with "No connected devices!" / device offline while `verify` stayed green. Logs showed ProbeKVM permission denied and `-accel off`.
+- Follows official reactivecircus/android-emulator-runner recommendation and GitHub Actions KVM guidance for Linux runners. Also switched GPU option to `swiftshader_indirect` as a fallback.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-03 — Additional COSE sketch negative self-checks
 
 - Added pure-Kotlin unit tests covering Zero-R / Zero-S signature components, missing required nonce on enrollment-proof sketches, and kid mismatch in protected headers.
 - Updated negative-test outline and WORK_LOG.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-03 — Android CI fully green after unit-test hex-pattern fix
-
-- Corrected hex search pattern in `applicantAcceptanceRejectsEmptyKeyId` so the empty key-id mutation applies.
-- Android CI runs [#47145516616](https://github.com/Mzarmehi1390/FamilyMesh/actions/runs/47145516616) (push) and [#47145540152](https://github.com/Mzarmehi1390/FamilyMesh/actions/runs/47145540152) (PR) on commit `708863167e28d665ac20245ef48ea3f6c1b39a7c` both completed with success.
-- Both `verify` (unit tests, assembleDebug, Room schema) and `storage-instrumentation` (API 31) jobs are green.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 # FamilyMesh Handover
@@ -20,7 +20,7 @@ Preferred agent branch: `develop/agent-ready`
 
 ## Next exact engineering action
 
-Continue protocol-review support (additional KATs, cross-binding, schema-rejection cases) and storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
+Confirm the KVM-enabled storage-instrumentation job returns green on the next Android CI run. Continue protocol-review support (additional KATs, cross-binding, schema-rejection cases) and any remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
 
 ## Product and architecture invariants
 
@@ -34,4 +34,4 @@ Continue protocol-review support (additional KATs, cross-binding, schema-rejecti
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready` is green: both `verify` and `storage-instrumentation` jobs passed on head `708863167e28d665ac20245ef48ea3f6c1b39a7c` (runs #566 / #567). No production COSE, E2EE, or network transport is claimed. Latest review-fixture additions are pending the next CI run.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: `verify` remains green. `storage-instrumentation` was red on the prior head due to emulator flakiness (no devices / offline); KVM enablement has been added and the next run is expected to be more reliable. No production COSE, E2EE, or network transport is claimed.
