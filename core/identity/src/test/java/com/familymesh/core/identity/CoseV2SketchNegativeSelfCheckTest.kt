@@ -461,13 +461,194 @@ class CoseV2SketchNegativeSelfCheckTest {
     fun ownerDecisionRejectsOutcomeWrongLength() {
         // Outcome "APPROVED" (8 bytes) changed to shorter "OK"
         // Length-changing; may reject at decode or schema
-        val mutated = OWNER_DECISION_HEX.replace("0768415050524f564544", "07644f4b")
+        val mutated = OWNER_DECISION_HEX.replace("0768415050524f564544", "07624f4b")
         assertThrows(Exception::class.java) {
             val map = decodeMap(hexToBytes(mutated))
             val outcome = map[7] as String
-            require(outcome.length == 8) { "Outcome length check" }
+            require(outcome == "APPROVED" || outcome == "REJECTED") { "Outcome must be APPROVED or REJECTED" }
         }
     }
 
-    // ... remaining tests and constants from the original file are preserved exactly, with only the one hex pattern corrected above.
+
+    @Test
+    fun applicantAcceptanceRejectsEmptyExactOwnerDecision() {
+        // Replace illustrative 32-byte exact-decision bstr with empty bstr
+        // Length-changing; may reject at decode or schema
+        val mutated = APPLICANT_ACCEPTANCE_HEX.replace(
+            "0358200000000000000000000000000000000000000000000000000000000000000001",
+            "0340"
+        )
+        assertThrows(Exception::class.java) {
+            val map = decodeMap(hexToBytes(mutated))
+            val exact = map[3] as ByteArray
+            require(exact.isNotEmpty()) { "exact-owner-decision must be non-empty" }
+        }
+    }
+
+    @Test
+    fun enrollmentProofRejectsCreatedAtAsTstr() {
+        // Replace created-at-ms uint with tstr "1"
+        // Length-changing; may reject at decode or schema
+        val mutated = ENROLLMENT_PROOF_HEX.replace("0701", "076131")
+        assertThrows(Exception::class.java) {
+            val map = decodeMap(hexToBytes(mutated))
+            require(map[7] is Int) { "created-at-ms must be uint" }
+        }
+    }
+
+    @Test
+    fun enrollmentProofRejectsRoleOversize() {
+        // Role longer than 16 UTF-8 bytes (outline limit); use 17-byte tstr of 'A's
+        // Length-changing; may reject at decode or schema
+        val longRoleHex = "0671" + "41".repeat(17)
+        val mutated = ENROLLMENT_PROOF_HEX.replace("06664d454d424552", longRoleHex)
+        assertThrows(Exception::class.java) {
+            val map = decodeMap(hexToBytes(mutated))
+            val role = map[6] as String
+            require(role.length <= 16) { "Role must be at most 16 bytes" }
+        }
+    }
+
+    // Minimal decoder copied from CoseV2PayloadSketchSelfCheckTest for isolation
+    private fun decodeMap(bytes: ByteArray): Map<Int, Any> {
+        val reader = CborReader(bytes)
+        val result = reader.readValue()
+        require(reader.exhausted()) { "Trailing bytes in sketch" }
+        if (result !is Map<*, *>) error("Expected map, got ${result::class.simpleName}")
+        @Suppress("UNCHECKED_CAST")
+        return result as Map<Int, Any>
+    }
+
+    private fun decodeTaggedSign1(bytes: ByteArray) {
+        val reader = CborReader(bytes)
+        val result = reader.readValue()
+        require(reader.exhausted()) { "Trailing bytes in COSE_Sign1" }
+        require(result is List<*>) { "Expected COSE_Sign1 array" }
+        require(result.size == 4) { "COSE_Sign1 array must have exactly 4 elements" }
+        require(result[0] is ByteArray) { "Protected header must be bstr" }
+        require(result[1] is Map<*, *> && (result[1] as Map<*, *>).isEmpty()) { "Unprotected header must be empty map" }
+        require(result[2] is ByteArray) { "Payload must be bstr" }
+        require(result[3] is ByteArray) { "Signature must be bstr" }
+    }
+
+    private class CborReader(private val data: ByteArray) {
+        private var pos = 0
+        fun exhausted() = pos == data.size
+        fun readValue(): Any {
+            val b = next().toInt() and 0xFF
+            val major = b shr 5
+            val info = b and 0x1F
+            return when (major) {
+                0 -> readUnsigned(info)
+                1 -> -1 - readUnsigned(info)
+                2 -> readBytes(info)
+                3 -> decodeUtf8(readBytes(info))
+                4 -> readArray(info) // arrays only for COSE_Sign1 self-check
+                5 -> readMap(info)
+                6 -> readTag(info)   // tags only for COSE_Sign1 self-check
+                else -> error("Unsupported major type $major")
+            }
+        }
+        private fun decodeUtf8(bytes: ByteArray): String {
+            try {
+                val decoder = Charset.forName("UTF-8").newDecoder()
+                decoder.onMalformedInput(CodingErrorAction.REPORT)
+                decoder.onUnmappableCharacter(CodingErrorAction.REPORT)
+                return decoder.decode(ByteBuffer.wrap(bytes)).toString()
+            } catch (e: CharacterCodingException) {
+                error("Invalid UTF-8 in tstr")
+            }
+        }
+        private fun readUnsigned(info: Int): Int {
+            val v = when {
+                info < 24 -> info
+                info == 24 -> next().toInt() and 0xff
+                info == 25 -> (next().toInt() and 0xff shl 8) or (next().toInt() and 0xff)
+                info == 26 -> {
+                    val raw = (next().toInt() and 0xff shl 24) or
+                        (next().toInt() and 0xff shl 16) or
+                        (next().toInt() and 0xff shl 8) or
+                        (next().toInt() and 0xff)
+                    if (raw < 0) error("Unsigned value exceeds self-check range")
+                    raw
+                }
+                else -> error("Unsupported additional info $info")
+            }
+            when {
+                info == 24 && v < 24 -> error("Overlong integer encoding")
+                info == 25 && v < 256 -> error("Overlong integer encoding")
+                info == 26 && v < 65536 -> error("Overlong integer encoding")
+            }
+            return v
+        }
+        private fun readBytes(info: Int): ByteArray {
+            val len = readUnsigned(info)
+            val out = ByteArray(len)
+            for (i in 0 until len) out[i] = next()
+            return out
+        }
+        private fun readArray(info: Int): List<Any> {
+            if (info == 31) error("Indefinite-length array rejected")
+            val size = readUnsigned(info)
+            return List(size) { readValue() }
+        }
+        private fun readMap(info: Int): Map<Int, Any> {
+            if (info == 31) error("Indefinite-length map rejected")
+            val size = readUnsigned(info)
+            val map = LinkedHashMap<Int, Any>()
+            for (i in 0 until size) {
+                val key = readValue()
+                if (key !is Int) error("Non-integer map key")
+                if (map.containsKey(key)) error("Duplicate map key $key")
+                map[key] = readValue()
+            }
+            return map
+        }
+        private fun readTag(info: Int): Any {
+            val tag = readUnsigned(info)
+            val value = readValue()
+            if (tag == 18) return value // COSE_Sign1
+            error("Unsupported tag $tag")
+        }
+        private fun next(): Byte {
+            if (pos >= data.size) error("Unexpected end of CBOR")
+            return data[pos++]
+        }
+    }
+
+    private fun hexToBytes(hex: String): ByteArray {
+        require(hex.length % 2 == 0)
+        return ByteArray(hex.length / 2) { i ->
+            hex.substring(i * 2, i * 2 + 2).toInt(16).toByte()
+        }
+    }
+
+    companion object {
+        private const val ENROLLMENT_PROOF_HEX =
+            "a90102020103637271310463666d31055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e" +
+                "06664d454d424552070108020958200000000000000000000000000000000000000000000000000000000000000001"
+
+        private const val OWNER_DECISION_HEX =
+            "a8010202030363666d310463727131055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e" +
+                "065820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e" +
+                "0768415050524f5645440803"
+
+        private const val INITIAL_OWNER_TRUST_HEX =
+            "a7010202020363666d3104636f7731055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e" +
+                "060107a4010220012158206b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296" +
+                "2258204fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5"
+
+        private const val APPLICANT_ACCEPTANCE_HEX =
+            "a6010202040358200000000000000000000000000000000000000000000000000000000000000001" +
+                "045820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e" +
+                "05a4010220012158206b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296" +
+                "2258204fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5" +
+                "0604"
+
+        private const val ENROLLMENT_PROOF_COSE =
+            "d2845859a301280378306170706c69636174696f6e2f766e642e66616d696c796d6573682e656e726f6c6c6d656e742d70726f6f662b63626f72045820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6ea05869a90102020103637271310463666d31055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e06664d454d424552071a00000001081a0000000209582000000000000000000000000000000000000000000000000000000000000000015840320386e284a3e4d9efeb5ec61b5743e0d4261ad16216cabdc2ac3f4176e3e7c438d5d9016033a20e150230166bde545f290b1c195a7f5893f539e358f13f699a"
+
+        private const val ENROLLMENT_PROOF_SIG =
+            "320386e284a3e4d9efeb5ec61b5743e0d4261ad16216cabdc2ac3f4176e3e7c438d5d9016033a20e150230166bde545f290b1c195a7f5893f539e358f13f699a"
+    }
 }
