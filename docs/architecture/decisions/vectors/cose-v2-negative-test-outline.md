@@ -5,6 +5,9 @@
 - Related: [payload schema proposal](cose-v2-payload-schema-proposal.md), [low-S conversion notes](cose-v2-low-s-signature-conversion-review.md), [complete-payload sketches](cose-v2-complete-payload-sketches.md), [Sig_structure sketches](cose-v2-complete-payload-sigstructure-sketches.md), [Sig_structure digests](cose-v2-complete-payload-sigstructure-digests.md), primitive KATs 0001–0004
 - Date: 2026-12-01 (expanded with executable self-checks for selected schema rejections)
 
+
+**Note (2026-12-03):** Pure-Kotlin unit tests in `CoseV2SketchNegativeSelfCheckTest` now also reject zero-R and zero-S signature components, missing required nonce label on enrollment-proof sketches, and kid mismatch in protected headers. These strengthen review fixtures but do not freeze schemas or claim a production verifier.
+
 This outline collects concrete, paste-ready rejection cases that a future fail-closed COSE v2 parser/verifier must reject. It does **not** implement a parser, does **not** add executable tests beyond the pure-Kotlin self-checks already present for selected cases, and does **not** approve the draft profile.
 
 **Note (2026-12-02):** Pure-Kotlin unit tests in `CoseV2SketchNegativeSelfCheckTest` now also reject empty exact-owner-decision bstr, created-at-ms as tstr, and oversize role (>16 bytes), in addition to prior cases. These strengthen review fixtures but do not freeze schemas.
@@ -29,11 +32,11 @@ Flip the last byte of the payload (`74` → `75`) and reassemble the COSE object
 
 Append a single extra `00` byte after the complete tagged COSE_Sign1. The parser must reject trailing data.
 
-### Zero-R (all KATs)
+### Zero-R (all KATs) (Executable self-check now present.)
 
 Replace the 32-byte R component of the signature with 32 zero bytes while keeping S unchanged. Reject before or during verification (R must be in `1 .. n-1`).
 
-### Kid mismatch (all KATs)
+### Kid mismatch (all KATs) (Executable self-check now present.)
 
 Original kid (protected header, all KATs):
 ```
@@ -63,7 +66,7 @@ Flip the last byte of the nonce (`01` → `02`):
 a90102020103637271310463666d31055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e06664d454d424552070108020958200000000000000000000000000000000000000000000000000000000000000002
 ```
 
-### Missing required label (enrollment-proof)
+### Missing required label (enrollment-proof) (Executable self-check now present.)
 
 Reduce map count from 9 to 8 and omit the nonce label/value. The resulting encoding must be rejected as missing label 9.
 
