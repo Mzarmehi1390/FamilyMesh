@@ -28,3 +28,8 @@ Confirm Android CI is green on `develop/agent-ready` after the full COSE negativ
 ## Current CI expectation
 
 Android CI (`android-ci.yml`) on `develop/agent-ready` should return green after this restore. Both `verify` (unit tests + APK) and `storage-instrumentation` jobs are expected to pass. No production COSE, E2EE, or network transport is claimed.
+## 2026-12-03 — Add official Gradle 8.13 Wrapper
+
+- Checked in the official Gradle 8.13 POSIX/Windows wrapper (gradlew, gradlew.bat, wrapper jar and properties with pinned distribution URL and SHA-256).
+- Matches the wrapper previously validated in PR #2. No build logic change. Room remains v7.
+
