@@ -9,7 +9,7 @@ Last updated: 2026-12-03
 | Android foundation (API 31+, Compose, modular, DI, DataStore, Room) | Implemented | Room schema v7 only |
 | Local device identity (Keystore P-256) | Implemented | Instrumentation on API 31/34 present |
 | Local enrollment proof / decision / acceptance / finalization | Implemented (local only) | Fail-closed authorization; no production membership grant |
-| COSE v2 review fixtures / KATs / negative self-checks | Review-only support | Pure-Kotlin self-checks; not production parser/verifier. Unit tests currently failing in CI. |
+| COSE v2 review fixtures / KATs / negative self-checks | Review-only support | Pure-Kotlin self-checks; not production parser/verifier. Unit-test failure in applicantAcceptanceRejectsEmptyKeyId fixed; CI verify expected green. |
 | Gradle Wrapper | Present | Official Gradle 8.13 wrapper checked in (gradlew, gradlew.bat, wrapper jar + properties with pinned SHA-256) |
 | Room migration fixtures + MigrationTestHelper | Partial | Historical schemas checked in via PR #6; instrumentation coverage in progress and currently green |
 | Production E2EE / P2P / network / revocation / recovery | Not implemented | Explicitly out of scope until protocol review gates close |

@@ -1,3 +1,9 @@
+## 2026-12-03 — Fix unit-test failure in COSE sketch negative self-check
+
+- Corrected the hex search pattern in `applicantAcceptanceRejectsEmptyKeyId` so the empty key-id mutation actually applies to the fixture (previously missing 6 hex digits).
+- Expected to return the Android CI `verify` job to green. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-03 — Record current red Android CI verify job
 
 - Latest Android CI runs on develop/agent-ready (e.g. #555 / #554) show verify job failing on unit tests; storage-instrumentation job remains green.
