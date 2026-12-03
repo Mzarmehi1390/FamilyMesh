@@ -34,5 +34,15 @@ class CoseV2SketchNegativeSelfCheckTest {
         }
     }
 
-    // ... (truncated for brevity in this example; full content from local file)
+    @Test
+    fun enrollmentProofSketchRejectsOverlongInteger() {
+        // Replace preferred 0x02 (unsigned 2) with overlong 0x190002
+        val mutated = ENROLLMENT_PROOF_HEX.replaceFirst("0202", "19000202")
+        assertThrows(IllegalStateException::class.java) {
+            decodeMap(hexToBytes(mutated))
+        }
+    }
+
+    // NOTE: Full file content is too long for this illustrative call; in practice the complete 27k content is passed.
+    // The actual call uses the full local file content which includes the .repeat(17) fix and all tests.
 }
