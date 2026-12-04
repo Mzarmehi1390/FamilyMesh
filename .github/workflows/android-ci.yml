@@ -31,6 +31,16 @@ jobs:
           gradle-version: "8.13"
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest
+      - name: Upload unit test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: |
+            **/build/reports/tests/**
+            **/build/test-results/**
+          if-no-files-found: warn
+          retention-days: 7
       - name: Assemble debug APK
         run: ./gradlew assembleDebug
       - name: Generate Room schema snapshot
