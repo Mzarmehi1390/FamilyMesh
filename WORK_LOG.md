@@ -1,3 +1,21 @@
+## 2026-12-04 — Length, type, and remaining high-S self-checks
+
+### Observation / Action
+
+- Added pure-Kotlin self-checks in `CoseV2LengthTypeAndHighSSelfCheckTest` documenting that high-S complements for KAT 0003 and 0004 differ from published low-S values, that nonce and key-id must be exactly 32 bytes, that role must be tstr (not integer), that outcome must be tstr (not bstr), that protocol version must use preferred short encoding, and that extra top-level labels produce larger encodings a closed schema must reject.
+- Updated HANDOVER, PROJECT_STATUS, docs/HANDOFF, and the negative-test outline.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Protocol-review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier. Next Android CI verify job expected green.
+
+### Next
+
+- Continue protocol-review support (additional schema-rejection cases, high-S policy fixtures) and any remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-04 — Cross-binding and additional type-mismatch self-checks
 
 ### Observation / Action

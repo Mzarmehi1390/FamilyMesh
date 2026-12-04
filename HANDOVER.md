@@ -1,3 +1,9 @@
+## 2026-12-04 — Length, type, and remaining high-S self-checks added
+
+- Added pure-Kotlin self-checks in `CoseV2LengthTypeAndHighSSelfCheckTest` documenting that high-S complements for KAT 0003 and 0004 differ from published low-S values, that nonce and key-id must be exactly 32 bytes, that role must be tstr (not integer), that outcome must be tstr (not bstr), that protocol version must use preferred short encoding, and that extra top-level labels produce larger encodings a closed schema must reject.
+- Previous cross-binding, type-mismatch, empty-field, and oversize fixtures remain. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-04 — Cross-binding and additional type-mismatch self-checks added
 
 - Added pure-Kotlin self-checks in `CoseV2CrossBindingAndTypeSelfCheckTest` documenting that applicant key-id must be bstr (not tstr), outcome must be tstr (not integer), empty outcome must be rejected, version must be integer (not tstr), and that family-id must exactly match across enrollment-proof and owner-decision under the proposed binding rules.
@@ -34,4 +40,4 @@ Continue protocol-review support (cross-binding, additional schema-rejection cas
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: head after cross-binding fixtures expected green. Prior runs #645/#646 confirmed green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: head after length/type/high-S fixtures expected green. Prior runs #645/#646 confirmed green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.

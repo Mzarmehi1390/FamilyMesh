@@ -6,6 +6,8 @@
 - Date: 2026-12-01 (expanded with executable self-checks for selected schema rejections)
 
 
+**Note (2026-12-04):** Pure-Kotlin unit tests in `CoseV2LengthTypeAndHighSSelfCheckTest` now document that high-S complements for KAT 0003 and 0004 differ from published low-S values, that nonce and key-id must be exactly 32 bytes, that role must be tstr (not integer), that outcome must be tstr (not bstr), that protocol version must use preferred short encoding, and that extra top-level labels produce larger encodings a closed schema must reject. These strengthen review fixtures but do not freeze schemas or claim a production verifier or low-S conversion.
+
 **Note (2026-12-04):** Pure-Kotlin unit tests in `CoseV2OversizeAndMapOrderSelfCheckTest` now document that an enrollment-proof request-id of 257 UTF-8 bytes and a nested COSE_Key with an extra label produce strictly larger encodings a closed schema must reject, that a non-lexicographic map-key order differs from the published preferred encoding, and that an exact-owner-decision bstr longer than 4096 bytes would exceed the proposed limit. These strengthen review fixtures but do not freeze schemas or claim a production verifier.
 
 **Note (2026-12-04):** Pure-Kotlin unit tests in `CoseV2MissingRequiredLabelSelfCheckTest` now document that applicant-acceptance sketches missing the exact-owner-decision bstr (label 3) and initial-owner-trust sketches missing the owner-public-key map (label 7) produce strictly smaller encodings a closed schema must reject. These strengthen review fixtures but do not freeze schemas or claim a production verifier.
@@ -113,7 +115,7 @@ Example pairs (must reject):
 - Integer 2 encoded as `19 0002` (overlong) instead of `02`
 - Map length encoded as indefinite (`bf … ff`) instead of definite
 - Zero R or zero S in the 64-byte signature
-- High-S values from the low-S review notes (replace low-S with `n - s` for any KAT) (Executable self-check documenting difference now present.)
+- High-S values from the low-S review notes (replace low-S with `n - s` for any KAT) (Executable self-check documenting difference now present for all four KATs.)
 
 ## Duplicate-key and non-deterministic map sketches
 
@@ -142,9 +144,11 @@ These apply once the review-only schemas in `cose-v2-payload-schema-proposal.md`
 - protocol-version as tstr instead of uint
 - nonce as tstr instead of bstr (executable self-check now present)
 - outcome as uint instead of tstr (executable self-check now present)
+- outcome as bstr instead of tstr (executable self-check now present)
 - public-key as bstr instead of map
 - requested-role as uint instead of tstr (executable self-check now present)
 - created-at-ms as tstr instead of uint (executable self-check now present)
+- key-id / nonce of length other than 32 bytes (executable self-check now present)
 
 ### Extra labels
 
@@ -169,7 +173,7 @@ These apply once the review-only schemas in `cose-v2-payload-schema-proposal.md`
 
 ## Additional conversion / low-S cases
 
-See `cose-v2-low-s-signature-conversion-review.md` for concrete high-S complements and invalid DER examples. All must be rejected. Executable self-checks now document that the published high-S complements differ from the low-S values.
+See `cose-v2-low-s-signature-conversion-review.md` for concrete high-S complements and invalid DER examples. All must be rejected. Executable self-checks now document that the published high-S complements differ from the low-S values for all four KATs.
 
 ## Non-goals
 

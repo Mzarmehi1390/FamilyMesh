@@ -1,7 +1,7 @@
-## 2026-12-04 — Cross-binding and additional type-mismatch self-checks added
+## 2026-12-04 — Length, type, and remaining high-S self-checks added
 
-- Added pure-Kotlin fixtures in `CoseV2CrossBindingAndTypeSelfCheckTest` for applicant key-id as tstr, outcome as integer, empty outcome, version as tstr, and required family-id exact match across enrollment-proof and owner-decision.
-- Previous type-mismatch, empty-field, and oversize fixtures remain. Continue protocol-review support.
+- Added pure-Kotlin fixtures in `CoseV2LengthTypeAndHighSSelfCheckTest` for high-S complements of KAT 0003 and 0004, nonce and key-id exact 32-byte length, role as integer, outcome as bstr, overlong version encoding, and extra top-level label.
+- Previous cross-binding, type-mismatch, empty-field, and oversize fixtures remain. Continue protocol-review support.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 # FamilyMesh — AI / automation handoff
