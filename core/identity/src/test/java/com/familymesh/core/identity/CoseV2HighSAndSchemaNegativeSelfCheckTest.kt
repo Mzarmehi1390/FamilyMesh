@@ -29,10 +29,12 @@ class CoseV2HighSAndSchemaNegativeSelfCheckTest {
     @Test
     fun ownerDecisionMissingOutcomeIsSmallerEncoding() {
         // Reduce map header a8 -> a7 and drop the outcome field (label 7 + "APPROVED")
+        // Explicit replace (not removeSuffix) because the outcome bytes are not the terminal suffix.
         val withoutOutcome = OWNER_DECISION_HEX
             .replaceFirst("a8", "a7")
-            .removeSuffix("0768415050524f564544")
+            .replace("0768415050524f564544", "")
         assertTrue(withoutOutcome.length < OWNER_DECISION_HEX.length)
+        assertTrue(withoutOutcome.endsWith("0803"))
         // Closed schema must reject missing label 7 (outcome)
     }
 
