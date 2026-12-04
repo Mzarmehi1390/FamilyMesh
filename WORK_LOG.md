@@ -1,3 +1,22 @@
+## 2026-12-04 — Additional schema-rejection and cross-binding self-checks
+
+### Observation / Action
+
+- Added pure-Kotlin self-checks in `CoseV2AdditionalSchemaAndBindingSelfCheckTest` documenting that enrollment-proof sketches missing the role label and owner-decision sketches missing the applicant key ID produce strictly smaller encodings a closed schema must reject.
+- Recorded the required exact-binding between applicant-acceptance (label 3) and the corresponding owner decision.
+- Updated HANDOVER, PROJECT_STATUS, and docs/HANDOFF.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Protocol-review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier.
+
+### Next
+
+- Confirm green verify job. Continue protocol-review support (cross-binding, additional schema-rejection cases) and any remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-04 — Additional missing-required-label self-checks for remaining artifacts
 
 ### Observation / Action
