@@ -53,6 +53,26 @@ class CoseV2HighSAndSchemaNegativeSelfCheckTest {
         // Distinct from the published low-S; documents the high-S complement for review.
     }
 
+    @Test
+    fun highSFromKat0003IsDocumented() {
+        // Applicant-acceptance (KAT 0003) low-S vs high-S (n - s) from review notes.
+        val lowS = "6a6e78fc2bf11d648200615da01bb1c9e5c6ea3ef68912657cf1135e02e7dc20"
+        val highS = "95918702d40ee29c7dff9ea25fe44e35d720106eb08e8c1f76c8b764f97b4931"
+        assertTrue(lowS != highS)
+        assertTrue(lowS.length == 64 && highS.length == 64)
+        // Future low-S policy must reject the complement.
+    }
+
+    @Test
+    fun highSFromKat0004IsDocumented() {
+        // Initial-owner-trust (KAT 0004) low-S vs high-S (n - s) from review notes.
+        val lowS = "03f80613b6b2c59272f495119245b29e29146d853d53603437855064e31a94b1"
+        val highS = "fc07f9eb494d3a6e8d0b6aee6dba4d6193d28d2869c43e50bc347a5e194890a0"
+        assertTrue(lowS != highS)
+        assertTrue(lowS.length == 64 && highS.length == 64)
+        // Future low-S policy must reject the complement.
+    }
+
     companion object {
         private const val OWNER_DECISION_HEX =
             "a8010202030363666d310463727131055820aa3ea3d23cf530a1f41c88d53c066ea6b2f183932e852ffe74da31c6a8554c6e" +
