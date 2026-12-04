@@ -1,3 +1,10 @@
+## 2026-12-04 — Fixed empty-nonce self-check hex fixture; unit tests expected green
+
+- Android CI unit-test-reports artifact from run #640 (head `6c694ef`) identified the failure in `CoseV2EmptyAndRangeNegativeSelfCheckTest.enrollmentProofEmptyNonceIsSmallerEncoding`.
+- The hex search for the 32-byte nonce was short by four zero nibbles, so the empty-bstr mutation never matched and the length assertion failed. Corrected to the exact published sketch encoding.
+- Next verify job is expected to pass. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-04 — Empty-field and range self-checks
 
 - Added pure-Kotlin self-checks documenting that empty request-id, empty nonce, version outside the expected range (only 2 is valid), unrecognized role strings, and empty applicant key IDs produce encodings a closed schema must reject.
@@ -63,7 +70,7 @@ Preferred agent branch: `develop/agent-ready`
 
 ## Next exact engineering action
 
-Confirm the next Android CI verify job remains green after the empty-field and range self-checks. Continue protocol-review support (cross-binding, additional schema-rejection cases, high-S policy fixtures) and any remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
+Confirm the next Android CI verify job remains green after the empty-nonce fixture correction. Continue protocol-review support (cross-binding, additional schema-rejection cases, high-S policy fixtures) and any remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
 
 ## Product and architecture invariants
 
@@ -77,4 +84,4 @@ Confirm the next Android CI verify job remains green after the empty-field and r
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: previous heads green; next `verify` job expected green after additional review fixtures. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: previous heads green; next `verify` job expected green after the empty-nonce fixture correction. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.

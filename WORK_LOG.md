@@ -1,3 +1,22 @@
+## 2026-12-04 — Fix empty-nonce self-check hex fixture (unit tests red)
+
+### Observation / Action
+
+- Downloaded unit-test-reports artifact from Android CI run #640 (head `6c694ef`) which exposed the exact failure: `CoseV2EmptyAndRangeNegativeSelfCheckTest.enrollmentProofEmptyNonceIsSmallerEncoding` asserted a smaller encoding but the replace target did not match the published 32-byte nonce (short by four zero nibbles).
+- Corrected the hex search to the exact published sketch encoding so the empty-bstr mutation produces a strictly shorter encoding.
+- Updated HANDOVER, PROJECT_STATUS, and docs/HANDOFF.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Unit-test failure diagnosed and fixed. Protocol-review fixtures remain review-only. Next Android CI verify job is expected to pass. Storage-instrumentation remains green.
+
+### Next
+
+- Confirm green verify job. Continue protocol-review support (additional KATs, cross-binding, schema rejections) and remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-04 — Empty-field and range self-checks
 
 ### Observation / Action

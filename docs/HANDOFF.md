@@ -1,3 +1,10 @@
+## 2026-12-04 — Fixed empty-nonce self-check hex fixture; unit tests expected green
+
+- CI unit-test-reports artifact (run #640 on head `6c694ef`) identified the failure in `CoseV2EmptyAndRangeNegativeSelfCheckTest.enrollmentProofEmptyNonceIsSmallerEncoding`.
+- The replace target for the 32-byte nonce was short by four zero nibbles, so the empty-bstr mutation never matched. Corrected to the exact published sketch encoding.
+- Next verify job expected to pass. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-04 — Empty-field and range self-checks
 
 - Added pure-Kotlin fixtures for empty request-id, empty nonce, version outside expected range, invalid role, and empty applicant key ID.
@@ -70,7 +77,7 @@ This file is the short entry point. Detailed history lives in the longer docs.
 
 ## Next exact engineering action
 
-Confirm the next Android CI verify job remains green after the empty-field and range self-checks. Continue protocol-review support (cross-binding, additional schema-rejection cases, high-S policy fixtures) and remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
+Confirm the next Android CI verify job remains green after the empty-nonce fixture correction. Continue protocol-review support (cross-binding, additional schema-rejection cases, high-S policy fixtures) and remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
 
 ## Hard invariants (never violate)
 
