@@ -30,7 +30,7 @@ class CoseV2EmptyAndRangeNegativeSelfCheckTest {
         // Current nonce is 32-byte bstr (095820 + 32 bytes). Empty bstr is 40.
         val current = ENROLLMENT_PROOF_HEX
         val emptyNonce = current.replace(
-            "095820000000000000000000000000000000000000000000000000000000000001",
+            "0958200000000000000000000000000000000000000000000000000000000000000001",
             "0940"
         )
         assertTrue(emptyNonce.length < current.length)
