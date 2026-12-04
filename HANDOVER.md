@@ -1,3 +1,9 @@
+## 2026-12-04 — Unit tests red after high-S self-checks; storage-instrumentation remains green
+
+- Android CI runs #590, #594, and #595 on heads `70a3ad9e` and `4cdd6e96` completed with failure in the `verify` job (unit tests exit code 1). The `storage-instrumentation` job remains green.
+- Pure-Kotlin high-S and missing-outcome self-checks were added in `CoseV2HighSAndSchemaNegativeSelfCheckTest`. These tests pass when run in isolation locally. The unit-test failure on CI requires further diagnosis (likely an existing test or environment interaction).
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-04 — CI green after KVM enablement; high-S and missing-outcome self-checks
 
 - Android CI run [#588](https://github.com/Mzarmehi1390/FamilyMesh/actions/runs/47187662868) on head `dd766997ea1b067df364f36f40495638ed6f876a` completed successfully. Both `verify` and `storage-instrumentation` jobs are green.
@@ -20,7 +26,7 @@ Preferred agent branch: `develop/agent-ready`
 
 ## Next exact engineering action
 
-Continue protocol-review support (additional KATs, cross-binding, schema-rejection cases, high-S policy fixtures) and any remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
+Diagnose and fix the current red `verify` job (unit tests) on `develop/agent-ready` after the high-S self-check commit. Continue protocol-review support (additional KATs, cross-binding, schema-rejection cases, high-S policy fixtures) and any remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
 
 ## Product and architecture invariants
 
@@ -34,4 +40,4 @@ Continue protocol-review support (additional KATs, cross-binding, schema-rejecti
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: both `verify` and `storage-instrumentation` are green on the latest verified head (run #588). KVM enablement resolved the prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: `storage-instrumentation` is green; `verify` (unit tests) is currently red on the latest heads after the high-S self-check commit. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.

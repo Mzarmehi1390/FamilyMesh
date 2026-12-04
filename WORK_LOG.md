@@ -1,3 +1,22 @@
+## 2026-12-04 — Unit tests red after high-S self-checks
+
+### Observation / Action
+
+- Android CI runs #590, #594, and #595 on heads after the high-S commit (`70a3ad9e` and later) failed in the `verify` job with unit tests exit code 1. `storage-instrumentation` remains green.
+- The new pure-Kotlin high-S and missing-outcome self-checks in `CoseV2HighSAndSchemaNegativeSelfCheckTest` pass when executed in isolation. The full unit-test suite failure on CI requires further diagnosis.
+- Updated HANDOVER, PROJECT_STATUS, and docs/HANDOFF to accurately reflect the current red verify job.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Status docs now match live CI evidence. Protocol-review fixtures remain review-only.
+
+### Next
+
+- Diagnose the unit-test failure (likely existing test or environment interaction with the new fixtures). Continue protocol-review support and ADR 0009/0014 gaps without unapproved v8.
+
+---
+
 ## 2026-12-04 — CI green after KVM; high-S and missing-outcome self-checks
 
 ### Observation / Action
@@ -9,7 +28,7 @@
 
 ### Impact
 
-- CI is fully green. Review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier.
+- CI was fully green at that point. Review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier.
 
 ### Next
 
