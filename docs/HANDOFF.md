@@ -1,3 +1,9 @@
+## 2026-12-04 — Additional missing-required-label self-checks
+
+- Added pure-Kotlin fixtures for applicant-acceptance missing exact-owner-decision and initial-owner-trust missing owner-public-key.
+- Previous Android CI green. Next verify job expected green. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-04 — Fixed missing-outcome self-check; unit tests expected green
 
 - CI unit-test-reports artifact (run #602) identified the failure in `CoseV2HighSAndSchemaNegativeSelfCheckTest.ownerDecisionMissingOutcomeIsSmallerEncoding`.
@@ -45,7 +51,7 @@ This file is the short entry point. Detailed history lives in the longer docs.
 
 ## Next exact engineering action
 
-Confirm the next Android CI verify job is green after the missing-outcome self-check fix. Continue protocol-review support (additional KATs, cross-binding, schema rejections, high-S policy fixtures) and remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
+Confirm the next Android CI verify job remains green after the additional missing-label self-checks. Continue protocol-review support (cross-binding, additional schema-rejection cases, high-S policy fixtures) and remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
 
 ## Hard invariants (never violate)
 
