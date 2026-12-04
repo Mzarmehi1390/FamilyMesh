@@ -1,3 +1,21 @@
+## 2026-12-04 — Additional missing-required-label self-checks for remaining artifacts
+
+### Observation / Action
+
+- Added pure-Kotlin self-checks in `CoseV2MissingRequiredLabelSelfCheckTest` documenting that applicant-acceptance sketches missing the exact-owner-decision bstr (label 3) and initial-owner-trust sketches missing the owner-public-key map (label 7) produce strictly smaller encodings a closed schema must reject.
+- Updated the negative-test outline to record the new executable fixtures.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Protocol-review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier.
+
+### Next
+
+- Continue protocol-review support (cross-binding, additional schema-rejection cases) and any remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-04 — Fix missing-outcome self-check length assertion (unit tests red)
 
 ### Observation / Action
