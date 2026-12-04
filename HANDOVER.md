@@ -1,3 +1,9 @@
+## 2026-12-04 — Additional missing-required-label self-checks
+
+- Added pure-Kotlin self-checks documenting that applicant-acceptance sketches missing the exact-owner-decision bstr (label 3) and initial-owner-trust sketches missing the owner-public-key map (label 7) produce strictly smaller encodings a closed schema must reject.
+- Android CI on the previous head was green (verify + storage-instrumentation). Next verify job is expected to remain green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-04 — Fixed missing-outcome self-check; unit tests expected green
 
 - Android CI unit-test-reports artifact from run #602 (head `80996e60`) identified the failure in `CoseV2HighSAndSchemaNegativeSelfCheckTest.ownerDecisionMissingOutcomeIsSmallerEncoding` (removeSuffix did not match trailing bytes).
@@ -38,7 +44,7 @@ Preferred agent branch: `develop/agent-ready`
 
 ## Next exact engineering action
 
-Confirm the next Android CI verify job is green after the missing-outcome self-check fix. Continue protocol-review support (additional KATs, cross-binding, schema-rejection cases, high-S policy fixtures) and any remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
+Confirm the next Android CI verify job remains green after the additional missing-label self-checks. Continue protocol-review support (cross-binding, additional schema-rejection cases, high-S policy fixtures) and any remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
 
 ## Product and architecture invariants
 
@@ -52,4 +58,4 @@ Confirm the next Android CI verify job is green after the missing-outcome self-c
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: the missing-outcome self-check failure has been fixed; next `verify` job is expected to be green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: previous heads green; next `verify` job expected green after additional review fixtures. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
