@@ -1,3 +1,9 @@
+## 2026-12-04 — Fixed missing-outcome self-check; unit tests expected green
+
+- CI unit-test-reports artifact (run #602) identified the failure in `CoseV2HighSAndSchemaNegativeSelfCheckTest.ownerDecisionMissingOutcomeIsSmallerEncoding`.
+- Fixed fixture construction so the reduced encoding is strictly smaller. Next verify job expected to pass.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-04 — Unit-test reports now uploaded on every verify run
 
 - Added always() artifact upload for unit-test reports and results so the current red verify job (and future failures) expose exact failing tests.
@@ -39,7 +45,7 @@ This file is the short entry point. Detailed history lives in the longer docs.
 
 ## Next exact engineering action
 
-Inspect the new unit-test-reports artifact from the next Android CI verify job to diagnose the red unit tests. Continue protocol-review support (additional KATs, cross-binding, schema rejections, high-S policy fixtures) and remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
+Confirm the next Android CI verify job is green after the missing-outcome self-check fix. Continue protocol-review support (additional KATs, cross-binding, schema rejections, high-S policy fixtures) and remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
 
 ## Hard invariants (never violate)
 
