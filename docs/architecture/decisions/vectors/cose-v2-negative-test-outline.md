@@ -6,6 +6,8 @@
 - Date: 2026-12-01 (expanded with executable self-checks for selected schema rejections)
 
 
+**Note (2026-12-04):** Pure-Kotlin unit tests in `CoseV2HighSAndSchemaNegativeSelfCheckTest` now document that high-S (`n - s`) complements differ from the published low-S values in the low-S review notes, and that owner-decision sketches missing the outcome label produce smaller encodings a closed schema must reject. These strengthen review fixtures but do not freeze schemas or claim a production verifier or low-S conversion.
+
 **Note (2026-12-03):** Pure-Kotlin unit tests in `CoseV2SketchNegativeSelfCheckTest` now also reject zero-R and zero-S signature components, missing required nonce label on enrollment-proof sketches, and kid mismatch in protected headers. These strengthen review fixtures but do not freeze schemas or claim a production verifier.
 
 This outline collects concrete, paste-ready rejection cases that a future fail-closed COSE v2 parser/verifier must reject. It does **not** implement a parser, does **not** add executable tests beyond the pure-Kotlin self-checks already present for selected cases, and does **not** approve the draft profile.
@@ -107,7 +109,7 @@ Example pairs (must reject):
 - Integer 2 encoded as `19 0002` (overlong) instead of `02`
 - Map length encoded as indefinite (`bf … ff`) instead of definite
 - Zero R or zero S in the 64-byte signature
-- High-S values from the low-S review notes (replace low-S with `n - s` for any KAT)
+- High-S values from the low-S review notes (replace low-S with `n - s` for any KAT) (Executable self-check documenting difference now present.)
 
 ## Duplicate-key and non-deterministic map sketches
 
@@ -121,8 +123,8 @@ These apply once the review-only schemas in `cose-v2-payload-schema-proposal.md`
 
 ### Missing required labels
 
-- Enrollment proof missing label 9 (nonce)
-- Owner decision missing label 7 (outcome)
+- Enrollment proof missing label 9 (nonce) (executable self-check now present)
+- Owner decision missing label 7 (outcome) (executable self-check now present)
 - Applicant acceptance missing label 3 (exact-owner-decision)
 - Initial-owner trust missing label 7 (owner-public-key)
 
@@ -163,7 +165,7 @@ These apply once the review-only schemas in `cose-v2-payload-schema-proposal.md`
 
 ## Additional conversion / low-S cases
 
-See `cose-v2-low-s-signature-conversion-review.md` for concrete high-S complements and invalid DER examples. All must be rejected.
+See `cose-v2-low-s-signature-conversion-review.md` for concrete high-S complements and invalid DER examples. All must be rejected. Executable self-checks now document that the published high-S complements differ from the low-S values.
 
 ## Non-goals
 
