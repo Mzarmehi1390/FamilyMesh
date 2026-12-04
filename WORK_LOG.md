@@ -1,3 +1,22 @@
+## 2026-12-04 — CI green after KVM; high-S and missing-outcome self-checks
+
+### Observation / Action
+
+- Android CI run #588 on head `dd766997ea1b067df364f36f40495638ed6f876a` completed successfully. Both `verify` and `storage-instrumentation` jobs are green after the KVM udev rule.
+- Added pure-Kotlin self-checks in `CoseV2HighSAndSchemaNegativeSelfCheckTest` documenting high-S (`n - s`) complements from the low-S review notes and that owner-decision sketches missing the outcome label produce smaller encodings a closed schema must reject.
+- Updated HANDOVER, PROJECT_STATUS, and docs/HANDOFF to match live CI evidence and the new fixtures.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- CI is fully green. Review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier.
+
+### Next
+
+- Continue protocol-review support and any remaining ADR 0009/0014 instrumentation gaps without implementing unapproved v8.
+
+---
+
 ## 2026-12-03 — Enable KVM for storage-instrumentation emulator reliability
 
 ### Observation / Action
@@ -14,24 +33,6 @@
 ### Next
 
 - Confirm the next Android CI storage-instrumentation job is green. Continue protocol-review support and ADR 0009/0014 gaps.
-
----
-
-## 2026-12-03 — Additional COSE sketch negative self-checks (Zero-R/S, missing nonce, kid mismatch)
-
-### Observation / Action
-
-- Extended `CoseV2SketchNegativeSelfCheckTest` with pure-Kotlin cases that reject zero-R and zero-S signature components, enrollment-proof sketches missing the required nonce label, and kid mismatch in the protected header.
-- Updated `cose-v2-negative-test-outline.md` to record the new executable coverage.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-### Impact
-
-- Review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier.
-
-### Next
-
-- Continue protocol-review support and any remaining ADR 0009/0014 instrumentation gaps without implementing unapproved v8.
 
 ---
 
