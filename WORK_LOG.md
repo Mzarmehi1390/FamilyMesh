@@ -1,3 +1,21 @@
+## 2026-12-04 — Empty-field and range self-checks
+
+### Observation / Action
+
+- Added pure-Kotlin self-checks in `CoseV2EmptyAndRangeNegativeSelfCheckTest` documenting that empty request-id, empty nonce, version outside the expected range, unrecognized role strings, and empty applicant key IDs produce encodings a closed schema must reject.
+- Updated HANDOVER, PROJECT_STATUS, and docs/HANDOFF.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Protocol-review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier.
+
+### Next
+
+- Confirm green verify job. Continue protocol-review support (cross-binding, additional schema-rejection cases) and any remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-04 — Oversize-field and map-order self-checks
 
 ### Observation / Action
