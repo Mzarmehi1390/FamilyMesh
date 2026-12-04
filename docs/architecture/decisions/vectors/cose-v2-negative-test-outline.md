@@ -6,6 +6,8 @@
 - Date: 2026-12-01 (expanded with executable self-checks for selected schema rejections)
 
 
+**Note (2026-12-04):** Pure-Kotlin unit tests in `CoseV2OversizeAndMapOrderSelfCheckTest` now document that an enrollment-proof request-id of 257 UTF-8 bytes and a nested COSE_Key with an extra label produce strictly larger encodings a closed schema must reject, that a non-lexicographic map-key order differs from the published preferred encoding, and that an exact-owner-decision bstr longer than 4096 bytes would exceed the proposed limit. These strengthen review fixtures but do not freeze schemas or claim a production verifier.
+
 **Note (2026-12-04):** Pure-Kotlin unit tests in `CoseV2MissingRequiredLabelSelfCheckTest` now document that applicant-acceptance sketches missing the exact-owner-decision bstr (label 3) and initial-owner-trust sketches missing the owner-public-key map (label 7) produce strictly smaller encodings a closed schema must reject. These strengthen review fixtures but do not freeze schemas or claim a production verifier.
 
 **Note (2026-12-04):** Pure-Kotlin unit tests in `CoseV2HighSAndSchemaNegativeSelfCheckTest` now document that high-S (`n - s`) complements differ from the published low-S values in the low-S review notes, and that owner-decision sketches missing the outcome label produce smaller encodings a closed schema must reject. These strengthen review fixtures but do not freeze schemas or claim a production verifier or low-S conversion.
@@ -116,8 +118,8 @@ Example pairs (must reject):
 ## Duplicate-key and non-deterministic map sketches
 
 - Payload map with duplicate label 1: `a2 01 02 01 03 …` (must reject) (Executable self-check now present.)
-- Protected header map with keys not in lexicographic order
-- Nested COSE_Key map with extra or reordered labels
+- Protected header map with keys not in lexicographic order (Executable self-check documenting difference now present.)
+- Nested COSE_Key map with extra or reordered labels (Executable self-check for extra label now present.)
 
 ## Schema-derived rejection sketches (from payload schema proposal)
 
@@ -132,7 +134,7 @@ These apply once the review-only schemas in `cose-v2-payload-schema-proposal.md`
 
 ### Over-limit tstr
 
-- request-id or family-id of 257 UTF-8 bytes
+- request-id or family-id of 257 UTF-8 bytes (Executable self-check now present.)
 - requested-role longer than 16 bytes or not one of the allowed values (Executable self-check for oversize now present.)
 
 ### Type mismatches
@@ -162,7 +164,7 @@ These apply once the review-only schemas in `cose-v2-payload-schema-proposal.md`
 ### Empty / oversize nested decision
 
 - exact-owner-decision bstr of length 0 (executable self-check now present)
-- exact-owner-decision bstr longer than 4096 bytes
+- exact-owner-decision bstr longer than 4096 bytes (Executable self-check documenting larger encoding now present.)
 - nested decision that does not itself verify as a valid owner-decision COSE_Sign1
 
 ## Additional conversion / low-S cases
