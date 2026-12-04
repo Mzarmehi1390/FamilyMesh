@@ -1,8 +1,7 @@
-## 2026-12-04 — CI confirmed green; type-mismatch self-checks added
+## 2026-12-04 — Cross-binding and additional type-mismatch self-checks added
 
-- Android CI runs #645 and #646 on head `2d0b5f0` completed successfully. Both verify and storage-instrumentation green.
-- Added pure-Kotlin fixtures for owner-public-key as bstr and created-at-ms as float.
-- Previous empty-nonce and empty-family-id fixtures remain. Continue protocol-review support.
+- Added pure-Kotlin fixtures in `CoseV2CrossBindingAndTypeSelfCheckTest` for applicant key-id as tstr, outcome as integer, empty outcome, version as tstr, and required family-id exact match across enrollment-proof and owner-decision.
+- Previous type-mismatch, empty-field, and oversize fixtures remain. Continue protocol-review support.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 # FamilyMesh — AI / automation handoff

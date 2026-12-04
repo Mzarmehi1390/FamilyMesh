@@ -1,3 +1,21 @@
+## 2026-12-04 — Cross-binding and additional type-mismatch self-checks
+
+### Observation / Action
+
+- Added pure-Kotlin self-checks in `CoseV2CrossBindingAndTypeSelfCheckTest` documenting that applicant key-id must be bstr (not tstr), outcome must be tstr (not integer), empty outcome must be rejected, version must be integer (not tstr), and that family-id must exactly match across enrollment-proof and owner-decision under the proposed binding rules.
+- Updated HANDOVER, PROJECT_STATUS, and docs/HANDOFF.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Protocol-review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier. Next Android CI verify job expected green.
+
+### Next
+
+- Continue protocol-review support (additional schema-rejection cases, high-S policy fixtures) and any remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-04 — CI confirmed green on 2d0b5f0; type-mismatch self-checks
 
 ### Observation / Action

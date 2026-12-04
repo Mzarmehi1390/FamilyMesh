@@ -1,15 +1,14 @@
+## 2026-12-04 — Cross-binding and additional type-mismatch self-checks added
+
+- Added pure-Kotlin self-checks in `CoseV2CrossBindingAndTypeSelfCheckTest` documenting that applicant key-id must be bstr (not tstr), outcome must be tstr (not integer), empty outcome must be rejected, version must be integer (not tstr), and that family-id must exactly match across enrollment-proof and owner-decision under the proposed binding rules.
+- Previous type-mismatch and empty-field fixtures remain. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-04 — CI confirmed green; type-mismatch self-checks added
 
 - Android CI runs #645 (push on `2d0b5f0`) and #646 (PR synchronize) completed successfully. Both `verify` and `storage-instrumentation` are green.
 - Added pure-Kotlin self-checks in `CoseV2TypeMismatchNegativeSelfCheckTest` documenting that initial-owner-trust owner-public-key must be a map (not bstr) and that enrollment-proof created-at-ms must be an integer (not float). These strengthen review fixtures.
 - Previous empty-nonce and empty-family-id fixtures remain. Storage-instrumentation remains green.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-04 — Fixed empty-nonce self-check hex fixture; unit tests expected green
-
-- Android CI unit-test-reports artifact from run #640 (head `6c694ef`) identified the failure in `CoseV2EmptyAndRangeNegativeSelfCheckTest.enrollmentProofEmptyNonceIsSmallerEncoding`.
-- The hex search for the 32-byte nonce was short by four zero nibbles, so the empty-bstr mutation never matched and the length assertion failed. Corrected to the exact published sketch encoding.
-- Next verify job is expected to pass. Storage-instrumentation remains green.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 # FamilyMesh Handover
@@ -35,4 +34,4 @@ Continue protocol-review support (cross-binding, additional schema-rejection cas
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: head `2d0b5f0` and subsequent type-mismatch commit expected green. Runs #645/#646 confirmed green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: head after cross-binding fixtures expected green. Prior runs #645/#646 confirmed green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.

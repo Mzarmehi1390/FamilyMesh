@@ -9,7 +9,7 @@ Last updated: 2026-12-04
 | Android foundation (API 31+, Compose, modular, DI, DataStore, Room) | Implemented | Room schema v7 only |
 | Local device identity (Keystore P-256) | Implemented | Instrumentation on API 31/34 present |
 | Local enrollment proof / decision / acceptance / finalization | Implemented (local only) | Fail-closed authorization; no production membership grant |
-| COSE v2 review fixtures / KATs / negative self-checks | Review-only support | Pure-Kotlin self-checks including Zero-R/S, missing nonce, kid mismatch, high-S complements, missing outcome, missing exact-decision, missing public-key, missing role, missing applicant key ID, exact-binding note, oversize request-id (257 bytes), nested extra label, non-lexicographic map order, exact-owner-decision oversize, empty request-id, empty nonce, empty family-id, version out of range, invalid role, empty applicant key ID, public-key-as-bstr, and created-at-as-float; not production parser/verifier. |
+| COSE v2 review fixtures / KATs / negative self-checks | Review-only support | Pure-Kotlin self-checks including Zero-R/S, missing nonce, kid mismatch, high-S complements, missing outcome, missing exact-decision, missing public-key, missing role, missing applicant key ID, exact-binding note, oversize request-id (257 bytes), nested extra label, non-lexicographic map order, exact-owner-decision oversize, empty request-id, empty nonce, empty family-id, version out of range, invalid role, empty applicant key ID, public-key-as-bstr, created-at-as-float, key-id-as-tstr, outcome-as-integer, empty outcome, version-as-tstr, and family-id cross-binding; not production parser/verifier. |
 | Gradle Wrapper | Present | Official Gradle 8.13 wrapper checked in (gradlew, gradlew.bat, wrapper jar + properties with pinned SHA-256) |
 | Room migration fixtures + MigrationTestHelper | Partial | Historical schemas v1–v7 checked in; MigrationTestHelper instrumentation covers upgrades to v7 with row preservation, indices, uniqueness, and FK cascade. KVM enabled; storage-instrumentation green. |
 | Production E2EE / P2P / network / revocation / recovery | Not implemented | Explicitly out of scope until protocol review gates close |
@@ -31,6 +31,7 @@ Last updated: 2026-12-04
 
 ## 2026-12-04 updates
 
+- Added cross-binding and additional type-mismatch fixtures (key-id-as-tstr, outcome-as-integer, empty outcome, version-as-tstr, family-id match).
 - Confirmed Android CI green on head `2d0b5f0` (runs #645/#646).
 - Added public-key-as-bstr and created-at-as-float type-mismatch fixtures.
 - Diagnosed and fixed the empty-nonce self-check hex fixture using the unit-test-reports artifact from run #640.
