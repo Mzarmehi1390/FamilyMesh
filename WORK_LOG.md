@@ -1,3 +1,22 @@
+## 2026-12-04 — Upload unit-test reports on every verify run
+
+### Observation / Action
+
+- Android CI verify job was red after the high-S self-check commit while storage-instrumentation stayed green. The new pure-Kotlin tests pass in isolation; full suite failure needs the actual test report.
+- Added an always() step that uploads `**/build/reports/tests/**` and `**/build/test-results/**` as the `unit-test-reports` artifact.
+- Updated HANDOVER, PROJECT_STATUS, and docs/HANDOFF.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Next CI run will expose the exact failing unit test(s), enabling a targeted fix. Protocol-review fixtures remain review-only.
+
+### Next
+
+- Inspect the unit-test-reports artifact, fix the failing test, and continue protocol-review support plus ADR 0009/0014 gaps.
+
+---
+
 ## 2026-12-04 — Unit tests red after high-S self-checks
 
 ### Observation / Action
