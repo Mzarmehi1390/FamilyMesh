@@ -1,24 +1,13 @@
+## 2026-12-04 — Unit-test red fixed (high-S outcome removeSuffix)
+
+- Diagnosed `CoseV2HighSAndSchemaNegativeSelfCheckTest.ownerDecisionMissingOutcomeIsSmallerEncoding`: `removeSuffix` was a no-op because version bytes follow the outcome field.
+- Fix on `fix/highs-selfcheck-outcome-suffix-20261204` with explicit field strip and secp256r1 n−s checks. Expect green `verify` after merge.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-04 — Unit-test reports now uploaded on every verify run
 
 - Added always() artifact upload for unit-test reports and results so the current red verify job (and future failures) expose exact failing tests.
 - High-S pure-Kotlin self-checks still pass in isolation. Diagnosis of the full suite failure continues.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-04 — Unit tests red; storage-instrumentation green after high-S checks
-
-- Android CI on latest `develop/agent-ready` heads has a red `verify` job (unit tests). `storage-instrumentation` remains green.
-- High-S and missing-outcome pure-Kotlin self-checks added; they pass locally in isolation. Unit-test failure needs diagnosis.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-04 — CI green after KVM; additional high-S/schema self-checks
-
-- Android CI run #588 on `dd766997ea1b067df364f36f40495638ed6f876a` completed successfully: both `verify` and `storage-instrumentation` green.
-- Added pure-Kotlin high-S complement and missing-outcome self-checks for protocol-review support.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-03 — Enable KVM for storage-instrumentation emulator
-
-- Added KVM udev rule so hardware acceleration is available. Addresses prior "No connected devices" / device-offline failures in the API 31 instrumentation job.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 # FamilyMesh — AI / automation handoff
@@ -39,7 +28,7 @@ This file is the short entry point. Detailed history lives in the longer docs.
 
 ## Next exact engineering action
 
-Inspect the new unit-test-reports artifact from the next Android CI verify job to diagnose the red unit tests. Continue protocol-review support (additional KATs, cross-binding, schema rejections, high-S policy fixtures) and remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
+Merge the high-S self-check fix and confirm green `verify` on `develop/agent-ready`. Continue protocol-review support (additional KATs, cross-binding, schema rejections, high-S policy fixtures) and remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
 
 ## Hard invariants (never violate)
 
