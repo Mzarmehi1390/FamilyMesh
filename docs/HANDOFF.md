@@ -1,3 +1,8 @@
+## 2026-12-04 — High-S complements documented for KAT 0003 and 0004
+
+- Pure-Kotlin self-checks added so all four primitive KATs have documented low-S vs high-S (n-s) pairs.
+- Prior Android CI on develop/agent-ready was green. No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-04 — Fixed missing-outcome self-check; unit tests expected green
 
 - CI unit-test-reports artifact (run #602) identified the failure in `CoseV2HighSAndSchemaNegativeSelfCheckTest.ownerDecisionMissingOutcomeIsSmallerEncoding`.
@@ -45,7 +50,7 @@ This file is the short entry point. Detailed history lives in the longer docs.
 
 ## Next exact engineering action
 
-Confirm the next Android CI verify job is green after the missing-outcome self-check fix. Continue protocol-review support (additional KATs, cross-binding, schema rejections, high-S policy fixtures) and remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
+Continue protocol-review support (additional KATs, cross-binding, schema rejections, high-S policy fixtures) and remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
 
 ## Hard invariants (never violate)
 
