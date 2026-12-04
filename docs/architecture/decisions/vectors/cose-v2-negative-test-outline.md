@@ -6,6 +6,8 @@
 - Date: 2026-12-01 (expanded with executable self-checks for selected schema rejections)
 
 
+**Note (2026-12-04):** Pure-Kotlin unit tests in `CoseV2MissingRequiredLabelSelfCheckTest` now document that applicant-acceptance sketches missing the exact-owner-decision bstr (label 3) and initial-owner-trust sketches missing the owner-public-key map (label 7) produce strictly smaller encodings a closed schema must reject. These strengthen review fixtures but do not freeze schemas or claim a production verifier.
+
 **Note (2026-12-04):** Pure-Kotlin unit tests in `CoseV2HighSAndSchemaNegativeSelfCheckTest` now document that high-S (`n - s`) complements differ from the published low-S values in the low-S review notes, and that owner-decision sketches missing the outcome label produce smaller encodings a closed schema must reject. These strengthen review fixtures but do not freeze schemas or claim a production verifier or low-S conversion.
 
 **Note (2026-12-03):** Pure-Kotlin unit tests in `CoseV2SketchNegativeSelfCheckTest` now also reject zero-R and zero-S signature components, missing required nonce label on enrollment-proof sketches, and kid mismatch in protected headers. These strengthen review fixtures but do not freeze schemas or claim a production verifier.
@@ -125,8 +127,8 @@ These apply once the review-only schemas in `cose-v2-payload-schema-proposal.md`
 
 - Enrollment proof missing label 9 (nonce) (executable self-check now present)
 - Owner decision missing label 7 (outcome) (executable self-check now present)
-- Applicant acceptance missing label 3 (exact-owner-decision)
-- Initial-owner trust missing label 7 (owner-public-key)
+- Applicant acceptance missing label 3 (exact-owner-decision) (executable self-check now present)
+- Initial-owner trust missing label 7 (owner-public-key) (executable self-check now present)
 
 ### Over-limit tstr
 
