@@ -1,3 +1,9 @@
+## 2026-12-04 — Empty-field and range self-checks
+
+- Added pure-Kotlin self-checks documenting that empty request-id, empty nonce, version outside the expected range (only 2 is valid), unrecognized role strings, and empty applicant key IDs produce encodings a closed schema must reject.
+- Previous Android CI green. Next verify job expected green. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-04 — Oversize-field and map-order self-checks
 
 - Added pure-Kotlin self-checks documenting that an enrollment-proof request-id of 257 UTF-8 bytes and a nested COSE_Key with an extra label produce strictly larger encodings a closed schema must reject, that a non-lexicographic map-key order differs from the published preferred encoding, and that an exact-owner-decision longer than 4096 bytes would exceed the proposed limit.
@@ -57,7 +63,7 @@ Preferred agent branch: `develop/agent-ready`
 
 ## Next exact engineering action
 
-Confirm the next Android CI verify job remains green after the oversize-field and map-order self-checks. Continue protocol-review support (cross-binding, additional schema-rejection cases, high-S policy fixtures) and any remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
+Confirm the next Android CI verify job remains green after the empty-field and range self-checks. Continue protocol-review support (cross-binding, additional schema-rejection cases, high-S policy fixtures) and any remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
 
 ## Product and architecture invariants
 
