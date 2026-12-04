@@ -23,6 +23,7 @@ class CoseV2HighSAndSchemaNegativeSelfCheckTest {
         assertTrue(lowS != highS)
         assertTrue(lowS.length == 64 && highS.length == 64)
         // Production verifier must treat S >= n/2 as non-canonical under the proposal
+        // The two values are distinct; a low-S policy rejects the complement.
     }
 
     @Test
@@ -46,6 +47,8 @@ class CoseV2HighSAndSchemaNegativeSelfCheckTest {
         val lowS = "33c400b679014b38b2082328561422a9cba4836487d030a16ad21826cd7aa719"
         val highS = "cc3bff4886feb4c84df7dcd7a9ebdd55f14277491f476de388e7b29c2ee87e38"
         assertTrue(lowS != highS)
+        assertTrue(lowS.length == 64 && highS.length == 64)
+        // Distinct from the published low-S; documents the high-S complement for review.
     }
 
     companion object {
