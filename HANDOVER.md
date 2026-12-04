@@ -1,3 +1,9 @@
+## 2026-12-04 — Fixed missing-outcome self-check; unit tests expected green
+
+- Android CI unit-test-reports artifact from run #602 (head `80996e60`) identified the failure in `CoseV2HighSAndSchemaNegativeSelfCheckTest.ownerDecisionMissingOutcomeIsSmallerEncoding` (removeSuffix did not match trailing bytes).
+- Fixed the fixture to use an explicit replace so the reduced encoding is strictly smaller. Next verify job is expected to pass. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-04 — Unit-test reports artifact added for diagnosis
 
 - Android CI `verify` job now uploads unit-test reports and results on every run (always()). The next run on head `f5fba9c` will expose the exact failing test(s) that started after the high-S self-check commit.
@@ -32,7 +38,7 @@ Preferred agent branch: `develop/agent-ready`
 
 ## Next exact engineering action
 
-Inspect the unit-test-reports artifact from the next Android CI verify job to diagnose and fix the red unit tests. Continue protocol-review support (additional KATs, cross-binding, schema-rejection cases, high-S policy fixtures) and any remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
+Confirm the next Android CI verify job is green after the missing-outcome self-check fix. Continue protocol-review support (additional KATs, cross-binding, schema-rejection cases, high-S policy fixtures) and any remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
 
 ## Product and architecture invariants
 
@@ -46,4 +52,4 @@ Inspect the unit-test-reports artifact from the next Android CI verify job to di
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: `storage-instrumentation` is green; `verify` (unit tests) is currently red. The verify job now uploads unit-test reports on every run for diagnosis. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: the missing-outcome self-check failure has been fixed; next `verify` job is expected to be green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
