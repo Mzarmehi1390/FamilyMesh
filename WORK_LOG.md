@@ -1,3 +1,22 @@
+## 2026-12-04 — Fix missing-outcome self-check length assertion (unit tests red)
+
+### Observation / Action
+
+- Downloaded unit-test-reports artifact from Android CI run #602 (head `80996e60`) which exposed the exact failure: `CoseV2HighSAndSchemaNegativeSelfCheckTest.ownerDecisionMissingOutcomeIsSmallerEncoding` asserted a smaller encoding but `removeSuffix` did not match the trailing bytes.
+- Replaced the construction with an explicit `replace` of the outcome label+value (and map size a8→a7) so the reduced hex is strictly shorter, matching the closed-schema rejection intent.
+- Updated HANDOVER, PROJECT_STATUS, and docs/HANDOFF.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Unit-test failure diagnosed and fixed. Protocol-review fixtures remain review-only. Next Android CI verify job is expected to pass.
+
+### Next
+
+- Confirm green verify job. Continue protocol-review support (additional KATs, cross-binding, schema rejections) and remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-04 — Upload unit-test reports on every verify run
 
 ### Observation / Action
