@@ -1,3 +1,9 @@
+## 2026-12-04 — Documented high-S complements for remaining KATs 0003 and 0004
+
+- Extended `CoseV2HighSAndSchemaNegativeSelfCheckTest` with pure-Kotlin self-checks that the published low-S values for applicant-acceptance (KAT 0003) and initial-owner-trust (KAT 0004) differ from their documented `n - s` complements.
+- Completes high-S documentation coverage for all four primitive KATs from the low-S review notes.
+- Prior Android CI on `develop/agent-ready` head `16b21b1b` was green for both verify and storage-instrumentation. No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-04 — Fixed missing-outcome self-check; unit tests expected green
 
 - Android CI unit-test-reports artifact from run #602 (head `80996e60`) identified the failure in `CoseV2HighSAndSchemaNegativeSelfCheckTest.ownerDecisionMissingOutcomeIsSmallerEncoding` (removeSuffix did not match trailing bytes).
@@ -38,7 +44,7 @@ Preferred agent branch: `develop/agent-ready`
 
 ## Next exact engineering action
 
-Confirm the next Android CI verify job is green after the missing-outcome self-check fix. Continue protocol-review support (additional KATs, cross-binding, schema-rejection cases, high-S policy fixtures) and any remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
+Continue protocol-review support (additional KATs, cross-binding, schema-rejection cases, high-S policy fixtures) and any remaining storage instrumentation gaps (ADR 0009/0014) without claiming production COSE/E2EE/P2P. Keep Room v8 implementation blocked pending ADR gates (0006, 0008, 0012). Authorization remains fail-closed. Do not silently replace lost device keys.
 
 ## Product and architecture invariants
 
@@ -52,4 +58,4 @@ Confirm the next Android CI verify job is green after the missing-outcome self-c
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: the missing-outcome self-check failure has been fixed; next `verify` job is expected to be green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: prior head green for both verify and storage-instrumentation. New high-S self-checks for KAT 0003/0004 are additive pure-Kotlin tests. Unit-test reports continue to be uploaded. No production COSE, E2EE, or network transport is claimed.
