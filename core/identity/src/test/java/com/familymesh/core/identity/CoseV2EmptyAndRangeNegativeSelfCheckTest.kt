@@ -26,6 +26,17 @@ class CoseV2EmptyAndRangeNegativeSelfCheckTest {
     }
 
     @Test
+    fun enrollmentProofEmptyFamilyIdIsSmallerEncoding() {
+        // Current family-id is tstr "fm1" (0463666d31). Empty tstr is 60.
+        // Closed schema must reject empty family-id.
+        val current = ENROLLMENT_PROOF_HEX
+        val emptyFamily = current.replace("0463666d31", "0460")
+        assertTrue(emptyFamily.length < current.length)
+        assertTrue(emptyFamily.contains("0460"))
+        // Future closed schema must reject empty identifier strings
+    }
+
+    @Test
     fun enrollmentProofEmptyNonceIsSmallerEncoding() {
         // Current nonce is 32-byte bstr (095820 + 32 bytes). Empty bstr is 40.
         val current = ENROLLMENT_PROOF_HEX
