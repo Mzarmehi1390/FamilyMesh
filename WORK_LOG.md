@@ -1,3 +1,22 @@
+## 2026-12-04 — Document high-S complements for KAT 0003 and 0004
+
+### Observation / Action
+
+- Extended `CoseV2HighSAndSchemaNegativeSelfCheckTest` with pure-Kotlin assertions that the published low-S values for applicant-acceptance (KAT 0003) and initial-owner-trust (KAT 0004) differ from the documented high-S (`n - s`) complements in the low-S review notes.
+- Completes high-S coverage documentation for all four primitive KATs (0001–0004).
+- Updated HANDOVER, PROJECT_STATUS, and docs/HANDOFF.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Protocol-review fixtures stronger for the proposed low-S policy. Still not a production parser or verifier. Prior CI on develop/agent-ready was green.
+
+### Next
+
+- Continue protocol-review support (cross-binding, additional schema rejections) and remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-04 — Fix missing-outcome self-check length assertion (unit tests red)
 
 ### Observation / Action
