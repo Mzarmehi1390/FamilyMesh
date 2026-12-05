@@ -8,7 +8,7 @@ import org.junit.Test
  * request-id cross-binding failures on the review-only COSE v2 sketches.
  *
  * Documents that a closed schema must reject COSE_Sign1 objects whose protected
- * header does not contain the expected algorithm (ESP256 / -7) and enrollment
+ * header does not contain the expected algorithm (ESP256 / -9) and enrollment
  * chains whose request identifiers do not match across nested artifacts.
  *
  * Strengthens protocol-review fixtures. Does not implement a production
@@ -20,14 +20,13 @@ class CoseV2AlgorithmMismatchAndRequestIdCrossBindingSelfCheckTest {
 
     @Test
     fun coseSign1ProtectedWrongAlgIsDifferentEncoding() {
-        // Preferred protected map contains alg = -7 (ES256 / ESP256): 01 26 (negative one-byte).
-        // A different algorithm (e.g. alg = -8) must be rejected by a closed schema.
+        // Current published sketch protected header is a30128 (alg = -9 / ESP256).
+        // A different algorithm (e.g. alg = -7 / ES256 encoded a30126) must be rejected by a closed schema.
         val preferred = ENROLLMENT_PROOF_COSE
-        // Illustrative replace of the alg value 26 with 27 (alg = -8).
-        val wrongAlg = preferred.replace("0126", "0127")
+        val wrongAlg = preferred.replace("a30128", "a30126")
         assertTrue(wrongAlg != preferred)
-        assertTrue(wrongAlg.contains("0127"))
-        // Future closed schema must accept only alg = -7 in protected headers
+        assertTrue(wrongAlg.contains("a30126"))
+        // Future closed schema must accept only alg = -9 (ESP256) in protected headers
     }
 
     @Test
@@ -52,12 +51,13 @@ class CoseV2AlgorithmMismatchAndRequestIdCrossBindingSelfCheckTest {
 
     @Test
     fun coseSign1MissingAlgIsSmallerEncoding() {
-        // Preferred protected is a map containing the alg label. Removing the alg reduces the map size.
+        // Preferred protected is a map containing the alg label (a30128).
+        // Removing the alg pair reduces the map to an empty map (a0).
         // Closed schema must require the algorithm label.
         val preferred = ENROLLMENT_PROOF_COSE
-        // Illustrative: drop the alg pair 0126 and reduce map header if present.
-        val missingAlg = preferred.replace("0126", "")
+        val missingAlg = preferred.replace("a30128", "a0")
         assertTrue(missingAlg != preferred)
+        assertTrue(missingAlg.contains("a0"))
         assertTrue(missingAlg.length < preferred.length)
         // Future closed schema must require the alg label in the protected header
     }
