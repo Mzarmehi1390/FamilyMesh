@@ -1,7 +1,7 @@
-## 2026-12-04 — Length, type, and remaining high-S self-checks added
+## 2026-12-05 — Artifact-type, coordinate, and encoding self-checks added
 
-- Added pure-Kotlin fixtures in `CoseV2LengthTypeAndHighSSelfCheckTest` for high-S complements of KAT 0003 and 0004, nonce and key-id exact 32-byte length, role as integer, outcome as bstr, overlong version encoding, and extra top-level label.
-- Previous cross-binding, type-mismatch, empty-field, and oversize fixtures remain. Continue protocol-review support.
+- Added pure-Kotlin fixtures in `CoseV2ArtifactTypeAndCoordinateSelfCheckTest` for mismatched artifact-type, nested COSE_Key x-coordinate wrong length, y-coordinate as tstr, empty outcome, invalid role string, and overlong nonce length encoding.
+- Previous length/type/high-S, cross-binding, type-mismatch, empty-field, and oversize fixtures remain. Continue protocol-review support.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 # FamilyMesh — AI / automation handoff

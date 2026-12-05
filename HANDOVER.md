@@ -1,3 +1,9 @@
+## 2026-12-05 — Artifact-type, coordinate, and encoding self-checks added
+
+- Added pure-Kotlin self-checks in `CoseV2ArtifactTypeAndCoordinateSelfCheckTest` documenting that enrollment-proof artifact-type must match the expected context, that nested COSE_Key coordinates must be exactly 32-byte bstrs, that empty outcomes and roles outside the allowed set must be rejected, and that overlong length encodings differ from preferred CBOR.
+- Previous length/type/high-S, cross-binding, type-mismatch, empty-field, and oversize fixtures remain. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-04 — Length, type, and remaining high-S self-checks added
 
 - Added pure-Kotlin self-checks in `CoseV2LengthTypeAndHighSSelfCheckTest` documenting that high-S complements for KAT 0003 and 0004 differ from published low-S values, that nonce and key-id must be exactly 32 bytes, that role must be tstr (not integer), that outcome must be tstr (not bstr), that protocol version must use preferred short encoding, and that extra top-level labels produce larger encodings a closed schema must reject.
@@ -10,16 +16,9 @@
 - Previous type-mismatch and empty-field fixtures remain. Storage-instrumentation remains green.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
-## 2026-12-04 — CI confirmed green; type-mismatch self-checks added
-
-- Android CI runs #645 (push on `2d0b5f0`) and #646 (PR synchronize) completed successfully. Both `verify` and `storage-instrumentation` are green.
-- Added pure-Kotlin self-checks in `CoseV2TypeMismatchNegativeSelfCheckTest` documenting that initial-owner-trust owner-public-key must be a map (not bstr) and that enrollment-proof created-at-ms must be an integer (not float). These strengthen review fixtures.
-- Previous empty-nonce and empty-family-id fixtures remain. Storage-instrumentation remains green.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
 # FamilyMesh Handover
 
-Last synchronized: 2026-12-04
+Last synchronized: 2026-12-05
 Repository: https://github.com/Mzarmehi1390/FamilyMesh
 Default branch: `main`
 Preferred agent branch: `develop/agent-ready`
@@ -40,4 +39,4 @@ Continue protocol-review support (cross-binding, additional schema-rejection cas
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: head after length/type/high-S fixtures expected green. Prior runs #645/#646 confirmed green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: head after artifact-type/coordinate/encoding fixtures expected green. Prior runs on length/type/high-S fixtures confirmed green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
