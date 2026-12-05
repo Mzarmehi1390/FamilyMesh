@@ -1,3 +1,9 @@
+## 2026-12-05 — Empty-field and nested-structure self-checks added
+
+- Added pure-Kotlin fixtures in `CoseV2EmptyFieldAndNestedStructureSelfCheckTest` for empty request-id/family-id, indefinite nested COSE_Key maps, missing nested y-coordinate, request-id cross-binding, and empty exact-owner-decision.
+- Previous artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, empty-field, and oversize fixtures remain. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-05 — Artifact-type, coordinate, and encoding self-checks added
 
 - Added pure-Kotlin fixtures in `CoseV2ArtifactTypeAndCoordinateSelfCheckTest` for mismatched artifact-type, nested COSE_Key x-coordinate wrong length, y-coordinate as tstr, empty outcome, invalid role string, and overlong nonce length encoding.
