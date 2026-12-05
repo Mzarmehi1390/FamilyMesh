@@ -183,7 +183,7 @@ This independently confirms that all six current Room DAO tests execute successf
 
 Run [#41819471027](https://github.com/Mzarmehi1390/FamilyMesh/actions/runs/41819471027) (#175), at commit `b0879b22cf97295109a35c5388c43feb0105a346`, passed `verify`, including Room v7 schema generation and artifact upload. Its instrumentation job failed before Gradle/test execution because the emulator did not boot within the configured 600-second timeout. The failed job was re-run independently; that retry is still in progress. Treat this as an environment startup failure, not a test failure, and do not report the retry as green until completed.
 
-The historical Room schema export workflow for v1–v7 is committed but has not yet been dispatched. Actual historical fixtures and `MigrationTestHelper` validation remain the next migration gate. No runtime/schema/protocol/crypto/transport changes were made.
+The historical Room schema export workflow for v1–7 is committed but has not yet been dispatched. Actual historical fixtures and `MigrationTestHelper` validation remain the next migration gate. No runtime/schema/protocol/crypto/transport changes were made.
 
 
 ### 2026-11-04 follow-up — run #176 instrumentation report inspected
@@ -199,3 +199,52 @@ Run [#41828148184](https://github.com/Mzarmehi1390/FamilyMesh/actions/runs/41828
 - Suite execution time: 129.86 seconds
 
 All six DAO cases ran, including SQLite uniqueness/cascade, atomic nonce consumption, conflicting replay rejection, transaction rollback, database reopen durability, and applicant decision persistence. This confirms the prior emulator startup timeout was transient. It does not validate historical migrations: authentic v1–v7 schema fixtures and MigrationTestHelper coverage remain outstanding. No runtime, Room schema, protocol, cryptography, expiry, or transport behavior changed.
+
+
+## 2026-11-28 — Concurrent same-artifact receipt-time instrumentation
+
+`EnrollmentNonceDaoInstrumentedTest` now includes:
+
+- `persistDecision_sameSignedArtifactWithDifferentRecordedAtConflicts`: sequential re-import of the same signed fields with a different `recordedAtEpochMillis` returns `CONFLICT` and leaves the original row unchanged.
+- `persistDecision_concurrentSameArtifactDifferentReceiptTimes_oneRecordsOneConflicts`: two concurrent calls with distinct local receipt times produce exactly one `RECORDED` and one `CONFLICT`; the stored row is one of the two candidates and the pending request is consumed.
+
+This documents present Room behavior. Full entity equality still includes the observer-only receipt time, so exact signed-artifact re-import is not yet idempotent. No runtime, schema, or idempotency change was made. The explicit product decision on whether this race should be idempotent remains open. Room remains v7; ADR 0006/0008/0012 gates unchanged.
+
+
+## 2026-11-29 — Concurrent nonce consumption instrumentation
+
+`EnrollmentNonceDaoInstrumentedTest` now includes:
+
+- `consumeNonce_concurrentSameNonce_oneSucceedsOneFails`: two concurrent calls with the same nonce digest produce exactly one `true` and one `false`; exactly one pending request is stored.
+- `consumeNonce_concurrentDistinctNonces_bothSucceed`: two concurrent calls with distinct nonce digests both return `true` and persist independent pending requests.
+
+This documents present Room behavior. No runtime, schema, or idempotency change was made. Room remains v7; ADR 0006/0008/0012 gates unchanged.
+
+
+## 2026-11-29 — Applicant/owner database isolation instrumentation
+
+`EnrollmentNonceDaoInstrumentedTest` now includes:
+
+- `applicantAndOwnerDatabasesRemainIsolated`: two independent in-memory Room databases are seeded with the same pending request. Applicant-side `persistDecision` records the decision and consumes its pending row. The owner-side database retains its independent pending request and has no decision row.
+
+This documents present isolation behavior. No runtime, schema, or idempotency change was made. Room remains v7; ADR 0006/0008/0012 gates unchanged.
+
+
+## 2026-11-29 — Concurrent identical decision and finalization instrumentation
+
+`EnrollmentNonceDaoInstrumentedTest` now includes:
+
+- `persistDecision_concurrentIdentical_oneRecordsOneAlreadyRecorded`: two concurrent calls with the exact same decision entity and timestamp produce exactly one `RECORDED` and one `ALREADY_RECORDED`; the stored row matches the candidate and the pending request is consumed.
+- `finalizeAuthenticatedDevice_concurrentIdentical_oneFinalizesOneAlreadyFinalized`: two concurrent calls with the exact same authenticated-device entity produce exactly one `FINALIZED` and one `ALREADY_FINALIZED`; the stored row matches and the pending request is consumed.
+
+This documents present Room behavior for exact concurrent re-import / re-finalization. No runtime, schema, or idempotency change was made. Room remains v7; ADR 0006/0008/0012 gates unchanged.
+
+
+## 2026-11-29 — Decision and finalization reopen durability instrumentation
+
+`EnrollmentNonceDaoInstrumentedTest` now includes:
+
+- `databaseReopen_preservesDecisionAfterPersist`: a file-backed database records a decision, is closed, and is reopened. The stored decision matches, the pending request is gone, and subsequent exact re-import returns `ALREADY_RECORDED` while a conflicting outcome returns `CONFLICT`.
+- `databaseReopen_preservesAuthenticatedDeviceAfterFinalization`: a file-backed database finalizes an authenticated device, is closed, and is reopened. The stored device matches, the pending request is gone, and subsequent exact re-finalization returns `ALREADY_FINALIZED` while a conflicting signature returns `CONFLICT`.
+
+This documents present durable persistence across process/database recreation for both decision and finalization paths. No runtime, schema, or idempotency change was made. Room remains v7; ADR 0006/0008/0012 gates unchanged.

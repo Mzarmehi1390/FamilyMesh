@@ -12,7 +12,7 @@
 - [x] Unit-test baseline
 - [x] GitHub Actions workflow
 - [x] Verify unit tests and debug APK on the clean GitHub Actions Ubuntu/JDK 17/Gradle 8.13 environment (latest verified run: 2026-11-03)
-- [ ] Add and validate the Gradle Wrapper
+- [x] Add and validate the Gradle Wrapper
 
 ## Milestone 1 — Domain and identity
 
