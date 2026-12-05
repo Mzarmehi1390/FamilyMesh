@@ -1,8 +1,8 @@
-## 2026-12-05 — Signature-as-array and protected-as-map self-checks
+## 2026-12-05 — Family-id cross-binding and applicant-key-id self-checks
 
 ### Observation / Action
 
-- Added pure-Kotlin self-checks in `CoseV2SignatureAsArrayAndProtectedAsMapSelfCheckTest` documenting that closed schemas must reject signatures encoded as arrays (instead of bstr), protected headers encoded as maps (instead of bstr), COSE_Sign1 arrays missing the signature element, and nested public keys with wrong kty.
+- Added pure-Kotlin self-checks in `CoseV2FamilyIdCrossBindingAndApplicantKeyIdSelfCheckTest` documenting that closed schemas must reject family-id mismatches across nested artifacts and applicant key IDs that are not exactly 32 bytes.
 - Updated HANDOVER, PROJECT_STATUS, docs/HANDOFF, and WORK_LOG.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
@@ -16,12 +16,12 @@
 
 ---
 
-## 2026-12-05 — Outcome-mutation and nested-type self-checks
+## 2026-12-05 — Signature-as-array and protected-as-map self-checks
 
 ### Observation / Action
 
-- Added pure-Kotlin self-checks in `CoseV2OutcomeMutationAndNestedTypeSelfCheckTest` documenting that closed schemas must reject owner-decision outcome mutations (APPROVED vs REJECTED), nested public keys encoded as bstr instead of maps, non-integer timestamps, and exact-owner-decision values that are not valid COSE_Sign1 objects.
-- Updated HANDOVER, PROJECT_STATUS, docs/HANDOFF, WORK_LOG, and the negative-test outline.
+- Added pure-Kotlin self-checks in `CoseV2SignatureAsArrayAndProtectedAsMapSelfCheckTest` documenting that closed schemas must reject signatures encoded as arrays (instead of bstr), protected headers encoded as maps (instead of bstr), COSE_Sign1 arrays missing the signature element, and nested public keys with wrong kty.
+- Updated HANDOVER, PROJECT_STATUS, docs/HANDOFF, and WORK_LOG.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 ### Impact
