@@ -5,6 +5,8 @@
 - Related: [payload schema proposal](cose-v2-payload-schema-proposal.md), [low-S conversion notes](cose-v2-low-s-signature-conversion-review.md), [complete-payload sketches](cose-v2-complete-payload-sketches.md), [Sig_structure sketches](cose-v2-complete-payload-sigstructure-sketches.md), [Sig_structure digests](cose-v2-complete-payload-sigstructure-digests.md), primitive KATs 0001–0004
 - Date: 2026-12-01 (expanded with executable self-checks for selected schema rejections)
 
+**Note (2026-12-05):** Pure-Kotlin unit tests in `CoseV2OutcomeMutationAndNestedTypeSelfCheckTest` now document that owner-decision outcome mutations (APPROVED vs REJECTED), nested public keys encoded as bstr instead of maps, non-integer timestamps, and exact-owner-decision values that are not valid COSE_Sign1 objects produce different encodings a closed schema must reject. These strengthen review fixtures but do not freeze schemas or claim a production verifier.
+
 **Note (2026-12-05):** Pure-Kotlin unit tests in `CoseV2IndefiniteLengthAndSignatureTypeSelfCheckTest` now document that indefinite-length maps, signatures encoded as integers, protected headers that are not byte strings, and COSE_Sign1 arrays with extra elements produce different encodings a closed schema must reject. These strengthen review fixtures but do not freeze schemas or claim a production verifier.
 
 **Note (2026-12-05):** Pure-Kotlin unit tests in `CoseV2LongSignatureWrongTagAndPayloadTypeSelfCheckTest` now document that signatures longer than 64 bytes, objects that do not use tag 18, payloads that are not maps, zero timestamps, and trailing bytes after a complete COSE_Sign1 produce different encodings a closed schema must reject. These strengthen review fixtures but do not freeze schemas or claim a production verifier.
@@ -93,7 +95,7 @@ Reduce map count from 9 to 8 and omit the nonce label/value. The resulting encod
 
 Append label 10 with any value after the nonce. The closed schema must reject the unknown label. (Executable self-check now present.)
 
-### Owner-decision outcome mutation
+### Owner-decision outcome mutation (Executable self-check now present.)
 
 Original outcome tstr "APPROVED":
 ```
@@ -156,7 +158,7 @@ These apply once the review-only schemas in `cose-v2-payload-schema-proposal.md`
 - nonce as tstr instead of bstr (executable self-check now present)
 - outcome as uint instead of tstr (executable self-check now present)
 - outcome as bstr instead of tstr (executable self-check now present)
-- public-key as bstr instead of map
+- public-key as bstr instead of map (executable self-check now present)
 - requested-role as uint instead of tstr (executable self-check now present)
 - created-at-ms as tstr instead of uint (executable self-check now present)
 - key-id / nonce of length other than 32 bytes (executable self-check now present)
@@ -169,7 +171,7 @@ These apply once the review-only schemas in `cose-v2-payload-schema-proposal.md`
 
 - expires-at-ms ≤ created-at-ms
 - negative time values (executable self-check now present)
-- non-integer time
+- non-integer time (executable self-check now present)
 - zero timestamps (executable self-check now present)
 
 ### Wrong curve
@@ -181,7 +183,7 @@ These apply once the review-only schemas in `cose-v2-payload-schema-proposal.md`
 
 - exact-owner-decision bstr of length 0 (executable self-check now present)
 - exact-owner-decision bstr longer than 4096 bytes (Executable self-check documenting larger encoding now present.)
-- nested decision that does not itself verify as a valid owner-decision COSE_Sign1
+- nested decision that does not itself verify as a valid owner-decision COSE_Sign1 (executable self-check documenting different encoding now present)
 
 ## Additional conversion / low-S cases
 
