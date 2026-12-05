@@ -5,6 +5,7 @@
 - Related: [payload schema proposal](cose-v2-payload-schema-proposal.md), [low-S conversion notes](cose-v2-low-s-signature-conversion-review.md), [complete-payload sketches](cose-v2-complete-payload-sketches.md), [Sig_structure sketches](cose-v2-complete-payload-sigstructure-sketches.md), [Sig_structure digests](cose-v2-complete-payload-sigstructure-digests.md), primitive KATs 0001–0004
 - Date: 2026-12-01 (expanded with executable self-checks for selected schema rejections)
 
+**Note (2026-12-05):** Pure-Kotlin unit tests in `CoseV2LongSignatureWrongTagAndPayloadTypeSelfCheckTest` now document that signatures longer than 64 bytes, objects that do not use tag 18, payloads that are not maps, zero timestamps, and trailing bytes after a complete COSE_Sign1 produce different encodings a closed schema must reject. These strengthen review fixtures but do not freeze schemas or claim a production verifier.
 
 **Note (2026-12-05):** Pure-Kotlin unit tests in `CoseV2DuplicateLabelAndMissingTimeSelfCheckTest` now document that duplicate map labels produce non-canonical encodings a closed schema must reject, that enrollment-proof sketches missing the created-at-ms label produce smaller encodings, and that non-positive timestamps differ from preferred positive encodings. These strengthen review fixtures but do not freeze schemas or claim a production verifier.
 
@@ -46,7 +47,7 @@ Flip the last byte of the payload (`74` → `75`) and reassemble the COSE object
 
 ### Trailing bytes after COSE object (all KATs)
 
-Append a single extra `00` byte after the complete tagged COSE_Sign1. The parser must reject trailing data.
+Append a single extra `00` byte after the complete tagged COSE_Sign1. The parser must reject trailing data. (Executable self-check now present.)
 
 ### Zero-R (all KATs) (Executable self-check now present.)
 
@@ -167,6 +168,7 @@ These apply once the review-only schemas in `cose-v2-payload-schema-proposal.md`
 - expires-at-ms ≤ created-at-ms
 - negative time values (executable self-check now present)
 - non-integer time
+- zero timestamps (executable self-check now present)
 
 ### Wrong curve
 

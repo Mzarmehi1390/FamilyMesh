@@ -1,3 +1,9 @@
+## 2026-12-05 — Long-signature, wrong-tag, and payload-type self-checks
+
+- Added pure-Kotlin self-checks in `CoseV2LongSignatureWrongTagAndPayloadTypeSelfCheckTest` documenting that closed schemas must reject signatures longer than 64 bytes, COSE objects that do not use tag 18, payloads that are not maps, zero timestamps, and trailing bytes after a complete COSE_Sign1.
+- Previous algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding, duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, and oversize fixtures remain. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-05 — Algorithm/nonce self-check alignment and missing-alg/short-signature fixtures
 
 - Aligned `CoseV2AlgorithmSignatureAndEncodingSelfCheckTest` replace targets with the actual checked-in sketch encodings (a30128 protected header, longer nonce bstr) so the pure-Kotlin fixtures correctly document rejection of non-ESP256 algorithms and non-bstr nonces.
@@ -36,4 +42,4 @@ Continue protocol-review support (cross-binding, additional schema-rejection cas
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: head after algorithm/nonce alignment and missing-alg/short-signature fixtures expected green. Prior runs on algorithm/signature/encoding (after fix), duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, and length/type/high-S fixtures confirmed green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: head after long-signature/wrong-tag/payload-type fixtures expected green. Prior runs on algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding (after fix), duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, and length/type/high-S fixtures confirmed green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.

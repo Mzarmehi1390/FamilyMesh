@@ -1,3 +1,9 @@
+## 2026-12-05 — Long-signature, wrong-tag, and payload-type self-checks
+
+- Added pure-Kotlin fixtures in `CoseV2LongSignatureWrongTagAndPayloadTypeSelfCheckTest` for long signatures, wrong COSE tags, non-map payloads, zero timestamps, and trailing bytes.
+- Previous algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding, duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, and oversize fixtures remain. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-05 — Algorithm/nonce self-check alignment and missing-alg/short-signature fixtures
 
 - Aligned `CoseV2AlgorithmSignatureAndEncodingSelfCheckTest` with actual sketch encodings and added pure-Kotlin fixtures in `CoseV2MissingAlgAndShortSignatureSelfCheckTest` for missing alg labels and short signatures.

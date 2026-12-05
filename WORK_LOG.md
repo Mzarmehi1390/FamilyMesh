@@ -1,3 +1,21 @@
+## 2026-12-05 — Long-signature, wrong-tag, and payload-type self-checks
+
+### Observation / Action
+
+- Added pure-Kotlin self-checks in `CoseV2LongSignatureWrongTagAndPayloadTypeSelfCheckTest` documenting that closed schemas must reject signatures longer than 64 bytes, COSE objects that do not use tag 18, payloads that are not maps, zero timestamps, and trailing bytes after a complete COSE_Sign1.
+- Updated HANDOVER, PROJECT_STATUS, docs/HANDOFF, WORK_LOG, and the negative-test outline.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Protocol-review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier. Next Android CI verify job expected green.
+
+### Next
+
+- Continue protocol-review support (additional schema-rejection cases, high-S policy fixtures) and any remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-05 — Algorithm/nonce self-check alignment and missing-alg/short-signature fixtures
 
 ### Observation / Action
