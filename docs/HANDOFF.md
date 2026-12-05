@@ -1,3 +1,9 @@
+## 2026-12-05 — Indefinite-length and signature-type self-checks
+
+- Added pure-Kotlin fixtures in `CoseV2IndefiniteLengthAndSignatureTypeSelfCheckTest` for indefinite-length maps, signatures as integers, non-bstr protected headers, and extra COSE_Sign1 array elements.
+- Previous long-signature/wrong-tag/payload-type, algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding, duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, and oversize fixtures remain. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-05 — Long-signature, wrong-tag, and payload-type self-checks
 
 - Added pure-Kotlin fixtures in `CoseV2LongSignatureWrongTagAndPayloadTypeSelfCheckTest` for long signatures, wrong COSE tags, non-map payloads, zero timestamps, and trailing bytes.
@@ -8,12 +14,6 @@
 
 - Aligned `CoseV2AlgorithmSignatureAndEncodingSelfCheckTest` with actual sketch encodings and added pure-Kotlin fixtures in `CoseV2MissingAlgAndShortSignatureSelfCheckTest` for missing alg labels and short signatures.
 - Previous algorithm/signature/encoding, duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, and oversize fixtures remain. Continue protocol-review support.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-05 — Algorithm, signature, and encoding self-checks added
-
-- Added pure-Kotlin fixtures in `CoseV2AlgorithmSignatureAndEncodingSelfCheckTest` for wrong COSE algorithms, empty signatures, negative protocol versions, nonces as integers, overlong created-at encodings, and empty nested key maps.
-- Previous duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, and oversize fixtures remain. Continue protocol-review support.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 # FamilyMesh — AI / automation handoff
