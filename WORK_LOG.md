@@ -1,3 +1,21 @@
+## 2026-12-05 — Empty-field and nested-structure self-checks
+
+### Observation / Action
+
+- Added pure-Kotlin self-checks in `CoseV2EmptyFieldAndNestedStructureSelfCheckTest` documenting that empty request-id and family-id produce smaller encodings a closed schema must reject, that nested COSE_Key maps must use definite preferred encoding (not indefinite), that missing nested coordinates produce smaller encodings, and that request-id must match across enrollment-proof and owner-decision under the proposed binding rules.
+- Updated HANDOVER, PROJECT_STATUS, docs/HANDOFF, and the negative-test outline.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Protocol-review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier. Next Android CI verify job expected green.
+
+### Next
+
+- Continue protocol-review support (additional schema-rejection cases, high-S policy fixtures) and any remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-05 — Artifact-type, coordinate, and encoding self-checks
 
 ### Observation / Action
