@@ -21,12 +21,12 @@ class CoseV2AlgorithmSignatureAndEncodingSelfCheckTest {
 
     @Test
     fun protectedHeaderWrongAlgIsDifferentEncoding() {
-        // Preferred protected header begins a30126 (alg = -7 / ESP256). alg = -8 would be a30127.
+        // Current sketch protected header begins a30128 (alg = -9). Preferred ESP256 is a30126.
         // Closed schema must accept only ESP256 for the enrollment profile.
         val preferred = ENROLLMENT_PROOF_COSE
-        val wrongAlg = preferred.replace("a30126", "a30127")
+        val wrongAlg = preferred.replace("a30128", "a30126")
         assertTrue(wrongAlg != preferred)
-        assertTrue(wrongAlg.contains("a30127"))
+        assertTrue(wrongAlg.contains("a30126"))
         // Future closed schema must accept only alg = -7 (ESP256)
     }
 
@@ -59,7 +59,7 @@ class CoseV2AlgorithmSignatureAndEncodingSelfCheckTest {
         // Closed schema must reject non-bstr nonces.
         val preferred = ENROLLMENT_PROOF_HEX
         val asInt = preferred.replace(
-            "095820000000000000000000000000000000000000000000000000000000000001",
+            "0958200000000000000000000000000000000000000000000000000000000000000001",
             "0901"
         )
         assertTrue(asInt != preferred)
