@@ -1,3 +1,21 @@
+## 2026-12-05 — Unprotected-header and content-type self-checks
+
+### Observation / Action
+
+- Added pure-Kotlin self-checks in `CoseV2UnprotectedHeaderAndContentTypeSelfCheckTest` documenting that closed schemas must reject non-empty unprotected headers, missing or mismatched content-type values, and unprotected headers that are not maps.
+- Updated HANDOVER, PROJECT_STATUS, docs/HANDOFF, and WORK_LOG.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Protocol-review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier. Next Android CI verify job expected green.
+
+### Next
+
+- Continue protocol-review support (additional schema-rejection cases, high-S policy fixtures) and any remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-05 — Indefinite-length and signature-type self-checks
 
 ### Observation / Action
