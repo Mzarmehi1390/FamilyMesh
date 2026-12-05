@@ -6,6 +6,8 @@
 - Date: 2026-12-01 (expanded with executable self-checks for selected schema rejections)
 
 
+**Note (2026-12-05):** Pure-Kotlin unit tests in `CoseV2EmptyFieldAndNestedStructureSelfCheckTest` now document that empty request-id and family-id produce smaller encodings a closed schema must reject, that nested COSE_Key maps must use definite preferred encoding (not indefinite), that missing nested y-coordinates produce smaller encodings, and that request-id must match across enrollment-proof and owner-decision under the proposed binding rules. These strengthen review fixtures but do not freeze schemas or claim a production verifier.
+
 **Note (2026-12-05):** Pure-Kotlin unit tests in `CoseV2ArtifactTypeAndCoordinateSelfCheckTest` now document that enrollment-proof artifact-type must match the expected context, that nested COSE_Key coordinates must be exactly 32-byte bstrs (not shorter or tstr), that empty outcomes and roles outside the allowed set produce different encodings a closed schema must reject, and that overlong length encodings differ from preferred CBOR. These strengthen review fixtures but do not freeze schemas or claim a production verifier.
 
 **Note (2026-12-04):** Pure-Kotlin unit tests in `CoseV2LengthTypeAndHighSSelfCheckTest` now document that high-S complements for KAT 0003 and 0004 differ from published low-S values, that nonce and key-id must be exactly 32 bytes, that role must be tstr (not integer), that outcome must be tstr (not bstr), that protocol version must use preferred short encoding, and that extra top-level labels produce larger encodings a closed schema must reject. These strengthen review fixtures but do not freeze schemas or claim a production verifier or low-S conversion.
