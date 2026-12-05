@@ -1,3 +1,21 @@
+## 2026-12-05 — Algorithm, signature, and encoding self-checks
+
+### Observation / Action
+
+- Added pure-Kotlin self-checks in `CoseV2AlgorithmSignatureAndEncodingSelfCheckTest` documenting that closed schemas must reject wrong COSE algorithms (non-ESP256), empty/missing signatures, negative protocol versions, nonces encoded as integers, overlong created-at encodings, and empty nested COSE_Key maps.
+- Updated HANDOVER, PROJECT_STATUS, docs/HANDOFF, and the negative-test outline.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Protocol-review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier. Next Android CI verify job expected green.
+
+### Next
+
+- Continue protocol-review support (additional schema-rejection cases, high-S policy fixtures) and any remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-05 — Duplicate-label and missing-time self-checks
 
 ### Observation / Action
