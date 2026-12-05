@@ -5,6 +5,8 @@
 - Related: [payload schema proposal](cose-v2-payload-schema-proposal.md), [low-S conversion notes](cose-v2-low-s-signature-conversion-review.md), [complete-payload sketches](cose-v2-complete-payload-sketches.md), [Sig_structure sketches](cose-v2-complete-payload-sigstructure-sketches.md), [Sig_structure digests](cose-v2-complete-payload-sigstructure-digests.md), primitive KATs 0001–0004
 - Date: 2026-12-01 (expanded with executable self-checks for selected schema rejections)
 
+**Note (2026-12-05):** Pure-Kotlin unit tests in `CoseV2IndefiniteLengthAndSignatureTypeSelfCheckTest` now document that indefinite-length maps, signatures encoded as integers, protected headers that are not byte strings, and COSE_Sign1 arrays with extra elements produce different encodings a closed schema must reject. These strengthen review fixtures but do not freeze schemas or claim a production verifier.
+
 **Note (2026-12-05):** Pure-Kotlin unit tests in `CoseV2LongSignatureWrongTagAndPayloadTypeSelfCheckTest` now document that signatures longer than 64 bytes, objects that do not use tag 18, payloads that are not maps, zero timestamps, and trailing bytes after a complete COSE_Sign1 produce different encodings a closed schema must reject. These strengthen review fixtures but do not freeze schemas or claim a production verifier.
 
 **Note (2026-12-05):** Pure-Kotlin unit tests in `CoseV2DuplicateLabelAndMissingTimeSelfCheckTest` now document that duplicate map labels produce non-canonical encodings a closed schema must reject, that enrollment-proof sketches missing the created-at-ms label produce smaller encodings, and that non-positive timestamps differ from preferred positive encodings. These strengthen review fixtures but do not freeze schemas or claim a production verifier.
@@ -122,7 +124,7 @@ Example pairs (must reject):
 ## Non-preferred encodings, zero scalars, indefinite lengths
 
 - Integer 2 encoded as `19 0002` (overlong) instead of `02`
-- Map length encoded as indefinite (`bf … ff`) instead of definite
+- Map length encoded as indefinite (`bf … ff`) instead of definite (Executable self-check now present.)
 - Zero R or zero S in the 64-byte signature
 - High-S values from the low-S review notes (replace low-S with `n - s` for any KAT) (Executable self-check documenting difference now present for all four KATs.)
 
