@@ -1,3 +1,21 @@
+## 2026-12-05 — Duplicate-label and missing-time self-checks
+
+### Observation / Action
+
+- Added pure-Kotlin self-checks in `CoseV2DuplicateLabelAndMissingTimeSelfCheckTest` documenting that duplicate map labels produce non-canonical encodings a closed schema must reject, that enrollment-proof sketches missing the created-at-ms label produce smaller encodings, and that non-positive timestamps differ from preferred positive encodings.
+- Updated HANDOVER, PROJECT_STATUS, docs/HANDOFF, and the negative-test outline.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Protocol-review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier. Next Android CI verify job expected green.
+
+### Next
+
+- Continue protocol-review support (additional schema-rejection cases, high-S policy fixtures) and any remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-05 — Nested-key curve/kty and range self-checks
 
 ### Observation / Action

@@ -1,3 +1,9 @@
+## 2026-12-05 — Duplicate-label and missing-time self-checks added
+
+- Added pure-Kotlin self-checks in `CoseV2DuplicateLabelAndMissingTimeSelfCheckTest` documenting that duplicate map labels produce non-canonical encodings a closed schema must reject, that enrollment-proof sketches missing the created-at-ms label produce smaller encodings, and that non-positive timestamps differ from preferred positive encodings.
+- Previous nested-key/range, empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, and oversize fixtures remain. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-05 — Nested-key curve/kty and range self-checks added
 
 - Added pure-Kotlin self-checks in `CoseV2NestedKeyAndRangeSelfCheckTest` documenting that nested COSE_Key must use kty=EC2 and crv=P-256, that empty roles produce smaller encodings a closed schema must reject, that protocol version must be in the allowed range, and that missing nested kty produces a smaller map.
@@ -51,4 +57,4 @@ Continue protocol-review support (cross-binding, additional schema-rejection cas
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: head after nested-key/range fixtures expected green. Prior runs on empty-field/nested-structure, artifact-type/coordinate, and length/type/high-S fixtures confirmed green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: head after duplicate-label/missing-time fixtures expected green. Prior runs on nested-key/range, empty-field/nested-structure, artifact-type/coordinate, and length/type/high-S fixtures confirmed green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
