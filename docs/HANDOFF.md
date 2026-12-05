@@ -1,3 +1,9 @@
+## 2026-12-05 — Nested-key curve/kty and range self-checks added
+
+- Added pure-Kotlin fixtures in `CoseV2NestedKeyAndRangeSelfCheckTest` for nested COSE_Key wrong kty/crv, empty role, protocol version zero/high, and missing nested kty.
+- Previous empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, and oversize fixtures remain. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-05 — Empty-field and nested-structure self-checks added
 
 - Added pure-Kotlin fixtures in `CoseV2EmptyFieldAndNestedStructureSelfCheckTest` for empty request-id/family-id, indefinite nested COSE_Key maps, missing nested y-coordinate, request-id cross-binding, and empty exact-owner-decision.
