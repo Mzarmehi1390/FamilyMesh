@@ -1,32 +1,13 @@
+## 2026-12-05 — Signature-as-array and protected-as-map self-checks
+
+- Added pure-Kotlin self-checks in `CoseV2SignatureAsArrayAndProtectedAsMapSelfCheckTest` documenting that closed schemas must reject signatures encoded as arrays (instead of bstr), protected headers encoded as maps (instead of bstr), COSE_Sign1 arrays missing the signature element, and nested public keys with wrong kty.
+- Previous outcome-mutation/nested-type, unprotected-header/content-type, indefinite-length/signature-type, long-signature/wrong-tag/payload-type, algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding, duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, and oversize fixtures remain. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-05 — Outcome-mutation and nested-type self-checks
 
 - Added pure-Kotlin self-checks in `CoseV2OutcomeMutationAndNestedTypeSelfCheckTest` documenting that closed schemas must reject owner-decision outcome mutations (APPROVED vs REJECTED), nested public keys encoded as bstr instead of maps, non-integer timestamps, and exact-owner-decision values that are not valid COSE_Sign1 objects.
 - Previous unprotected-header/content-type, indefinite-length/signature-type, long-signature/wrong-tag/payload-type, algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding, duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, and oversize fixtures remain. Storage-instrumentation remains green.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-05 — Unprotected-header and content-type self-checks
-
-- Added pure-Kotlin self-checks in `CoseV2UnprotectedHeaderAndContentTypeSelfCheckTest` documenting that closed schemas must reject non-empty unprotected headers, missing or mismatched content-type values, and unprotected headers that are not maps.
-- Previous indefinite-length/signature-type, long-signature/wrong-tag/payload-type, algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding, duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, and oversize fixtures remain. Storage-instrumentation remains green.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-05 — Indefinite-length and signature-type self-checks
-
-- Added pure-Kotlin self-checks in `CoseV2IndefiniteLengthAndSignatureTypeSelfCheckTest` documenting that closed schemas must reject indefinite-length maps, signatures encoded as integers, protected headers that are not byte strings, and COSE_Sign1 arrays with extra elements.
-- Previous long-signature/wrong-tag/payload-type, algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding, duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, and oversize fixtures remain. Storage-instrumentation remains green.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-05 — Long-signature, wrong-tag, and payload-type self-checks
-
-- Added pure-Kotlin self-checks in `CoseV2LongSignatureWrongTagAndPayloadTypeSelfCheckTest` documenting that closed schemas must reject signatures longer than 64 bytes, COSE objects that do not use tag 18, payloads that are not maps, zero timestamps, and trailing bytes after a complete COSE_Sign1.
-- Previous algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding, duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, and oversize fixtures remain. Storage-instrumentation remains green.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-05 — Algorithm/nonce self-check alignment and missing-alg/short-signature fixtures
-
-- Aligned `CoseV2AlgorithmSignatureAndEncodingSelfCheckTest` replace targets with the actual checked-in sketch encodings (a30128 protected header, longer nonce bstr) so the pure-Kotlin fixtures correctly document rejection of non-ESP256 algorithms and non-bstr nonces.
-- Added `CoseV2MissingAlgAndShortSignatureSelfCheckTest` documenting that closed schemas must reject protected headers missing the alg label and signatures shorter than 64 bytes.
-- Previous algorithm/signature/encoding, duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, and oversize fixtures remain. Storage-instrumentation remains green.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 (Previous entries preserved.)
@@ -54,4 +35,4 @@ Continue protocol-review support (cross-binding, additional schema-rejection cas
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: head after outcome-mutation/nested-type fixtures expected green. Prior runs on unprotected-header/content-type, indefinite-length/signature-type, long-signature/wrong-tag/payload-type, algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding (after fix), duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, and length/type/high-S fixtures confirmed green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: head after signature-as-array/protected-as-map fixtures expected green. Prior runs on outcome-mutation/nested-type, unprotected-header/content-type, indefinite-length/signature-type, long-signature/wrong-tag/payload-type, algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding (after fix), duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, and length/type/high-S fixtures confirmed green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
