@@ -1,3 +1,9 @@
+## 2026-12-05 — Nonce cross-binding and key-id mismatch self-checks
+
+- Added pure-Kotlin self-checks in `CoseV2NonceCrossBindingAndKeyIdMismatchSelfCheckTest` documenting that closed schemas must reject nonce values that do not match across nested enrollment artifacts and key identifiers that do not correspond to the signed public key.
+- Previous algorithm-mismatch/request-id, family-id cross-binding/applicant-key-id, signature-as-array/protected-as-map, outcome-mutation/nested-type, unprotected-header/content-type, indefinite-length/signature-type, long-signature/wrong-tag/payload-type, algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding, duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, and oversize fixtures remain. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-05 — Algorithm-mismatch fixture encoding fix
 
 - Corrected `CoseV2AlgorithmMismatchAndRequestIdCrossBindingSelfCheckTest` so wrong-alg and missing-alg cases replace the actual published protected-header prefix `a30128` (alg = -9 / ESP256) instead of a non-existent `0126`. Assertions now document real encoding differences.
@@ -47,4 +53,4 @@ Continue protocol-review support (cross-binding, additional schema-rejection cas
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: head after algorithm-mismatch encoding fix expected green. Prior runs on family-id cross-binding/applicant-key-id, signature-as-array/protected-as-map, outcome-mutation/nested-type, unprotected-header/content-type, indefinite-length/signature-type, long-signature/wrong-tag/payload-type, algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding (after fix), duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, and length/type/high-S fixtures confirmed green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: head after nonce cross-binding/key-id mismatch fixtures expected green. Prior runs on algorithm-mismatch encoding fix, family-id cross-binding/applicant-key-id, signature-as-array/protected-as-map, outcome-mutation/nested-type, unprotected-header/content-type, indefinite-length/signature-type, long-signature/wrong-tag/payload-type, algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding (after fix), duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, and length/type/high-S fixtures confirmed green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
