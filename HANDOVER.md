@@ -1,3 +1,9 @@
+## 2026-12-05 — Algorithm, signature, and encoding self-checks added
+
+- Added pure-Kotlin self-checks in `CoseV2AlgorithmSignatureAndEncodingSelfCheckTest` documenting that closed schemas must reject wrong COSE algorithms (non-ESP256), empty/missing signatures, negative protocol versions, nonces encoded as integers, overlong created-at encodings, and empty nested COSE_Key maps.
+- Previous duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, and oversize fixtures remain. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-05 — Duplicate-label and missing-time self-checks added
 
 - Added pure-Kotlin self-checks in `CoseV2DuplicateLabelAndMissingTimeSelfCheckTest` documenting that duplicate map labels produce non-canonical encodings a closed schema must reject, that enrollment-proof sketches missing the created-at-ms label produce smaller encodings, and that non-positive timestamps differ from preferred positive encodings.
@@ -57,4 +63,4 @@ Continue protocol-review support (cross-binding, additional schema-rejection cas
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: head after duplicate-label/missing-time fixtures expected green. Prior runs on nested-key/range, empty-field/nested-structure, artifact-type/coordinate, and length/type/high-S fixtures confirmed green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: head after algorithm/signature/encoding fixtures expected green. Prior runs on duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, and length/type/high-S fixtures confirmed green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
