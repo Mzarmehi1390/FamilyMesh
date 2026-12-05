@@ -1,3 +1,9 @@
+## 2026-12-05 — Empty-field and nested-structure self-checks added
+
+- Added pure-Kotlin self-checks in `CoseV2EmptyFieldAndNestedStructureSelfCheckTest` documenting that empty request-id and family-id produce smaller encodings a closed schema must reject, that nested COSE_Key maps must use definite preferred encoding (not indefinite), that missing nested coordinates produce smaller encodings, and that request-id must match across enrollment-proof and owner-decision under the proposed binding rules.
+- Previous artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, empty-field, and oversize fixtures remain. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-05 — Artifact-type, coordinate, and encoding self-checks added
 
 - Added pure-Kotlin self-checks in `CoseV2ArtifactTypeAndCoordinateSelfCheckTest` documenting that enrollment-proof artifact-type must match the expected context, that nested COSE_Key coordinates must be exactly 32-byte bstrs, that empty outcomes and roles outside the allowed set must be rejected, and that overlong length encodings differ from preferred CBOR.
@@ -39,4 +45,4 @@ Continue protocol-review support (cross-binding, additional schema-rejection cas
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: head after artifact-type/coordinate/encoding fixtures expected green. Prior runs on length/type/high-S fixtures confirmed green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: head after empty-field/nested-structure fixtures expected green. Prior runs on artifact-type/coordinate and length/type/high-S fixtures confirmed green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
