@@ -1,3 +1,21 @@
+## 2026-12-06 — Negative timestamp and empty protected header self-checks
+
+### Observation / Action
+
+- Added pure-Kotlin self-checks in `CoseV2NegativeTimestampAndEmptyProtectedSelfCheckTest` documenting that closed schemas must reject negative timestamps (created-at or expiry) and COSE_Sign1 objects whose protected header is an empty byte string.
+- Previous request-id type / zero-component, indefinite-nonce hex-pattern fix, high-S/trailing-byte fixtures, and earlier review support remain. No other changes.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Protocol-review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier. Next Android CI verify job expected green.
+
+### Next
+
+- Continue protocol-review support (additional schema-rejection cases, high-S policy fixtures) and any remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-06 — Request-id type and zero-component signature self-checks
 
 ### Observation / Action
