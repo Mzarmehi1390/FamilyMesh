@@ -1,3 +1,9 @@
+## 2026-12-06 — Wrong-curve, large-timestamp, and mutated-content-type self-checks
+
+- Added pure-Kotlin self-checks in `CoseV2WrongCurveLargeTimestampAndMutatedContentTypeSelfCheckTest` documenting that closed schemas must reject wrong curve identifiers on nested COSE_Key, 64-bit oversized timestamps, missing x-coordinates, mutated content-type media-type strings, and non-empty unprotected headers.
+- Previous content-type-as-bstr / empty-payload, empty content-type / wrong tag, negative timestamp / empty protected, request-id type / zero-component, and earlier fixtures remain. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-06 — Content-type as bstr and empty payload self-checks
 
 - Added pure-Kotlin self-checks in `CoseV2ContentTypeAsBstrAndEmptyPayloadSelfCheckTest` documenting that closed schemas must reject protected content-type encoded as a byte string instead of text, and COSE_Sign1 objects whose payload is an empty byte string.
@@ -65,4 +71,4 @@ Continue protocol-review support (cross-binding, additional schema-rejection cas
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: head after content-type-as-bstr / empty-payload fixtures expected green. Prior empty content-type / wrong tag, negative timestamp / empty protected, request-id type / zero-component, indefinite-nonce hex-pattern, high-S/trailing-byte, hex-pattern, overlong-integer/content-type, indefinite-string/simple-value, signature-length/timestamp-order, nonce cross-binding/key-id mismatch, and earlier fixtures confirmed green once patterns matched. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: head after wrong-curve / large-timestamp / mutated-content-type fixtures expected green. Prior content-type-as-bstr / empty-payload, empty content-type / wrong tag, negative timestamp / empty protected, request-id type / zero-component, indefinite-nonce hex-pattern, high-S/trailing-byte, hex-pattern, overlong-integer/content-type, indefinite-string/simple-value, signature-length/timestamp-order, nonce cross-binding/key-id mismatch, and earlier fixtures confirmed green once patterns matched. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.

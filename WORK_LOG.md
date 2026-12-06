@@ -1,3 +1,21 @@
+## 2026-12-06 — Wrong-curve, large-timestamp, and mutated-content-type self-checks
+
+### Observation / Action
+
+- Added pure-Kotlin self-checks in `CoseV2WrongCurveLargeTimestampAndMutatedContentTypeSelfCheckTest` documenting that closed schemas must reject wrong curve identifiers on nested COSE_Key, 64-bit oversized timestamps, missing x-coordinates, mutated content-type media-type strings, and non-empty unprotected headers.
+- Previous content-type-as-bstr / empty-payload, empty content-type / wrong tag, negative timestamp / empty protected, and earlier review support remain. No other changes.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Protocol-review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier. Next Android CI verify job expected green.
+
+### Next
+
+- Continue protocol-review support (additional schema-rejection cases, high-S policy fixtures) and any remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-06 — Content-type as bstr and empty payload self-checks
 
 ### Observation / Action

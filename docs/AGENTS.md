@@ -1,3 +1,9 @@
+## 2026-12-06 — Wrong-curve, large-timestamp, and mutated-content-type self-checks
+
+- Added pure-Kotlin fixtures in `CoseV2WrongCurveLargeTimestampAndMutatedContentTypeSelfCheckTest` for wrong curve, oversized timestamps, missing x-coordinate, mutated content-type, and non-empty unprotected header.
+- Previous content-type-as-bstr / empty-payload, empty content-type / wrong tag, negative timestamp / empty protected, request-id type / zero-component, and earlier fixtures remain. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-06 — Content-type as bstr and empty payload self-checks
 
 - Added pure-Kotlin fixtures in `CoseV2ContentTypeAsBstrAndEmptyPayloadSelfCheckTest` for content-type encoded as bstr and empty COSE_Sign1 payloads.
