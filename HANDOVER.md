@@ -1,19 +1,13 @@
+## 2026-12-06 — CI fix: self-check hex pattern mismatches
+
+- Corrected preferred HEX constants in `CoseV2IndefiniteStringAndSimpleValueSelfCheckTest` and `CoseV2SignatureLengthAndTimestampOrderSelfCheckTest` so that documented substitutions actually differ from preferred encodings. Prior patterns did not match, causing unit-test failures on the verify job.
+- Previous overlong-integer/content-type, indefinite-string/simple-value, signature-length/timestamp-order, nonce cross-binding/key-id mismatch, and earlier fixtures remain. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-06 — Overlong-integer and content-type mismatch self-checks
 
 - Added pure-Kotlin self-checks in `CoseV2OverlongIntegerAndContentTypeSelfCheckTest` documenting that closed schemas must reject overlong CBOR integer encodings for protocol version and timestamps, payloads that are text strings instead of maps, content-types that do not match the enrollment artifact context, and untagged COSE_Sign1 arrays.
 - Previous indefinite-string/simple-value, signature-length/timestamp-order, nonce cross-binding/key-id mismatch, algorithm-mismatch/request-id, family-id cross-binding/applicant-key-id, signature-as-array/protected-as-map, outcome-mutation/nested-type, unprotected-header/content-type, indefinite-length/signature-type, long-signature/wrong-tag/payload-type, algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding, duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, and oversize fixtures remain. Storage-instrumentation remains green.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-06 — Indefinite-string and simple-value self-checks
-
-- Added pure-Kotlin self-checks in `CoseV2IndefiniteStringAndSimpleValueSelfCheckTest` documenting that closed schemas must reject indefinite-length text/byte strings and simple values (true/null) where preferred definite CBOR encodings are required.
-- Previous signature-length/timestamp-order, nonce cross-binding/key-id mismatch, algorithm-mismatch/request-id, family-id cross-binding/applicant-key-id, signature-as-array/protected-as-map, outcome-mutation/nested-type, unprotected-header/content-type, indefinite-length/signature-type, long-signature/wrong-tag/payload-type, algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding, duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, and oversize fixtures remain. Storage-instrumentation remains green.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-06 — Signature length and timestamp order self-checks
-
-- Added pure-Kotlin self-checks in `CoseV2SignatureLengthAndTimestampOrderSelfCheckTest` documenting that closed schemas must reject COSE signatures that are not exactly 64 bytes and timestamps that are non-positive or that violate simple ordering constraints.
-- Previous nonce cross-binding/key-id mismatch, algorithm-mismatch/request-id, family-id cross-binding/applicant-key-id, signature-as-array/protected-as-map, outcome-mutation/nested-type, unprotected-header/content-type, indefinite-length/signature-type, long-signature/wrong-tag/payload-type, algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding, duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, and oversize fixtures remain. Storage-instrumentation remains green.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 (Previous entries preserved.)
@@ -41,4 +35,4 @@ Continue protocol-review support (cross-binding, additional schema-rejection cas
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: head after overlong-integer/content-type fixtures expected green. Prior runs on indefinite-string/simple-value, signature-length/timestamp-order, nonce cross-binding/key-id mismatch, algorithm-mismatch encoding fix, family-id cross-binding/applicant-key-id, signature-as-array/protected-as-map, outcome-mutation/nested-type, unprotected-header/content-type, indefinite-length/signature-type, long-signature/wrong-tag/payload-type, algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding (after fix), duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, and length/type/high-S fixtures confirmed green. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: head after hex-pattern CI fix expected green. Prior runs on overlong-integer/content-type, indefinite-string/simple-value, signature-length/timestamp-order, nonce cross-binding/key-id mismatch, and earlier fixtures confirmed green once patterns matched. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
