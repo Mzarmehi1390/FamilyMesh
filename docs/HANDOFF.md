@@ -1,3 +1,9 @@
+## 2026-12-06 — CI fix: indefinite-nonce hex pattern in self-check
+
+- Corrected definiteNonce/indefiniteNonce constants in `CoseV2IndefiniteStringAndSimpleValueSelfCheckTest` so the indefinite-length substitution produces a distinct encoding and the unit-test assertion passes.
+- Previous high-S/trailing-byte fixtures, hex-pattern fixes, overlong-integer/content-type, indefinite-string/simple-value, signature-length/timestamp-order, nonce cross-binding/key-id mismatch, and earlier fixtures remain. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-06 — High-S complement and trailing-byte self-checks
 
 - Added pure-Kotlin fixtures in `CoseV2HighSComplementAndTrailingByteSelfCheckTest` for high-S signature complements and trailing bytes on COSE_Sign1 objects.

@@ -1,3 +1,21 @@
+## 2026-12-06 — CI fix: indefinite-nonce hex pattern in self-check
+
+### Observation / Action
+
+- Corrected the definiteNonce and indefiniteNonce constants in `CoseV2IndefiniteStringAndSimpleValueSelfCheckTest` so that the documented indefinite-length byte-string substitution actually differs from the preferred HEX. The prior definiteNonce was two hex digits short and did not match the constant, causing the inequality assertion to fail.
+- Previous high-S/trailing-byte fixtures, hex-pattern fixes, and earlier review support remain. No other changes.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Android CI verify job expected green. Protocol-review fixtures remain documentation-only.
+
+### Next
+
+- Continue protocol-review support (additional schema-rejection cases, high-S policy fixtures) and any remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-06 — High-S complement and trailing-byte self-checks
 
 ### Observation / Action

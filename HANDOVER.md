@@ -1,3 +1,9 @@
+## 2026-12-06 — CI fix: indefinite-nonce hex pattern in self-check
+
+- Corrected definiteNonce/indefiniteNonce constants in `CoseV2IndefiniteStringAndSimpleValueSelfCheckTest` so the indefinite-length substitution produces a distinct encoding and the unit-test assertion passes. Prior pattern was two hex digits short.
+- Previous high-S/trailing-byte fixtures, hex-pattern fixes, overlong-integer/content-type, signature-length/timestamp-order, nonce cross-binding/key-id mismatch, and earlier fixtures remain. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-06 — High-S complement and trailing-byte self-checks
 
 - Added pure-Kotlin self-checks in `CoseV2HighSComplementAndTrailingByteSelfCheckTest` documenting that closed schemas must reject COSE signatures whose S component is high (greater than the curve order half) and COSE_Sign1 objects that contain trailing bytes after the tagged array.
@@ -35,4 +41,4 @@ Continue protocol-review support (cross-binding, additional schema-rejection cas
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: head after high-S/trailing-byte fixtures expected green. Prior runs on hex-pattern CI fix, overlong-integer/content-type, indefinite-string/simple-value, signature-length/timestamp-order, nonce cross-binding/key-id mismatch, and earlier fixtures confirmed green once patterns matched. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: head after indefinite-nonce hex-pattern fix expected green. Prior high-S/trailing-byte, hex-pattern, overlong-integer/content-type, indefinite-string/simple-value, signature-length/timestamp-order, nonce cross-binding/key-id mismatch, and earlier fixtures confirmed green once patterns matched. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
