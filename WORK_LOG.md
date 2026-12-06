@@ -1,3 +1,21 @@
+## 2026-12-06 — Role-as-bstr, timestamp-as-text, and null-payload self-checks
+
+### Observation / Action
+
+- Added pure-Kotlin self-checks in `CoseV2RoleAsBstrTimestampAsTextAndNullPayloadSelfCheckTest` documenting that closed schemas must reject roles encoded as byte strings instead of text, timestamps encoded as text strings, nested public-key coordinates encoded as text, COSE_Sign1 payloads or signatures encoded as null, and key identifiers of incorrect length.
+- Previous key-id type / role float / indefinite-array, missing-y-coordinate / wrong-kty / short-signature, wrong-curve / large-timestamp / mutated-content-type, content-type-as-bstr / empty-payload, empty content-type / wrong tag, negative timestamp / empty protected, and earlier review support remain. No other changes.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Protocol-review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier. Next Android CI verify job expected green.
+
+### Next
+
+- Continue protocol-review support (additional schema-rejection cases, high-S policy fixtures) and any remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-06 — Key-id type, role float, and indefinite-array self-checks
 
 ### Observation / Action
