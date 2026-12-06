@@ -1,3 +1,9 @@
+## 2026-12-06 — Negative timestamp and empty protected header self-checks
+
+- Added pure-Kotlin fixtures in `CoseV2NegativeTimestampAndEmptyProtectedSelfCheckTest` for negative timestamps and empty protected headers on COSE_Sign1.
+- Previous request-id type / zero-component, indefinite-nonce hex-pattern fix, high-S/trailing-byte fixtures, hex-pattern fixes, overlong-integer/content-type, indefinite-string/simple-value, signature-length/timestamp-order, nonce cross-binding/key-id mismatch, and earlier fixtures remain. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-06 — Request-id type and zero-component signature self-checks
 
 - Added pure-Kotlin fixtures in `CoseV2RequestIdTypeAndZeroComponentSelfCheckTest` for request-id as bstr (vs tstr), family-id/role as integer, and zero R/S signature components.
