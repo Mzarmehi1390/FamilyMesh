@@ -36,8 +36,8 @@ class CoseV2IndefiniteStringAndSimpleValueSelfCheckTest {
         // Preferred nonce is definite 32-byte bstr (095820 + 32 bytes of zeros ending in 01).
         // Indefinite byte string starts with 5f and ends with ff.
         val preferred = ENROLLMENT_PROOF_HEX
-        val definiteNonce = "095820000000000000000000000000000000000000000000000000000000000001"
-        val indefiniteNonce = "095f58200000000000000000000000000000000000000000000000000000000000000001ff"
+        val definiteNonce = "0958200000000000000000000000000000000000000000000000000000000000000001"
+        val indefiniteNonce = "095f5820000000000000000000000000000000000000000000000000000000000000000001ff"
         val indefinite = preferred.replace(definiteNonce, indefiniteNonce)
         assertTrue(indefinite != preferred)
         assertTrue(indefinite.contains("5f"))
