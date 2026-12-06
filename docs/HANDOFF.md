@@ -1,19 +1,13 @@
+## 2026-12-06 — CI fix: self-check hex pattern mismatches
+
+- Corrected preferred HEX constants in `CoseV2IndefiniteStringAndSimpleValueSelfCheckTest` and `CoseV2SignatureLengthAndTimestampOrderSelfCheckTest` so that documented substitutions actually differ from preferred encodings. Prior patterns did not match, causing unit-test failures.
+- Previous overlong-integer/content-type, indefinite-string/simple-value, signature-length/timestamp-order, nonce cross-binding/key-id mismatch, and earlier fixtures remain. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-06 — Overlong-integer and content-type mismatch self-checks
 
 - Added pure-Kotlin fixtures in `CoseV2OverlongIntegerAndContentTypeSelfCheckTest` for overlong CBOR integer encodings, payload-as-text, content-type context mismatch, and untagged COSE_Sign1.
 - Previous indefinite-string/simple-value, signature-length/timestamp-order, nonce cross-binding/key-id mismatch, algorithm-mismatch/request-id, family-id cross-binding/applicant-key-id, signature-as-array/protected-as-map, outcome-mutation/nested-type, unprotected-header/content-type, indefinite-length/signature-type, long-signature/wrong-tag/payload-type, algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding, duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, and oversize fixtures remain. Continue protocol-review support.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-06 — Indefinite-string and simple-value self-checks
-
-- Added pure-Kotlin fixtures in `CoseV2IndefiniteStringAndSimpleValueSelfCheckTest` for indefinite-length text/byte strings and simple-value type mismatches.
-- Previous signature-length/timestamp-order, nonce cross-binding/key-id mismatch, algorithm-mismatch/request-id, family-id cross-binding/applicant-key-id, signature-as-array/protected-as-map, outcome-mutation/nested-type, unprotected-header/content-type, indefinite-length/signature-type, long-signature/wrong-tag/payload-type, algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding, duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, and oversize fixtures remain. Continue protocol-review support.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-06 — Signature length and timestamp order self-checks
-
-- Added pure-Kotlin fixtures in `CoseV2SignatureLengthAndTimestampOrderSelfCheckTest` for non-64-byte signatures and non-positive or unordered timestamps.
-- Previous nonce cross-binding/key-id mismatch, algorithm-mismatch/request-id, family-id cross-binding/applicant-key-id, signature-as-array/protected-as-map, outcome-mutation/nested-type, unprotected-header/content-type, indefinite-length/signature-type, long-signature/wrong-tag/payload-type, algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding, duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, type-mismatch, and oversize fixtures remain. Continue protocol-review support.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 # FamilyMesh — AI / automation handoff
