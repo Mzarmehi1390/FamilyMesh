@@ -1,3 +1,9 @@
+## 2026-12-06 — Missing-y-coordinate, wrong-kty, and short-signature self-checks
+
+- Added pure-Kotlin fixtures in `CoseV2MissingYCoordinateWrongKtyAndShortSignatureSelfCheckTest` for missing y-coordinates, key-type as text, short signatures, algorithm as positive integer, and payload as integer.
+- Previous wrong-curve / large-timestamp / mutated-content-type, content-type-as-bstr / empty-payload, empty content-type / wrong tag, negative timestamp / empty protected, request-id type / zero-component, and earlier fixtures remain. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-06 — Wrong-curve, large-timestamp, and mutated-content-type self-checks
 
 - Added pure-Kotlin fixtures in `CoseV2WrongCurveLargeTimestampAndMutatedContentTypeSelfCheckTest` for wrong curve identifiers, 64-bit oversized timestamps, missing x-coordinates, mutated content-type media types, and non-empty unprotected headers.
