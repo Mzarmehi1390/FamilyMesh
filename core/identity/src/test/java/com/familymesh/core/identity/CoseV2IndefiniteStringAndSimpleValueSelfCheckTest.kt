@@ -33,13 +33,12 @@ class CoseV2IndefiniteStringAndSimpleValueSelfCheckTest {
 
     @Test
     fun enrollmentProofIndefiniteNonceIsDifferentEncoding() {
-        // Preferred nonce is definite 32-byte bstr (095820 + 32 bytes).
+        // Preferred nonce is definite 32-byte bstr (095820 + 32 bytes of zeros ending in 01).
         // Indefinite byte string starts with 5f and ends with ff.
         val preferred = ENROLLMENT_PROOF_HEX
-        val indefinite = preferred.replace(
-            "095820000000000000000000000000000000000000000000000000000000000001",
-            "095f58200000000000000000000000000000000000000000000000000000000000000001ff"
-        )
+        val definiteNonce = "095820000000000000000000000000000000000000000000000000000000000001"
+        val indefiniteNonce = "095f58200000000000000000000000000000000000000000000000000000000000000001ff"
+        val indefinite = preferred.replace(definiteNonce, indefiniteNonce)
         assertTrue(indefinite != preferred)
         assertTrue(indefinite.contains("5f"))
         assertTrue(indefinite.contains("ff"))
@@ -72,10 +71,9 @@ class CoseV2IndefiniteStringAndSimpleValueSelfCheckTest {
     fun nestedCoseKeyIndefiniteCoordinateIsDifferentEncoding() {
         // Preferred x-coordinate is definite 32-byte bstr. Indefinite form must be rejected.
         val preferred = INITIAL_OWNER_TRUST_HEX
-        val indefinite = preferred.replace(
-            "2158206b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296",
-            "215f58206b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296ff"
-        )
+        val definiteCoord = "2158206b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296"
+        val indefiniteCoord = "215f58206b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296ff"
+        val indefinite = preferred.replace(definiteCoord, indefiniteCoord)
         assertTrue(indefinite != preferred)
         assertTrue(indefinite.contains("5f"))
         // Future closed schema must require definite 32-byte coordinates
