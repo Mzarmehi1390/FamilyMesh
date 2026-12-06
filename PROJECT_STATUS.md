@@ -16,8 +16,8 @@ Last updated: 2026-12-06
 
 ## CI evidence
 
-- Android CI runs on recent heads of `develop/agent-ready` completed successfully (verify + storage-instrumentation) after nonce cross-binding/key-id fixtures. Unit-test reports continue to be uploaded on every verify run. Next run after high-S/trailing-byte fixtures expected green.
-- Prior empty-nonce fixture failure (run #640) was fixed. Prior run [#588](https://github.com/Mzarmehi1390/FamilyMesh/actions/runs/47187662868) was fully green after KVM enablement.
+- Android CI runs on recent heads of `develop/agent-ready` completed successfully (verify + storage-instrumentation) after nonce cross-binding/key-id fixtures. Unit-test reports continue to be uploaded on every verify run. Next run after indefinite-nonce hex-pattern fix expected green.
+- Prior high-S/trailing-byte and hex-pattern fixture failures were fixed. Prior empty-nonce fixture failure (run #640) was fixed. Prior run [#588](https://github.com/Mzarmehi1390/FamilyMesh/actions/runs/47187662868) was fully green after KVM enablement.
 - Room remains v7. ADR 0006 / 0008 / 0012 implementation gates remain closed.
 - Authorization remains fail-closed. No lost-key replacement.
 
@@ -30,6 +30,7 @@ Last updated: 2026-12-06
 
 ## 2026-12-06 updates
 
+- Corrected definiteNonce/indefiniteNonce constants in indefinite-string self-check so the substitution produces a distinct encoding and unit tests pass.
 - Added high-S complement signature and trailing-byte self-checks on COSE_Sign1 objects.
 - Corrected preferred HEX constants in indefinite-string/simple-value and signature-length/timestamp-order self-checks so substitutions produce distinct encodings and unit tests pass.
 - Added overlong CBOR integer encoding, payload-as-text, content-type context mismatch, and untagged COSE_Sign1 self-checks.
