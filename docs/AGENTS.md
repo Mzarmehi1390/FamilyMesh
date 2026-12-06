@@ -1,3 +1,9 @@
+## 2026-12-06 — Payload-null, timestamp-text, and nested-array self-checks
+
+- Added pure-Kotlin fixtures in `CoseV2PayloadNullTimestampTextAndNestedArraySelfCheckTest` for payload as null, timestamp as text, nested public key as array, family-id as bstr, and non-empty unprotected header.
+- Previous key-id type / role float / indefinite-array, missing-y-coordinate / wrong-kty / short-signature, wrong-curve / large-timestamp / mutated-content-type, content-type-as-bstr / empty-payload, empty content-type / wrong tag, negative timestamp / empty protected, request-id type / zero-component, and earlier fixtures remain. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-06 — Key-id type, role float, and indefinite-array self-checks
 
 - Added pure-Kotlin fixtures in `CoseV2KeyIdTypeRoleFloatAndIndefiniteArraySelfCheckTest` for key-id as integer, role as float, protected header as text, signature as text, extra map label, and indefinite-length array.
