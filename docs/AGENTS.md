@@ -1,3 +1,9 @@
+## 2026-12-06 — Null, boolean, overlong-length, and empty-map self-checks
+
+- Added pure-Kotlin fixtures in `CoseV2NullBooleanOverlongAndEmptyMapSelfCheckTest` for null timestamp, boolean role, overlong key-id length, empty nested key map, boolean algorithm, and unprotected-as-null.
+- Previous key-id type / role float / indefinite-array, missing-y-coordinate / wrong-kty / short-signature, and earlier fixtures remain. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-06 — Key-id type, role float, and indefinite-array self-checks
 
 - Added pure-Kotlin fixtures in `CoseV2KeyIdTypeRoleFloatAndIndefiniteArraySelfCheckTest` for key-id as integer, role as float, protected header as text, signature as text, extra map label, and indefinite-length array.
