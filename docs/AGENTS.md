@@ -1,44 +1,14 @@
+## 2026-12-06 — Key-id type, role float, and indefinite-array self-checks
+
+- Added pure-Kotlin fixtures in `CoseV2KeyIdTypeRoleFloatAndIndefiniteArraySelfCheckTest` for key-id as integer, role as float, protected header as text, signature as text, extra map label, and indefinite-length array.
+- Previous missing-y-coordinate / wrong-kty / short-signature, wrong-curve / large-timestamp / mutated-content-type, content-type-as-bstr / empty-payload, empty content-type / wrong tag, negative timestamp / empty protected, request-id type / zero-component, and earlier fixtures remain. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-06 — Missing-y-coordinate, wrong-kty, and short-signature self-checks
 
 - Added pure-Kotlin fixtures in `CoseV2MissingYCoordinateWrongKtyAndShortSignatureSelfCheckTest` for missing y-coordinate, key-type as text, short signature, algorithm as positive integer, and payload as integer.
 - Previous wrong-curve / large-timestamp / mutated-content-type, content-type-as-bstr / empty-payload, empty content-type / wrong tag, negative timestamp / empty protected, request-id type / zero-component, and earlier fixtures remain. Continue protocol-review support.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-06 — Wrong-curve, large-timestamp, and mutated-content-type self-checks
-
-- Added pure-Kotlin fixtures in `CoseV2WrongCurveLargeTimestampAndMutatedContentTypeSelfCheckTest` for wrong curve, oversized timestamps, missing x-coordinate, mutated content-type, and non-empty unprotected header.
-- Previous content-type-as-bstr / empty-payload, empty content-type / wrong tag, negative timestamp / empty protected, request-id type / zero-component, and earlier fixtures remain. Continue protocol-review support.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-06 — Content-type as bstr and empty payload self-checks
-
-- Added pure-Kotlin fixtures in `CoseV2ContentTypeAsBstrAndEmptyPayloadSelfCheckTest` for content-type encoded as bstr and empty COSE_Sign1 payloads.
-- Previous empty content-type / wrong tag, negative timestamp / empty protected, request-id type / zero-component, and earlier fixtures remain. Continue protocol-review support.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-01 — Enforce preferred CBOR integer encoding in COSE sketch self-checks
-
-- Added overlong-encoding rejection to the pure-Kotlin CBOR readers used by the sketch self-checks. Strengthens review fixtures.
-- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
-- Integration candidate PR #2 remains Draft at head with its own green CI.
-- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
-- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
-
-## 2026-12-01 — Negative self-checks for COSE sketches and tagged objects
-
-- Added pure-Kotlin unit tests that reject trailing bytes, overlong encodings, and simple mutations on the published complete-payload sketches and tagged COSE_Sign1 objects. Strengthens review fixtures.
-- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
-- Integration candidate PR #2 remains Draft at head with its own green CI.
-- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
-- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
-
-## 2026-12-01 — Fix COSE payload sketch self-check for negative COSE_Key labels
-
-- Decoder now supports major type 1 so nested COSE_Key maps with standard negative labels parse and the previously failing unit tests pass.
-- Complete primitive KAT set (0001–0004) and mutation coverage remain checked in.
-- Integration candidate PR #2 remains Draft at head with its own green CI.
-- Historical Room fixtures and migration CASCADE coverage are validated on this branch.
-- Keep PR #2 Draft pending protocol/security/owner reviews. Do not implement Room v8, owner-ledger/FMJA1 digest, or expiry-policy changes before ADR 0006/0008/0012 approval. Membership authorization remains fail-closed; lost device keys must not be replaced.
 
 # Agent guide (AI and automation)
 
