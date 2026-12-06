@@ -5,6 +5,8 @@
 - Related: [payload schema proposal](cose-v2-payload-schema-proposal.md), [low-S conversion notes](cose-v2-low-s-signature-conversion-review.md), [complete-payload sketches](cose-v2-complete-payload-sketches.md), [Sig_structure sketches](cose-v2-complete-payload-sigstructure-sketches.md), [Sig_structure digests](cose-v2-complete-payload-sigstructure-digests.md), primitive KATs 0001–0004
 - Date: 2026-12-01 (expanded with executable self-checks for selected schema rejections)
 
+**Note (2026-12-06):** Pure-Kotlin unit tests in `CoseV2OverlongIntegerAndContentTypeSelfCheckTest` now document that overlong CBOR integer encodings for protocol version and timestamps, payloads encoded as text strings instead of maps, content-types that do not match the enrollment artifact context, and untagged COSE_Sign1 arrays produce different encodings a closed schema must reject. These strengthen review fixtures but do not freeze schemas or claim a production verifier.
+
 **Note (2026-12-05):** Pure-Kotlin unit tests in `CoseV2OutcomeMutationAndNestedTypeSelfCheckTest` now document that owner-decision outcome mutations (APPROVED vs REJECTED), nested public keys encoded as bstr instead of maps, non-integer timestamps, and exact-owner-decision values that are not valid COSE_Sign1 objects produce different encodings a closed schema must reject. These strengthen review fixtures but do not freeze schemas or claim a production verifier.
 
 **Note (2026-12-05):** Pure-Kotlin unit tests in `CoseV2IndefiniteLengthAndSignatureTypeSelfCheckTest` now document that indefinite-length maps, signatures encoded as integers, protected headers that are not byte strings, and COSE_Sign1 arrays with extra elements produce different encodings a closed schema must reject. These strengthen review fixtures but do not freeze schemas or claim a production verifier.
@@ -125,7 +127,7 @@ Example pairs (must reject):
 
 ## Non-preferred encodings, zero scalars, indefinite lengths
 
-- Integer 2 encoded as `19 0002` (overlong) instead of `02`
+- Integer 2 encoded as `19 0002` (overlong) instead of `02` (Executable self-check now present.)
 - Map length encoded as indefinite (`bf … ff`) instead of definite (Executable self-check now present.)
 - Zero R or zero S in the 64-byte signature
 - High-S values from the low-S review notes (replace low-S with `n - s` for any KAT) (Executable self-check documenting difference now present for all four KATs.)
