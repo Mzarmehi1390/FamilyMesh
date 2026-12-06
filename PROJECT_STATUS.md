@@ -16,7 +16,7 @@ Last updated: 2026-12-06
 
 ## CI evidence
 
-- Android CI runs on recent heads of `develop/agent-ready` completed successfully (verify + storage-instrumentation) after nonce cross-binding/key-id fixtures. Unit-test reports continue to be uploaded on every verify run. Next run after overlong-integer/content-type fixtures expected green.
+- Android CI runs on recent heads of `develop/agent-ready` completed successfully (verify + storage-instrumentation) after nonce cross-binding/key-id fixtures. Unit-test reports continue to be uploaded on every verify run. Next run after hex-pattern CI fix expected green.
 - Prior empty-nonce fixture failure (run #640) was fixed. Prior run [#588](https://github.com/Mzarmehi1390/FamilyMesh/actions/runs/47187662868) was fully green after KVM enablement.
 - Room remains v7. ADR 0006 / 0008 / 0012 implementation gates remain closed.
 - Authorization remains fail-closed. No lost-key replacement.
@@ -30,6 +30,7 @@ Last updated: 2026-12-06
 
 ## 2026-12-06 updates
 
+- Corrected preferred HEX constants in indefinite-string/simple-value and signature-length/timestamp-order self-checks so substitutions produce distinct encodings and unit tests pass.
 - Added overlong CBOR integer encoding, payload-as-text, content-type context mismatch, and untagged COSE_Sign1 self-checks.
 - Previous indefinite-length text/byte string and simple-value (true/null) type-mismatch, signature-length (exact 64-byte) and timestamp positivity/ordering, nonce cross-binding, key-id mismatch, algorithm-mismatch (wrong alg in protected), request-id cross-binding, family-id cross-binding, applicant key ID wrong-length, signature-as-array, protected-as-map, short COSE_Sign1 array, wrong nested kty, outcome-mutation (APPROVED vs REJECTED), nested public-key-as-bstr, non-integer timestamp, invalid nested-decision, non-empty unprotected header, missing/wrong content-type, unprotected-as-array, indefinite-length map, signature-as-integer, non-bstr protected header, extra array-element, long-signature, wrong-tag, non-map payload, zero-timestamp, trailing-byte, algorithm/nonce alignment, missing-alg/short-signature, algorithm/signature/encoding, duplicate-label/missing-time, nested-key/range, empty-field/nested-structure, artifact-type/coordinate, length/type/high-S, cross-binding, and type-mismatch fixtures remain.
 - Room remains v7. No production claims.
