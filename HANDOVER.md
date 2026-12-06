@@ -1,3 +1,9 @@
+## 2026-12-06 — Negative timestamp and empty protected header self-checks
+
+- Added pure-Kotlin self-checks in `CoseV2NegativeTimestampAndEmptyProtectedSelfCheckTest` documenting that closed schemas must reject negative timestamps (created-at or expiry) and COSE_Sign1 objects whose protected header is an empty byte string.
+- Previous request-id type / zero-component, indefinite-nonce hex-pattern fix, high-S/trailing-byte fixtures, hex-pattern fixes, overlong-integer/content-type, signature-length/timestamp-order, nonce cross-binding/key-id mismatch, and earlier fixtures remain. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-06 — Request-id type and zero-component signature self-checks
 
 - Added pure-Kotlin self-checks in `CoseV2RequestIdTypeAndZeroComponentSelfCheckTest` documenting that closed schemas must reject request-id encoded as bstr (instead of tstr), family-id or role encoded as integers, and ECDSA signatures with zero R or S components.
@@ -47,4 +53,4 @@ Continue protocol-review support (cross-binding, additional schema-rejection cas
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: head after request-id type / zero-component fixtures expected green. Prior indefinite-nonce hex-pattern, high-S/trailing-byte, hex-pattern, overlong-integer/content-type, indefinite-string/simple-value, signature-length/timestamp-order, nonce cross-binding/key-id mismatch, and earlier fixtures confirmed green once patterns matched. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: head after negative timestamp / empty protected fixtures expected green. Prior request-id type / zero-component, indefinite-nonce hex-pattern, high-S/trailing-byte, hex-pattern, overlong-integer/content-type, indefinite-string/simple-value, signature-length/timestamp-order, nonce cross-binding/key-id mismatch, and earlier fixtures confirmed green once patterns matched. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
