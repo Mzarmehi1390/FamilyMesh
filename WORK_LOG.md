@@ -1,3 +1,21 @@
+## 2026-12-07 — Family-id-as-bstr, nonce-as-float, and algorithm-as-float self-checks
+
+### Observation / Action
+
+- Added pure-Kotlin self-checks in `CoseV2FamilyIdAsBstrNonceAsFloatAndAlgorithmAsFloatSelfCheckTest` documenting that closed schemas must reject family identifiers encoded as byte strings instead of text, nonces encoded as floating-point values, algorithm identifiers encoded as floats, protocol versions encoded as booleans, and nested key types encoded as unexpected negative integers.
+- Previous role-as-bstr / timestamp-as-text / null-payload, key-id type / role float / indefinite-array, missing-y-coordinate / wrong-kty / short-signature, and earlier review support remain. No other changes.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Protocol-review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier. Next Android CI verify job expected green.
+
+### Next
+
+- Continue protocol-review support (additional schema-rejection cases, high-S policy fixtures) and any remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-06 — Role-as-bstr, timestamp-as-text, and null-payload self-checks
 
 ### Observation / Action

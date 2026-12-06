@@ -1,3 +1,9 @@
+## 2026-12-07 — Family-id-as-bstr, nonce-as-float, and algorithm-as-float self-checks
+
+- Added pure-Kotlin fixtures in `CoseV2FamilyIdAsBstrNonceAsFloatAndAlgorithmAsFloatSelfCheckTest` for family-id as byte string, nonce as float, algorithm as float, version as boolean, and nested key-type as unexpected negative.
+- Previous role-as-bstr / timestamp-as-text / null-payload, key-id type / role float / indefinite-array, missing-y-coordinate / wrong-kty / short-signature, and earlier fixtures remain. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-06 — Role-as-bstr, timestamp-as-text, and null-payload self-checks
 
 - Added pure-Kotlin fixtures in `CoseV2RoleAsBstrTimestampAsTextAndNullPayloadSelfCheckTest` for role as byte string, timestamp as text, nested coordinate as text, payload as null, signature as null, and key-id of wrong length.
