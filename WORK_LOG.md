@@ -1,3 +1,21 @@
+## 2026-12-06 — Content-type as bstr and empty payload self-checks
+
+### Observation / Action
+
+- Added pure-Kotlin self-checks in `CoseV2ContentTypeAsBstrAndEmptyPayloadSelfCheckTest` documenting that closed schemas must reject protected content-type encoded as a byte string instead of text, and COSE_Sign1 objects whose payload is an empty byte string.
+- Previous empty content-type / wrong tag, negative timestamp / empty protected, and earlier review support remain. No other changes.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Protocol-review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier. Next Android CI verify job expected green.
+
+### Next
+
+- Continue protocol-review support (additional schema-rejection cases, high-S policy fixtures) and any remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-06 — Empty content-type and wrong COSE tag self-checks
 
 ### Observation / Action
