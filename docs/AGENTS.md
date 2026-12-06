@@ -1,3 +1,9 @@
+## 2026-12-06 — Content-type as bstr and empty payload self-checks
+
+- Added pure-Kotlin fixtures in `CoseV2ContentTypeAsBstrAndEmptyPayloadSelfCheckTest` for content-type encoded as bstr and empty COSE_Sign1 payloads.
+- Previous empty content-type / wrong tag, negative timestamp / empty protected, request-id type / zero-component, and earlier fixtures remain. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-01 — Enforce preferred CBOR integer encoding in COSE sketch self-checks
 
 - Added overlong-encoding rejection to the pure-Kotlin CBOR readers used by the sketch self-checks. Strengthens review fixtures.
