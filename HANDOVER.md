@@ -1,3 +1,9 @@
+## 2026-12-07 — Key-id-as-float, content-type-as-float, version-as-null, request-id-as-float, family-id-as-float, and signature-as-indefinite-map self-checks
+
+- Added pure-Kotlin self-checks in `CoseV2KeyIdAsFloatContentTypeAsFloatAndVersionAsNullSelfCheckTest` documenting that closed schemas must reject key identifiers encoded as floating-point values, content types encoded as floating-point values, protocol versions encoded as the simple value null, request identifiers encoded as floating-point values, family identifiers encoded as floating-point values, and signatures encoded as indefinite-length maps.
+- Previous timestamp-as-float / role-as-array / outcome-as-text, family-id-as-indefinite-text / outcome-as-negative / nested-y-as-text, and earlier fixtures remain. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-07 — Timestamp-as-float, role-as-array, outcome-as-text, nested-key-as-text, nonce-as-text, and algorithm-as-text self-checks
 
 - Added pure-Kotlin self-checks in `CoseV2TimestampAsFloatRoleAsArrayAndNestedKeyAsTextSelfCheckTest` documenting that closed schemas must reject timestamps encoded as floating-point values, roles encoded as arrays, outcomes encoded as text strings, nested public keys encoded as text strings, nonces encoded as text strings, and algorithms encoded as text strings.
@@ -47,4 +53,4 @@ Continue protocol-review support (cross-binding, additional schema-rejection cas
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: head after timestamp-as-float / role-as-array / outcome-as-text fixtures expected green. Prior family-id-as-indefinite-text / outcome-as-negative / nested-y-as-text, version-as-float / request-id-as-integer / role-as-indefinite-text, and earlier fixtures confirmed green once patterns matched. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: head after key-id-as-float / content-type-as-float / version-as-null fixtures expected green. Prior timestamp-as-float / role-as-array / outcome-as-text, family-id-as-indefinite-text / outcome-as-negative / nested-y-as-text, and earlier fixtures confirmed green once patterns matched. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
