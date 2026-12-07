@@ -1,3 +1,9 @@
+## 2026-12-07 — Nonce-as-map, role-as-indefinite-bstr, algorithm-as-null, key-id-as-indefinite-text, content-type-as-false, and version-as-indefinite-integer self-checks
+
+- Added pure-Kotlin self-checks in `CoseV2NonceAsMapRoleAsIndefiniteBstrAndAlgorithmAsNullSelfCheckTest` documenting that closed schemas must reject nonces encoded as maps, roles encoded as indefinite-length byte strings, algorithms encoded as null, key identifiers encoded as indefinite-length text, content-types encoded as the simple value false, and protocol versions encoded as indefinite-length integers.
+- Previous request-id-as-indefinite-text / family-id-as-map / nested-y-as-null, request-id-as-float / family-id-as-indefinite-bstr / nested-x-as-null, and earlier fixtures remain. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-07 — Request-id-as-indefinite-text, family-id-as-map, nested-y-as-null, protected-as-false, outcome-as-map, and timestamp-as-bstr self-checks
 
 - Added pure-Kotlin self-checks in `CoseV2RequestIdAsIndefiniteTextFamilyIdAsMapAndNestedYAsNullSelfCheckTest` documenting that closed schemas must reject request identifiers encoded as indefinite-length text strings, family identifiers encoded as maps, nested y-coordinates encoded as null, protected headers encoded as the simple value false, outcomes encoded as maps, and timestamps encoded as byte strings.
@@ -41,4 +47,4 @@ Continue protocol-review support (cross-binding, additional schema-rejection cas
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: head after request-id-as-indefinite-text / family-id-as-map / nested-y-as-null fixtures expected green. Prior request-id-as-float / family-id-as-indefinite-bstr / nested-x-as-null, nested-kty-as-float / unprotected-as-true / role-as-indefinite-map, and earlier fixtures confirmed green once patterns matched. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: head after nonce-as-map / role-as-indefinite-bstr / algorithm-as-null fixtures expected green. Prior request-id-as-indefinite-text / family-id-as-map / nested-y-as-null, request-id-as-float / family-id-as-indefinite-bstr / nested-x-as-null, and earlier fixtures confirmed green once patterns matched. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
