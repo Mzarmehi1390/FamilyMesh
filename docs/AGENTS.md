@@ -1,3 +1,9 @@
+## 2026-12-07 — Version-as-bstr, request-id-as-array, and nonce-as-indefinite self-checks
+
+- Added pure-Kotlin fixtures in `CoseV2VersionAsBstrRequestIdAsArrayAndNonceAsIndefiniteSelfCheckTest` for protocol version as byte string, request-id as array, nonce as indefinite-length bstr, timestamp as indefinite-length integer, protected header as array, and signature as indefinite-length bstr.
+- Previous indefinite-text / simple-value / overlong-integer, nonce-as-float / family-id-as-array / role-as-null, family-id-as-bstr / outcome-as-float / nested-key-as-array, and earlier fixtures remain. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-07 — Indefinite-text, simple-value, and overlong-integer self-checks
 
 - Added pure-Kotlin fixtures in `CoseV2IndefiniteTextSimpleValueAndOverlongIntegerSelfCheckTest` for family-id as indefinite-length text, outcome as simple-value true, timestamp as overlong integer, role as simple-value false, protected header as indefinite-length bstr, and signature as simple-value null.
