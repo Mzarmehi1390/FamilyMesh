@@ -1,3 +1,9 @@
+## 2026-12-07 — Family-id-as-bstr, outcome-as-float, and nested-key-as-array self-checks
+
+- Added pure-Kotlin self-checks in `CoseV2FamilyIdAsBstrOutcomeAsFloatAndNestedKeyAsArraySelfCheckTest` documenting that closed schemas must reject family identifiers encoded as byte strings instead of text, outcomes encoded as floating-point values, nested public keys encoded as arrays instead of maps, content-type headers encoded as integers, protected headers encoded as null, and signatures of zero length.
+- Previous role-as-bstr / timestamp-as-text / null-payload, key-id type / role float / indefinite-array, missing-y-coordinate / wrong-kty / short-signature, and earlier fixtures remain. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-06 — Role-as-bstr, timestamp-as-text, and null-payload self-checks
 
 - Added pure-Kotlin self-checks in `CoseV2RoleAsBstrTimestampAsTextAndNullPayloadSelfCheckTest` documenting that closed schemas must reject roles encoded as byte strings instead of text, timestamps encoded as text strings, nested public-key coordinates encoded as text, COSE_Sign1 payloads or signatures encoded as null, and key identifiers of incorrect length.
@@ -20,7 +26,7 @@
 
 # FamilyMesh Handover
 
-Last synchronized: 2026-12-06
+Last synchronized: 2026-12-07
 Repository: https://github.com/Mzarmehi1390/FamilyMesh
 Default branch: `main`
 Preferred agent branch: `develop/agent-ready`
@@ -41,4 +47,4 @@ Continue protocol-review support (cross-binding, additional schema-rejection cas
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: head after role-as-bstr / timestamp-as-text / null-payload fixtures expected green. Prior key-id type / role float / indefinite-array, missing-y-coordinate / wrong-kty / short-signature, wrong-curve / large-timestamp / mutated-content-type, content-type-as-bstr / empty-payload, empty content-type / wrong tag, negative timestamp / empty protected, request-id type / zero-component, indefinite-nonce hex-pattern, high-S/trailing-byte, hex-pattern, overlong-integer/content-type, indefinite-string/simple-value, signature-length/timestamp-order, nonce cross-binding/key-id mismatch, and earlier fixtures confirmed green once patterns matched. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: head after family-id-as-bstr / outcome-as-float / nested-key-as-array fixtures expected green. Prior role-as-bstr / timestamp-as-text / null-payload, key-id type / role float / indefinite-array, missing-y-coordinate / wrong-kty / short-signature, wrong-curve / large-timestamp / mutated-content-type, content-type-as-bstr / empty-payload, empty content-type / wrong tag, negative timestamp / empty protected, request-id type / zero-component, indefinite-nonce hex-pattern, high-S/trailing-byte, hex-pattern, overlong-integer/content-type, indefinite-string/simple-value, signature-length/timestamp-order, nonce cross-binding/key-id mismatch, and earlier fixtures confirmed green once patterns matched. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
