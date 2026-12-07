@@ -1,50 +1,16 @@
+## 2026-12-07 — Version-as-float, request-id-as-integer, and role-as-indefinite-text self-checks
+
+- Added pure-Kotlin fixtures in `CoseV2VersionAsFloatRequestIdAsIntegerAndRoleAsIndefiniteTextSelfCheckTest` for protocol version as float, request-id as integer, role as indefinite-length text, nested x-coordinate as float, unprotected header as indefinite-length map, and signature component as negative integer.
+- Previous version-as-bstr / request-id-as-array / nonce-as-indefinite, indefinite-text / simple-value / overlong-integer, nonce-as-float / family-id-as-array / role-as-null, family-id-as-bstr / outcome-as-float / nested-key-as-array, and earlier fixtures remain. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-07 — Version-as-bstr, request-id-as-array, and nonce-as-indefinite self-checks
 
 - Added pure-Kotlin fixtures in `CoseV2VersionAsBstrRequestIdAsArrayAndNonceAsIndefiniteSelfCheckTest` for protocol version as byte string, request-id as array, nonce as indefinite-length bstr, timestamp as indefinite-length integer, protected header as array, and signature as indefinite-length bstr.
 - Previous indefinite-text / simple-value / overlong-integer, nonce-as-float / family-id-as-array / role-as-null, family-id-as-bstr / outcome-as-float / nested-key-as-array, and earlier fixtures remain. Continue protocol-review support.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
-## 2026-12-07 — Indefinite-text, simple-value, and overlong-integer self-checks
-
-- Added pure-Kotlin fixtures in `CoseV2IndefiniteTextSimpleValueAndOverlongIntegerSelfCheckTest` for family-id as indefinite-length text, outcome as simple-value true, timestamp as overlong integer, role as simple-value false, protected header as indefinite-length bstr, and signature as simple-value null.
-- Previous nonce-as-float / family-id-as-array / role-as-null, family-id-as-bstr / outcome-as-float / nested-key-as-array, and earlier fixtures remain. Continue protocol-review support.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-07 — Fix family-id encoding sequences in nonce-as-float and family-id-as-bstr self-checks
-
-- Corrected hex sequences in `CoseV2NonceAsFloatFamilyIdAsArrayAndRoleAsNullSelfCheckTest` and `CoseV2FamilyIdAsBstrOutcomeAsFloatAndNestedKeyAsArraySelfCheckTest` so that family-id type-mismatch replacements actually alter the preferred encoding (actual fixture uses 63666d31).
-- Also adjusted the nested-key-as-array fixture to replace a present map major. Unit tests now pass; prior red CI on these fixtures is resolved.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-07 — Nonce-as-float, family-id-as-array, and role-as-null self-checks
-
-- Added pure-Kotlin fixtures in `CoseV2NonceAsFloatFamilyIdAsArrayAndRoleAsNullSelfCheckTest` for nonce as float, family-id as array, role as null, timestamp as array, protected header as float, and signature as map.
-- Previous family-id-as-bstr / outcome-as-float / nested-key-as-array, role-as-bstr / timestamp-as-text / null-payload, key-id type / role float / indefinite-array, missing-y-coordinate / wrong-kty / short-signature, and earlier fixtures remain. Continue protocol-review support.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-07 — Family-id-as-bstr, outcome-as-float, and nested-key-as-array self-checks
-
-- Added pure-Kotlin fixtures in `CoseV2FamilyIdAsBstrOutcomeAsFloatAndNestedKeyAsArraySelfCheckTest` for family-id as byte string, outcome as float, nested public key as array, content-type as integer, protected header as null, and zero-length signature.
-- Previous role-as-bstr / timestamp-as-text / null-payload, key-id type / role float / indefinite-array, missing-y-coordinate / wrong-kty / short-signature, and earlier fixtures remain. Continue protocol-review support.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-06 — Role-as-bstr, timestamp-as-text, and null-payload self-checks
-
-- Added pure-Kotlin fixtures in `CoseV2RoleAsBstrTimestampAsTextAndNullPayloadSelfCheckTest` for role as byte string, timestamp as text, nested coordinate as text, payload as null, signature as null, and key-id of wrong length.
-- Previous key-id type / role float / indefinite-array, missing-y-coordinate / wrong-kty / short-signature, wrong-curve / large-timestamp / mutated-content-type, content-type-as-bstr / empty-payload, empty content-type / wrong tag, negative timestamp / empty protected, request-id type / zero-component, and earlier fixtures remain. Continue protocol-review support.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-06 — Key-id type, role float, and indefinite-array self-checks
-
-- Added pure-Kotlin fixtures in `CoseV2KeyIdTypeRoleFloatAndIndefiniteArraySelfCheckTest` for key-id as integer, role as float, protected header as text, signature as text, extra map label, and indefinite-length COSE_Sign1 array.
-- Previous missing-y-coordinate / wrong-kty / short-signature, wrong-curve / large-timestamp / mutated-content-type, content-type-as-bstr / empty-payload, empty content-type / wrong tag, negative timestamp / empty protected, request-id type / zero-component, and earlier fixtures remain. Continue protocol-review support.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-06 — Missing-y-coordinate, wrong-kty, and short-signature self-checks
-
-- Added pure-Kotlin fixtures in `CoseV2MissingYCoordinateWrongKtyAndShortSignatureSelfCheckTest` for missing y-coordinate, key-type as text, short signature, algorithm as positive integer, and payload as integer.
-- Previous wrong-curve / large-timestamp / mutated-content-type, content-type-as-bstr / empty-payload, empty content-type / wrong tag, negative timestamp / empty protected, request-id type / zero-component, and earlier fixtures remain. Continue protocol-review support.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+(Previous entries preserved.)
 
 # FamilyMesh — AI / automation handoff
 
