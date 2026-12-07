@@ -1,9 +1,9 @@
-## 2026-12-07 — Nonce-as-array, family-id-as-null, nested-crv-as-text, content-type-as-null, timestamp-as-null, and signature-as-true self-checks
+## 2026-12-07 — Nested-kty-as-float, unprotected-as-true, role-as-indefinite-map, nonce-as-null, outcome-as-null, and algorithm-as-array self-checks
 
 ### Observation / Action
 
-- Added pure-Kotlin self-checks in `CoseV2NonceAsArrayFamilyIdAsNullAndNestedCrvAsTextSelfCheckTest` documenting that closed schemas must reject nonces encoded as arrays, family identifiers encoded as the simple value null, nested curve identifiers encoded as text strings, content types encoded as null, timestamps encoded as null, and signatures encoded as the simple value true.
-- Previous key-id-as-float / content-type-as-float / version-as-null, timestamp-as-float / role-as-array / outcome-as-text, and earlier review support remain. No other changes.
+- Added pure-Kotlin self-checks in `CoseV2NestedKtyAsFloatUnprotectedAsTrueAndRoleAsIndefiniteMapSelfCheckTest` documenting that closed schemas must reject nested key types encoded as floating-point values, unprotected headers encoded as the simple value true, roles encoded as indefinite-length maps, nonces encoded as null, outcomes encoded as null, and algorithms encoded as arrays.
+- Previous nonce-as-array / family-id-as-null / nested-crv-as-text, key-id-as-float / content-type-as-float / version-as-null, and earlier review support remain. No other changes.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 ### Impact
@@ -16,12 +16,12 @@
 
 ---
 
-## 2026-12-07 — Key-id-as-float, content-type-as-float, version-as-null, request-id-as-float, family-id-as-float, and signature-as-indefinite-map self-checks
+## 2026-12-07 — Nonce-as-array, family-id-as-null, nested-crv-as-text, content-type-as-null, timestamp-as-null, and signature-as-true self-checks
 
 ### Observation / Action
 
-- Added pure-Kotlin self-checks in `CoseV2KeyIdAsFloatContentTypeAsFloatAndVersionAsNullSelfCheckTest` documenting that closed schemas must reject key identifiers encoded as floating-point values, content types encoded as floating-point values, protocol versions encoded as the simple value null, request identifiers encoded as floating-point values, family identifiers encoded as floating-point values, and signatures encoded as indefinite-length maps.
-- Previous timestamp-as-float / role-as-array / outcome-as-text, family-id-as-indefinite-text / outcome-as-negative / nested-y-as-text, and earlier review support remain. No other changes.
+- Added pure-Kotlin self-checks in `CoseV2NonceAsArrayFamilyIdAsNullAndNestedCrvAsTextSelfCheckTest` documenting that closed schemas must reject nonces encoded as arrays, family identifiers encoded as the simple value null, nested curve identifiers encoded as text strings, content types encoded as null, timestamps encoded as null, and signatures encoded as the simple value true.
+- Previous key-id-as-float / content-type-as-float / version-as-null, timestamp-as-float / role-as-array / outcome-as-text, and earlier review support remain. No other changes.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 ### Impact
