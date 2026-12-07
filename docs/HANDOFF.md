@@ -1,3 +1,9 @@
+## 2026-12-07 — Timestamp-as-float, role-as-array, outcome-as-text, nested-key-as-text, nonce-as-text, and algorithm-as-text self-checks
+
+- Added pure-Kotlin fixtures in `CoseV2TimestampAsFloatRoleAsArrayAndNestedKeyAsTextSelfCheckTest` for timestamps as floating-point values, roles as arrays, outcomes as text strings, nested public keys as text strings, nonces as text strings, and algorithms as text strings.
+- Previous family-id-as-indefinite-text / outcome-as-negative / nested-y-as-text, version-as-float / request-id-as-integer / role-as-indefinite-text, and earlier fixtures remain. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-07 — Family-id-as-indefinite-text, outcome-as-negative, nested-y-as-text, extra-label, signature-as-float, and algorithm-as-float self-checks
 
 - Added pure-Kotlin fixtures in `CoseV2FamilyIdAsIndefiniteTextOutcomeAsNegativeAndNestedYAsTextSelfCheckTest` for family-id as indefinite-length text, outcome as negative integer, nested y-coordinate as text, extra top-level payload label, signature as float, and algorithm as float.
