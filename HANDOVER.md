@@ -1,3 +1,15 @@
+## 2026-12-07 — Indefinite-text, simple-value, and overlong-integer self-checks
+
+- Added pure-Kotlin self-checks in `CoseV2IndefiniteTextSimpleValueAndOverlongIntegerSelfCheckTest` documenting that closed schemas must reject family identifiers encoded with indefinite-length text strings, outcomes encoded as the simple value true, timestamps using overlong integer encodings, roles encoded as the simple value false, protected headers encoded as indefinite-length byte strings, and signatures encoded as the simple value null.
+- Previous nonce-as-float / family-id-as-array / role-as-null, family-id-as-bstr / outcome-as-float / nested-key-as-array, and earlier fixtures remain. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+## 2026-12-07 — Fix family-id encoding sequences in nonce-as-float and family-id-as-bstr self-checks
+
+- Corrected the hex sequences used for family-id type-mismatch fixtures in `CoseV2NonceAsFloatFamilyIdAsArrayAndRoleAsNullSelfCheckTest` and `CoseV2FamilyIdAsBstrOutcomeAsFloatAndNestedKeyAsArraySelfCheckTest` so that the replacements actually produce a different encoding. The actual family-id text encoding in the fixture is 63666d31.
+- Also adjusted the nested-key-as-array fixture. These changes resolve the unit-test failures that made recent Android CI verify jobs red.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-07 — Nonce-as-float, family-id-as-array, and role-as-null self-checks
 
 - Added pure-Kotlin self-checks in `CoseV2NonceAsFloatFamilyIdAsArrayAndRoleAsNullSelfCheckTest` documenting that closed schemas must reject nonces encoded as floating-point values, family identifiers encoded as arrays instead of text, roles encoded as null, timestamps encoded as arrays, protected headers encoded as floats, and signatures encoded as maps.
@@ -53,4 +65,4 @@ Continue protocol-review support (cross-binding, additional schema-rejection cas
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: head after nonce-as-float / family-id-as-array / role-as-null fixtures expected green. Prior family-id-as-bstr / outcome-as-float / nested-key-as-array, role-as-bstr / timestamp-as-text / null-payload, key-id type / role float / indefinite-array, missing-y-coordinate / wrong-kty / short-signature, wrong-curve / large-timestamp / mutated-content-type, content-type-as-bstr / empty-payload, empty content-type / wrong tag, negative timestamp / empty protected, request-id type / zero-component, indefinite-nonce hex-pattern, high-S/trailing-byte, hex-pattern, overlong-integer/content-type, indefinite-string/simple-value, signature-length/timestamp-order, nonce cross-binding/key-id mismatch, and earlier fixtures confirmed green once patterns matched. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: head after indefinite-text / simple-value / overlong-integer fixtures and the family-id sequence fix expected green. Prior nonce-as-float / family-id-as-array / role-as-null, family-id-as-bstr / outcome-as-float / nested-key-as-array, role-as-bstr / timestamp-as-text / null-payload, key-id type / role float / indefinite-array, missing-y-coordinate / wrong-kty / short-signature, wrong-curve / large-timestamp / mutated-content-type, content-type-as-bstr / empty-payload, empty content-type / wrong tag, negative timestamp / empty protected, request-id type / zero-component, indefinite-nonce hex-pattern, high-S/trailing-byte, hex-pattern, overlong-integer/content-type, indefinite-string/simple-value, signature-length/timestamp-order, nonce cross-binding/key-id mismatch, and earlier fixtures confirmed green once patterns matched. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.

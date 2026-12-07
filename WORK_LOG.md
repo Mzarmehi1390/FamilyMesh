@@ -1,3 +1,39 @@
+## 2026-12-07 — Indefinite-text, simple-value, and overlong-integer self-checks
+
+### Observation / Action
+
+- Added pure-Kotlin self-checks in `CoseV2IndefiniteTextSimpleValueAndOverlongIntegerSelfCheckTest` documenting that closed schemas must reject family identifiers encoded with indefinite-length text strings, outcomes encoded as the simple value true, timestamps using overlong integer encodings, roles encoded as the simple value false, protected headers encoded as indefinite-length byte strings, and signatures encoded as the simple value null.
+- Previous nonce-as-float / family-id-as-array / role-as-null, family-id-as-bstr / outcome-as-float / nested-key-as-array, and earlier review support remain. No other changes.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Protocol-review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier. Next Android CI verify job expected green.
+
+### Next
+
+- Continue protocol-review support (additional schema-rejection cases, high-S policy fixtures) and any remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
+## 2026-12-07 — Fix family-id encoding sequences in nonce-as-float and family-id-as-bstr self-checks
+
+### Observation / Action
+
+- Corrected the hex sequences used for family-id type-mismatch fixtures in `CoseV2NonceAsFloatFamilyIdAsArrayAndRoleAsNullSelfCheckTest` and `CoseV2FamilyIdAsBstrOutcomeAsFloatAndNestedKeyAsArraySelfCheckTest` so that the replacements actually produce a different encoding. The actual family-id text encoding in the fixture is 63666d31 (text of length 3), not the previously assumed 43666d31.
+- Also adjusted the nested-key-as-array fixture to replace a present map major. These changes resolve the unit-test failures that made recent Android CI verify jobs red.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Unit tests for the affected self-check classes now pass. Android CI verify job expected green again. Protocol-review fixtures remain documentation-only.
+
+### Next
+
+- Continue protocol-review support (additional schema-rejection cases, high-S policy fixtures) and any remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-07 — Nonce-as-float, family-id-as-array, and role-as-null self-checks
 
 ### Observation / Action
