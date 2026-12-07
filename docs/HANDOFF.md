@@ -1,3 +1,9 @@
+## 2026-12-07 — Nonce-as-float, family-id-as-array, and role-as-null self-checks
+
+- Added pure-Kotlin fixtures in `CoseV2NonceAsFloatFamilyIdAsArrayAndRoleAsNullSelfCheckTest` for nonce as float, family-id as array, role as null, timestamp as array, protected header as float, and signature as map.
+- Previous family-id-as-bstr / outcome-as-float / nested-key-as-array, role-as-bstr / timestamp-as-text / null-payload, key-id type / role float / indefinite-array, missing-y-coordinate / wrong-kty / short-signature, and earlier fixtures remain. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-07 — Family-id-as-bstr, outcome-as-float, and nested-key-as-array self-checks
 
 - Added pure-Kotlin fixtures in `CoseV2FamilyIdAsBstrOutcomeAsFloatAndNestedKeyAsArraySelfCheckTest` for family-id as byte string, outcome as float, nested public key as array, content-type as integer, protected header as null, and zero-length signature.
