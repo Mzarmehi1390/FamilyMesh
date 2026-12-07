@@ -1,3 +1,21 @@
+## 2026-12-07 — Nested-x-as-indefinite-bstr, unprotected-as-null, content-type-as-indefinite-text, signature-as-false, version-as-indefinite-text, and request-id-as-indefinite-bstr self-checks
+
+### Observation / Action
+
+- Added pure-Kotlin self-checks in `CoseV2NestedXAsIndefiniteBstrUnprotectedAsNullAndContentTypeAsIndefiniteTextSelfCheckTest` documenting that closed schemas must reject nested x-coordinates encoded as indefinite-length byte strings, unprotected headers encoded as null, content-types encoded as indefinite-length text, signatures encoded as the simple value false, protocol versions encoded as indefinite-length text, and request identifiers encoded as indefinite-length byte strings.
+- Previous nonce-as-map / role-as-indefinite-bstr / algorithm-as-null, request-id-as-indefinite-text / family-id-as-map / nested-y-as-null, and earlier review support remain. No other changes.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Protocol-review fixtures for the draft COSE v2 profile are stronger. Still not a production parser or verifier. Next Android CI verify job expected green.
+
+### Next
+
+- Continue protocol-review support (additional schema-rejection cases, high-S policy fixtures) and any remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-07 — Nonce-as-map, role-as-indefinite-bstr, algorithm-as-null, key-id-as-indefinite-text, content-type-as-false, and version-as-indefinite-integer self-checks
 
 ### Observation / Action
