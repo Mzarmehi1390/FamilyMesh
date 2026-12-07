@@ -22,12 +22,12 @@ class CoseV2FamilyIdAsBstrOutcomeAsFloatAndNestedKeyAsArraySelfCheckTest {
 
     @Test
     fun enrollmentProofFamilyIdAsByteStringIsDifferentEncoding() {
-        // Preferred family-id is a text string (43666d31). Encoding it as a bstr (53666d31) is a different type.
+        // Preferred family-id is a text string (63666d31). Encoding it as a bstr (43666d31) is a different type.
         // Closed schema must require the family-id field as a text string.
         val preferred = ENROLLMENT_PROOF_HEX
-        val asBstr = preferred.replace("43666d31", "53666d31")
+        val asBstr = preferred.replace("63666d31", "43666d31")
         assertTrue(asBstr != preferred)
-        assertTrue(asBstr.contains("53666d31"))
+        assertTrue(asBstr.contains("43666d31"))
         // Future closed schema must reject non-text family identifiers
     }
 
@@ -44,10 +44,10 @@ class CoseV2FamilyIdAsBstrOutcomeAsFloatAndNestedKeyAsArraySelfCheckTest {
 
     @Test
     fun nestedPublicKeyAsArrayIsDifferentEncoding() {
-        // Preferred nested COSE_Key is a map (a5...). Encoding it as an array (85...) is a different structure.
-        // Closed schema must require a map for the public key.
+        // Preferred structure is a map (a9...). Encoding the outer map as an array (85...) is a different structure.
+        // Closed schema must require a map for nested public-key objects.
         val preferred = ENROLLMENT_PROOF_HEX
-        val asArray = preferred.replace("a5", "85")
+        val asArray = preferred.replace("a9", "85")
         assertTrue(asArray != preferred)
         assertTrue(asArray.contains("85"))
         // Future closed schema must require map-structured COSE_Key objects

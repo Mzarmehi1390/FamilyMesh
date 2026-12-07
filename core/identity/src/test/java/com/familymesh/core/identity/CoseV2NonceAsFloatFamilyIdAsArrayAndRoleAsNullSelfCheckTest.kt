@@ -32,10 +32,10 @@ class CoseV2NonceAsFloatFamilyIdAsArrayAndRoleAsNullSelfCheckTest {
 
     @Test
     fun enrollmentProofFamilyIdAsArrayIsDifferentEncoding() {
-        // Preferred family-id is a text string (43666d31). Encoding it as an array (8163666d31) is a different structure.
+        // Preferred family-id is a text string (63666d31). Encoding it as an array (8163666d31) is a different structure.
         // Closed schema must require the family-id field as a text string.
         val preferred = ENROLLMENT_PROOF_HEX
-        val asArray = preferred.replace("43666d31", "8163666d31")
+        val asArray = preferred.replace("63666d31", "8163666d31")
         assertTrue(asArray != preferred)
         assertTrue(asArray.contains("8163666d31"))
         // Future closed schema must reject non-text family identifiers
