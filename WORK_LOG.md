@@ -1,9 +1,9 @@
-## 2026-12-08 — Nested-crv-as-indefinite-array, unprotected-as-indefinite-array, content-type-as-indefinite-integer, version-as-indefinite-bstr, signature-as-indefinite-integer, and family-id-as-indefinite-array self-checks
+## 2026-12-08 — Nested-y-as-indefinite-array, unprotected-as-indefinite-integer, content-type-as-indefinite-map, version-as-indefinite-text, signature-as-indefinite-map, and request-id-as-indefinite-text self-checks
 
 ### Observation / Action
 
-- Added pure-Kotlin self-checks in `CoseV2NestedCrvAsIndefiniteArrayUnprotectedAsIndefiniteArrayAndContentTypeAsIndefiniteIntegerSelfCheckTest` documenting that closed schemas must reject nested curve identifiers encoded as indefinite-length arrays, unprotected headers encoded as indefinite-length arrays, content types encoded as indefinite-length integers, versions encoded as indefinite-length byte strings, signatures encoded as indefinite-length integers, and family identifiers encoded as indefinite-length arrays.
-- Previous nested-crv-as-indefinite-bstr / algorithm-as-indefinite-map / outcome-as-indefinite-array, nested-kty-as-indefinite-map / unprotected-as-indefinite-false / content-type-as-indefinite-integer, and earlier fixtures remain. No other changes.
+- Added pure-Kotlin self-checks in `CoseV2NestedYAsIndefiniteArrayUnprotectedAsIndefiniteIntegerAndContentTypeAsIndefiniteMapSelfCheckTest` documenting that closed schemas must reject nested y-coordinates encoded as indefinite-length arrays, unprotected headers encoded as indefinite-length integers, content types encoded as indefinite-length maps, versions encoded as indefinite-length text, signatures encoded as indefinite-length maps, and request identifiers encoded as indefinite-length text.
+- Previous nested-crv-as-indefinite-array / unprotected-as-indefinite-array / content-type-as-indefinite-integer, nested-crv-as-indefinite-bstr / algorithm-as-indefinite-map / outcome-as-indefinite-array, and earlier fixtures remain. No other changes.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 ### Impact
