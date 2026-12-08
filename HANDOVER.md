@@ -1,14 +1,14 @@
-## 2026-12-08 — Nested-y-as-indefinite-array, unprotected-as-indefinite-integer, content-type-as-indefinite-map, version-as-indefinite-text, signature-as-indefinite-map, and request-id-as-indefinite-text self-checks
+## 2026-12-09 — Hex-pattern fixes for nested-crv-as-indefinite-array and nested-crv-as-indefinite-bstr self-checks
 
-- Added pure-Kotlin self-checks in `CoseV2NestedYAsIndefiniteArrayUnprotectedAsIndefiniteIntegerAndContentTypeAsIndefiniteMapSelfCheckTest` documenting that closed schemas must reject nested y-coordinates encoded as indefinite-length arrays, unprotected headers encoded as indefinite-length integers, content types encoded as indefinite-length maps, versions encoded as indefinite-length text, signatures encoded as indefinite-length maps, and request identifiers encoded as indefinite-length text.
-- Previous nested-crv-as-indefinite-array / unprotected-as-indefinite-array / content-type-as-indefinite-integer, nested-crv-as-indefinite-bstr / algorithm-as-indefinite-map / outcome-as-indefinite-array, and earlier fixtures remain. Storage-instrumentation remains green.
+- Corrected replace patterns in `CoseV2NestedCrvAsIndefiniteArrayUnprotectedAsIndefiniteArrayAndContentTypeAsIndefiniteIntegerSelfCheckTest` ("0101" → "0201") and `CoseV2NestedCrvAsIndefiniteBstrAlgorithmAsIndefiniteMapAndOutcomeAsIndefiniteArraySelfCheckTest` so the assertions observe a real encoding difference against the existing payload constants.
+- Previous nested-y-as-indefinite-array and earlier fixtures remain. Storage-instrumentation remains green.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 (Previous entries preserved.)
 
 # FamilyMesh Handover
 
-Last synchronized: 2026-12-08
+Last synchronized: 2026-12-09
 Repository: https://github.com/Mzarmehi1390/FamilyMesh
 Default branch: `main`
 Preferred agent branch: `develop/agent-ready`
@@ -29,4 +29,4 @@ Continue protocol-review support (cross-binding, additional schema-rejection cas
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: head after nested-y-as-indefinite-array / unprotected-as-indefinite-integer / content-type-as-indefinite-map fixtures expected green. Prior nested-crv-as-indefinite-array / unprotected-as-indefinite-array / content-type-as-indefinite-integer and earlier fixtures confirmed green once patterns matched. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: head after hex-pattern fixes for nested-crv indefinite fixtures expected green. Prior nested-y-as-indefinite-array / unprotected-as-indefinite-integer / content-type-as-indefinite-map fixtures remain. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
