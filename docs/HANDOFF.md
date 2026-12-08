@@ -1,3 +1,9 @@
+## 2026-12-08 — Nested-y-as-indefinite-map, unprotected-as-indefinite-bstr, algorithm-as-indefinite-bstr, signature-as-indefinite-text, outcome-as-indefinite-bstr, and request-id-as-indefinite-array self-checks
+
+- Added pure-Kotlin fixtures in `CoseV2NestedYAsIndefiniteMapUnprotectedAsIndefiniteBstrAndAlgorithmAsIndefiniteBstrSelfCheckTest` for nested y as indefinite map, unprotected as indefinite bstr, algorithm as indefinite bstr, signature as indefinite text, outcome as indefinite bstr, and request-id as indefinite array.
+- Previous nested-x-as-indefinite-map / unprotected-as-indefinite-text / algorithm-as-indefinite-text, nested-crv-as-indefinite-map / unprotected-as-indefinite-integer / algorithm-as-indefinite-array, and earlier fixtures remain. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-08 — Nested-x-as-indefinite-map, unprotected-as-indefinite-text, algorithm-as-indefinite-text, signature-as-indefinite-map, outcome-as-indefinite-array, and request-id-as-indefinite-map self-checks
 
 - Added pure-Kotlin fixtures in `CoseV2NestedXAsIndefiniteMapUnprotectedAsIndefiniteTextAndAlgorithmAsIndefiniteTextSelfCheckTest` for nested x as indefinite map, unprotected as indefinite text, algorithm as indefinite text, signature as indefinite map, outcome as indefinite array, and request-id as indefinite map.
