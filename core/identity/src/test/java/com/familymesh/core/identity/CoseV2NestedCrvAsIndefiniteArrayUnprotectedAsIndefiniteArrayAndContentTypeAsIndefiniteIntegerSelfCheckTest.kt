@@ -26,9 +26,9 @@ class CoseV2NestedCrvAsIndefiniteArrayUnprotectedAsIndefiniteArrayAndContentType
         // Encoding it as an indefinite-length array is a different type.
         // Closed schema must require definite integer curves from the allowed set.
         val preferred = ENROLLMENT_PROOF_HEX
-        val asIndefinite = preferred.replace("0101", "019f")
+        val asIndefinite = preferred.replace("0201", "029f")
         assertTrue(asIndefinite != preferred)
-        assertTrue(asIndefinite.contains("019f"))
+        assertTrue(asIndefinite.contains("029f"))
         // Future closed schema must reject non-integer curves
     }
 
