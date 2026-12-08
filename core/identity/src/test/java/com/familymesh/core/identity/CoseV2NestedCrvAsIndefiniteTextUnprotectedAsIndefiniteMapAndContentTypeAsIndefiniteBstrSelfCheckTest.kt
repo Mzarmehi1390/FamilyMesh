@@ -27,7 +27,7 @@ class CoseV2NestedCrvAsIndefiniteTextUnprotectedAsIndefiniteMapAndContentTypeAsI
         // Closed schema must require definite integer curve identifiers from the allowed set.
         val preferred = ENROLLMENT_PROOF_HEX
         // Approximate mutation targeting a coordinate or nested area; documents type mismatch
-        val asIndefinite = preferred.replace("2001", "207f")
+        val asIndefinite = preferred.replace("20aa3ea3d2", "207f")
         assertTrue(asIndefinite != preferred)
         assertTrue(asIndefinite.contains("207f"))
         // Future closed schema must reject non-integer curve identifiers
