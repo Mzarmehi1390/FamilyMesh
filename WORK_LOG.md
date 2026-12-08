@@ -1,10 +1,9 @@
-## 2026-12-08 — Nested-y-as-indefinite-integer, unprotected-as-indefinite-text, content-type-as-indefinite-array, version-as-indefinite-map, signature-as-indefinite-array, and family-id-as-indefinite-bstr self-checks
+## 2026-12-08 — Nested-kty-as-indefinite-map, unprotected-as-indefinite-false, content-type-as-indefinite-integer, version-as-indefinite-text, signature-as-indefinite-map, and family-id-as-indefinite-array self-checks
 
 ### Observation / Action
 
-- Added pure-Kotlin self-checks in `CoseV2NestedYAsIndefiniteIntegerUnprotectedAsIndefiniteTextAndContentTypeAsIndefiniteArraySelfCheckTest` documenting that closed schemas must reject nested y-coordinates encoded as indefinite-length integers, unprotected headers encoded as indefinite-length text, content types encoded as indefinite-length arrays, versions encoded as indefinite-length maps, signatures encoded as indefinite-length arrays, and family identifiers encoded as indefinite-length byte strings.
-- Fixed a prior self-check mutation in `CoseV2NestedCrvAsIndefiniteTextUnprotectedAsIndefiniteMapAndContentTypeAsIndefiniteBstrSelfCheckTest` so the nested-crv-as-indefinite-text fixture actually produces a different encoding.
-- Previous nested-x-as-indefinite-integer / unprotected-as-indefinite-array / content-type-as-indefinite-map, nested-kty-as-indefinite-text / unprotected-as-indefinite-integer / algorithm-as-indefinite-array, and earlier fixtures remain. No other changes.
+- Added pure-Kotlin self-checks in `CoseV2NestedKtyAsIndefiniteMapUnprotectedAsIndefiniteFalseAndContentTypeAsIndefiniteIntegerSelfCheckTest` documenting that closed schemas must reject nested key types encoded as indefinite-length maps, unprotected headers encoded as indefinite-length false simple values, content types encoded as indefinite-length integers, versions encoded as indefinite-length text, signatures encoded as indefinite-length maps, and family identifiers encoded as indefinite-length arrays.
+- Previous nested-y-as-indefinite-integer / unprotected-as-indefinite-text / content-type-as-indefinite-array, nested-x-as-indefinite-integer / unprotected-as-indefinite-array / content-type-as-indefinite-map, and earlier fixtures remain. No other changes.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 ### Impact
