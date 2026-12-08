@@ -1,7 +1,7 @@
-## 2026-12-09 — Hex-pattern fixes for nested-crv-as-indefinite-array and nested-crv-as-indefinite-bstr self-checks
+## 2026-12-09 — Additional COSE v2 type-mismatch self-checks
 
-- Corrected replace patterns in `CoseV2NestedCrvAsIndefiniteArrayUnprotectedAsIndefiniteArrayAndContentTypeAsIndefiniteIntegerSelfCheckTest` ("0101" → "0201") and `CoseV2NestedCrvAsIndefiniteBstrAlgorithmAsIndefiniteMapAndOutcomeAsIndefiniteArraySelfCheckTest` so the assertions observe a real encoding difference against the existing payload constants.
-- Previous nested-y-as-indefinite-array and earlier fixtures remain. Storage-instrumentation remains green.
+- Added pure-Kotlin review fixtures for nested-x-as-indefinite-array, unprotected-as-false, outcome-as-null, algorithm-as-null, signature-as-false, and version-as-indefinite-null.
+- Previous hex-pattern fixes for nested-crv indefinite fixtures remain. Storage-instrumentation remains green.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 (Previous entries preserved.)
@@ -29,4 +29,4 @@ Continue protocol-review support (cross-binding, additional schema-rejection cas
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: head after hex-pattern fixes for nested-crv indefinite fixtures expected green. Prior nested-y-as-indefinite-array / unprotected-as-indefinite-integer / content-type-as-indefinite-map fixtures remain. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: head after additional type-mismatch self-checks expected green. Prior hex-pattern fixes and earlier fixtures remain. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
