@@ -26,9 +26,9 @@ class CoseV2NestedCrvAsIndefiniteBstrAlgorithmAsIndefiniteMapAndOutcomeAsIndefin
         // Encoding it as an indefinite-length byte string is a different type.
         // Closed schema must require definite integer curves from the allowed set.
         val preferred = ENROLLMENT_PROOF_HEX
-        val asIndefinite = preferred.replace("0101", "015f")
+        val asIndefinite = preferred.replace("0201", "025f")
         assertTrue(asIndefinite != preferred)
-        assertTrue(asIndefinite.contains("015f"))
+        assertTrue(asIndefinite.contains("025f"))
         // Future closed schema must reject non-integer curves
     }
 
