@@ -1,7 +1,7 @@
-## 2026-12-08 — Nested-kty-as-indefinite-map, unprotected-as-indefinite-false, content-type-as-indefinite-integer, version-as-indefinite-text, signature-as-indefinite-map, and family-id-as-indefinite-array self-checks
+## 2026-12-08 — Nested-crv-as-indefinite-bstr, algorithm-as-indefinite-map, outcome-as-indefinite-array, request-id-as-indefinite-integer, signature-as-indefinite-text, and family-id-as-indefinite-map self-checks
 
-- Added pure-Kotlin fixtures in `CoseV2NestedKtyAsIndefiniteMapUnprotectedAsIndefiniteFalseAndContentTypeAsIndefiniteIntegerSelfCheckTest` for nested kty as indefinite map, unprotected as indefinite false, content-type as indefinite integer, version as indefinite text, signature as indefinite map, and family-id as indefinite array.
-- Previous nested-y-as-indefinite-integer / unprotected-as-indefinite-text / content-type-as-indefinite-array, nested-x-as-indefinite-integer / unprotected-as-indefinite-array / content-type-as-indefinite-map, and earlier fixtures remain. Continue protocol-review support.
+- Added pure-Kotlin fixtures in `CoseV2NestedCrvAsIndefiniteBstrAlgorithmAsIndefiniteMapAndOutcomeAsIndefiniteArraySelfCheckTest` for nested crv as indefinite bstr, algorithm as indefinite map, outcome as indefinite array, request-id as indefinite integer, signature as indefinite text, and family-id as indefinite map.
+- Previous nested-kty-as-indefinite-map / unprotected-as-indefinite-false / content-type-as-indefinite-integer, nested-y-as-indefinite-integer / unprotected-as-indefinite-text / content-type-as-indefinite-array, and earlier fixtures remain. Continue protocol-review support.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 (Previous entries preserved.)
