@@ -22,13 +22,13 @@ class CoseV2NestedCrvAsIndefiniteIntegerUnprotectedAsIntegerAndAlgorithmAsBstrSe
 
     @Test
     fun nestedCrvAsIndefiniteIntegerIsDifferentEncoding() {
-        // Preferred nested curve is a small definite integer (P-256 = 1).
-        // Encoding it as an indefinite-length integer is a different type.
+        // Preferred nested curve is a small definite integer (P-256 = 1) under label 2.
+        // Encoding the value as an indefinite-length integer marker is a different type.
         // Closed schema must require definite integer curves from the allowed set.
         val preferred = ENROLLMENT_PROOF_HEX
-        val asIndefinite = preferred.replace("2001", "201f")
+        val asIndefinite = preferred.replace("0201", "021f")
         assertTrue(asIndefinite != preferred)
-        assertTrue(asIndefinite.contains("201f"))
+        assertTrue(asIndefinite.contains("021f"))
         // Future closed schema must reject indefinite-length integer curve identifiers
     }
 
