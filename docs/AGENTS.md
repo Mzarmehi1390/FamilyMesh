@@ -1,13 +1,13 @@
+## 2026-12-08 — Nested-crv-as-indefinite-map, unprotected-as-indefinite-integer, algorithm-as-indefinite-array, signature-as-indefinite-integer, outcome-as-indefinite-map, and family-id-as-indefinite-integer self-checks
+
+- Added pure-Kotlin fixtures in `CoseV2NestedCrvAsIndefiniteMapUnprotectedAsIndefiniteIntegerAndAlgorithmAsIndefiniteArraySelfCheckTest` for nested crv as indefinite map, unprotected as indefinite integer, algorithm as indefinite array, signature as indefinite integer, outcome as indefinite map, and family-id as indefinite integer.
+- Previous nested-kty-as-indefinite-integer / unprotected-as-indefinite-array / algorithm-as-indefinite-map, nested-crv-as-indefinite-integer (hex fixed), and earlier fixtures remain. Continue protocol-review support.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-08 — Nested-kty-as-indefinite-integer, unprotected-as-indefinite-array, algorithm-as-indefinite-map, signature-as-indefinite-array, outcome-as-indefinite-text, and family-id-as-indefinite-array self-checks
 
 - Added pure-Kotlin fixtures in `CoseV2NestedKtyAsIndefiniteIntegerUnprotectedAsIndefiniteArrayAndAlgorithmAsIndefiniteMapSelfCheckTest` for nested kty as indefinite integer, unprotected as indefinite array, algorithm as indefinite map, signature as indefinite array, outcome as indefinite text, and family-id as indefinite array.
 - Previous nested-crv-as-indefinite-integer (hex fixed), nested-y-as-indefinite-bstr / unprotected-as-false / algorithm-as-indefinite-integer, and earlier fixtures remain. Continue protocol-review support.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-08 — Fix nested-crv-as-indefinite-integer self-check hex replacement
-
-- Corrected the hex substring in `CoseV2NestedCrvAsIndefiniteIntegerUnprotectedAsIntegerAndAlgorithmAsBstrSelfCheckTest` so the nested curve identifier mutation actually changes the encoding (`"0201"` → `"021f"`).
-- Previous nested-y-as-indefinite-bstr / unprotected-as-false / algorithm-as-indefinite-integer and earlier fixtures remain. Continue protocol-review support.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 (Previous entries preserved.)

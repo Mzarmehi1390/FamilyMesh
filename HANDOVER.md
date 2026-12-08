@@ -1,12 +1,13 @@
+## 2026-12-08 — Nested-crv-as-indefinite-map, unprotected-as-indefinite-integer, algorithm-as-indefinite-array, signature-as-indefinite-integer, outcome-as-indefinite-map, and family-id-as-indefinite-integer self-checks
+
+- Added pure-Kotlin self-checks in `CoseV2NestedCrvAsIndefiniteMapUnprotectedAsIndefiniteIntegerAndAlgorithmAsIndefiniteArraySelfCheckTest` documenting that closed schemas must reject nested curve identifiers encoded as indefinite-length maps, unprotected headers encoded as indefinite-length integers, algorithms encoded as indefinite-length arrays, signatures encoded as indefinite-length integers, outcomes encoded as indefinite-length maps, and family identifiers encoded as indefinite-length integers.
+- Previous nested-kty-as-indefinite-integer / unprotected-as-indefinite-array / algorithm-as-indefinite-map, nested-crv-as-indefinite-integer (hex fixed), and earlier fixtures remain. Storage-instrumentation remains green.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
 ## 2026-12-08 — Nested-kty-as-indefinite-integer, unprotected-as-indefinite-array, algorithm-as-indefinite-map, signature-as-indefinite-array, outcome-as-indefinite-text, and family-id-as-indefinite-array self-checks
 
 - Added pure-Kotlin self-checks in `CoseV2NestedKtyAsIndefiniteIntegerUnprotectedAsIndefiniteArrayAndAlgorithmAsIndefiniteMapSelfCheckTest` documenting that closed schemas must reject nested key types encoded as indefinite-length integers, unprotected headers encoded as indefinite-length arrays, algorithms encoded as indefinite-length maps, signatures encoded as indefinite-length arrays, outcomes encoded as indefinite-length text, and family identifiers encoded as indefinite-length arrays.
 - Previous nested-crv-as-indefinite-integer (hex fixed), nested-y-as-indefinite-bstr / unprotected-as-false / algorithm-as-indefinite-integer, and earlier fixtures remain. Storage-instrumentation remains green.
-- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
-
-## 2026-12-08 — Fix nested-crv-as-indefinite-integer self-check hex replacement
-
-- Corrected the hex substring in `CoseV2NestedCrvAsIndefiniteIntegerUnprotectedAsIntegerAndAlgorithmAsBstrSelfCheckTest` so the nested curve identifier mutation actually changes the encoding (`"0201"` → `"021f"`). Previous nested-y-as-indefinite-bstr / unprotected-as-false / algorithm-as-indefinite-integer and earlier fixtures remain. Storage-instrumentation remains green.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 (Previous entries preserved.)
@@ -34,4 +35,4 @@ Continue protocol-review support (cross-binding, additional schema-rejection cas
 
 ## Current CI expectation
 
-Android CI (`android-ci.yml`) on `develop/agent-ready`: head after nested-kty-as-indefinite-integer / unprotected-as-indefinite-array / algorithm-as-indefinite-map fixtures expected green. Prior nested-crv-as-indefinite-integer hex fix, nested-y-as-indefinite-bstr / unprotected-as-false / algorithm-as-indefinite-integer, and earlier fixtures confirmed green once patterns matched. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
+Android CI (`android-ci.yml`) on `develop/agent-ready`: head after nested-crv-as-indefinite-map / unprotected-as-indefinite-integer / algorithm-as-indefinite-array fixtures expected green. Prior nested-kty-as-indefinite-integer / unprotected-as-indefinite-array / algorithm-as-indefinite-map, nested-crv-as-indefinite-integer hex fix, and earlier fixtures confirmed green once patterns matched. `storage-instrumentation` remains green. Unit-test reports continue to be uploaded. KVM enablement resolved prior emulator flakiness. No production COSE, E2EE, or network transport is claimed.
