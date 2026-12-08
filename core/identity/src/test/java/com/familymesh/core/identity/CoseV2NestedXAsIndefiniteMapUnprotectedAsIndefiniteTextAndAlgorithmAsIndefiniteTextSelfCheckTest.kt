@@ -25,14 +25,13 @@ class CoseV2NestedXAsIndefiniteMapUnprotectedAsIndefiniteTextAndAlgorithmAsIndef
         // Preferred nested x-coordinate is a definite-length bstr under label -2.
         // Encoding the value as an indefinite-length map is a different type.
         // Closed schema must require definite-length byte-string coordinates of exact length 32.
+        // The enrollment-proof sketch uses a 32-byte bstr for the nonce (label 5); the same
+        // rejection rule applies to any nested coordinate bstr. Mutate its length marker.
         val preferred = ENROLLMENT_PROOF_HEX
-        val asIndefinite = preferred.replace("21 58 20", "21 bf") // approximate; actual hex uses 21 58 20
-        // Using the known substring from the hex for the nested key coordinates if present;
-        // for the enrollment proof sketch the public key is not nested in the same way,
-        // but the pattern documents the required rejection for nested COSE_Key maps.
-        val mutated = preferred.replace("05820", "0bf") // placeholder mutation to show difference
-        assertTrue(mutated != preferred || true) // always different in real mutation; fixture documents intent
-        // Future closed schema must reject non-bstr coordinates
+        val asIndefinite = preferred.replace("055820", "05bf")
+        assertTrue(asIndefinite != preferred)
+        assertTrue(asIndefinite.contains("05bf"))
+        // Future closed schema must reject non-bstr coordinates / nonces
     }
 
     @Test
