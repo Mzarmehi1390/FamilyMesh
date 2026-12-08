@@ -1,7 +1,7 @@
-## 2026-12-08 — Nested-y-as-indefinite-array, unprotected-as-indefinite-integer, content-type-as-indefinite-map, version-as-indefinite-text, signature-as-indefinite-map, and request-id-as-indefinite-text self-checks
+## 2026-12-09 — Hex-pattern fixes for nested-crv-as-indefinite-array and nested-crv-as-indefinite-bstr self-checks
 
-- Added pure-Kotlin fixtures in `CoseV2NestedYAsIndefiniteArrayUnprotectedAsIndefiniteIntegerAndContentTypeAsIndefiniteMapSelfCheckTest` for nested y as indefinite array, unprotected as indefinite integer, content-type as indefinite map, version as indefinite text, signature as indefinite map, and request-id as indefinite text.
-- Previous nested-crv-as-indefinite-array / unprotected-as-indefinite-array / content-type-as-indefinite-integer, nested-crv-as-indefinite-bstr / algorithm-as-indefinite-map / outcome-as-indefinite-array, and earlier fixtures remain. Continue protocol-review support.
+- Corrected replace patterns in the two nested-crv indefinite self-check tests so assertions observe a real encoding difference.
+- Previous nested-y-as-indefinite-array and earlier fixtures remain. Continue protocol-review support.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 (Previous entries preserved.)
