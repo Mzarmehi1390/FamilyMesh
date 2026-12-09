@@ -30,9 +30,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.familymesh.app.R
 import com.familymesh.app.mesh.MeshRadio
 import com.familymesh.app.mesh.MeshRuntime
 import com.familymesh.core.common.domain.DeviceRemovalResult
@@ -78,6 +81,7 @@ import org.koin.compose.koinInject
 fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
     val snackbarHostState = remember { SnackbarHostState() }
     val clipboardManager = LocalClipboardManager.current
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val runtime: MeshRuntime = koinInject()
     val deviceKeyManager: DeviceKeyManager = koinInject()
@@ -96,7 +100,7 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
     var familySpaceId by remember { mutableStateOf("") }
     var peerDeviceKeyId by remember { mutableStateOf("") }
     var transport by remember { mutableStateOf<MeshTransport?>(null) }
-    var radioStatus by remember { mutableStateOf("بلوتوث فعال نیست.") }
+    var radioStatus by remember { mutableStateOf(stringResource(R.string.chat_radio_bt_off)) }
     var ownBindingText by remember { mutableStateOf("") }
     var importedBindingText by remember { mutableStateOf("") }
     var keyStatus by remember { mutableStateOf<String?>(null) }
@@ -126,10 +130,10 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
             val started = runtime.start()
             transport = started
             radioStatus = when {
-                started != null -> "بلوتوث فعال است؛ دستگاه‌های خانواده را جست‌وجو می‌کند."
+                started != null -> context.getString(R.string.chat_radio_bt_on)
                 runtime.activeRadio() != null ->
-                    "یک مسیر بی‌سیم از قبل فعال است (${runtime.activeRadio()?.name})؛ برای تغییر، برنامه را ببند و باز کن."
-                else -> "ابتدا در صفحه اصلی هویت دستگاه را بساز."
+                    context.getString(R.string.chat_radio_already_active, runtime.activeRadio()?.name)
+                else -> context.getString(R.string.chat_radio_no_identity)
             }
         }
     }
@@ -141,10 +145,10 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
             val started = runtime.start(MeshRadio.WIFI_DIRECT)
             transport = started
             radioStatus = when {
-                started != null -> "وای‌فای دایرکت فعال است؛ دستگاه‌های خانواده را جست‌وجو می‌کند."
+                started != null -> context.getString(R.string.chat_radio_wifi_on)
                 runtime.activeRadio() != null ->
-                    "یک مسیر بی‌سیم از قبل فعال است (${runtime.activeRadio()?.name})؛ برای تغییر، برنامه را ببند و باز کن."
-                else -> "ابتدا در صفحه اصلی هویت دستگاه را بساز."
+                    context.getString(R.string.chat_radio_already_active, runtime.activeRadio()?.name)
+                else -> context.getString(R.string.chat_radio_no_identity)
             }
         }
     }
@@ -239,11 +243,11 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = "گفت‌وگوی خانواده",
+                text = stringResource(R.string.chat_title),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
             )
-            OutlinedButton(onClick = onBack) { Text("بازگشت") }
+            OutlinedButton(onClick = onBack) { Text(stringResource(R.string.back)) }
 
             Text(radioStatus, style = MaterialTheme.typography.bodySmall)
             Button(
@@ -256,7 +260,7 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                         )
                     )
                 }
-            ) { Text("فعال‌سازی بلوتوث") }
+            ) { Text(stringResource(R.string.chat_enable_bt)) }
             Button(
                 onClick = {
                     val permissions = if (
@@ -268,15 +272,15 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                     }
                     wifiDirectLauncher.launch(permissions)
                 }
-            ) { Text("فعال‌سازی وای‌فای دایرکت") }
+            ) { Text(stringResource(R.string.chat_enable_wifi)) }
             Text(
-                text = "هر بار فقط یک مسیر بی‌سیم اجرا می‌شود؛ پس از انتخاب، تا راه‌اندازی دوباره همان مسیر می‌ماند.",
+                text = stringResource(R.string.chat_radio_one_path),
                 style = MaterialTheme.typography.bodySmall,
             )
 
-            Text("خانواده", fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.chat_family), fontWeight = FontWeight.SemiBold)
             if (families.isEmpty()) {
-                Text("ابتدا در صفحه اصلی یک خانواده بساز.")
+                Text(stringResource(R.string.chat_create_family_first))
             }
             families.forEach { family ->
                 OutlinedButton(onClick = { familySpaceId = family.id }) {
@@ -286,17 +290,17 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                 }
             }
 
-            Text("خروج از این خانواده", fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.chat_leave_section), fontWeight = FontWeight.SemiBold)
             OutlinedTextField(
                 value = leaveName,
                 onValueChange = { leaveName = it },
-                label = { Text("نام خانواده را برای تأیید بنویس") },
+                label = { Text(stringResource(R.string.chat_leave_confirm)) },
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedButton(
                 onClick = {
                     if (familySpaceId.isBlank()) {
-                        keyStatus = "ابتدا خانواده را انتخاب کن."
+                        keyStatus = context.getString(R.string.chat_choose_family_first)
                     } else {
                         scope.launch {
                             keyStatus = when (
@@ -304,35 +308,34 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                             ) {
                                 is FamilyLeaveResult.Left ->
                                     if (result.fullyCleanedUp) {
-                                        "از این خانواده خارج شدی؛ رکوردهای محلی پاک شد."
+                                        context.getString(R.string.chat_left_cleaned)
                                     } else {
-                                        "از خانواده خارج شدی؛ بخشی از رکوردهای محلی پاک نشد."
+                                        context.getString(R.string.chat_left_partial)
                                     }
                                 FamilyLeaveResult.UnknownFamily ->
-                                    "این خانواده روی این دستگاه نیست."
+                                    context.getString(R.string.chat_leave_unknown)
                                 FamilyLeaveResult.ConfirmationMismatch ->
-                                    "نام واردشده با نام خانواده یکی نیست."
+                                    context.getString(R.string.chat_leave_mismatch)
                                 FamilyLeaveResult.Unavailable ->
-                                    "خروج انجام نشد."
+                                    context.getString(R.string.chat_leave_failed)
                             }
                         }
                     }
                 }
-            ) { Text("خروج از خانواده") }
+            ) { Text(stringResource(R.string.chat_leave)) }
             Text(
-                text = "خروج فقط روی همین دستگاه است. دستگاه‌های دیگر خبردار نمی‌شوند؛ " +
-                    "اعلام حذف فقط از مالک اولیه می‌رسد.",
+                text = stringResource(R.string.chat_leave_note),
                 style = MaterialTheme.typography.bodySmall,
             )
 
-            Text("کلید توافق من", fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.chat_my_key_section), fontWeight = FontWeight.SemiBold)
             OutlinedButton(
                 onClick = {
                     scope.launch {
                         try {
                             val identity = deviceKeyManager.getPublicIdentity()
                             if (identity == null) {
-                                keyStatus = "هویت دستگاه وجود ندارد."
+                                keyStatus = context.getString(R.string.chat_no_identity)
                                 return@launch
                             }
                             val agreementKey = agreementKeyManager.getAgreementPublicKey()
@@ -343,41 +346,40 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                                 createdAtEpochMillis = System.currentTimeMillis(),
                             )
                             ownBindingText = AgreementKeyBindingTextCodec.encode(binding)
-                            keyStatus = "کلید توافق ساخته شد؛ متن زیر را به همتا بده."
+                            keyStatus = context.getString(R.string.chat_key_created)
                         } catch (_: Exception) {
-                            keyStatus = "ساخت کلید توافق ناموفق بود."
+                            keyStatus = context.getString(R.string.chat_key_failed)
                         }
                     }
                 }
-            ) { Text("ساخت یا نمایش کلید من") }
+            ) { Text(stringResource(R.string.chat_show_my_key)) }
             if (ownBindingText.isNotEmpty()) {
                 Text(ownBindingText, style = MaterialTheme.typography.bodySmall)
                 OutlinedButton(
                     onClick = {
                         clipboardManager.setText(AnnotatedString(ownBindingText))
-                        keyStatus = "متن کلید کپی شد."
+                        keyStatus = context.getString(R.string.chat_key_copied)
                     }
-                ) { Text("کپی متن کلید") }
+                ) { Text(stringResource(R.string.chat_copy_key)) }
             }
             keyStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 
-            Text("دستگاه‌های تأییدشده", fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.chat_devices), fontWeight = FontWeight.SemiBold)
             if (peerDeviceKeyId.isNotEmpty()) {
                 val peerOnline = peerDeviceKeyId in onlinePeers
                 val queuedForPeer = messages.count {
                     it.outgoing && it.deliveryState == MessageDeliveryState.QUEUED
                 }
+                val onlineText = stringResource(R.string.chat_peer_online)
+                val queuedText = stringResource(R.string.chat_peer_offline_queued, queuedForPeer)
+                val offlineText = stringResource(R.string.chat_peer_offline)
                 Text(
-                    text = when {
-                        peerOnline -> "همتا آنلاین است."
-                        queuedForPeer > 0 -> "همتا آفلاین است؛ $queuedForPeer پیام در صف می‌ماند."
-                        else -> "همتا آفلاین است؛ پیام‌های تازه در صف می‌مانند."
-                    },
+                    text = if (peerOnline) onlineText else if (queuedForPeer > 0) queuedText else offlineText,
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
             if (devices.isEmpty()) {
-                Text("برای این خانواده دستگاه تأییدشده‌ای ثبت نشده است.")
+                Text(stringResource(R.string.chat_no_devices))
             }
             devices.forEach { device ->
                 OutlinedButton(onClick = { peerDeviceKeyId = device.deviceKeyId }) {
@@ -392,12 +394,12 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                 OutlinedButton(
                     onClick = {
                         if (peerDeviceKeyId.isBlank() || peerDeviceKeyId != device.deviceKeyId) {
-                            keyStatus = "ابتدا همین دستگاه را انتخاب کن."
+                            keyStatus = context.getString(R.string.chat_select_device_first)
                         } else {
                             scope.launch {
                                 val identity = deviceKeyManager.getPublicIdentity()
                                 if (identity == null) {
-                                    keyStatus = "هویت دستگاه وجود ندارد."
+                                    keyStatus = context.getString(R.string.chat_no_identity)
                                     return@launch
                                 }
                                 keyStatus = when (
@@ -410,7 +412,7 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                                     DeviceRemovalResult.Removed -> {
                                         val radio = transport
                                         if (radio == null) {
-                                            "دستگاه از این نصب حذف شد؛ برای اعلام به بقیه، بلوتوث را فعال کن."
+                                            context.getString(R.string.chat_removed)
                                         } else {
                                             when (
                                                 val propagation = propagationService.propagate(
@@ -430,39 +432,39 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                                                             sent += 1
                                                         }
                                                     }
-                                                    "دستگاه حذف شد؛ اعلام برای $sent دستگاه ارسال شد."
+                                                    context.getString(R.string.chat_removed_propagated, sent)
                                                 }
                                                 RemovalPropagationResult.NoRecipients ->
-                                                    "دستگاه حذف شد؛ دستگاه دیگری برای اعلام نیست."
+                                                    context.getString(R.string.chat_removed_no_recipients)
                                                 RemovalPropagationResult.NotTheOwner ->
-                                                    "دستگاه حذف شد؛ فقط مالک اولیه می‌تواند به بقیه اعلام کند."
+                                                    context.getString(R.string.chat_removed_not_owner)
                                                 RemovalPropagationResult.NoDeviceIdentity ->
-                                                    "دستگاه حذف شد؛ هویت دستگاه وجود ندارد."
+                                                    context.getString(R.string.chat_removed_no_identity)
                                                 RemovalPropagationResult.InvalidRequest,
                                                 RemovalPropagationResult.Unavailable,
-                                                -> "دستگاه حذف شد؛ اعلام به بقیه انجام نشد."
+                                                -> context.getString(R.string.chat_removed_not_propagated)
                                             }
                                         }
                                     }
                                     DeviceRemovalResult.NotAuthorized ->
-                                        "اجازه‌ی حذف این دستگاه را نداری."
+                                        context.getString(R.string.chat_remove_not_authorized)
                                     DeviceRemovalResult.TargetIsOwner ->
-                                        "مالک اولیه از این راه حذف نمی‌شود."
+                                        context.getString(R.string.chat_remove_target_owner)
                                     DeviceRemovalResult.TargetNotFound ->
-                                        "دستگاه پیدا نشد."
+                                        context.getString(R.string.chat_remove_not_found)
                                     DeviceRemovalResult.SelfRemovalRefused ->
-                                        "حذف دستگاه خودت از این راه ممکن نیست."
+                                        context.getString(R.string.chat_remove_self)
                                 }
                             }
                         }
                     }
-                ) { Text("حذف دستگاه") }
+                ) { Text(stringResource(R.string.chat_remove_device)) }
             }
 
             OutlinedTextField(
                 value = importedBindingText,
                 onValueChange = { importedBindingText = it },
-                label = { Text("کلید توافق همتا (FMAB1.)") },
+                label = { Text(stringResource(R.string.chat_peer_key)) },
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedButton(
@@ -474,9 +476,9 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                         null
                     }
                     if (peerDeviceKeyId.isBlank() || device == null) {
-                        keyStatus = "ابتدا دستگاه همتا را انتخاب کن."
+                        keyStatus = context.getString(R.string.chat_select_peer_first)
                     } else if (binding == null) {
-                        keyStatus = "متن کلید معتبر نیست."
+                        keyStatus = context.getString(R.string.chat_key_invalid)
                     } else {
                         scope.launch {
                             val signingKey = try {
@@ -485,7 +487,7 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                                 null
                             }
                             if (signingKey == null) {
-                                keyStatus = "کلید امضای همتا معتبر نیست."
+                                keyStatus = context.getString(R.string.chat_peer_signing_key_invalid)
                                 return@launch
                             }
                             val result = runtime.acceptanceService.accept(
@@ -497,22 +499,22 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                             )
                             keyStatus = when (result) {
                                 AgreementKeyAcceptanceResult.Stored ->
-                                    "کلید توافق همتا ذخیره شد."
+                                    context.getString(R.string.chat_peer_key_stored)
                                 AgreementKeyAcceptanceResult.Conflict ->
-                                    "کلید دیگری برای این دستگاه ذخیره شده است."
+                                    context.getString(R.string.chat_peer_key_conflict)
                                 AgreementKeyAcceptanceResult.AuthenticationFailed ->
-                                    "امضای کلید تأیید نشد."
+                                    context.getString(R.string.chat_peer_key_auth_failed)
                                 AgreementKeyAcceptanceResult.Rejected ->
-                                    "کلید توافق پذیرفته نشد."
+                                    context.getString(R.string.chat_peer_key_rejected)
                             }
                         }
                     }
                 }
-            ) { Text("بررسی و ذخیره کلید همتا") }
+            ) { Text(stringResource(R.string.chat_verify_peer_key)) }
 
-            Text("پیام‌ها", fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.chat_messages), fontWeight = FontWeight.SemiBold)
             if (messages.isEmpty()) {
-                Text("هنوز پیامی نیست.")
+                Text(stringResource(R.string.chat_no_messages))
             }
             messages.forEach { message -> MessageRow(message) }
 
@@ -521,18 +523,18 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
             }
             if (queuedCount > 0) {
                 Text(
-                    text = "$queuedCount پیام در صف ارسال است.",
+                    text = stringResource(R.string.chat_queued, queuedCount),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 OutlinedButton(
                     onClick = {
                         if (familySpaceId.isBlank() || peerDeviceKeyId.isBlank()) {
-                            sendStatus = "خانواده و دستگاه همتا را انتخاب کن."
+                            sendStatus = context.getString(R.string.chat_choose_family_and_peer)
                         } else {
                             scope.launch {
                                 val delivery = runtime.deliveryService()
                                 if (delivery == null) {
-                                    sendStatus = "مسیر ارسال آماده نیست."
+                                    sendStatus = context.getString(R.string.chat_delivery_not_ready)
                                     return@launch
                                 }
                                 sendStatus = when (
@@ -543,20 +545,20 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                                     )
                                 ) {
                                     is MessageDeliveryResult.Flushed ->
-                                        "${result.sent} پیام ارسال شد؛ ${result.remaining} در صف ماند."
+                                        context.getString(R.string.chat_flushed, result.sent, result.remaining)
                                     MessageDeliveryResult.MissingPeerKey ->
-                                        "کلید توافق همتا ذخیره نشده است."
+                                        context.getString(R.string.chat_peer_key_missing)
                                 }
                             }
                         }
                     }
-                ) { Text("تلاش دوباره برای ارسال") }
+                ) { Text(stringResource(R.string.chat_retry_send)) }
             }
 
             OutlinedTextField(
                 value = body,
                 onValueChange = { body = it },
-                label = { Text("پیام") },
+                label = { Text(stringResource(R.string.chat_message_label)) },
                 modifier = Modifier.fillMaxWidth(),
             )
             Button(
@@ -566,21 +568,21 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                     val family = familySpaceId
                     val text = body
                     if (currentTransport == null) {
-                        sendStatus = "بلوتوث فعال نیست."
+                        sendStatus = context.getString(R.string.chat_radio_bt_off)
                     } else if (family.isBlank() || peerKeyId.isBlank()) {
-                        sendStatus = "خانواده و دستگاه همتا را انتخاب کن."
+                        sendStatus = context.getString(R.string.chat_choose_family_and_peer)
                     } else if (text.isBlank()) {
-                        sendStatus = "متن پیام خالی است."
+                        sendStatus = context.getString(R.string.chat_empty_message)
                     } else {
                         scope.launch {
                             val peerAgreementKey = agreementKeys.findAgreementKey(family, peerKeyId)
                             if (peerAgreementKey == null) {
-                                sendStatus = "کلید توافق همتا ذخیره نشده است."
+                                sendStatus = context.getString(R.string.chat_peer_key_missing)
                                 return@launch
                             }
                             val service = runtime.sendService()
                             if (service == null) {
-                                sendStatus = "مسیر ارسال آماده نیست."
+                                sendStatus = context.getString(R.string.chat_delivery_not_ready)
                                 return@launch
                             }
                             val result = service.send(
@@ -593,24 +595,24 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                             sendStatus = when (result) {
                                 is OutgoingMessageResult.Sent -> {
                                     body = ""
-                                    "ارسال شد."
+                                    context.getString(R.string.chat_sent)
                                 }
                                 is OutgoingMessageResult.Queued -> {
                                     body = ""
-                                    "در صف ماند؛ همتا در دسترس نیست."
+                                    context.getString(R.string.chat_queued_peer_unreachable)
                                 }
-                                is OutgoingMessageResult.Failed -> "ارسال ناموفق بود."
-                                OutgoingMessageResult.InvalidRequest -> "درخواست نامعتبر است."
-                                OutgoingMessageResult.NoDeviceIdentity -> "هویت دستگاه وجود ندارد."
-                                OutgoingMessageResult.KeyUnavailable -> "کلید توافق در دسترس نیست."
+                                is OutgoingMessageResult.Failed -> context.getString(R.string.chat_send_failed)
+                                OutgoingMessageResult.InvalidRequest -> context.getString(R.string.chat_invalid_request)
+                                OutgoingMessageResult.NoDeviceIdentity -> context.getString(R.string.chat_no_identity)
+                                OutgoingMessageResult.KeyUnavailable -> context.getString(R.string.chat_key_unavailable)
                             }
                         }
                     }
                 }
-            ) { Text("ارسال") }
+            ) { Text(stringResource(R.string.chat_send)) }
             sendStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             Text(
-                text = "پیام‌های دریافتی این نشست: $receivedCount",
+                text = stringResource(R.string.chat_received_session, receivedCount),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -624,9 +626,9 @@ private fun MessageRow(message: ChatMessage) {
             Text(message.body)
             Text(
                 text = if (message.outgoing) {
-                    "ارسال • ${message.deliveryState.name}"
+                    stringResource(R.string.chat_message_outgoing, message.deliveryState.name)
                 } else {
-                    "دریافت"
+                    stringResource(R.string.chat_message_incoming)
                 },
                 style = MaterialTheme.typography.bodySmall,
             )
