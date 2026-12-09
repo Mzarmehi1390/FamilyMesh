@@ -1599,3 +1599,40 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   message.
 - Next exact action: move the setup screen's text into the resources, the last
   screen without an English version.
+
+
+
+## 2026-12-10 — A Telegram-style front end
+
+### Work completed
+
+- The design system now carries a Telegram-like palette (blue accents, white
+  incoming and green outgoing bubbles, a light and a dark scheme), a Vazirmatn
+  typeface for every text style, rounded bubble and composer shapes, and the
+  chat-only colors the Material scheme does not have.
+- The chat is rebuilt around the conversation: a header with the family name,
+  the peer's online state, a back action, and a menu; a reversed message list
+  with day chips and bubbles that carry the time, a queued mark, a single sent
+  check, and a delivered double check; a composer with a rounded field and a
+  send button; and a tappable queued row that retries.
+- Every technical action moved behind the header menu into a settings screen of
+  cards: the radio, the family, the peers and their removal, the agreement keys,
+  leaving, and the privacy statements.
+- The app shell has three Telegram-style bottom tabs — setup, chat, invitations
+  — instead of floating buttons over the setup screen.
+- The old monolithic screen was deleted; the chat screen keeps every handler it
+  had and reads its text from resources.
+
+### Verification
+
+- Runs failed twice on my own mistakes: the composable still had its old name,
+  then a missing string and an unsupported `Text` parameter. Both are fixed and
+  the run is pending.
+- No screens were reviewed on a device or emulator; this is compiled, not seen.
+
+### Limitations and next exact action
+
+- There is no conversation list yet: the chat opens from the settings menu's
+  peer list, which is not the Telegram flow.
+- The setup and invitation screens still use their own layout.
+- Next exact action: read the run, then build the peer list as the home screen.

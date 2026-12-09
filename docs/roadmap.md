@@ -116,6 +116,10 @@ Design peer discovery, transport abstraction, offline behavior, revocation propa
 Build family spaces, conversations, delivery states, accessibility, and localization.
 
 - [x] Add the conversation list and chat screen over the implemented message store
+- [x] Redraw the chat as Telegram-style bubbles with day chips, delivery marks, and a composer
+- [x] Adopt the Vazirmatn typeface and a Telegram-like light and dark theme
+- [ ] Make the device list the home screen, Telegram-style, with the last message of each peer
+- [ ] Give the setup and invitation screens the same shell, with an app bar and list rows
 - [x] Add agreement-key sharing and peer-key acceptance to the chat flow
 - [x] Add a queued-message flush that re-seals and retries when the peer is reachable
 - [x] Retry queued messages in a background pass while the mesh runtime runs
