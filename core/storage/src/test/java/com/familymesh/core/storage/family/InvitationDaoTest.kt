@@ -122,6 +122,7 @@ class InvitationDaoTest {
                 )
             }
         }
+        Unit
     }
 
     @Test
