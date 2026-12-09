@@ -50,7 +50,7 @@ import com.familymesh.core.messaging.InvitationAcceptanceService
 import com.familymesh.core.crypto.DeviceRemovalNoticeSigner
 import com.familymesh.core.messaging.RemovalNoticeAcceptanceService
 import com.familymesh.core.messaging.RemovalPropagationService
-import com.familymesh.core.messaging.InvitationClaimSigner
+import com.familymesh.core.crypto.InvitationClaimSigner
 import com.familymesh.core.messaging.InvitationClaimAcceptanceService
 import com.familymesh.core.messaging.InvitationClaimIssuanceService
 import com.familymesh.core.messaging.ConversationRatchetService
