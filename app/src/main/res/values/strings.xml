@@ -131,4 +131,26 @@
     <string name="chat_message_outgoing">ارسال • %1$s</string>
     <string name="chat_message_incoming">دریافت</string>
     <string name="chat_copy_message">کپی پیام</string>
+    <string name="nav_setup">راه‌اندازی</string>
+    <string name="nav_chat">گفت‌وگو</string>
+    <string name="nav_invitations">دعوت‌نامه</string>
+    <string name="chat_settings_title">تنظیمات همتا</string>
+    <string name="chat_radio_section">مسیر بی‌سیم</string>
+    <string name="chat_no_conversation">هنوز گفت‌وگویی نیست</string>
+    <string name="chat_choose_peer_hint">از منوی گفت‌وگو، خانواده و دستگاه همتا را انتخاب کن.</string>
+    <string name="chat_today">امروز</string>
+    <string name="chat_yesterday">دیروز</string>
+    <string name="chat_key_created_hint">متن کلید را به همتا بده تا آن را بررسی و ذخیره کند.</string>
+    <string name="chat_peer_key_section">کلید توافق همتا</string>
+    <string name="chat_peer_key_hint">متن کلید همتا را بچسبان و پیش از ذخیره بررسی کن.</string>
+    <string name="chat_privacy_title">حریم خصوصی و وضعیت</string>
+    <string name="chat_notice_invalid">اعلان حذف دستگاه نامعتبر بود.</string>
+    <string name="chat_notice_removed">اعلان مالک رسید؛ دستگاه حذف شد.</string>
+    <string name="chat_notice_already_removed">این دستگاه از قبل حذف شده بود.</string>
+    <string name="chat_notice_unknown_family">اعلان برای خانواده‌ای است که اینجا ثبت نشده.</string>
+    <string name="chat_notice_signature_invalid">امضای اعلان حذف تأیید نشد.</string>
+    <string name="chat_notice_signer_not_owner">فرستنده مالک اولیه‌ی این خانواده نیست.</string>
+    <string name="chat_notice_expired">اعلان حذف منقضی شده است.</string>
+    <string name="chat_notice_refused">حذف دستگاه پذیرفته نشد.</string>
+    <string name="chat_notice_unavailable">اعمال اعلان حذف ناموفق بود.</string>
 </resources>

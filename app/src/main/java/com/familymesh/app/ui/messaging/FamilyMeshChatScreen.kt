@@ -1,0 +1,1228 @@
+package com.familymesh.app.ui.messaging
+
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.familymesh.app.R
+import com.familymesh.app.mesh.MeshRadio
+import com.familymesh.app.mesh.MeshRuntime
+import com.familymesh.core.common.domain.DeviceRemovalResult
+import com.familymesh.core.common.domain.DeviceRemovalService
+import com.familymesh.core.common.domain.EnrollmentFinalizationRepository
+import com.familymesh.core.common.domain.FamilyLeaveResult
+import com.familymesh.core.common.domain.FamilyLeaveService
+import com.familymesh.core.common.domain.FamilySpaceRepository
+import com.familymesh.core.common.domain.messaging.ChatMessage
+import com.familymesh.core.common.domain.messaging.MessageDeliveryState
+import com.familymesh.core.common.domain.messaging.MessagingRepository
+import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
+import com.familymesh.core.crypto.AgreementKeyBindingIssuer
+import com.familymesh.core.crypto.AgreementKeyBindingTextCodec
+import com.familymesh.core.crypto.DeviceAgreementKeyManager
+import com.familymesh.core.crypto.SignedDeviceRemovalNoticeTextCodec
+import com.familymesh.core.designsystem.AvatarShape
+import com.familymesh.core.designsystem.BubbleShapeIncoming
+import com.familymesh.core.designsystem.BubbleShapeOutgoing
+import com.familymesh.core.designsystem.ComposerShape
+import com.familymesh.core.designsystem.chatColors
+import com.familymesh.core.identity.DeviceKeyManager
+import com.familymesh.core.messaging.AgreementKeyAcceptanceResult
+import com.familymesh.core.messaging.IncomingMessageResult
+import com.familymesh.core.messaging.MessageDeliveryResult
+import com.familymesh.core.messaging.OutgoingMessageResult
+import com.familymesh.core.messaging.RemovalNoticeAcceptanceResult
+import com.familymesh.core.messaging.RemovalNoticeAcceptanceService
+import com.familymesh.core.messaging.RemovalPropagationResult
+import com.familymesh.core.messaging.RemovalPropagationService
+import com.familymesh.core.transport.MeshSendResult
+import com.familymesh.core.transport.MeshTransport
+import java.util.Base64
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
+
+/**
+ * The family conversation, laid out as a chat.
+ *
+ * The screen keeps the chat in front and the technical actions behind the
+ * header's menu: the radio, the family, the peer, the agreement keys, removal,
+ * and leaving. Every statement the logic layer makes about its own limits is
+ * still shown there.
+ */
+@Composable
+fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val clipboardManager = LocalClipboardManager.current
+    val context = LocalContext.current
+    val colors = chatColors
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val runtime: MeshRuntime = koinInject()
+    val deviceKeyManager: DeviceKeyManager = koinInject()
+    val agreementKeyManager: DeviceAgreementKeyManager = koinInject()
+    val bindingIssuer: AgreementKeyBindingIssuer = koinInject()
+    val agreementKeys: PeerAgreementKeyRepository = koinInject()
+    val familySpaceRepository: FamilySpaceRepository = koinInject()
+    val finalizationRepository: EnrollmentFinalizationRepository = koinInject()
+    val messagingRepository: MessagingRepository = koinInject()
+    val removalService: DeviceRemovalService = koinInject()
+    val leaveService: FamilyLeaveService = koinInject()
+    val propagationService: RemovalPropagationService = koinInject()
+    val noticeAcceptanceService: RemovalNoticeAcceptanceService = koinInject()
+
+    val families by familySpaceRepository.observeFamilySpaces().collectAsState(initial = emptyList())
+    var familySpaceId by remember { mutableStateOf("") }
+    var peerDeviceKeyId by remember { mutableStateOf("") }
+    var transport by remember { mutableStateOf<MeshTransport?>(null) }
+    var showSettings by remember { mutableStateOf(false) }
+    val bluetoothOffText = stringResource(R.string.chat_radio_bt_off)
+    var radioStatus by remember { mutableStateOf(bluetoothOffText) }
+    var ownBindingText by remember { mutableStateOf("") }
+    var importedBindingText by remember { mutableStateOf("") }
+    var keyStatus by remember { mutableStateOf<String?>(null) }
+    var body by remember { mutableStateOf("") }
+    var sendStatus by remember { mutableStateOf<String?>(null) }
+    var receivedCount by remember { mutableStateOf(0) }
+    var leaveName by remember { mutableStateOf("") }
+    var onlinePeers by remember { mutableStateOf<Set<String>>(emptySet()) }
+
+    LaunchedEffect(transport) {
+        val current = transport ?: return@LaunchedEffect
+        current.observePeers().collect { peers ->
+            onlinePeers = peers.map { it.deviceKeyId }.toSet()
+        }
+    }
+
+    LaunchedEffect(families) {
+        if (familySpaceId.isBlank() && families.isNotEmpty()) {
+            familySpaceId = families.first().id
+        }
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) {
+        scope.launch {
+            val started = runtime.start()
+            transport = started
+            radioStatus = when {
+                started != null -> context.getString(R.string.chat_radio_bt_on)
+                runtime.activeRadio() != null ->
+                    context.getString(R.string.chat_radio_already_active, runtime.activeRadio()?.name)
+                else -> context.getString(R.string.chat_radio_no_identity)
+            }
+        }
+    }
+
+    val wifiDirectLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) {
+        scope.launch {
+            val started = runtime.start(MeshRadio.WIFI_DIRECT)
+            transport = started
+            radioStatus = when {
+                started != null -> context.getString(R.string.chat_radio_wifi_on)
+                runtime.activeRadio() != null ->
+                    context.getString(R.string.chat_radio_already_active, runtime.activeRadio()?.name)
+                else -> context.getString(R.string.chat_radio_no_identity)
+            }
+        }
+    }
+
+    LaunchedEffect(transport, familySpaceId) {
+        val current = transport ?: return@LaunchedEffect
+        val receiver = runtime.receiveService() ?: return@LaunchedEffect
+        if (familySpaceId.isBlank()) return@LaunchedEffect
+        current.observeInbound().collect { inbound ->
+            val result = receiver.receive(
+                familySpaceId = familySpaceId,
+                inbound = inbound,
+                nowEpochMillis = System.currentTimeMillis(),
+            )
+            when (result) {
+                is IncomingMessageResult.Stored -> {
+                    receivedCount += 1
+                    val peerKey = agreementKeys.findAgreementKey(
+                        familySpaceId = familySpaceId,
+                        deviceKeyId = result.message.senderDeviceKeyId,
+                    )
+                    if (peerKey != null) {
+                        runtime.receiptService()?.sendReceipt(
+                            familySpaceId = familySpaceId,
+                            peerDeviceKeyId = result.message.senderDeviceKeyId,
+                            peerAgreementPublicKeyBytes = peerKey,
+                            messageId = result.message.id,
+                            receivedAtEpochMillis = System.currentTimeMillis(),
+                        )
+                    }
+                }
+                is IncomingMessageResult.ReceiptApplied -> receivedCount += 1
+                is IncomingMessageResult.RemovalNoticeReceived -> {
+                    val notice = try {
+                        SignedDeviceRemovalNoticeTextCodec.decode(result.noticeText)
+                    } catch (_: Exception) {
+                        null
+                    }
+                    keyStatus = if (notice == null) {
+                        context.getString(R.string.chat_notice_invalid)
+                    } else {
+                        when (
+                            noticeAcceptanceService.accept(
+                                notice = notice,
+                                nowEpochMillis = System.currentTimeMillis(),
+                            )
+                        ) {
+                            is RemovalNoticeAcceptanceResult.Removed ->
+                                context.getString(R.string.chat_notice_removed)
+                            is RemovalNoticeAcceptanceResult.AlreadyRemoved ->
+                                context.getString(R.string.chat_notice_already_removed)
+                            RemovalNoticeAcceptanceResult.UnknownFamily ->
+                                context.getString(R.string.chat_notice_unknown_family)
+                            RemovalNoticeAcceptanceResult.InvalidNotice ->
+                                context.getString(R.string.chat_notice_signature_invalid)
+                            RemovalNoticeAcceptanceResult.SignerIsNotThePinnedOwner ->
+                                context.getString(R.string.chat_notice_signer_not_owner)
+                            RemovalNoticeAcceptanceResult.NoticeExpired ->
+                                context.getString(R.string.chat_notice_expired)
+                            RemovalNoticeAcceptanceResult.Refused ->
+                                context.getString(R.string.chat_notice_refused)
+                            RemovalNoticeAcceptanceResult.Unavailable ->
+                                context.getString(R.string.chat_notice_unavailable)
+                        }
+                    }
+                }
+                else -> Unit
+            }
+        }
+    }
+
+    val devices by finalizationRepository
+        .observeAuthenticatedDevices(familySpaceId)
+        .collectAsState(initial = emptyList())
+    val conversations by messagingRepository
+        .observeConversations(familySpaceId)
+        .collectAsState(initial = emptyList())
+    val conversation = conversations.firstOrNull { it.peerDeviceKeyId == peerDeviceKeyId }
+    val messageFlow = remember(conversation?.id, familySpaceId) {
+        conversation?.let { messagingRepository.observeMessages(it.id) }
+            ?: flowOf(emptyList<ChatMessage>())
+    }
+    val messages by messageFlow.collectAsState(initial = emptyList<ChatMessage>())
+    val queuedCount = messages.count {
+        it.outgoing && it.deliveryState == MessageDeliveryState.QUEUED
+    }
+    val peerOnline = peerDeviceKeyId in onlinePeers
+    val familyName = families.firstOrNull { it.id == familySpaceId }?.name
+        ?: context.getString(R.string.chat_family)
+    val chatItems = remember(messages, context) { buildChatItems(context, messages) }
+
+    LaunchedEffect(chatItems.size) {
+        if (chatItems.isNotEmpty()) listState.animateScrollToItem(0)
+    }
+
+    fun startBluetooth() {
+        permissionLauncher.launch(
+            arrayOf(
+                Manifest.permission.BLUETOOTH_SCAN,
+                Manifest.permission.BLUETOOTH_ADVERTISE,
+                Manifest.permission.BLUETOOTH_CONNECT,
+            )
+        )
+    }
+
+    fun startWifiDirect() {
+        val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            arrayOf(Manifest.permission.NEARBY_WIFI_DEVICES)
+        } else {
+            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+        wifiDirectLauncher.launch(permissions)
+    }
+
+    fun sendMessage() {
+        val currentTransport = transport
+        val peerKeyId = peerDeviceKeyId
+        val family = familySpaceId
+        val text = body
+        when {
+            currentTransport == null -> sendStatus = context.getString(R.string.chat_radio_bt_off)
+            family.isBlank() || peerKeyId.isBlank() ->
+                sendStatus = context.getString(R.string.chat_choose_family_and_peer)
+            text.isBlank() -> sendStatus = context.getString(R.string.chat_empty_message)
+            else -> scope.launch {
+                val peerAgreementKey = agreementKeys.findAgreementKey(family, peerKeyId)
+                if (peerAgreementKey == null) {
+                    sendStatus = context.getString(R.string.chat_peer_key_missing)
+                    return@launch
+                }
+                val service = runtime.sendService()
+                if (service == null) {
+                    sendStatus = context.getString(R.string.chat_delivery_not_ready)
+                    return@launch
+                }
+                val result = service.send(
+                    familySpaceId = family,
+                    peerDeviceKeyId = peerKeyId,
+                    peerAgreementPublicKeyBytes = peerAgreementKey,
+                    body = text,
+                    sentAtEpochMillis = System.currentTimeMillis(),
+                )
+                sendStatus = when (result) {
+                    is OutgoingMessageResult.Sent -> {
+                        body = ""
+                        context.getString(R.string.chat_sent)
+                    }
+                    is OutgoingMessageResult.Queued -> {
+                        body = ""
+                        context.getString(R.string.chat_queued_peer_unreachable)
+                    }
+                    is OutgoingMessageResult.Failed -> context.getString(R.string.chat_send_failed)
+                    OutgoingMessageResult.InvalidRequest -> context.getString(R.string.chat_invalid_request)
+                    OutgoingMessageResult.NoDeviceIdentity -> context.getString(R.string.chat_no_identity)
+                    OutgoingMessageResult.KeyUnavailable -> context.getString(R.string.chat_key_unavailable)
+                }
+            }
+        }
+    }
+
+    fun retryQueued() {
+        when {
+            familySpaceId.isBlank() || peerDeviceKeyId.isBlank() ->
+                sendStatus = context.getString(R.string.chat_choose_family_and_peer)
+            else -> scope.launch {
+                val delivery = runtime.deliveryService()
+                if (delivery == null) {
+                    sendStatus = context.getString(R.string.chat_delivery_not_ready)
+                    return@launch
+                }
+                sendStatus = when (
+                    val result = delivery.flush(
+                        familySpaceId = familySpaceId,
+                        peerDeviceKeyId = peerDeviceKeyId,
+                        nowEpochMillis = System.currentTimeMillis(),
+                    )
+                ) {
+                    is MessageDeliveryResult.Flushed ->
+                        context.getString(R.string.chat_flushed, result.sent, result.remaining)
+                    MessageDeliveryResult.MissingPeerKey ->
+                        context.getString(R.string.chat_peer_key_missing)
+                }
+            }
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            ChatTopBar(
+                title = familyName,
+                subtitle = when {
+                    peerDeviceKeyId.isBlank() -> context.getString(R.string.chat_choose_peer_hint)
+                    peerOnline -> context.getString(R.string.chat_peer_online)
+                    else -> context.getString(R.string.chat_peer_offline)
+                },
+                online = peerDeviceKeyId.isNotBlank() && peerOnline,
+                settingsOpen = showSettings,
+                onBack = { if (showSettings) showSettings = false else onBack() },
+                onToggleSettings = { showSettings = !showSettings },
+            )
+        },
+        bottomBar = {
+            if (!showSettings) {
+                ChatComposer(
+                    body = body,
+                    onBodyChange = { body = it },
+                    queuedCount = queuedCount,
+                    status = sendStatus,
+                    onSend = { sendMessage() },
+                    onRetry = { retryQueued() },
+                )
+            }
+        },
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+    ) { innerPadding ->
+        if (showSettings) {
+            PeerSettingsScreen(
+                modifier = Modifier.padding(innerPadding),
+                radioStatus = radioStatus,
+                onStartBluetooth = { startBluetooth() },
+                onStartWifiDirect = { startWifiDirect() },
+                families = families.map { it.id to it.name },
+                familySpaceId = familySpaceId,
+                onSelectFamily = { familySpaceId = it },
+                leaveName = leaveName,
+                onLeaveNameChange = { leaveName = it },
+                onLeave = {
+                    if (familySpaceId.isBlank()) {
+                        keyStatus = context.getString(R.string.chat_choose_family_first)
+                    } else {
+                        scope.launch {
+                            keyStatus = when (
+                                val result = leaveService.leave(familySpaceId, leaveName)
+                            ) {
+                                is FamilyLeaveResult.Left ->
+                                    if (result.fullyCleanedUp) {
+                                        context.getString(R.string.chat_left_cleaned)
+                                    } else {
+                                        context.getString(R.string.chat_left_partial)
+                                    }
+                                FamilyLeaveResult.UnknownFamily ->
+                                    context.getString(R.string.chat_leave_unknown)
+                                FamilyLeaveResult.ConfirmationMismatch ->
+                                    context.getString(R.string.chat_leave_mismatch)
+                                FamilyLeaveResult.Unavailable ->
+                                    context.getString(R.string.chat_leave_failed)
+                            }
+                        }
+                    }
+                },
+                devices = devices.map { it.deviceKeyId to shortKey(it.deviceKeyId) },
+                peerDeviceKeyId = peerDeviceKeyId,
+                onSelectPeer = { peerDeviceKeyId = it; showSettings = false },
+                onlinePeers = onlinePeers,
+                onRemoveDevice = { deviceKeyId ->
+                    if (peerDeviceKeyId.isBlank() || peerDeviceKeyId != deviceKeyId) {
+                        keyStatus = context.getString(R.string.chat_select_device_first)
+                    } else {
+                        scope.launch {
+                            val identity = deviceKeyManager.getPublicIdentity()
+                            if (identity == null) {
+                                keyStatus = context.getString(R.string.chat_no_identity)
+                                return@launch
+                            }
+                            keyStatus = when (
+                                val removal = removalService.remove(
+                                    familySpaceId = familySpaceId,
+                                    actorDeviceKeyId = identity.keyId,
+                                    targetDeviceKeyId = deviceKeyId,
+                                )
+                            ) {
+                                DeviceRemovalResult.Removed -> {
+                                    val radio = transport
+                                    if (radio == null) {
+                                        context.getString(R.string.chat_removed)
+                                    } else {
+                                        when (
+                                            val propagation = propagationService.propagate(
+                                                familySpaceId = familySpaceId,
+                                                removedDeviceKeyId = deviceKeyId,
+                                                nowEpochMillis = System.currentTimeMillis(),
+                                            )
+                                        ) {
+                                            is RemovalPropagationResult.Propagated -> {
+                                                var sent = 0
+                                                propagation.envelopes.forEach { envelope ->
+                                                    if (radio.send(
+                                                            envelope.peerDeviceKeyId,
+                                                            envelope.sealedText.toByteArray(),
+                                                        ) is MeshSendResult.Sent
+                                                    ) {
+                                                        sent += 1
+                                                    }
+                                                }
+                                                context.getString(R.string.chat_removed_propagated, sent)
+                                            }
+                                            RemovalPropagationResult.NoRecipients ->
+                                                context.getString(R.string.chat_removed_no_recipients)
+                                            RemovalPropagationResult.NotTheOwner ->
+                                                context.getString(R.string.chat_removed_not_owner)
+                                            RemovalPropagationResult.NoDeviceIdentity ->
+                                                context.getString(R.string.chat_removed_no_identity)
+                                            RemovalPropagationResult.InvalidRequest,
+                                            RemovalPropagationResult.Unavailable,
+                                            -> context.getString(R.string.chat_removed_not_propagated)
+                                        }
+                                    }
+                                }
+                                DeviceRemovalResult.NotAuthorized ->
+                                    context.getString(R.string.chat_remove_not_authorized)
+                                DeviceRemovalResult.TargetIsOwner ->
+                                    context.getString(R.string.chat_remove_target_owner)
+                                DeviceRemovalResult.TargetNotFound ->
+                                    context.getString(R.string.chat_remove_not_found)
+                                DeviceRemovalResult.SelfRemovalRefused ->
+                                    context.getString(R.string.chat_remove_self)
+                            }
+                        }
+                    }
+                },
+                ownBindingText = ownBindingText,
+                onShowOwnKey = {
+                    scope.launch {
+                        try {
+                            val identity = deviceKeyManager.getPublicIdentity()
+                            if (identity == null) {
+                                keyStatus = context.getString(R.string.chat_no_identity)
+                                return@launch
+                            }
+                            val agreementKey = agreementKeyManager.getAgreementPublicKey()
+                                ?: agreementKeyManager.createAgreementKey()
+                            val binding = bindingIssuer.bind(
+                                deviceKeyId = identity.keyId,
+                                agreementKey = agreementKey,
+                                createdAtEpochMillis = System.currentTimeMillis(),
+                            )
+                            ownBindingText = AgreementKeyBindingTextCodec.encode(binding)
+                            keyStatus = context.getString(R.string.chat_key_created)
+                        } catch (_: Exception) {
+                            keyStatus = context.getString(R.string.chat_key_failed)
+                        }
+                    }
+                },
+                onCopyOwnKey = {
+                    clipboardManager.setText(AnnotatedString(ownBindingText))
+                    keyStatus = context.getString(R.string.chat_key_copied)
+                },
+                importedBindingText = importedBindingText,
+                onImportedBindingChange = { importedBindingText = it },
+                onAcceptPeerKey = {
+                    val device = devices.firstOrNull { it.deviceKeyId == peerDeviceKeyId }
+                    val binding = try {
+                        AgreementKeyBindingTextCodec.decode(importedBindingText.trim())
+                    } catch (_: Exception) {
+                        null
+                    }
+                    if (peerDeviceKeyId.isBlank() || device == null) {
+                        keyStatus = context.getString(R.string.chat_select_peer_first)
+                    } else if (binding == null) {
+                        keyStatus = context.getString(R.string.chat_key_invalid)
+                    } else {
+                        scope.launch {
+                            val signingKey = try {
+                                Base64.getDecoder().decode(device.publicKeyBase64)
+                            } catch (_: Exception) {
+                                null
+                            }
+                            if (signingKey == null) {
+                                keyStatus = context.getString(R.string.chat_peer_signing_key_invalid)
+                                return@launch
+                            }
+                            val result = runtime.acceptanceService.accept(
+                                familySpaceId = familySpaceId,
+                                deviceKeyId = peerDeviceKeyId,
+                                deviceSigningPublicKeyBytes = signingKey,
+                                binding = binding,
+                                nowEpochMillis = System.currentTimeMillis(),
+                            )
+                            keyStatus = when (result) {
+                                AgreementKeyAcceptanceResult.Stored ->
+                                    context.getString(R.string.chat_peer_key_stored)
+                                AgreementKeyAcceptanceResult.Conflict ->
+                                    context.getString(R.string.chat_peer_key_conflict)
+                                AgreementKeyAcceptanceResult.AuthenticationFailed ->
+                                    context.getString(R.string.chat_peer_key_auth_failed)
+                                AgreementKeyAcceptanceResult.Rejected ->
+                                    context.getString(R.string.chat_peer_key_rejected)
+                            }
+                        }
+                    }
+                },
+                keyStatus = keyStatus,
+                receivedCount = receivedCount,
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .padding(innerPadding)
+                    .fillMaxSize()
+                    .background(colors.wallpaperStart),
+            ) {
+                if (familySpaceId.isBlank() || peerDeviceKeyId.isBlank()) {
+                    ChatEmptyState()
+                } else if (chatItems.isEmpty()) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(
+                            text = stringResource(R.string.chat_no_messages),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                } else {
+                    LazyColumn(
+                        state = listState,
+                        reverseLayout = true,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                            horizontal = 10.dp,
+                            vertical = 12.dp,
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        items(chatItems, key = { it.key }) { item ->
+                            when (item) {
+                                is ChatItem.Day -> DayChip(item.label)
+                                is ChatItem.Bubble -> ChatBubble(
+                                    message = item.message,
+                                    onCopy = {
+                                        clipboardManager.setText(AnnotatedString(item.message.body))
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** One line of the chat: a day label or a message. */
+private sealed interface ChatItem {
+    val key: String
+
+    data class Day(val label: String) : ChatItem {
+        override val key: String get() = "day-$label"
+    }
+
+    data class Bubble(val message: ChatMessage) : ChatItem {
+        override val key: String get() = "message-${message.id}"
+    }
+}
+
+private fun buildChatItems(context: android.content.Context, messages: List<ChatMessage>): List<ChatItem> {
+    if (messages.isEmpty()) return emptyList()
+    val todayStart = startOfToday()
+    val result = mutableListOf<ChatItem>()
+    var currentDay: Long? = null
+    messages.sortedWith(compareBy({ it.sentAtEpochMillis }, { it.id })).forEach { message ->
+        val day = startOfDay(message.sentAtEpochMillis)
+        if (day != currentDay) {
+            currentDay = day
+            result += ChatItem.Day(dayLabel(context, day, todayStart))
+        }
+        result += ChatItem.Bubble(message)
+    }
+    return result.asReversed()
+}
+
+private fun startOfDay(epochMillis: Long): Long =
+    java.util.Calendar.getInstance().run {
+        timeInMillis = epochMillis
+        set(java.util.Calendar.HOUR_OF_DAY, 0)
+        set(java.util.Calendar.MINUTE, 0)
+        set(java.util.Calendar.SECOND, 0)
+        set(java.util.Calendar.MILLISECOND, 0)
+        timeInMillis
+    }
+
+private fun startOfToday(): Long = startOfDay(System.currentTimeMillis())
+
+private fun dayLabel(context: android.content.Context, dayStartMillis: Long, todayStartMillis: Long): String =
+    when (dayStartMillis) {
+        todayStartMillis -> context.getString(R.string.chat_today)
+        todayStartMillis - DAY_MILLIS -> context.getString(R.string.chat_yesterday)
+        else -> java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM)
+            .format(java.util.Date(dayStartMillis))
+    }
+
+private const val DAY_MILLIS = 24L * 60L * 60L * 1000L
+
+@Composable
+private fun ChatTopBar(
+    title: String,
+    subtitle: String,
+    online: Boolean,
+    settingsOpen: Boolean,
+    onBack: () -> Unit,
+    onToggleSettings: () -> Unit,
+) {
+    Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onBack),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("‹", fontSize = 30.sp, color = MaterialTheme.colorScheme.primary)
+            }
+            Avatar(text = title.take(1))
+            Spacer(modifier = Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (online) chatColors.online else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onToggleSettings),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = if (settingsOpen) "×" else "⋮",
+                    fontSize = if (settingsOpen) 26.sp else 22.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Avatar(text: String, size: Int = 40) {
+    Box(
+        modifier = Modifier
+            .size(size.dp)
+            .clip(AvatarShape)
+            .background(MaterialTheme.colorScheme.primary),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onPrimary,
+        )
+    }
+}
+
+@Composable
+private fun DayChip(label: String) {
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Surface(shape = CircleShape, color = chatColors.dateChip) {
+            Text(
+                text = label,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.labelSmall,
+                color = chatColors.onDateChip,
+            )
+        }
+    }
+}
+
+/** One message as a Telegram-style bubble, with its time and delivery mark. */
+@Composable
+private fun ChatBubble(message: ChatMessage, onCopy: () -> Unit) {
+    val colors = chatColors
+    val time = remember(message.sentAtEpochMillis) {
+        java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT)
+            .format(java.util.Date(message.sentAtEpochMillis))
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = if (message.outgoing) Arrangement.End else Arrangement.Start,
+    ) {
+        Surface(
+            color = if (message.outgoing) colors.bubbleOutgoing else colors.bubbleIncoming,
+            shape = if (message.outgoing) BubbleShapeOutgoing else BubbleShapeIncoming,
+            shadowElevation = 1.dp,
+            modifier = Modifier
+                .widthIn(max = 330.dp)
+                .clickable(onClick = onCopy),
+        ) {
+            Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)) {
+                Text(
+                    text = message.body,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onBubble,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = time,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.bubbleTextSecondary,
+                    )
+                    if (message.outgoing) {
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = when (message.deliveryState) {
+                                MessageDeliveryState.QUEUED -> "◷"
+                                MessageDeliveryState.SENT -> "✓"
+                                MessageDeliveryState.DELIVERED -> "✓✓"
+                                MessageDeliveryState.FAILED -> "!"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = when (message.deliveryState) {
+                                MessageDeliveryState.DELIVERED -> colors.checkDelivered
+                                MessageDeliveryState.FAILED -> MaterialTheme.colorScheme.error
+                                else -> colors.bubbleTextSecondary
+                            },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChatComposer(
+    body: String,
+    onBodyChange: (String) -> Unit,
+    queuedCount: Int,
+    status: String?,
+    onSend: () -> Unit,
+    onRetry: () -> Unit,
+) {
+    val colors = chatColors
+    Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 8.dp) {
+        Column {
+            if (queuedCount > 0) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onRetry)
+                        .padding(horizontal = 14.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.chat_queued, queuedCount),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = stringResource(R.string.chat_retry_send),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+            status?.let {
+                Text(
+                    text = it,
+                    modifier = Modifier.padding(horizontal = 14.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                OutlinedTextField(
+                    value = body,
+                    onValueChange = onBodyChange,
+                    modifier = Modifier.weight(1f),
+                    placeholder = {
+                        Text(
+                            text = stringResource(R.string.chat_message_label),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                    shape = ComposerShape,
+                    maxLines = 5,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = colors.composer,
+                        unfocusedContainerColor = colors.composer,
+                        unfocusedBorderColor = Color.Transparent,
+                    ),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                FilledIconButton(
+                    onClick = onSend,
+                    enabled = body.isNotBlank(),
+                    modifier = Modifier.size(46.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                    ),
+                ) {
+                    Text(
+                        text = "➤",
+                        fontSize = 18.sp,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChatEmptyState() {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(32.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(72.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "✉",
+                fontSize = 30.sp,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            text = stringResource(R.string.chat_no_conversation),
+            style = MaterialTheme.typography.titleMedium,
+            mainContentAlignment = TextAlign.Center,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = stringResource(R.string.chat_choose_peer_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun PeerSettingsScreen(
+    modifier: Modifier = Modifier,
+    radioStatus: String,
+    onStartBluetooth: () -> Unit,
+    onStartWifiDirect: () -> Unit,
+    families: List<Pair<String, String>>,
+    familySpaceId: String,
+    onSelectFamily: (String) -> Unit,
+    leaveName: String,
+    onLeaveNameChange: (String) -> Unit,
+    onLeave: () -> Unit,
+    devices: List<Pair<String, String>>,
+    peerDeviceKeyId: String,
+    onSelectPeer: (String) -> Unit,
+    onlinePeers: Set<String>,
+    onRemoveDevice: (String) -> Unit,
+    ownBindingText: String,
+    onShowOwnKey: () -> Unit,
+    onCopyOwnKey: () -> Unit,
+    importedBindingText: String,
+    onImportedBindingChange: (String) -> Unit,
+    onAcceptPeerKey: () -> Unit,
+    keyStatus: String?,
+    receivedCount: Int,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.chat_settings_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
+
+        SettingsCard(title = stringResource(R.string.chat_radio_section)) {
+            Text(
+                text = radioStatus,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = onStartBluetooth, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.chat_enable_bt))
+                }
+                OutlinedButton(onClick = onStartWifiDirect, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.chat_enable_wifi))
+                }
+            }
+            Text(
+                text = stringResource(R.string.chat_radio_one_path),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        SettingsCard(title = stringResource(R.string.chat_family)) {
+            if (families.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.chat_create_family_first),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            families.forEach { (id, name) ->
+                ChoiceRow(
+                    text = name,
+                    selected = id == familySpaceId,
+                    onClick = { onSelectFamily(id) },
+                )
+            }
+        }
+
+        SettingsCard(
+            title = stringResource(R.string.chat_devices),
+            subtitle = if (peerDeviceKeyId.isBlank()) {
+                stringResource(R.string.chat_select_peer_first)
+            } else if (peerDeviceKeyId in onlinePeers) {
+                stringResource(R.string.chat_peer_online)
+            } else {
+                stringResource(R.string.chat_peer_offline)
+            },
+        ) {
+            if (devices.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.chat_no_devices),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            devices.forEach { (id, label) ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        ChoiceRow(
+                            text = label,
+                            selected = id == peerDeviceKeyId,
+                            onClick = { onSelectPeer(id) },
+                        )
+                        Text(
+                            text = if (id in onlinePeers) {
+                                stringResource(R.string.chat_peer_online)
+                            } else {
+                                stringResource(R.string.chat_peer_offline)
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (id in onlinePeers) {
+                                chatColors.online
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                    }
+                    TextButton(onClick = { onRemoveDevice(id) }) {
+                        Text(
+                            text = stringResource(R.string.chat_remove_device),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            }
+        }
+
+        SettingsCard(
+            title = stringResource(R.string.chat_my_key_section),
+            subtitle = stringResource(R.string.chat_key_created_hint),
+        ) {
+            OutlinedButton(onClick = onShowOwnKey, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.chat_show_my_key))
+            }
+            if (ownBindingText.isNotEmpty()) {
+                Text(
+                    text = ownBindingText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedButton(onClick = onCopyOwnKey, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.chat_copy_key))
+                }
+            }
+        }
+
+        SettingsCard(
+            title = stringResource(R.string.chat_peer_key_section),
+            subtitle = stringResource(R.string.chat_peer_key_hint),
+        ) {
+            OutlinedTextField(
+                value = importedBindingText,
+                onValueChange = onImportedBindingChange,
+                label = { Text(stringResource(R.string.chat_peer_key)) },
+                modifier = Modifier.fillMaxWidth(),
+                minLines = 2,
+            )
+            OutlinedButton(onClick = onAcceptPeerKey, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.chat_verify_peer_key))
+            }
+        }
+
+        SettingsCard(title = stringResource(R.string.chat_leave_section)) {
+            OutlinedTextField(
+                value = leaveName,
+                onValueChange = onLeaveNameChange,
+                label = { Text(stringResource(R.string.chat_leave_confirm)) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+            OutlinedButton(onClick = onLeave, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringResource(R.string.chat_leave),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            Text(
+                text = stringResource(R.string.chat_leave_note),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        SettingsCard(title = stringResource(R.string.chat_privacy_title)) {
+            Text(
+                text = stringResource(R.string.chat_received_session, receivedCount),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Text(
+                text = stringResource(R.string.chat_claim_note),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        keyStatus?.let {
+            Text(
+                text = it,
+                modifier = Modifier.padding(horizontal = 4.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+    }
+}
+
+@Composable
+private fun SettingsCard(
+    title: String,
+    subtitle: String? = null,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+            )
+            subtitle?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            content()
+        }
+    }
+}
+
+@Composable
+private fun ChoiceRow(text: String, selected: Boolean, onClick: () -> Unit) {
+    Surface(
+        color = if (selected) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant
+        },
+        shape = MaterialTheme.shapes.small,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.small)
+            .clickable(onClick = onClick),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (selected) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+                modifier = Modifier.weight(1f),
+            )
+            if (selected) {
+                Text(
+                    text = "✓",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+    }
+}
+
+private fun shortKey(value: String): String =
+    if (value.length <= 12) value else value.take(12) + "…"

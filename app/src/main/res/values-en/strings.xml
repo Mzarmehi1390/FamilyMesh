@@ -131,4 +131,26 @@
     <string name="chat_message_outgoing">Sent • %1$s</string>
     <string name="chat_message_incoming">Received</string>
     <string name="chat_copy_message">Copy the message</string>
+    <string name="nav_setup">Setup</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_invitations">Invitations</string>
+    <string name="chat_settings_title">Peer settings</string>
+    <string name="chat_radio_section">Radio</string>
+    <string name="chat_no_conversation">No conversation yet</string>
+    <string name="chat_choose_peer_hint">Choose a family and a peer device from the chat menu.</string>
+    <string name="chat_today">Today</string>
+    <string name="chat_yesterday">Yesterday</string>
+    <string name="chat_key_created_hint">Give the key text to the peer so they can verify and store it.</string>
+    <string name="chat_peer_key_section">Peer agreement key</string>
+    <string name="chat_peer_key_hint">Paste the peer\'s key text and verify it before storing.</string>
+    <string name="chat_privacy_title">Privacy and status</string>
+    <string name="chat_notice_invalid">The removal notice is not valid.</string>
+    <string name="chat_notice_removed">The owner\'s notice arrived; the device was removed.</string>
+    <string name="chat_notice_already_removed">This device was already removed.</string>
+    <string name="chat_notice_unknown_family">The notice names a family that is not recorded here.</string>
+    <string name="chat_notice_signature_invalid">The removal notice signature did not verify.</string>
+    <string name="chat_notice_signer_not_owner">The sender is not this family\'s initial owner.</string>
+    <string name="chat_notice_expired">The removal notice expired.</string>
+    <string name="chat_notice_refused">The device removal was refused.</string>
+    <string name="chat_notice_unavailable">The removal notice could not be applied.</string>
 </resources>

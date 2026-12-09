@@ -1,9 +1,18 @@
 package com.familymesh.app.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -12,42 +21,111 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.familymesh.app.R
 import com.familymesh.app.ui.invitations.FamilyMeshInvitationsScreen
-import com.familymesh.app.ui.messaging.FamilyMeshMessagingScreen
+import com.familymesh.app.ui.messaging.FamilyMeshChatScreen
 
-/** Top-level shell: setup/enrollment, family chat, and invitations. */
+/** The three places the app can be: setup, the family chat, and invitations. */
 @Composable
 fun FamilyMeshApp() {
     var screen by remember { mutableStateOf(Screen.SETUP) }
-    when (screen) {
-        Screen.SETUP -> Box {
-            FamilyMeshHomeScreen()
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(16.dp),
-            ) {
-                ExtendedFloatingActionButton(
-                    onClick = { screen = Screen.MESSAGING },
-                ) {
-                    Text("گفت‌وگو")
-                }
-                ExtendedFloatingActionButton(
-                    onClick = { screen = Screen.INVITATIONS },
-                    modifier = Modifier.padding(top = 8.dp),
-                ) {
-                    Text("دعوت‌نامه")
-                }
+    Scaffold(
+        bottomBar = {
+            BottomTabs(selected = screen, onSelect = { screen = it })
+        },
+        containerColor = MaterialTheme.colorScheme.background,
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize(),
+        ) {
+            when (screen) {
+                Screen.SETUP -> FamilyMeshHomeScreen()
+                Screen.CHAT -> FamilyMeshChatScreen(onBack = { screen = Screen.SETUP })
+                Screen.INVITATIONS -> FamilyMeshInvitationsScreen(onBack = { screen = Screen.CHAT })
             }
         }
-        Screen.MESSAGING -> FamilyMeshMessagingScreen(onBack = { screen = Screen.SETUP })
-        Screen.INVITATIONS -> FamilyMeshInvitationsScreen(onBack = { screen = Screen.SETUP })
+    }
+}
+
+@Composable
+private fun BottomTabs(selected: Screen, onSelect: (Screen) -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 10.dp) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 6.dp),
+        ) {
+            TabItem(
+                glyph = "⚙",
+                label = stringResource(R.string.nav_setup),
+                selected = selected == Screen.SETUP,
+                onClick = { onSelect(Screen.SETUP) },
+            )
+            TabItem(
+                glyph = "✉",
+                label = stringResource(R.string.nav_chat),
+                selected = selected == Screen.CHAT,
+                onClick = { onSelect(Screen.CHAT) },
+            )
+            TabItem(
+                glyph = "✚",
+                label = stringResource(R.string.nav_invitations),
+                selected = selected == Screen.INVITATIONS,
+                onClick = { onSelect(Screen.INVITATIONS) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.TabItem(
+    glyph: String,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val color = if (selected) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .clip(MaterialTheme.shapes.small)
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .clip(CircleShape)
+                .background(
+                    if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(text = glyph, fontSize = 15.sp, color = color)
+        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
+            color = color,
+        )
     }
 }
 
 private enum class Screen {
     SETUP,
-    MESSAGING,
+    CHAT,
     INVITATIONS,
 }
