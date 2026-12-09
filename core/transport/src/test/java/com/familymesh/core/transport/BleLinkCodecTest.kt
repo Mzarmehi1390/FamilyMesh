@@ -58,7 +58,7 @@ class BleLinkCodecTest {
             BleLinkFrame("device-a", MeshFrame(transferId, 0, 1, ByteArray(8)))
         )
 
-        assertThrows(IllegalArgumentException::class.java) {
+        assertThrows(java.io.IOException::class.java) {
             BleLinkCodec.decode(encoded.copyOf(encoded.size - 4))
         }
         assertThrows(IllegalArgumentException::class.java) {
