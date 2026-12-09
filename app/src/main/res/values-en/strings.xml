@@ -130,4 +130,5 @@
     <string name="chat_received_session">Messages received in this session: %1$d</string>
     <string name="chat_message_outgoing">Sent • %1$s</string>
     <string name="chat_message_incoming">Received</string>
+    <string name="chat_copy_message">Copy the message</string>
 </resources>

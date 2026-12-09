@@ -130,4 +130,5 @@
     <string name="chat_received_session">پیام‌های دریافتی این نشست: %1$d</string>
     <string name="chat_message_outgoing">ارسال • %1$s</string>
     <string name="chat_message_incoming">دریافت</string>
+    <string name="chat_copy_message">کپی پیام</string>
 </resources>

@@ -622,17 +622,32 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
 
 @Composable
 private fun MessageRow(message: ChatMessage) {
+    val clipboardManager = LocalClipboardManager.current
+    val sentTime = remember(message.sentAtEpochMillis) {
+        java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT)
+            .format(java.util.Date(message.sentAtEpochMillis))
+    }
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(message.body)
-            Text(
-                text = if (message.outgoing) {
-                    stringResource(R.string.chat_message_outgoing, message.deliveryState.name)
-                } else {
-                    stringResource(R.string.chat_message_incoming)
-                },
-                style = MaterialTheme.typography.bodySmall,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = if (message.outgoing) {
+                        stringResource(R.string.chat_message_outgoing, message.deliveryState.name)
+                    } else {
+                        stringResource(R.string.chat_message_incoming)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Text(sentTime, style = MaterialTheme.typography.labelSmall)
+                OutlinedButton(
+                    onClick = { clipboardManager.setText(AnnotatedString(message.body)) },
+                ) { Text(stringResource(R.string.chat_copy_message)) }
+            }
         }
     }
 }
