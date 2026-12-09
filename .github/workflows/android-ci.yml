@@ -11,7 +11,10 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # A newer push supersedes the older verification. The emulator job can sit on
+  # a boot timeout for tens of minutes, and that previously blocked the verify
+  # job of the next commit.
+  cancel-in-progress: true
 
 jobs:
   verify:
