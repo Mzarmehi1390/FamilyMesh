@@ -20,4 +20,14 @@ interface FamilySpaceRepository {
         displayName: String,
         joinedAtEpochMillis: Long
     ): FamilyMember
+
+    /**
+     * Deletes one family space and everything the database cascades from it.
+     *
+     * This is a local deletion: it removes this device's members, devices,
+     * conversations, keys, chains, invitations, and enrollment rows for that
+     * family. It does not tell any other device, and it does not grant or deny
+     * anything on their side.
+     */
+    suspend fun deleteFamilySpace(familySpaceId: String): Boolean
 }

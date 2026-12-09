@@ -28,4 +28,13 @@ interface InitialOwnerPinRepository {
         confirmedFingerprint: String,
         pinnedAtEpochMillis: Long,
     ): InitialOwnerPinResult
+
+    /**
+     * Drops the pin of one family, so a family this device left can be pinned
+     * again later.
+     *
+     * The pin has no foreign key to `family_spaces`, so deleting a family does
+     * not remove it on its own.
+     */
+    suspend fun deleteTrustedOwner(familySpaceId: String): Boolean
 }

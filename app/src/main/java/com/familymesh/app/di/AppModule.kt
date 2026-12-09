@@ -3,6 +3,7 @@ package com.familymesh.app.di
 import com.familymesh.app.mesh.MeshRuntime
 import com.familymesh.core.common.domain.DeviceMembershipRepository
 import com.familymesh.core.common.domain.DeviceRemovalService
+import com.familymesh.core.common.domain.FamilyLeaveService
 import com.familymesh.core.common.domain.FamilySpaceRepository
 import com.familymesh.core.common.domain.EnrollmentNonceStore
 import com.familymesh.core.common.domain.EnrollmentDecisionRepository
@@ -119,6 +120,7 @@ val appModule = module {
         )
     }
     single { DeviceRemovalService(get(), get(), get(), get(), get()) }
+    single { FamilyLeaveService(get(), get(), get()) }
     single { DeviceRemovalNoticeSigner(get<DeviceMessageSigner>()) }
     single { RemovalNoticeAcceptanceService(get(), get(), get()) }
     single { RemovalPropagationService(get(), get(), get(), get(), get(), get()) }

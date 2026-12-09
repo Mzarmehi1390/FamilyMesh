@@ -14,6 +14,9 @@ class RoomInitialOwnerPinRepository(private val dao: FamilySpaceDao) : InitialOw
                 row.ownerPublicKeyBase64, row.establishedAtEpochMillis, row.pinnedAtEpochMillis)
         } }
 
+    override suspend fun deleteTrustedOwner(familySpaceId: String): Boolean =
+        familySpaceId.isNotBlank() && dao.deleteTrustedOwner(familySpaceId) == 1
+
     override suspend fun pinInitialOwner(
         familySpaceId: String,
         ownerMemberId: String,

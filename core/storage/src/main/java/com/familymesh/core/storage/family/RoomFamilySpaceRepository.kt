@@ -36,6 +36,9 @@ class RoomFamilySpaceRepository(
         return familySpace
     }
 
+    override suspend fun deleteFamilySpace(familySpaceId: String): Boolean =
+        familySpaceId.isNotBlank() && dao.deleteFamilySpace(familySpaceId) == 1
+
     override suspend fun addLocalMember(
         familySpaceId: String,
         displayName: String,

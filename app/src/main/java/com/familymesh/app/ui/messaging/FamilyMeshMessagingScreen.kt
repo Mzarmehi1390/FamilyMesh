@@ -36,6 +36,8 @@ import com.familymesh.app.mesh.MeshRuntime
 import com.familymesh.core.common.domain.DeviceRemovalResult
 import com.familymesh.core.common.domain.DeviceRemovalService
 import com.familymesh.core.common.domain.EnrollmentFinalizationRepository
+import com.familymesh.core.common.domain.FamilyLeaveResult
+import com.familymesh.core.common.domain.FamilyLeaveService
 import com.familymesh.core.common.domain.FamilySpaceRepository
 import com.familymesh.core.common.domain.messaging.ChatMessage
 import com.familymesh.core.common.domain.messaging.MessageDeliveryState
@@ -84,6 +86,7 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
     val finalizationRepository: EnrollmentFinalizationRepository = koinInject()
     val messagingRepository: MessagingRepository = koinInject()
     val removalService: DeviceRemovalService = koinInject()
+    val leaveService: FamilyLeaveService = koinInject()
     val propagationService: RemovalPropagationService = koinInject()
     val noticeAcceptanceService: RemovalNoticeAcceptanceService = koinInject()
 
@@ -98,6 +101,7 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
     var body by remember { mutableStateOf("") }
     var sendStatus by remember { mutableStateOf<String?>(null) }
     var receivedCount by remember { mutableStateOf(0) }
+    var leaveName by remember { mutableStateOf("") }
 
     LaunchedEffect(families) {
         if (familySpaceId.isBlank() && families.isNotEmpty()) {
@@ -239,6 +243,45 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                     )
                 }
             }
+
+            Text("خروج از این خانواده", fontWeight = FontWeight.SemiBold)
+            OutlinedTextField(
+                value = leaveName,
+                onValueChange = { leaveName = it },
+                label = { Text("نام خانواده را برای تأیید بنویس") },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedButton(
+                onClick = {
+                    if (familySpaceId.isBlank()) {
+                        keyStatus = "ابتدا خانواده را انتخاب کن."
+                    } else {
+                        scope.launch {
+                            keyStatus = when (
+                                val result = leaveService.leave(familySpaceId, leaveName)
+                            ) {
+                                is FamilyLeaveResult.Left ->
+                                    if (result.fullyCleanedUp) {
+                                        "از این خانواده خارج شدی؛ رکوردهای محلی پاک شد."
+                                    } else {
+                                        "از خانواده خارج شدی؛ بخشی از رکوردهای محلی پاک نشد."
+                                    }
+                                FamilyLeaveResult.UnknownFamily ->
+                                    "این خانواده روی این دستگاه نیست."
+                                FamilyLeaveResult.ConfirmationMismatch ->
+                                    "نام واردشده با نام خانواده یکی نیست."
+                                FamilyLeaveResult.Unavailable ->
+                                    "خروج انجام نشد."
+                            }
+                        }
+                    }
+                }
+            ) { Text("خروج از خانواده") }
+            Text(
+                text = "خروج فقط روی همین دستگاه است. دستگاه‌های دیگر خبردار نمی‌شوند؛ " +
+                    "اعلام حذف فقط از مالک اولیه می‌رسد.",
+                style = MaterialTheme.typography.bodySmall,
+            )
 
             Text("کلید توافق من", fontWeight = FontWeight.SemiBold)
             OutlinedButton(

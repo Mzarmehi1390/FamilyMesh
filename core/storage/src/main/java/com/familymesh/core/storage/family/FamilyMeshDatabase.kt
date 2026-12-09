@@ -546,6 +546,9 @@ interface FamilySpaceDao {
 
     @Query("SELECT * FROM trusted_initial_owners WHERE familySpaceId = :familySpaceId LIMIT 1")
     suspend fun getTrustedOwner(familySpaceId: String): TrustedInitialOwnerEntity?
+
+    @Query("DELETE FROM trusted_initial_owners WHERE familySpaceId = :familySpaceId")
+    suspend fun deleteTrustedOwner(familySpaceId: String): Int
 }
 
 @Database(
