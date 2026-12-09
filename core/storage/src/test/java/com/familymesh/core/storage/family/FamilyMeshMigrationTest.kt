@@ -5,17 +5,20 @@ import android.database.sqlite.SQLiteConstraintException
 import androidx.room.testing.MigrationTestHelper
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
-import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
-@RunWith(AndroidJUnit4::class)
-class FamilyMeshMigrationInstrumentedTest {
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class FamilyMeshMigrationTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
-    private val context: Context = instrumentation.targetContext
+    private val context: Context = ApplicationProvider.getApplicationContext()
     private val helper = MigrationTestHelper(
         instrumentation,
         FamilyMeshDatabase::class.java,

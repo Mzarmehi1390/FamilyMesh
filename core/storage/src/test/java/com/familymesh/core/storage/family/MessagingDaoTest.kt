@@ -2,8 +2,7 @@ package com.familymesh.core.storage.family
 
 import android.content.Context
 import androidx.room.Room
-import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.core.app.ApplicationProvider
 import com.familymesh.core.common.domain.messaging.MessageDeliveryState
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -14,16 +13,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
-@RunWith(AndroidJUnit4::class)
-class MessagingDaoInstrumentedTest {
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class MessagingDaoTest {
     private lateinit var context: Context
     private lateinit var database: FamilyMeshDatabase
     private lateinit var dao: MessagingDao
 
     @Before
     fun setUp() {
-        context = InstrumentationRegistry.getInstrumentation().targetContext
+        context = ApplicationProvider.getApplicationContext()
         database = Room.inMemoryDatabaseBuilder(
             context,
             FamilyMeshDatabase::class.java,
