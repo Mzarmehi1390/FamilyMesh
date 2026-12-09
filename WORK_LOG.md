@@ -1519,3 +1519,31 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   would have to stop the services and the message state together.
 - Next exact action: read this run, then extract the UI strings into `values/`
   and `values-en/` so English can be restored.
+
+
+
+## 2026-12-10 — The invitation screen comes from resources
+
+### Work completed
+
+- Every visible string of the invitation screen moved into
+  `app/src/main/res/values/strings.xml` (Persian, the default) and
+  `app/src/main/res/values-en/strings.xml` (English), with format arguments
+  for the fingerprints, roles, and hours.
+- The screen reads them through `stringResource` in layout and
+  `context.getString` inside its coroutines, because a coroutine body is not a
+  composable context.
+- This is the first screen with both languages; the setup and chat screens still
+  hold their text as literals.
+
+### Verification
+
+- `6129941` passed `verify`: the debug APK built and the resources compiled;
+  the radio fix in `5344fc4` passed before it.
+
+### Limitations and next exact action
+
+- The setup and chat screens are not in resources yet, and no layout direction
+  has been reviewed on an English device.
+- Next exact action: move the chat screen's text into the same resources, then
+  the setup screen's.
