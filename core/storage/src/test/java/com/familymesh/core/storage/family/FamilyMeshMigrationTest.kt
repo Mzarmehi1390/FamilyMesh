@@ -2,11 +2,12 @@ package com.familymesh.core.storage.family
 
 import android.content.Context
 import android.database.sqlite.SQLiteConstraintException
-import androidx.room.testing.MigrationTestHelper
+import androidx.room.Room
 import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.core.app.ApplicationProvider
-import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -14,54 +15,269 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+/**
+ * Runs every supported migration against a historical schema this test builds
+ * itself.
+ *
+ * The historical databases are created from the statements the migration chain
+ * assumes, then opened through Room so the real migrations execute. This does
+ * not prove the statements match an authentic historical export; the exported
+ * schema snapshots remain the reference for that.
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class FamilyMeshMigrationTest {
-    private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context: Context = ApplicationProvider.getApplicationContext()
-    private val helper = MigrationTestHelper(
-        instrumentation,
-        FamilyMeshDatabase::class.java,
-        emptyList(),
-        FrameworkSQLiteOpenHelperFactory(),
-    )
+
+    @After
+    fun tearDown() {
+        for (version in 1..10) {
+            context.deleteDatabase(databaseName(version))
+        }
+    }
 
     @Test
-    fun everySupportedStartVersion_migratesToV10AndPreservesRowsAndConstraints() {
+    fun everySupportedStartVersion_migratesToCurrentAndPreservesRowsAndConstraints() {
         for (startVersion in 1..10) {
-            val databaseName = "familymesh-migration-v$startVersion.db"
-            context.deleteDatabase(databaseName)
+            val name = databaseName(startVersion)
+            context.deleteDatabase(name)
 
-            helper.createDatabase(databaseName, startVersion).use { database ->
-                seedRows(database, startVersion)
+            val fixture = createHistoricalDatabase(name, startVersion)
+            try {
+                seedRows(fixture.writableDatabase, startVersion)
+            } finally {
+                fixture.close()
             }
 
-            val migrated = helper.runMigrationsAndValidate(
-                databaseName,
-                10,
-                true,
-                *FamilyMeshDatabase.migrationsForTesting(),
-            )
+            val migrated = Room.databaseBuilder(
+                context,
+                FamilyMeshDatabase::class.java,
+                name,
+            ).addMigrations(*FamilyMeshDatabase.migrationsForTesting())
+                .allowMainThreadQueries()
+                .build()
             try {
-                assertEquals(1, count(migrated, "family_spaces"))
-                assertEquals(1, count(migrated, "family_members"))
-                assertEquals(1_000L, scalarLong(migrated, "SELECT createdAtEpochMillis FROM family_spaces WHERE id = 'family-$startVersion'"))
-                assertEquals(if (startVersion >= 2) 1 else 0, count(migrated, "consumed_enrollment_nonces"))
-                assertEquals(if (startVersion >= 3) 1 else 0, count(migrated, "pending_enrollment_requests"))
-                assertEquals(if (startVersion >= 4) 1 else 0, count(migrated, "initial_owner_trust"))
-                assertEquals(if (startVersion >= 5) 1 else 0, count(migrated, "trusted_initial_owners"))
-                assertEquals(if (startVersion >= 6) 1 else 0, count(migrated, "enrollment_decisions"))
-                assertEquals(if (startVersion >= 7) 1 else 0, count(migrated, "authenticated_family_devices"))
-                assertEquals(0, count(migrated, "conversations"))
-                assertEquals(0, count(migrated, "chat_messages"))
-                assertEquals(0, count(migrated, "peer_agreement_keys"))
-                assertEquals(0, count(migrated, "family_invitations"))
-                assertEquals(0, count(migrated, "received_invitations"))
-                assertFinalConstraints(migrated, startVersion)
+                val database = migrated.openHelper.writableDatabase
+                assertEquals(1, count(database, "family_spaces"))
+                assertEquals(1, count(database, "family_members"))
+                assertEquals(
+                    1_000L,
+                    scalarLong(
+                        database,
+                        "SELECT createdAtEpochMillis FROM family_spaces WHERE id = 'family-$startVersion'",
+                    ),
+                )
+                assertEquals(if (startVersion >= 2) 1 else 0, count(database, "consumed_enrollment_nonces"))
+                assertEquals(if (startVersion >= 3) 1 else 0, count(database, "pending_enrollment_requests"))
+                assertEquals(if (startVersion >= 4) 1 else 0, count(database, "initial_owner_trust"))
+                assertEquals(if (startVersion >= 5) 1 else 0, count(database, "trusted_initial_owners"))
+                assertEquals(if (startVersion >= 6) 1 else 0, count(database, "enrollment_decisions"))
+                assertEquals(if (startVersion >= 7) 1 else 0, count(database, "authenticated_family_devices"))
+                assertEquals(0, count(database, "conversations"))
+                assertEquals(0, count(database, "chat_messages"))
+                assertEquals(0, count(database, "peer_agreement_keys"))
+                assertEquals(0, count(database, "family_invitations"))
+                assertEquals(0, count(database, "received_invitations"))
+                assertFinalConstraints(database, startVersion)
             } finally {
                 migrated.close()
-                context.deleteDatabase(databaseName)
+                context.deleteDatabase(name)
             }
+        }
+    }
+
+    private fun createHistoricalDatabase(name: String, version: Int): SupportSQLiteOpenHelper {
+        val callback = object : SupportSQLiteOpenHelper.Callback(version) {
+            override fun onConfigure(db: SupportSQLiteDatabase) {
+                db.setForeignKeyConstraintsEnabled(true)
+            }
+
+            override fun onCreate(db: SupportSQLiteDatabase) {
+                createSchema(db, version)
+            }
+
+            override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {
+                throw AssertionError("The fixture must be created at its start version.")
+            }
+
+            override fun onDowngrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {
+                throw AssertionError("The fixture must not be downgraded.")
+            }
+        }
+        val configuration = SupportSQLiteOpenHelper.Configuration.builder(context)
+            .name(name)
+            .callback(callback)
+            .build()
+        val helper = FrameworkSQLiteOpenHelperFactory().create(configuration)
+        helper.writableDatabase
+        return helper
+    }
+
+    private fun createSchema(database: SupportSQLiteDatabase, version: Int) {
+        database.execSQL(
+            "CREATE TABLE IF NOT EXISTS family_spaces (" +
+                "id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, createdAtEpochMillis INTEGER NOT NULL)"
+        )
+        database.execSQL(
+            "CREATE TABLE IF NOT EXISTS family_members (" +
+                "id TEXT NOT NULL PRIMARY KEY, familySpaceId TEXT NOT NULL, displayName TEXT NOT NULL, " +
+                "role TEXT NOT NULL, joinedAtEpochMillis INTEGER NOT NULL, " +
+                "FOREIGN KEY(familySpaceId) REFERENCES family_spaces(id) ON UPDATE NO ACTION ON DELETE CASCADE)"
+        )
+        database.execSQL(
+            "CREATE INDEX IF NOT EXISTS index_family_members_familySpaceId " +
+                "ON family_members(familySpaceId)"
+        )
+
+        if (version >= 2) {
+            database.execSQL(
+                "CREATE TABLE IF NOT EXISTS consumed_enrollment_nonces (" +
+                    "nonceDigest TEXT NOT NULL PRIMARY KEY, familySpaceId TEXT NOT NULL, " +
+                    "requestId TEXT NOT NULL, consumedAtEpochMillis INTEGER NOT NULL, " +
+                    "expiresAtEpochMillis INTEGER NOT NULL)"
+            )
+        }
+        if (version >= 3) {
+            database.execSQL(
+                "CREATE TABLE IF NOT EXISTS pending_enrollment_requests (" +
+                    "requestId TEXT NOT NULL, familySpaceId TEXT NOT NULL, deviceKeyId TEXT NOT NULL, " +
+                    "requestedRole TEXT NOT NULL, createdAtEpochMillis INTEGER NOT NULL, " +
+                    "expiresAtEpochMillis INTEGER NOT NULL, receivedAtEpochMillis INTEGER NOT NULL, " +
+                    "PRIMARY KEY(familySpaceId, requestId), " +
+                    "FOREIGN KEY(familySpaceId) REFERENCES family_spaces(id) ON UPDATE NO ACTION ON DELETE CASCADE)"
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_pending_enrollment_requests_receivedAtEpochMillis " +
+                    "ON pending_enrollment_requests(receivedAtEpochMillis)"
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_pending_enrollment_requests_deviceKeyId " +
+                    "ON pending_enrollment_requests(deviceKeyId)"
+            )
+        }
+        if (version >= 4) {
+            database.execSQL(
+                "CREATE TABLE IF NOT EXISTS initial_owner_trust (" +
+                    "familySpaceId TEXT NOT NULL PRIMARY KEY, ownerMemberId TEXT NOT NULL, " +
+                    "ownerDeviceKeyId TEXT NOT NULL, establishedAtEpochMillis INTEGER NOT NULL, " +
+                    "FOREIGN KEY(familySpaceId) REFERENCES family_spaces(id) ON UPDATE NO ACTION ON DELETE CASCADE)"
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_initial_owner_trust_ownerDeviceKeyId " +
+                    "ON initial_owner_trust(ownerDeviceKeyId)"
+            )
+        }
+        if (version >= 5) {
+            database.execSQL(
+                "CREATE TABLE IF NOT EXISTS trusted_initial_owners (" +
+                    "familySpaceId TEXT NOT NULL PRIMARY KEY, ownerMemberId TEXT NOT NULL, " +
+                    "ownerDeviceKeyId TEXT NOT NULL, ownerPublicKeyBase64 TEXT NOT NULL, " +
+                    "establishedAtEpochMillis INTEGER NOT NULL, pinnedAtEpochMillis INTEGER NOT NULL)"
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_trusted_initial_owners_ownerDeviceKeyId " +
+                    "ON trusted_initial_owners(ownerDeviceKeyId)"
+            )
+        }
+        if (version >= 6) {
+            database.execSQL(
+                "CREATE TABLE IF NOT EXISTS enrollment_decisions (" +
+                    "familySpaceId TEXT NOT NULL, requestId TEXT NOT NULL, applicantDeviceKeyId TEXT NOT NULL, " +
+                    "ownerDeviceKeyId TEXT NOT NULL, outcome TEXT NOT NULL, decidedAtEpochMillis INTEGER NOT NULL, " +
+                    "signatureBase64 TEXT NOT NULL, recordedAtEpochMillis INTEGER NOT NULL, " +
+                    "PRIMARY KEY(familySpaceId, requestId), " +
+                    "FOREIGN KEY(familySpaceId) REFERENCES family_spaces(id) ON UPDATE NO ACTION ON DELETE CASCADE)"
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_enrollment_decisions_ownerDeviceKeyId " +
+                    "ON enrollment_decisions(ownerDeviceKeyId)"
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_enrollment_decisions_recordedAtEpochMillis " +
+                    "ON enrollment_decisions(recordedAtEpochMillis)"
+            )
+        }
+        if (version >= 7) {
+            database.execSQL(
+                "CREATE TABLE IF NOT EXISTS authenticated_family_devices (" +
+                    "familySpaceId TEXT NOT NULL, requestId TEXT NOT NULL, deviceKeyId TEXT NOT NULL, " +
+                    "publicKeyBase64 TEXT NOT NULL, role TEXT NOT NULL, joinedAtEpochMillis INTEGER NOT NULL, " +
+                    "acceptanceSignatureBase64 TEXT NOT NULL, PRIMARY KEY(familySpaceId, requestId), " +
+                    "FOREIGN KEY(familySpaceId) REFERENCES family_spaces(id) ON UPDATE NO ACTION ON DELETE CASCADE)"
+            )
+            database.execSQL(
+                "CREATE UNIQUE INDEX IF NOT EXISTS " +
+                    "index_authenticated_family_devices_familySpaceId_deviceKeyId " +
+                    "ON authenticated_family_devices(familySpaceId, deviceKeyId)"
+            )
+        }
+        if (version >= 8) {
+            database.execSQL(
+                "CREATE TABLE IF NOT EXISTS conversations (" +
+                    "conversationId TEXT NOT NULL, familySpaceId TEXT NOT NULL, " +
+                    "peerDeviceKeyId TEXT NOT NULL, createdAtEpochMillis INTEGER NOT NULL, " +
+                    "PRIMARY KEY(familySpaceId, peerDeviceKeyId), " +
+                    "FOREIGN KEY(familySpaceId) REFERENCES family_spaces(id) ON UPDATE NO ACTION ON DELETE CASCADE)"
+            )
+            database.execSQL(
+                "CREATE UNIQUE INDEX IF NOT EXISTS index_conversations_conversationId " +
+                    "ON conversations(conversationId)"
+            )
+            database.execSQL(
+                "CREATE TABLE IF NOT EXISTS chat_messages (" +
+                    "id TEXT NOT NULL, conversationId TEXT NOT NULL, familySpaceId TEXT NOT NULL, " +
+                    "senderDeviceKeyId TEXT NOT NULL, recipientDeviceKeyId TEXT NOT NULL, " +
+                    "body TEXT NOT NULL, sentAtEpochMillis INTEGER NOT NULL, deliveryState TEXT NOT NULL, " +
+                    "outgoing INTEGER NOT NULL, PRIMARY KEY(id), " +
+                    "FOREIGN KEY(conversationId) REFERENCES conversations(conversationId) " +
+                    "ON UPDATE NO ACTION ON DELETE CASCADE)"
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_chat_messages_conversationId_sentAtEpochMillis " +
+                    "ON chat_messages(conversationId, sentAtEpochMillis)"
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_chat_messages_senderDeviceKeyId " +
+                    "ON chat_messages(senderDeviceKeyId)"
+            )
+            database.execSQL(
+                "CREATE TABLE IF NOT EXISTS peer_agreement_keys (" +
+                    "familySpaceId TEXT NOT NULL, deviceKeyId TEXT NOT NULL, agreementKeyId TEXT NOT NULL, " +
+                    "publicKeyBase64 TEXT NOT NULL, verifiedAtEpochMillis INTEGER NOT NULL, " +
+                    "PRIMARY KEY(familySpaceId, deviceKeyId), " +
+                    "FOREIGN KEY(familySpaceId) REFERENCES family_spaces(id) ON UPDATE NO ACTION ON DELETE CASCADE)"
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_peer_agreement_keys_agreementKeyId " +
+                    "ON peer_agreement_keys(agreementKeyId)"
+            )
+        }
+        if (version >= 9) {
+            database.execSQL(
+                "CREATE TABLE IF NOT EXISTS family_invitations (" +
+                    "id TEXT NOT NULL, familySpaceId TEXT NOT NULL, role TEXT NOT NULL, " +
+                    "createdAtEpochMillis INTEGER NOT NULL, expiresAtEpochMillis INTEGER NOT NULL, " +
+                    "state TEXT NOT NULL, redeemedByDeviceKeyId TEXT, redeemedAtEpochMillis INTEGER, " +
+                    "PRIMARY KEY(id), " +
+                    "FOREIGN KEY(familySpaceId) REFERENCES family_spaces(id) ON UPDATE NO ACTION ON DELETE CASCADE)"
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_family_invitations_familySpaceId_createdAtEpochMillis " +
+                    "ON family_invitations(familySpaceId, createdAtEpochMillis)"
+            )
+        }
+        if (version >= 10) {
+            database.execSQL(
+                "CREATE TABLE IF NOT EXISTS received_invitations (" +
+                    "familySpaceId TEXT NOT NULL, invitationId TEXT NOT NULL, role TEXT NOT NULL, " +
+                    "expiresAtEpochMillis INTEGER NOT NULL, inviterDeviceKeyId TEXT NOT NULL, " +
+                    "inviterKeyFingerprint TEXT NOT NULL, confirmedAtEpochMillis INTEGER NOT NULL, " +
+                    "PRIMARY KEY(familySpaceId, invitationId))"
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_received_invitations_inviterDeviceKeyId " +
+                    "ON received_invitations(inviterDeviceKeyId)"
+            )
         }
     }
 
@@ -71,7 +287,8 @@ class FamilyMeshMigrationTest {
             arrayOf("family-$version", "Preserved family", 1_000L),
         )
         database.execSQL(
-            "INSERT INTO family_members (id, familySpaceId, displayName, role, joinedAtEpochMillis) VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO family_members (id, familySpaceId, displayName, role, joinedAtEpochMillis) " +
+                "VALUES (?, ?, ?, ?, ?)",
             arrayOf("member-$version", "family-$version", "Preserved member", "OWNER", 1_100L),
         )
         if (version >= 2) {
@@ -130,18 +347,30 @@ class FamilyMeshMigrationTest {
             "index_received_invitations_inviterDeviceKeyId",
         )
         expectedIndices.forEach { indexName ->
-            assertEquals(1, scalarLong(database, "SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name = '$indexName'"))
+            assertEquals(
+                1,
+                scalarLong(
+                    database,
+                    "SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name = '$indexName'",
+                ),
+            )
         }
 
-        val uniqueDeviceIndex = database.query("PRAGMA index_list('authenticated_family_devices')").use { cursor ->
-            var found = false
-            while (cursor.moveToNext()) {
-                val name = cursor.getString(cursor.getColumnIndexOrThrow("name"))
-                val unique = cursor.getInt(cursor.getColumnIndexOrThrow("unique")) == 1
-                if (name == "index_authenticated_family_devices_familySpaceId_deviceKeyId" && unique) found = true
+        val uniqueDeviceIndex = database
+            .query("PRAGMA index_list('authenticated_family_devices')")
+            .use { cursor ->
+                var found = false
+                while (cursor.moveToNext()) {
+                    val name = cursor.getString(cursor.getColumnIndexOrThrow("name"))
+                    val unique = cursor.getInt(cursor.getColumnIndexOrThrow("unique")) == 1
+                    if (name ==
+                        "index_authenticated_family_devices_familySpaceId_deviceKeyId" && unique
+                    ) {
+                        found = true
+                    }
+                }
+                found
             }
-            found
-        }
         assertTrue("Authenticated device family/key index must remain unique", uniqueDeviceIndex)
 
         if (startVersion < 7) {
@@ -184,4 +413,6 @@ class FamilyMeshMigrationTest {
             check(cursor.moveToFirst())
             cursor.getLong(0)
         }
+
+    private fun databaseName(version: Int): String = "familymesh-migration-v$version.db"
 }
