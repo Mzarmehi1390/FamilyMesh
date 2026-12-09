@@ -31,12 +31,12 @@ class SymmetricRatchetTest {
     fun everyCounterGetsItsOwnMessageKey() {
         val chain = SymmetricRatchet.directionChainKey(conversationKey, "device-a", "device-b")
 
-        val first = SymmetricRatchet.messageKey(chain, 0)
-        val second = SymmetricRatchet.messageKey(chain, 1)
-        val advanced = SymmetricRatchet.advance(chain, 0, 1)
+        val first = SymmetricRatchet.advance(chain, 0, 0).messageKeyBytes
+        val second = SymmetricRatchet.advance(chain, 0, 1).messageKeyBytes
+        val sameChainAtOne = SymmetricRatchet.advance(chain, 1, 1).messageKeyBytes
 
         assertNotEquals(first.toList(), second.toList())
-        assertArrayEquals(second, advanced.messageKeyBytes)
+        assertArrayEquals(second, sameChainAtOne)
     }
 
     @Test
@@ -47,7 +47,11 @@ class SymmetricRatchetTest {
 
         assertEquals(3, step.counter)
         assertEquals(4, step.nextCounter)
-        assertArrayEquals(SymmetricRatchet.messageKey(chain, 3), step.messageKeyBytes)
+        assertArrayEquals(SymmetricRatchet.advance(chain, 0, 3).messageKeyBytes, step.messageKeyBytes)
+        assertNotEquals(
+            SymmetricRatchet.advance(chain, 0, 2).messageKeyBytes.toList(),
+            step.messageKeyBytes.toList(),
+        )
         assertNotEquals(chain.toList(), step.nextChainKeyBytes.toList())
     }
 
