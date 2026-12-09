@@ -191,6 +191,10 @@ class DeviceRemovalServiceTest {
         override fun observeConversations(familySpaceId: String): Flow<List<Conversation>> =
             flowOf(emptyList())
 
+        override fun observeChats(
+            familySpaceId: String,
+        ): Flow<List<com.familymesh.core.common.domain.messaging.ChatSummary>> = flowOf(emptyList())
+
         override fun observeMessages(conversationId: String): Flow<List<ChatMessage>> =
             flowOf(emptyList())
 

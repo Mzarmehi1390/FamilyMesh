@@ -66,6 +66,34 @@ data class ChatMessage(
 }
 
 /**
+ * One row of the chat list: a peer and its latest message.
+ *
+ * The row is derived from the local conversation and message store, so it never
+ * proves that the peer is reachable, that the message left this device, or that
+ * anything was delivered.
+ */
+data class ChatSummary(
+    val conversationId: String,
+    val peerDeviceKeyId: String,
+    val lastBody: String?,
+    val lastSentAtEpochMillis: Long?,
+    val lastOutgoing: Boolean,
+    val lastDeliveryState: MessageDeliveryState?,
+    val queuedCount: Int,
+) {
+    init {
+        require(conversationId.isNotBlank()) { "Conversation ID must not be blank." }
+        require(peerDeviceKeyId.isNotBlank()) { "Peer device key ID must not be blank." }
+        require((lastBody == null) == (lastSentAtEpochMillis == null)) {
+            "A last message needs both its body and its time."
+        }
+        require(queuedCount >= 0) { "Queued count must not be negative." }
+    }
+
+    val hasMessages: Boolean get() = lastBody != null
+}
+
+/**
  * Local message persistence boundary.
  *
  * Implementing it does not create membership, authorization, delivery
@@ -74,6 +102,9 @@ data class ChatMessage(
  */
 interface MessagingRepository {
     fun observeConversations(familySpaceId: String): Flow<List<Conversation>>
+
+    /** One row per conversation, newest message first, for the chat list. */
+    fun observeChats(familySpaceId: String): Flow<List<ChatSummary>>
 
     fun observeMessages(conversationId: String): Flow<List<ChatMessage>>
 

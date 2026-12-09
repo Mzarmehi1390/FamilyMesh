@@ -27,16 +27,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.familymesh.app.R
+import com.familymesh.app.ui.chats.FamilyMeshChatsScreen
 import com.familymesh.app.ui.invitations.FamilyMeshInvitationsScreen
 import com.familymesh.app.ui.messaging.FamilyMeshChatScreen
 
-/** The three places the app can be: setup, the family chat, and invitations. */
+/** The app: the chat list, one chat, invitations, and setup. */
 @Composable
 fun FamilyMeshApp() {
-    var screen by remember { mutableStateOf(Screen.SETUP) }
+    var screen by remember { mutableStateOf(Screen.CHATS) }
+    var chatFamilySpaceId by remember { mutableStateOf("") }
+    var chatPeerDeviceKeyId by remember { mutableStateOf("") }
     Scaffold(
         bottomBar = {
-            BottomTabs(selected = screen, onSelect = { screen = it })
+            if (screen != Screen.CHAT) {
+                BottomTabs(selected = screen, onSelect = { screen = it })
+            }
         },
         containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
@@ -46,9 +51,23 @@ fun FamilyMeshApp() {
                 .fillMaxSize(),
         ) {
             when (screen) {
+                Screen.CHATS -> FamilyMeshChatsScreen(
+                    onOpenChat = { familySpaceId, peerDeviceKeyId ->
+                        chatFamilySpaceId = familySpaceId
+                        chatPeerDeviceKeyId = peerDeviceKeyId
+                        screen = Screen.CHAT
+                    },
+                    onOpenInvitations = { screen = Screen.INVITATIONS },
+                    onOpenSetup = { screen = Screen.SETUP },
+                )
+                Screen.CHAT -> FamilyMeshChatScreen(
+                    initialFamilySpaceId = chatFamilySpaceId,
+                    initialPeerDeviceKeyId = chatPeerDeviceKeyId,
+                    onBack = { screen = Screen.CHATS },
+                )
+                Screen.INVITATIONS ->
+                    FamilyMeshInvitationsScreen(onBack = { screen = Screen.CHATS })
                 Screen.SETUP -> FamilyMeshHomeScreen()
-                Screen.CHAT -> FamilyMeshChatScreen(onBack = { screen = Screen.SETUP })
-                Screen.INVITATIONS -> FamilyMeshInvitationsScreen(onBack = { screen = Screen.CHAT })
             }
         }
     }
@@ -63,22 +82,22 @@ private fun BottomTabs(selected: Screen, onSelect: (Screen) -> Unit) {
                 .padding(vertical = 6.dp),
         ) {
             TabItem(
-                glyph = "⚙",
-                label = stringResource(R.string.nav_setup),
-                selected = selected == Screen.SETUP,
-                onClick = { onSelect(Screen.SETUP) },
-            )
-            TabItem(
                 glyph = "✉",
-                label = stringResource(R.string.nav_chat),
-                selected = selected == Screen.CHAT,
-                onClick = { onSelect(Screen.CHAT) },
+                label = stringResource(R.string.nav_chats),
+                selected = selected == Screen.CHATS,
+                onClick = { onSelect(Screen.CHATS) },
             )
             TabItem(
                 glyph = "✚",
                 label = stringResource(R.string.nav_invitations),
                 selected = selected == Screen.INVITATIONS,
                 onClick = { onSelect(Screen.INVITATIONS) },
+            )
+            TabItem(
+                glyph = "⚙",
+                label = stringResource(R.string.nav_setup),
+                selected = selected == Screen.SETUP,
+                onClick = { onSelect(Screen.SETUP) },
             )
         }
     }
@@ -125,7 +144,8 @@ private fun androidx.compose.foundation.layout.RowScope.TabItem(
 }
 
 private enum class Screen {
-    SETUP,
+    CHATS,
     CHAT,
     INVITATIONS,
+    SETUP,
 }

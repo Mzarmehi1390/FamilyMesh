@@ -1,6 +1,7 @@
 package com.familymesh.core.storage.family
 
 import com.familymesh.core.common.domain.messaging.ChatMessage
+import com.familymesh.core.common.domain.messaging.ChatSummary
 import com.familymesh.core.common.domain.messaging.Conversation
 import com.familymesh.core.common.domain.messaging.MessageDeliveryState
 import com.familymesh.core.common.domain.messaging.MessagingRepository
@@ -18,6 +19,11 @@ class RoomMessagingRepository(
     override fun observeConversations(familySpaceId: String): Flow<List<Conversation>> =
         dao.observeConversations(familySpaceId).map { entities ->
             entities.map(ConversationEntity::toDomain)
+        }
+
+    override fun observeChats(familySpaceId: String): Flow<List<ChatSummary>> =
+        dao.observeChats(familySpaceId).map { rows ->
+            rows.map(ChatSummaryEntity::toDomain)
         }
 
     override fun observeMessages(conversationId: String): Flow<List<ChatMessage>> =
@@ -128,6 +134,16 @@ private fun ConversationEntity.toDomain() = Conversation(
     familySpaceId = familySpaceId,
     peerDeviceKeyId = peerDeviceKeyId,
     createdAtEpochMillis = createdAtEpochMillis,
+)
+
+private fun ChatSummaryEntity.toDomain() = ChatSummary(
+    conversationId = conversationId,
+    peerDeviceKeyId = peerDeviceKeyId,
+    lastBody = lastBody,
+    lastSentAtEpochMillis = lastSentAtEpochMillis,
+    lastOutgoing = lastOutgoing == 1,
+    lastDeliveryState = lastDeliveryState?.let { MessageDeliveryState.valueOf(it) },
+    queuedCount = queuedCount,
 )
 
 private fun ChatMessageEntity.toDomain() = ChatMessage(

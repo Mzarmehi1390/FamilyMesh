@@ -154,4 +154,9 @@
     <string name="chat_notice_refused">حذف دستگاه پذیرفته نشد.</string>
     <string name="chat_notice_unavailable">اعمال اعلان حذف ناموفق بود.</string>
     <string name="chat_claim_note">امضای معتبر فقط کنترل کلید دستگاه را اثبات می‌کند؛ این نسخه فرستنده را احراز نمی‌کند، عضویت نمی‌دهد و محافظت تکرار را بین دستگاه‌ها همگام نمی‌کند.</string>
+    <string name="nav_chats">گفت‌وگوها</string>
+    <string name="chats_new_chat">گفت‌وگوی تازه</string>
+    <string name="chats_you">شما: </string>
+    <string name="chats_empty">هنوز گفت‌وگویی نیست</string>
+    <string name="chats_empty_hint">از راه‌اندازی هویت دستگاه را کامل کن، بعد دعوت‌نامه‌ای بساز و به خانواده بده.</string>
 </resources>

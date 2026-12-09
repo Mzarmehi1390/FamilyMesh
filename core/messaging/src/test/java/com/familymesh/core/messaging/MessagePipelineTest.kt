@@ -476,6 +476,11 @@ class MessagePipelineTest {
         override fun observeConversations(familySpaceId: String): Flow<List<Conversation>> =
             flowOf(conversations.filter { it.familySpaceId == familySpaceId })
 
+        override fun observeChats(
+            familySpaceId: String,
+        ): Flow<List<com.familymesh.core.common.domain.messaging.ChatSummary>> =
+            flowOf(emptyList())
+
         override fun observeMessages(conversationId: String): Flow<List<ChatMessage>> =
             flowOf(messages.values.filter { it.conversationId == conversationId })
 

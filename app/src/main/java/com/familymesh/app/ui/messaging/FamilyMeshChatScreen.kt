@@ -107,7 +107,11 @@ import org.koin.compose.koinInject
  * still shown there.
  */
 @Composable
-fun FamilyMeshChatScreen(onBack: () -> Unit) {
+fun FamilyMeshChatScreen(
+    initialFamilySpaceId: String,
+    initialPeerDeviceKeyId: String,
+    onBack: () -> Unit,
+) {
     val snackbarHostState = remember { SnackbarHostState() }
     val clipboardManager = LocalClipboardManager.current
     val context = LocalContext.current
@@ -128,8 +132,8 @@ fun FamilyMeshChatScreen(onBack: () -> Unit) {
     val noticeAcceptanceService: RemovalNoticeAcceptanceService = koinInject()
 
     val families by familySpaceRepository.observeFamilySpaces().collectAsState(initial = emptyList())
-    var familySpaceId by remember { mutableStateOf("") }
-    var peerDeviceKeyId by remember { mutableStateOf("") }
+    var familySpaceId by remember(initialFamilySpaceId) { mutableStateOf(initialFamilySpaceId) }
+    var peerDeviceKeyId by remember(initialPeerDeviceKeyId) { mutableStateOf(initialPeerDeviceKeyId) }
     var transport by remember { mutableStateOf<MeshTransport?>(null) }
     var showSettings by remember { mutableStateOf(false) }
     val bluetoothOffText = stringResource(R.string.chat_radio_bt_off)

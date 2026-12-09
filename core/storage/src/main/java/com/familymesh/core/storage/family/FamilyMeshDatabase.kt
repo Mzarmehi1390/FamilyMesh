@@ -365,10 +365,44 @@ interface EnrollmentNonceDao {
     }
 }
 
+/** One chat-list row: a conversation with its latest message and queued count. */
+data class ChatSummaryEntity(
+    val conversationId: String,
+    val peerDeviceKeyId: String,
+    val lastBody: String?,
+    val lastSentAtEpochMillis: Long?,
+    val lastOutgoing: Int?,
+    val lastDeliveryState: String?,
+    val queuedCount: Int,
+)
+
 @Dao
 interface MessagingDao {
     @Query("SELECT * FROM conversations WHERE familySpaceId = :familySpaceId ORDER BY createdAtEpochMillis DESC, conversationId ASC")
     fun observeConversations(familySpaceId: String): Flow<List<ConversationEntity>>
+
+    @Query(
+        """
+        SELECT c.conversationId AS conversationId,
+               c.peerDeviceKeyId AS peerDeviceKeyId,
+               m.body AS lastBody,
+               m.sentAtEpochMillis AS lastSentAtEpochMillis,
+               m.outgoing AS lastOutgoing,
+               m.deliveryState AS lastDeliveryState,
+               (SELECT COUNT(*) FROM chat_messages q
+                 WHERE q.conversationId = c.conversationId
+                   AND q.outgoing = 1 AND q.deliveryState = 'QUEUED') AS queuedCount
+        FROM conversations c
+        LEFT JOIN chat_messages m ON m.id = (
+            SELECT m2.id FROM chat_messages m2
+            WHERE m2.conversationId = c.conversationId
+            ORDER BY m2.sentAtEpochMillis DESC, m2.id DESC LIMIT 1
+        )
+        WHERE c.familySpaceId = :familySpaceId
+        ORDER BY m.sentAtEpochMillis IS NULL, m.sentAtEpochMillis DESC
+        """
+    )
+    fun observeChats(familySpaceId: String): Flow<List<ChatSummaryEntity>>
 
     @Query("SELECT * FROM conversations ORDER BY createdAtEpochMillis DESC, conversationId ASC")
     suspend fun listConversations(): List<ConversationEntity>
