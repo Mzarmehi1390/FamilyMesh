@@ -205,6 +205,12 @@ interface EnrollmentNonceDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAuthenticatedDevice(entity: AuthenticatedFamilyDeviceEntity): Long
 
+    @Query(
+        "DELETE FROM authenticated_family_devices " +
+            "WHERE familySpaceId = :familySpaceId AND deviceKeyId = :deviceKeyId"
+    )
+    suspend fun deleteAuthenticatedDevice(familySpaceId: String, deviceKeyId: String): Int
+
     @Transaction
     suspend fun finalizeAuthenticatedDevice(device: AuthenticatedFamilyDeviceEntity): String {
         val existing = getAuthenticatedDevice(device.familySpaceId, device.requestId)
@@ -317,6 +323,9 @@ interface MessagingDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertPeerAgreementKey(entity: PeerAgreementKeyEntity): Long
+
+    @Query("DELETE FROM peer_agreement_keys WHERE familySpaceId = :familySpaceId AND deviceKeyId = :deviceKeyId")
+    suspend fun deletePeerAgreementKey(familySpaceId: String, deviceKeyId: String): Int
 }
 
 @Dao

@@ -373,6 +373,19 @@ class MessagePipelineTest {
             messages[messageId] = existing.copy(deliveryState = state)
             return true
         }
+
+        override suspend fun deleteConversation(
+            familySpaceId: String,
+            peerDeviceKeyId: String,
+        ): Boolean {
+            val conversation = conversations.firstOrNull {
+                it.familySpaceId == familySpaceId && it.peerDeviceKeyId == peerDeviceKeyId
+            } ?: return false
+            conversations.remove(conversation)
+            messages.values.filter { it.conversationId == conversation.id }
+                .forEach { messages.remove(it.id) }
+            return true
+        }
     }
 
     private class InMemoryAgreementKeyRepository : PeerAgreementKeyRepository {
@@ -396,5 +409,10 @@ class MessagePipelineTest {
             familySpaceId: String,
             deviceKeyId: String,
         ): ByteArray? = keys["$familySpaceId|$deviceKeyId"]?.copyOf()
+
+        override suspend fun deleteAgreementKey(
+            familySpaceId: String,
+            deviceKeyId: String,
+        ): Boolean = keys.remove("$familySpaceId|$deviceKeyId") != null
     }
 }

@@ -37,7 +37,7 @@ secrecy, no revocation, no recovery, and no production authorization.
 | Applicant acceptance + owner finalization | IMPLEMENTED_AND_TESTED | Both signatures verified; local Room v7 record |
 | Production membership authorization | PARTIAL | `LocalAuthenticatedMembershipResolver` resolves the pinned owner and finalized devices from this database; device-local view only, not globally current membership |
 | Canonical COSE protocol | IN_PROGRESS | Draft v2 profile, one primitive known-answer fixture, schema-parity review, and source-backed v1 field inventory and v2 time/text proposal (including signed-event vs local-receipt semantics and pending-expiry lifecycle gap) documented; production implementation and independent interoperability validation not complete |
-| Invitations / revocation / recovery | PARTIAL | Lifecycle, Room v9 store, signed `FMIV1.` text, and an issuing-device screen with create, copy, and revoke; no redemption flow, no enrollment hand-off, no device removal or recovery |
+| Invitations / revocation / recovery | PARTIAL | Lifecycle, Room v9 store, signed `FMIV1.` text, issuing-device screen, received-text verification, and authorized local device removal; no distributed revocation, key rotation, redemption screen, enrollment hand-off, or recovery |
 | E2EE messaging | IMPLEMENTED_AND_TESTED (library layer) | ADR 0015: P-256 ECDH + HKDF-SHA-256 + AES-256-GCM, `FMM1.` envelope; unit tests only; static pairwise key, no forward secrecy |
 | BLE / Wi-Fi Direct / internet P2P / relay | PARTIAL | Loopback and BLE transports, frame codec, link-claim codec; BLE is IMPLEMENTED_UNVERIFIED, Wi-Fi Direct and relay are absent |
 | Cross-device synchronization | NOT_STARTED | Manual text transfer only; no message persistence |
@@ -438,3 +438,21 @@ membership authorization, revocation, recovery, or forward secrecy.
   `core:transport`, and `core:messaging` compile and their unit tests pass.
   `:app:compileDebugKotlin` failed on a missing `MeshRuntime` import in the
   Koin module; that import is added and the next run is pending.
+
+
+## Authorized local device removal — 2026-12-09
+
+- ADR 0021 adds `DeviceRemovalService`: the acting device must resolve as a
+  member allowed to `REVOKE_MEMBER`; a denied or unverified actor changes
+  nothing, the pinned initial owner cannot be removed, and self-removal is
+  refused.
+- On success the authenticated-device record, the stored peer agreement key,
+  and the conversation with its messages are removed from this installation.
+- The chat screen offers a removal action per authenticated device and shows
+  the typed outcome.
+- This is a local removal. It does not reach other installations or the
+  removed device, and it is not a distributed revocation; key rotation after
+  removal is not implemented.
+- Tests added: owner removal with cleanup, a regular member refused,
+  unverified actor refused, protected owner, self-removal, missing target, and
+  another family.

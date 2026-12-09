@@ -29,4 +29,7 @@ interface PeerAgreementKeyRepository {
         familySpaceId: String,
         deviceKeyId: String,
     ): ByteArray?
+
+    /** Drops the stored key for one peer; used when its device is removed. */
+    suspend fun deleteAgreementKey(familySpaceId: String, deviceKeyId: String): Boolean
 }

@@ -94,4 +94,7 @@ interface MessagingRepository {
 
     /** Returns false when the message is unknown. */
     suspend fun updateDeliveryState(messageId: String, state: MessageDeliveryState): Boolean
+
+    /** Removes one conversation and every message in it. */
+    suspend fun deleteConversation(familySpaceId: String, peerDeviceKeyId: String): Boolean
 }

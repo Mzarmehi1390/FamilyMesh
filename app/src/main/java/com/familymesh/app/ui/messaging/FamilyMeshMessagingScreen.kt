@@ -33,6 +33,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.familymesh.app.mesh.MeshRuntime
+import com.familymesh.core.common.domain.DeviceRemovalResult
+import com.familymesh.core.common.domain.DeviceRemovalService
 import com.familymesh.core.common.domain.EnrollmentFinalizationRepository
 import com.familymesh.core.common.domain.FamilySpaceRepository
 import com.familymesh.core.common.domain.messaging.ChatMessage
@@ -75,6 +77,7 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
     val familySpaceRepository: FamilySpaceRepository = koinInject()
     val finalizationRepository: EnrollmentFinalizationRepository = koinInject()
     val messagingRepository: MessagingRepository = koinInject()
+    val removalService: DeviceRemovalService = koinInject()
 
     val families by familySpaceRepository.observeFamilySpaces().collectAsState(initial = emptyList())
     var familySpaceId by remember { mutableStateOf("") }
@@ -226,6 +229,39 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                         }
                     )
                 }
+                OutlinedButton(
+                    onClick = {
+                        if (peerDeviceKeyId.isBlank() || peerDeviceKeyId != device.deviceKeyId) {
+                            keyStatus = "ابتدا همین دستگاه را انتخاب کن."
+                        } else {
+                            scope.launch {
+                                val identity = deviceKeyManager.getPublicIdentity()
+                                if (identity == null) {
+                                    keyStatus = "هویت دستگاه وجود ندارد."
+                                    return@launch
+                                }
+                                keyStatus = when (
+                                    removalService.remove(
+                                        familySpaceId = familySpaceId,
+                                        actorDeviceKeyId = identity.keyId,
+                                        targetDeviceKeyId = device.deviceKeyId,
+                                    )
+                                ) {
+                                    DeviceRemovalResult.Removed ->
+                                        "دستگاه از این نصب حذف شد."
+                                    DeviceRemovalResult.NotAuthorized ->
+                                        "اجازه‌ی حذف این دستگاه را نداری."
+                                    DeviceRemovalResult.TargetIsOwner ->
+                                        "مالک اولیه از این راه حذف نمی‌شود."
+                                    DeviceRemovalResult.TargetNotFound ->
+                                        "دستگاه پیدا نشد."
+                                    DeviceRemovalResult.SelfRemovalRefused ->
+                                        "حذف دستگاه خودت از این راه ممکن نیست."
+                                }
+                            }
+                        }
+                    }
+                ) { Text("حذف دستگاه") }
             }
 
             OutlinedTextField(

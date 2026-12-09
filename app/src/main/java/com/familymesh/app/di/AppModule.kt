@@ -1,6 +1,8 @@
 package com.familymesh.app.di
 
 import com.familymesh.app.mesh.MeshRuntime
+import com.familymesh.core.common.domain.DeviceMembershipRepository
+import com.familymesh.core.common.domain.DeviceRemovalService
 import com.familymesh.core.common.domain.FamilySpaceRepository
 import com.familymesh.core.common.domain.EnrollmentNonceStore
 import com.familymesh.core.common.domain.EnrollmentDecisionRepository
@@ -84,6 +86,13 @@ val appModule = module {
         RoomInvitationRepository(get<FamilyMeshDatabase>().invitationDao())
     }
     single { FamilyInvitationSigner(get<DeviceMessageSigner>()) }
+    single<DeviceMembershipRepository> {
+        RoomDeviceMembershipRepository(
+            familySpaceDao = get<FamilyMeshDatabase>().familySpaceDao(),
+            enrollmentNonceDao = get<FamilyMeshDatabase>().enrollmentNonceDao(),
+        )
+    }
+    single { DeviceRemovalService(get(), get(), get(), get()) }
     single {
         MeshRuntime(
             context = androidContext(),

@@ -26,10 +26,12 @@ device identities.
 This is **not** a production-ready messaging system. The BLE link and the chat
 screen exist as code paths but have not been verified on a device or emulator,
 there is no Wi-Fi Direct link, no relay, no automatic retry worker, no
-cross-device membership synchronization, no device revocation, no recovery,
-and no forward secrecy (the pairwise conversation key is static). Invitations
-can be created, signed, shared, and revoked on the issuing device, but
-redeeming one does not yet enroll a device. See the [project
+cross-device membership synchronization, no distributed revocation, no
+recovery, and no forward secrecy (the pairwise conversation key is static).
+Invitations can be created, signed, shared, and revoked on the issuing device,
+and the owner or an admin can remove an authenticated device from this
+installation, but redeeming an invitation does not enroll a device and a local
+removal does not reach other devices. See the [project
 status](PROJECT_STATUS.md), [handover](HANDOVER.md), and
 [roadmap](docs/roadmap.md).
 

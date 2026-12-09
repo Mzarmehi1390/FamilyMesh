@@ -66,6 +66,11 @@ class RoomMessagingRepository(
         messageId: String,
         state: MessageDeliveryState,
     ): Boolean = dao.updateDeliveryState(messageId, state.name) == 1
+
+    override suspend fun deleteConversation(
+        familySpaceId: String,
+        peerDeviceKeyId: String,
+    ): Boolean = dao.deleteConversation(familySpaceId, peerDeviceKeyId) == 1
 }
 
 /** Room-backed store for verified peer agreement keys. */
@@ -108,6 +113,11 @@ class RoomPeerAgreementKeyRepository(
             null
         }
     }
+
+    override suspend fun deleteAgreementKey(
+        familySpaceId: String,
+        deviceKeyId: String,
+    ): Boolean = dao.deletePeerAgreementKey(familySpaceId, deviceKeyId) == 1
 }
 
 private fun ConversationEntity.toDomain() = Conversation(

@@ -55,6 +55,9 @@
 - [x] Add explicit local device-identity setup and protection-level status to the home screen
 - [ ] Define trusted initial-owner ceremony and ownership transfer
 - [ ] Define trusted device enrollment, revocation, and recovery
+- [x] Add authorized local device removal with message and key cleanup (ADR 0021)
+- [ ] Propagate a removal to other devices and rotate the pairwise key
+- [ ] Add a self-leave flow
 - [ ] Implement invitation lifecycle only after protocol review
 - [x] Implement the invitation domain model and pure lifecycle policy (ADR 0019)
 - [x] Persist invitations and encode invitation text
