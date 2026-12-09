@@ -355,3 +355,22 @@ revocation, and recovery are also resolved.
   request.
 - Still absent: device removal, revocation propagation, ownership transfer,
   recovery.
+
+
+## 2026-12-09 — Invitation persistence handover
+
+- Room is now version 9. `family_invitations` is additive over v8 and shares
+  no column with the enrollment tables.
+- Redemption runs in one transaction: read the row, apply
+  `InvitationLifecyclePolicy`, then update only while the state is still
+  `PENDING`. Two devices cannot consume one invitation, and an expired row is
+  never rewritten.
+- An invitation lifetime longer than seven days is refused at creation. Do not
+  lengthen that bound without a review decision.
+- Never treat a redeemed invitation as membership: it does not create an
+  authenticated device and it does not approve enrollment.
+- Not implemented: invitation text encoding, redemption UI, and the hand-off
+  from a redeemed invitation to an enrollment request.
+- Verification status: CI still has not passed `:core:transport`; the earlier
+  failure was `startAdvertising` returning nothing, and the transport now
+  listens to `AdvertiseCallback.onStartFailure`. The latest run is pending.

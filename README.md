@@ -25,11 +25,13 @@ device identities.
 
 This is **not** a production-ready messaging system. The BLE link and the chat
 screen exist as code paths but have not been verified on a device or emulator,
-there is no Wi-Fi Direct link, no relay, no retry worker, no cross-device
-membership synchronization, no production authorization resolver, no device
-revocation, no recovery, and no forward secrecy (the pairwise conversation
-key is static). See the [project status](PROJECT_STATUS.md),
-[handover](HANDOVER.md), and [roadmap](docs/roadmap.md).
+there is no Wi-Fi Direct link, no relay, no automatic retry worker, no
+cross-device membership synchronization, no production authorization
+resolver, no device revocation, no recovery, and no forward secrecy (the
+pairwise conversation key is static). Invitations have a lifecycle and a local
+store, but no invitation text, redemption screen, or enrollment hand-off. See
+the [project status](PROJECT_STATUS.md), [handover](HANDOVER.md), and
+[roadmap](docs/roadmap.md).
 
 ## Platform and stack
 
@@ -42,7 +44,7 @@ key is static). See the [project status](PROJECT_STATUS.md),
 - Koin for dependency injection
 - Preferences DataStore for small settings
 - Room for local family, trust, enrollment, authenticated-device,
-  conversation, message, and peer agreement-key records
+  conversation, message, peer agreement-key, and invitation records
 - JDK 17 toolchain
 
 ## Build

@@ -902,3 +902,35 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 - Next exact action: add Room v9 invitation persistence with an atomic
   redemption and migration tests, then encode invitation text and connect a
   redemption to an enrollment request.
+
+
+## 2026-12-09 — Invitation persistence and BLE advertise fix
+
+### CI evidence
+
+- Push `8372d8e` still failed `verify` at
+  `:core:transport:compileDebugKotlin`: `BluetoothLeAdvertiser.startAdvertising`
+  returns nothing, so `!startAdvertising(...)` does not compile. The transport
+  now treats an immediate exception as a refusal and observes
+  `AdvertiseCallback.onStartFailure` for the asynchronous case.
+- The emulator job for the previous run did not produce a result before being
+  superseded; the workflow now cancels superseded runs so `verify` is not
+  blocked behind a stuck emulator boot.
+
+### Work completed
+
+- Room version 9 adds `family_invitations` with an additive `8 → 9`
+  migration and an index on `(familySpaceId, createdAtEpochMillis)`.
+- `InvitationDao.redeemInvitation` re-reads the row inside one transaction,
+  applies the lifecycle policy, and updates only while the state is
+  `PENDING`; `revokeInvitation` follows the same rule.
+- `RoomInvitationRepository` implements the contract, refuses a lifetime over
+  seven days, and maps DAO codes to typed results. Koin registers it.
+- The migration test now covers start versions `1..9` and the new table.
+
+### Limitations and next exact action
+
+- No invitation text encoding, redemption UI, or enrollment hand-off.
+- No device removal, revocation propagation, ownership transfer, or recovery.
+- Next exact action: read the latest verify and instrumentation results, fix
+  what they report, then add invitation text and the redemption screen.
