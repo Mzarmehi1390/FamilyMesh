@@ -55,16 +55,16 @@ device can also leave a family on its own without telling anyone. See the
 
 ## Build
 
-Open the repository in a current Android Studio installation with Android SDK
-36 installed. A Gradle Wrapper is not included yet. Until it is added, install
-Gradle 8.13 and run:
+The Gradle Wrapper is included and pins Gradle 8.13, so a separate Gradle
+installation is not needed. The wrapper scripts are stored without the
+executable bit, so run them through `bash`:
 
 ```bash
-gradle testDebugUnitTest
-gradle assembleDebug
+bash ./gradlew testDebugUnitTest
+bash ./gradlew assembleDebug
 ```
 
-GitHub Actions runs both commands on Ubuntu with JDK 17 and Gradle 8.13.
+GitHub Actions runs both commands through the wrapper on Ubuntu with JDK 17.
 Successful runs publish the `familymesh-debug-apk` artifact for seven days.
 
 ## Security notes

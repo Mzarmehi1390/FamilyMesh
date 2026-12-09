@@ -28,14 +28,16 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      # The wrapper pins the Gradle version, so this step installs whatever
+      # gradle/wrapper/gradle-wrapper.properties names.
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.13"
+      # The wrapper files are downloaded without the executable bit, so the
+      # script is run through bash rather than as ./gradlew.
       - name: Run unit tests
         run: |
           set -o pipefail
-          gradle testDebugUnitTest 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+          bash ./gradlew testDebugUnitTest 2>&1 | tee "$RUNNER_TEMP/gradle.log"
       # A failed run can only be read by someone signed in to GitHub, so the
       # compiler and test lines are echoed as annotations, which the checks
       # view shows without a log.
@@ -46,9 +48,9 @@ jobs:
             | head -20 \
             | while IFS= read -r line; do echo "::error::$line"; done
       - name: Assemble debug APK
-        run: gradle assembleDebug
+        run: bash ./gradlew assembleDebug
       - name: Generate Room schema snapshot
-        run: gradle :core:storage:kspDebugKotlin --rerun-tasks
+        run: bash ./gradlew :core:storage:kspDebugKotlin --rerun-tasks
       - name: Upload Room schema snapshot
         uses: actions/upload-artifact@v4
         with:
@@ -63,4 +65,3 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7
-

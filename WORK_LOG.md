@@ -1398,3 +1398,28 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   flows remain unverified.
 - Next exact action: read this run, then verify one radio between two devices
   before claiming any transport works.
+
+
+
+## 2026-12-10 — Gradle Wrapper
+
+### Work completed
+
+- Downloaded the Gradle 8.13 wrapper jar and scripts from the Gradle
+  repository at tag `v8.13.0`, and wrote
+  `gradle/wrapper/gradle-wrapper.properties` with the `gradle-8.13-bin`
+  distribution.
+- `Android CI` now uses `bash ./gradlew` for the three Gradle steps and lets
+  `gradle/actions/setup-gradle` read the wrapper instead of installing 8.13.
+- The README build section no longer asks for a separate Gradle install.
+
+### Verification
+
+- Pending: this run is the first one that builds through the wrapper.
+
+### Limitations and next exact action
+
+- The historical-schema workflow keeps installing Gradle 8.13, because it checks
+  out commits from before the wrapper.
+- Next exact action: read this run; if the wrapper is refused, restore the Gradle
+  install step and record why.

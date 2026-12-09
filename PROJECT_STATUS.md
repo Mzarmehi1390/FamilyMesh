@@ -825,3 +825,18 @@ membership authorization, revocation, recovery, or forward secrecy.
   the hello handshake have never run on a device or an emulator, so this
   transport is IMPLEMENTED_UNVERIFIED exactly like the BLE one.
 - Verification status: pending.
+
+
+
+## Gradle Wrapper — 2026-12-10
+
+- The wrapper is now in the repository (`gradlew`, `gradlew.bat`,
+  `gradle/wrapper/gradle-wrapper.jar`, and `gradle-wrapper.properties`), and it
+  pins Gradle 8.13, so a machine no longer has to install one itself.
+- The wrapper files were downloaded without the executable bit, so the CI job runs
+  them through `bash ./gradlew`; the README says the same for local builds.
+- `Android CI` no longer installs Gradle: `gradle/actions/setup-gradle` reads the
+  wrapper, and the three Gradle steps use it. The manual historical-schema
+  workflow still installs Gradle 8.13 because it checks out older commits that
+  do not contain the wrapper.
+- Verification status: pending; this run is the wrapper's first build.
