@@ -125,10 +125,11 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
         scope.launch {
             val started = runtime.start()
             transport = started
-            radioStatus = if (started == null) {
-                "ابتدا در صفحه اصلی هویت دستگاه را بساز."
-            } else {
-                "بلوتوث فعال است؛ دستگاه‌های خانواده را جست‌وجو می‌کند."
+            radioStatus = when {
+                started != null -> "بلوتوث فعال است؛ دستگاه‌های خانواده را جست‌وجو می‌کند."
+                runtime.activeRadio() != null ->
+                    "یک مسیر بی‌سیم از قبل فعال است (${runtime.activeRadio()?.name})؛ برای تغییر، برنامه را ببند و باز کن."
+                else -> "ابتدا در صفحه اصلی هویت دستگاه را بساز."
             }
         }
     }
@@ -139,10 +140,11 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
         scope.launch {
             val started = runtime.start(MeshRadio.WIFI_DIRECT)
             transport = started
-            radioStatus = if (started == null) {
-                "ابتدا در صفحه اصلی هویت دستگاه را بساز."
-            } else {
-                "وای‌فای دایرکت فعال است؛ دستگاه‌های خانواده را جست‌وجو می‌کند."
+            radioStatus = when {
+                started != null -> "وای‌فای دایرکت فعال است؛ دستگاه‌های خانواده را جست‌وجو می‌کند."
+                runtime.activeRadio() != null ->
+                    "یک مسیر بی‌سیم از قبل فعال است (${runtime.activeRadio()?.name})؛ برای تغییر، برنامه را ببند و باز کن."
+                else -> "ابتدا در صفحه اصلی هویت دستگاه را بساز."
             }
         }
     }

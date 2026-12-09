@@ -1493,3 +1493,29 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   build needs the planned resource extraction (`values/` and `values-en/`) before
   the localization item can be closed.
 - Next exact action: read this run, then extract the strings into resources.
+
+
+
+## 2026-12-10 — One radio, stated instead of switched silently
+
+### Work completed
+
+- `MeshRuntime.start(radio)` returns null when a transport already runs on the
+  other radio, so a second tap cannot silently hand back the first radio's
+  transport while the screen claims the new one started.
+- `MeshRuntime.stop()` now drops the transport, the selected radio, and the four
+  services, so the next start creates a transport for either radio instead of
+  reusing a stopped one.
+- The chat screen says which radio is already running and that the app has to be
+  restarted to change it.
+
+### Verification
+
+- Pending: this run only has to compile the runtime and the screen.
+
+### Limitations and next exact action
+
+- Changing the radio still needs a restart rather than a switch; a live switch
+  would have to stop the services and the message state together.
+- Next exact action: read this run, then extract the UI strings into `values/`
+  and `values-en/` so English can be restored.

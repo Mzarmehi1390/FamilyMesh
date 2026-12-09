@@ -59,7 +59,11 @@ class MeshRuntime(
     /** Returns null when this installation has no device identity yet. */
     suspend fun start(radio: MeshRadio = MeshRadio.BLUETOOTH_LE): MeshTransport? {
         val identity = deviceKeyManager.getPublicIdentity() ?: return null
-        val current = transport
+        // One radio runs until stop(): asking for the other one returns null
+        // instead of silently handing back the transport already running.
+        val existing = transport
+        if (existing != null && this.radio != radio) return null
+        val current = existing
             ?: createTransport(radio, identity.keyId).also {
                 transport = it
                 this.radio = radio
@@ -102,6 +106,14 @@ class MeshRuntime(
         retryJob?.cancel()
         retryJob = null
         transport?.stop()
+        // Dropping the transport lets the next start create one for either
+        // radio; the services are rebuilt for whatever transport runs next.
+        transport = null
+        radio = null
+        sendService = null
+        receiveService = null
+        deliveryService = null
+        receiptService = null
     }
 
     fun sendService(): MessageSendService? = sendService
