@@ -1065,3 +1065,44 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 - Next exact action: read the first Robolectric run, fix any migration or
   DAO failure it reports, then add the received-invitation table (schema v10)
   with its migration test and the redemption screen.
+
+
+## 2026-12-09 — Room tests green, received invitations, and delivery receipts
+
+### CI evidence
+
+- `verify` passed on `a137fb5` in 2m35s. This is the first run in which the
+  storage tests executed: the migration test ran the real migrations from
+  versions `1..10` on Robolectric's SQLite, and the DAO, resolver, and
+  received-invitation tests passed.
+- Fixes that got there: the historical schemas are built inside the migration
+  test (the export only holds the current version), the duplicate asset copy
+  was removed, and the app import of `OutlinedTextField` was added.
+
+### Work completed
+
+- Room v10 adds `received_invitations` with no family foreign key, plus its
+  DAO and repository. Replay is idempotent and a different record conflicts.
+- `InvitationOnboardingService` inspects a text, requires the typed
+  fingerprint to match the signing key, and stores the record. The
+  invitations screen can inspect, confirm, store, list, and delete.
+- ADR 0024 and the receipt path: a content type in the authenticated `FMM1.`
+  header, a bounded receipt payload, `MessageReceiptService`, receipt
+  handling in the receive service, and the chat screen acknowledging every
+  stored message.
+
+### Tests added
+
+- Received-invitation store, replay, conflict, delete, and survival of family
+  deletion; onboarding acceptance, fingerprint mismatch, empty fingerprint,
+  expiry, and conflict.
+- Message to receipt to `DELIVERED`, and a receipt for an unknown target
+  refused.
+
+### Limitations and next exact action
+
+- No enrollment hand-off from a stored invitation, no distributed
+  revocation, no key rotation after removal, no ratchet, no WAL/power-loss
+  testing, and no device run.
+- Next exact action: read the receipt run, then design the enrollment
+  reference that lets the owner verify an invitation at decision time.

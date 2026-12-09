@@ -447,3 +447,22 @@ revocation, and recovery are also resolved.
 - Next exact action: read the first Robolectric result, then add the
   received-invitation table (schema v10) with its migration test and the
   redemption screen.
+
+
+## 2026-12-09 — Sealed delivery receipts handover (ADR 0024)
+
+- The `FMM1.` header now carries a content type inside the authenticated
+  header. Do not add a content type outside the header, and do not let a
+  caller pick a type at open time: `openContent` reports the authenticated
+  type from the envelope.
+- A receipt is a second sealed envelope. `DELIVERED` now means the peer
+  stored the message; it still does not mean a person read it, and there is
+  no read state.
+- A receipt for an unknown message, another family, or a message this device
+  did not send is refused. Receipts are not stored, so a replay is a no-op
+  rather than a duplicate.
+- Everything else stays as it was: static pairwise key, no ratchet, no
+  cross-device delivery synchronization, and no relay.
+- Verification status: `verify` passed on `a137fb5` (all unit tests, the
+  debug APK, and migrations `1..10` on the JVM). The receipt increment is
+  pushed and its run is pending.
