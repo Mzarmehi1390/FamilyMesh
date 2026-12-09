@@ -44,11 +44,17 @@ import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
 import com.familymesh.core.crypto.AgreementKeyBindingIssuer
 import com.familymesh.core.crypto.AgreementKeyBindingTextCodec
 import com.familymesh.core.crypto.DeviceAgreementKeyManager
+import com.familymesh.core.crypto.SignedDeviceRemovalNoticeTextCodec
 import com.familymesh.core.identity.DeviceKeyManager
 import com.familymesh.core.messaging.AgreementKeyAcceptanceResult
 import com.familymesh.core.messaging.IncomingMessageResult
 import com.familymesh.core.messaging.MessageDeliveryResult
 import com.familymesh.core.messaging.OutgoingMessageResult
+import com.familymesh.core.messaging.RemovalNoticeAcceptanceResult
+import com.familymesh.core.messaging.RemovalNoticeAcceptanceService
+import com.familymesh.core.messaging.RemovalPropagationResult
+import com.familymesh.core.messaging.RemovalPropagationService
+import com.familymesh.core.transport.MeshSendResult
 import com.familymesh.core.transport.MeshTransport
 import java.util.Base64
 import kotlinx.coroutines.flow.collect
@@ -78,6 +84,8 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
     val finalizationRepository: EnrollmentFinalizationRepository = koinInject()
     val messagingRepository: MessagingRepository = koinInject()
     val removalService: DeviceRemovalService = koinInject()
+    val propagationService: RemovalPropagationService = koinInject()
+    val noticeAcceptanceService: RemovalNoticeAcceptanceService = koinInject()
 
     val families by familySpaceRepository.observeFamilySpaces().collectAsState(initial = emptyList())
     var familySpaceId by remember { mutableStateOf("") }
@@ -139,6 +147,40 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                     }
                 }
                 is IncomingMessageResult.ReceiptApplied -> receivedCount += 1
+                is IncomingMessageResult.RemovalNoticeReceived -> {
+                    val notice = try {
+                        SignedDeviceRemovalNoticeTextCodec.decode(result.noticeText)
+                    } catch (_: Exception) {
+                        null
+                    }
+                    keyStatus = if (notice == null) {
+                        "اعلان حذف دستگاه نامعتبر بود."
+                    } else {
+                        when (
+                            noticeAcceptanceService.accept(
+                                notice = notice,
+                                nowEpochMillis = System.currentTimeMillis(),
+                            )
+                        ) {
+                            is RemovalNoticeAcceptanceResult.Removed ->
+                                "اعلان مالک رسید؛ دستگاه حذف شد."
+                            is RemovalNoticeAcceptanceResult.AlreadyRemoved ->
+                                "این دستگاه از قبل حذف شده بود."
+                            RemovalNoticeAcceptanceResult.UnknownFamily ->
+                                "اعلان برای خانواده‌ای است که اینجا ثبت نشده."
+                            RemovalNoticeAcceptanceResult.InvalidNotice ->
+                                "امضای اعلان حذف تأیید نشد."
+                            RemovalNoticeAcceptanceResult.SignerIsNotThePinnedOwner ->
+                                "فرستنده مالک اولیه‌ی این خانواده نیست."
+                            RemovalNoticeAcceptanceResult.NoticeExpired ->
+                                "اعلان حذف منقضی شده است."
+                            RemovalNoticeAcceptanceResult.Refused ->
+                                "حذف دستگاه پذیرفته نشد."
+                            RemovalNoticeAcceptanceResult.Unavailable ->
+                                "اعمال اعلان حذف ناموفق بود."
+                        }
+                    }
+                }
                 else -> Unit
             }
         }
@@ -260,14 +302,49 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                                     return@launch
                                 }
                                 keyStatus = when (
-                                    removalService.remove(
+                                    val removal = removalService.remove(
                                         familySpaceId = familySpaceId,
                                         actorDeviceKeyId = identity.keyId,
                                         targetDeviceKeyId = device.deviceKeyId,
                                     )
                                 ) {
-                                    DeviceRemovalResult.Removed ->
-                                        "دستگاه از این نصب حذف شد."
+                                    DeviceRemovalResult.Removed -> {
+                                        val radio = transport
+                                        if (radio == null) {
+                                            "دستگاه از این نصب حذف شد؛ برای اعلام به بقیه، بلوتوث را فعال کن."
+                                        } else {
+                                            when (
+                                                val propagation = propagationService.propagate(
+                                                    familySpaceId = familySpaceId,
+                                                    removedDeviceKeyId = device.deviceKeyId,
+                                                    nowEpochMillis = System.currentTimeMillis(),
+                                                )
+                                            ) {
+                                                is RemovalPropagationResult.Propagated -> {
+                                                    var sent = 0
+                                                    propagation.envelopes.forEach { envelope ->
+                                                        if (radio.send(
+                                                                envelope.peerDeviceKeyId,
+                                                                envelope.sealedText.toByteArray(),
+                                                            ) is MeshSendResult.Sent
+                                                        ) {
+                                                            sent += 1
+                                                        }
+                                                    }
+                                                    "دستگاه حذف شد؛ اعلام برای $sent دستگاه ارسال شد."
+                                                }
+                                                RemovalPropagationResult.NoRecipients ->
+                                                    "دستگاه حذف شد؛ دستگاه دیگری برای اعلام نیست."
+                                                RemovalPropagationResult.NotTheOwner ->
+                                                    "دستگاه حذف شد؛ فقط مالک اولیه می‌تواند به بقیه اعلام کند."
+                                                RemovalPropagationResult.NoDeviceIdentity ->
+                                                    "دستگاه حذف شد؛ هویت دستگاه وجود ندارد."
+                                                RemovalPropagationResult.InvalidRequest,
+                                                RemovalPropagationResult.Unavailable,
+                                                -> "دستگاه حذف شد؛ اعلام به بقیه انجام نشد."
+                                            }
+                                        }
+                                    }
                                     DeviceRemovalResult.NotAuthorized ->
                                         "اجازه‌ی حذف این دستگاه را نداری."
                                     DeviceRemovalResult.TargetIsOwner ->

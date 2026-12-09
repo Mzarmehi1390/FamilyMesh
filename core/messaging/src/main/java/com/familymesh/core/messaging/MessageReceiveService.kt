@@ -101,6 +101,12 @@ class MessageReceiveService(
             return IncomingMessageResult.ReceiptApplied(receipt.messageId)
         }
 
+        if (plaintext.contentType == MessageContentType.REMOVAL) {
+            val noticeText = decodeText(plaintext.plaintext)
+                ?: return IncomingMessageResult.InvalidPayload
+            return IncomingMessageResult.RemovalNoticeReceived(noticeText)
+        }
+
         val body = decodeText(plaintext.plaintext) ?: return IncomingMessageResult.InvalidPayload
         val conversation = try {
             repository.ensureConversation(
@@ -172,6 +178,15 @@ sealed interface IncomingMessageResult {
 
     /** A receipt named a message this installation does not know. */
     data object UnknownReceiptTarget : IncomingMessageResult
+
+    /**
+     * A sealed removal notice arrived.
+     *
+     * It is authenticated and decrypted but not applied here: the caller hands
+     * the text to `RemovalNoticeAcceptanceService`, which checks the pinned
+     * owner and removes the device.
+     */
+    data class RemovalNoticeReceived(val noticeText: String) : IncomingMessageResult
 
     /** This message ID is already stored; the envelope is a replay. */
     data object Duplicate : IncomingMessageResult

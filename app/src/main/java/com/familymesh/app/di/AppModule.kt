@@ -47,7 +47,10 @@ import com.familymesh.core.identity.DeviceMessageSigner
 import com.familymesh.core.identity.InitialOwnerTrustBundleService
 import com.familymesh.core.messaging.AgreementKeyAcceptanceService
 import com.familymesh.core.messaging.InvitationAcceptanceService
-import com.familymesh.core.crypto.InvitationClaimSigner
+import com.familymesh.core.crypto.DeviceRemovalNoticeSigner
+import com.familymesh.core.messaging.RemovalNoticeAcceptanceService
+import com.familymesh.core.messaging.RemovalPropagationService
+import com.familymesh.core.messaging.InvitationClaimSigner
 import com.familymesh.core.messaging.InvitationClaimAcceptanceService
 import com.familymesh.core.messaging.InvitationClaimIssuanceService
 import com.familymesh.core.messaging.ConversationRatchetService
@@ -116,6 +119,9 @@ val appModule = module {
         )
     }
     single { DeviceRemovalService(get(), get(), get(), get(), get()) }
+    single { DeviceRemovalNoticeSigner(get<DeviceMessageSigner>()) }
+    single { RemovalNoticeAcceptanceService(get(), get(), get()) }
+    single { RemovalPropagationService(get(), get(), get(), get(), get(), get()) }
     single {
         MeshRuntime(
             context = androidContext(),

@@ -14,6 +14,14 @@ enum class MessageContentType {
 
     /** A receipt for a message that arrived and was stored. */
     RECEIPT,
+
+    /**
+     * A signed removal notice carried to one remaining device.
+     *
+     * Appended after the first two values because the envelope serializes the
+     * ordinal, so the existing content types keep their numbers.
+     */
+    REMOVAL,
 }
 
 /**

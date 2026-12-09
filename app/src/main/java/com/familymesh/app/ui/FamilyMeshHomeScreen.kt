@@ -477,14 +477,14 @@ fun FamilyMeshHomeScreen() {
                                 try {
                                     val claim = SignedInvitationClaimTextCodec.decode(importedClaimText.trim())
                                     claimStatus = when (
-                                        claimAcceptanceService.verifyClaim(
+                                        val result = claimAcceptanceService.verifyClaim(
                                             claim = claim,
                                             nowEpochMillis = System.currentTimeMillis().coerceAtLeast(0L)
                                         )
                                     ) {
                                         is InvitationClaimAcceptanceResult.Verified ->
                                             "Claim verified against the pending request. The invitation was created by " +
-                                                "${claim.inviterDeviceKeyId.take(16)}…; the owner decision is still separate."
+                                                "${result.claim.inviterDeviceKeyId.take(16)}…; the owner decision is still separate."
                                         InvitationClaimAcceptanceResult.RequestNotFound ->
                                             "No pending request on this device matches that claim."
                                         InvitationClaimAcceptanceResult.InvalidClaim ->

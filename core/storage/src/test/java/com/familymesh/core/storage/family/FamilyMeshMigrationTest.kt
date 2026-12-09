@@ -78,14 +78,16 @@ class FamilyMeshMigrationTest {
                 assertEquals(0, count(database, "peer_agreement_keys"))
                 assertEquals(0, count(database, "family_invitations"))
                 assertEquals(if (startVersion >= 10) 1 else 0, count(database, "received_invitations"))
-                assertEquals(
-                    if (startVersion >= 12) "FMIV1.seeded" else null,
-                    scalarText(
-                        database,
-                        "SELECT invitationText FROM received_invitations " +
-                            "WHERE invitationId = 'received-$startVersion'",
-                    ),
-                )
+                if (startVersion >= 10) {
+                    assertEquals(
+                        if (startVersion >= 12) "FMIV1.seeded" else null,
+                        scalarText(
+                            database,
+                            "SELECT invitationText FROM received_invitations " +
+                                "WHERE invitationId = 'received-$startVersion'",
+                        ),
+                    )
+                }
                 assertEquals(0, count(database, "conversation_chains"))
                 assertFinalConstraints(database, startVersion)
             } finally {
