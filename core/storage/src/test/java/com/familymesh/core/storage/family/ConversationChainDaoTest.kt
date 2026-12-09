@@ -32,6 +32,11 @@ class ConversationChainDaoTest {
             FamilyMeshDatabase::class.java,
         ).allowMainThreadQueries().build()
         repository = RoomConversationChainRepository(database.conversationChainDao())
+        runBlocking {
+            database.familySpaceDao().insertFamilySpace(
+                FamilySpaceEntity(FAMILY_ID, "Test family", 1_000L)
+            )
+        }
     }
 
     @After
