@@ -121,6 +121,7 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Retry queued messages in a background pass while the mesh runtime runs
 - [x] Show delivery states and an explicit offline/queued indicator
 - [ ] Add Persian and English localization with right-to-left layout support
+- [x] Show the setup screen in Persian with the rest of the app
 
 ## Milestone 5 — Hardening and release
 

@@ -165,11 +165,11 @@ fun FamilyMeshHomeScreen() {
             identityError = when (failure) {
                 is DeviceKeyManagerException.KeyInvalidated,
                 is DeviceKeyManagerException.KeyMaterialMissing,
-                is DeviceKeyManagerException.CorruptKeyMaterial -> "This device identity needs recovery. It will not be replaced automatically."
-                else -> "Device identity storage is temporarily unavailable."
+                is DeviceKeyManagerException.CorruptKeyMaterial -> "این هویت دستگاه به بازیابی نیاز دارد و به‌صورت خودکار جایگزین نمی‌شود."
+                else -> "ذخیره‌سازی هویت دستگاه موقتاً در دسترس نیست."
             }
         } catch (_: Exception) {
-            identityError = "Could not read this device's signing identity."
+            identityError = "هویت امضای این دستگاه خوانده نشد."
         }
     }
 
@@ -187,10 +187,10 @@ fun FamilyMeshHomeScreen() {
                 val targetSpace = familySpaces.firstOrNull { it.id == familyId }
                 AlertDialog(
                     onDismissRequest = { if (!isEstablishingOwner) bootstrapFamilySpaceId = null },
-                    title = { Text("Establish initial owner?") },
+                    title = { Text("ثبت مالک اولیه؟") },
                     text = {
                         Text(
-                            "This records this device's signing key as the first owner of ${targetSpace?.name ?: "this family space"} on this installation only. It does not prove ownership to other devices."
+                            "این کلید امضای همین دستگاه را فقط روی این نصب به‌عنوان مالک اول ${targetSpace?.name ?: "این خانواده"} ثبت می‌کند. مالکیت را به دستگاه‌های دیگر اثبات نمی‌کند."
                         )
                     },
                     confirmButton = {
@@ -208,59 +208,59 @@ fun FamilyMeshHomeScreen() {
                                             establishedAtEpochMillis = System.currentTimeMillis().coerceAtLeast(0L),
                                         )
                                         snackbarHostState.showSnackbar(
-                                            if (established) "Initial owner recorded locally."
-                                            else "An initial owner is already recorded for this family space."
+                                            if (established) "مالک اولیه روی این دستگاه ثبت شد."
+                                            else "برای این خانواده از قبل مالک اولیه ثبت شده است."
                                         )
                                     } catch (_: Exception) {
-                                        snackbarHostState.showSnackbar("Could not establish the initial owner.")
+                                        snackbarHostState.showSnackbar("ثبت مالک اولیه انجام نشد.")
                                     } finally {
                                         isEstablishingOwner = false
                                         bootstrapFamilySpaceId = null
                                     }
                                 }
                             }
-                        ) { Text(if (isEstablishingOwner) "Saving…" else "Confirm initial owner") }
+                        ) { Text(if (isEstablishingOwner) "در حال ذخیره…" else "تأیید مالک اولیه") }
                     },
                     dismissButton = {
                         OutlinedButton(
                             enabled = !isEstablishingOwner,
                             onClick = { bootstrapFamilySpaceId = null }
-                        ) { Text("Cancel") }
+                        ) { Text("انصراف") }
                     }
                 )
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("FamilyMesh", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text("A private space for your family", style = MaterialTheme.typography.bodyLarge,
+                Text("فضایی خصوصی برای خانواده‌ی شما", style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             Card(modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("This device's profile", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text("نمایه‌ی این دستگاه", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     OutlinedTextField(
                         value = displayName,
                         onValueChange = { displayName = it.take(40) },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Display name") },
+                        label = { Text("نام نمایشی") },
                         singleLine = true,
-                        supportingText = { Text("Stored only on this device · Up to 40 characters") }
+                        supportingText = { Text("فقط روی همین دستگاه ذخیره می‌شود · حداکثر ۴۰ نویسه") }
                     )
                     Button(
                         onClick = {
                             coroutineScope.launch {
                                 runCatching { profileRepository.updateDisplayName(displayName) }
-                                    .onSuccess { snackbarHostState.showSnackbar("Display name saved on this device.") }
-                                    .onFailure { snackbarHostState.showSnackbar("Enter a display name first.") }
+                                    .onSuccess { snackbarHostState.showSnackbar("نام نمایشی روی این دستگاه ذخیره شد.") }
+                                    .onFailure { snackbarHostState.showSnackbar("ابتدا نام نمایشی را بنویس.") }
                             }
                         },
                         enabled = profile != null && displayName.isNotBlank() && displayName.trim() != profile?.displayName,
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("Save profile") }
+                    ) { Text("ذخیره‌ی نمایه") }
                     Text(
-                        text = if (profile == null) "Preparing local profile…" else "Local device ID: ${profile!!.deviceId.take(8)}…",
+                        text = if (profile == null) "در حال آماده‌سازی نمایه‌ی محلی…" else "شناسه‌ی محلی دستگاه: ${profile!!.deviceId.take(8)}…",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -272,27 +272,27 @@ fun FamilyMeshHomeScreen() {
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
             ) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Device signing identity", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text("هویت امضای دستگاه", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     if (deviceIdentity != null) {
-                        Text("Public key ID: ${deviceIdentity!!.keyId.take(16)}…", style = MaterialTheme.typography.bodyMedium)
+                        Text("شناسه‌ی کلید عمومی: ${deviceIdentity!!.keyId.take(16)}…", style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            "Key protection: " + when (keySecurityLevel) {
-                                DeviceKeySecurityLevel.SOFTWARE -> "Software-backed"
-                                DeviceKeySecurityLevel.TRUSTED_ENVIRONMENT -> "Trusted environment"
+                            "محافظت کلید: " + when (keySecurityLevel) {
+                                DeviceKeySecurityLevel.SOFTWARE -> "نرم‌افزاری"
+                                DeviceKeySecurityLevel.TRUSTED_ENVIRONMENT -> "محیط امن"
                                 DeviceKeySecurityLevel.STRONGBOX -> "StrongBox"
-                                DeviceKeySecurityLevel.UNKNOWN, null -> "Unknown"
+                                DeviceKeySecurityLevel.UNKNOWN, null -> "نامشخص"
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            "This proves possession of a device key only. It does not enroll this device in a family.",
+                            "این فقط مالکیت یک کلید دستگاه را اثبات می‌کند و دستگاه را در خانواده ثبت نمی‌کند.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     } else {
                         Text(
-                            identityError ?: "No signing identity has been created on this device.",
+                            identityError ?: "هنوز هویت امضایی روی این دستگاه ساخته نشده است.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -306,18 +306,18 @@ fun FamilyMeshHomeScreen() {
                                         keySecurityLevel = runCatching {
                                             keySecurityInfoProvider.getSecurityLevel()
                                         }.getOrNull()
-                                        snackbarHostState.showSnackbar("Device signing identity created locally.")
+                                        snackbarHostState.showSnackbar("هویت امضای دستگاه به‌صورت محلی ساخته شد.")
                                     } catch (failure: DeviceKeyManagerException) {
                                         identityError = when (failure) {
-                                            is DeviceKeyManagerException.IdentityAlreadyExists -> "A device identity already exists. Refresh the app state before continuing."
+                                            is DeviceKeyManagerException.IdentityAlreadyExists -> "هویت دستگاه از قبل وجود دارد؛ وضعیت برنامه را تازه کن."
                                             is DeviceKeyManagerException.KeyMaterialMissing,
                                             is DeviceKeyManagerException.KeyInvalidated,
-                                            is DeviceKeyManagerException.CorruptKeyMaterial -> "Device identity recovery is required. No replacement was created."
-                                            else -> "Could not create a device signing identity."
+                                            is DeviceKeyManagerException.CorruptKeyMaterial -> "هویت دستگاه به بازیابی نیاز دارد و جایگزینی ساخته نشد."
+                                            else -> "ساخت هویت امضای دستگاه انجام نشد."
                                         }
                                         snackbarHostState.showSnackbar(identityError!!)
                                     } catch (_: Exception) {
-                                        identityError = "Could not create a device signing identity."
+                                        identityError = "ساخت هویت امضای دستگاه انجام نشد."
                                         snackbarHostState.showSnackbar(identityError!!)
                                     } finally {
                                         isCreatingIdentity = false
@@ -327,7 +327,7 @@ fun FamilyMeshHomeScreen() {
                             enabled = !isCreatingIdentity && identityError == null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(if (isCreatingIdentity) "Creating identity…" else "Create device signing identity")
+                            Text(if (isCreatingIdentity) "در حال ساخت هویت…" else "ساخت هویت امضای دستگاه")
                         }
                     }
                 }
@@ -338,16 +338,16 @@ fun FamilyMeshHomeScreen() {
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
             ) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Device enrollment proof", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text("مدرک ثبت دستگاه", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "Create a short-lived, signed MEMBER request for a family space on this device. Share the code with the family administrator.",
+                        "یک درخواست کوتاه‌مدت و امضاشده‌ی MEMBER برای یک خانواده روی همین دستگاه بساز و کد را به مدیر خانواده بده.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     if (familySpaces.isEmpty()) {
-                        Text("Create a family space first. This device can only prepare a request for a locally known family-space ID.")
+                        Text("ابتدا یک خانواده بساز؛ این دستگاه فقط برای خانواده‌ای که اینجا ذخیره شده درخواست می‌سازد.")
                     } else {
-                        Text("Choose family space", style = MaterialTheme.typography.labelLarge)
+                        Text("انتخاب خانواده", style = MaterialTheme.typography.labelLarge)
                         familySpaces.forEach { space ->
                             OutlinedButton(
                                 onClick = { selectedFamilySpaceId = space.id; generatedProofText = ""; proofStatus = null },
@@ -361,7 +361,7 @@ fun FamilyMeshHomeScreen() {
                             onClick = {
                                 val identity = deviceIdentity
                                 if (identity == null) {
-                                    proofStatus = "Create this device's signing identity first."
+                                    proofStatus = "ابتدا هویت امضای این دستگاه را بساز."
                                 } else {
                                     isProcessingProof = true
                                     proofStatus = null
@@ -378,9 +378,9 @@ fun FamilyMeshHomeScreen() {
                                             )
                                             val proof = DeviceEnrollmentProofSigner(messageSigner).sign(request, identity)
                                             generatedProofText = EnrollmentProofTextCodec.encode(proof, identity)
-                                            proofStatus = "Signed request created. It expires in 15 minutes."
+                                            proofStatus = "درخواست امضاشده ساخته شد؛ تا ۱۵ دقیقه معتبر است."
                                         } catch (_: Exception) {
-                                            proofStatus = "Could not create the signed request. Check the device identity and try again."
+                                            proofStatus = "ساخت درخواست امضاشده انجام نشد؛ هویت دستگاه را بررسی کن."
                                         } finally {
                                             isProcessingProof = false
                                         }
@@ -389,7 +389,7 @@ fun FamilyMeshHomeScreen() {
                             },
                             enabled = deviceIdentity != null && selectedFamilySpaceId.isNotBlank() && !isProcessingProof,
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text(if (isProcessingProof) "Creating request…" else "Create signed request") }
+                        ) { Text(if (isProcessingProof) "در حال ساخت درخواست…" else "ساخت درخواست امضاشده") }
                     }
                     if (generatedProofText.isNotBlank()) {
                         OutlinedTextField(
@@ -397,23 +397,23 @@ fun FamilyMeshHomeScreen() {
                             onValueChange = {},
                             readOnly = true,
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Share this enrollment code") },
+                            label = { Text("این کد ثبت دستگاه را بده") },
                             minLines = 3
                         )
                         OutlinedButton(
                             onClick = {
                                 clipboardManager.setText(AnnotatedString(generatedProofText))
-                                proofStatus = "Enrollment code copied."
+                                proofStatus = "کد ثبت دستگاه کپی شد."
                             },
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("Copy enrollment code") }
+                        ) { Text("کپی کد ثبت دستگاه") }
                     }
-                    Text("Receive a request", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text("دریافت درخواست", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     OutlinedTextField(
                         value = importedProofText,
                         onValueChange = { importedProofText = it.take(6000) },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Paste enrollment code") },
+                        label = { Text("کد ثبت دستگاه را بچسبان") },
                         minLines = 3,
                         enabled = !isProcessingProof
                     )
@@ -426,9 +426,9 @@ fun FamilyMeshHomeScreen() {
                                     val decoded = EnrollmentProofTextCodec.decode(importedProofText.trim())
                                     val localFamilyExists = familySpaces.any { it.id == decoded.proof.familySpaceId }
                                     if (!localFamilyExists) {
-                                        proofStatus = "This code refers to a family space not saved on this device."
+                                        proofStatus = "این کد به خانواده‌ای اشاره می‌کند که روی این دستگاه ذخیره نشده است."
                                     } else if (decoded.proof.requestedRole != FamilyRole.MEMBER) {
-                                        proofStatus = "Only MEMBER requests are accepted by this preview."
+                                        proofStatus = "این نسخه فقط درخواست‌های MEMBER را می‌پذیرد."
                                     } else {
                                         when (proofAcceptanceService.accept(
                                             proof = decoded.proof,
@@ -436,17 +436,17 @@ fun FamilyMeshHomeScreen() {
                                             nowEpochMillis = System.currentTimeMillis().coerceAtLeast(0L)
                                         )) {
                                             EnrollmentProofAcceptanceResult.Accepted ->
-                                                proofStatus = "Valid signed request received. It is pending family-owner approval; no membership was added."
+                                                proofStatus = "درخواست امضاشده‌ی معتبر دریافت شد؛ در انتظار تأیید مالک خانواده است و عضویتی اضافه نشد."
                                             EnrollmentProofAcceptanceResult.InvalidOrExpired ->
-                                                proofStatus = "The signature is invalid or this request has expired."
+                                                proofStatus = "امضا معتبر نیست یا این درخواست منقضی شده است."
                                             EnrollmentProofAcceptanceResult.ReplayDetected ->
-                                                proofStatus = "This request code has already been used on this device."
+                                                proofStatus = "این کد درخواست قبلاً روی همین دستگاه استفاده شده است."
                                             EnrollmentProofAcceptanceResult.NonceStoreUnavailable ->
-                                                proofStatus = "Could not safely record this request. Please try again."
+                                                proofStatus = "ثبت امن این درخواست انجام نشد؛ دوباره تلاش کن."
                                         }
                                     }
                                 } catch (_: Exception) {
-                                    proofStatus = "The enrollment code is malformed or could not be verified."
+                                    proofStatus = "کد ثبت دستگاه نادرست است یا تأیید نشد."
                                 } finally {
                                     isProcessingProof = false
                                 }
@@ -454,35 +454,35 @@ fun FamilyMeshHomeScreen() {
                         },
                         enabled = importedProofText.isNotBlank() && !isProcessingProof,
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text(if (isProcessingProof) "Checking request…" else "Verify received request") }
+                    ) { Text(if (isProcessingProof) "در حال بررسی درخواست…" else "بررسی درخواست دریافتی") }
                     proofStatus?.let {
                         Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (pendingEnrollmentRequests.isNotEmpty()) {
-                        Text("Requests awaiting owner review", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Text("درخواست‌های در انتظار بررسی مالک", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         pendingEnrollmentRequests.forEach { request ->
-                            val familyNameForRequest = familySpaces.firstOrNull { it.id == request.familySpaceId }?.name ?: "Unknown family space"
+                            val familyNameForRequest = familySpaces.firstOrNull { it.id == request.familySpaceId }?.name ?: "خانواده‌ی ناشناس"
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(familyNameForRequest, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                                 Text(
-                                    "Role requested: ${request.requestedRole.name} · Device key: ${request.deviceKeyId.take(16)}…",
+                                    "نقش درخواستی: ${request.requestedRole.name} · کلید دستگاه: ${request.deviceKeyId.take(16)}…",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    "Received locally · Awaiting a trusted owner decision",
+                                    "به‌صورت محلی دریافت شد · در انتظار تصمیم مالک مورد اعتماد",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
                     }
-                    Text("Invitation claim", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text("ادعای دعوت‌نامه", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     OutlinedTextField(
                         value = importedClaimText,
                         onValueChange = { importedClaimText = it.take(20000); claimStatus = null },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Paste the applicant's FMRC1 claim") },
+                        label = { Text("ادعای FMRC1 متقاضی را بچسبان") },
                         minLines = 3,
                         enabled = !isProcessingClaim
                     )
@@ -500,32 +500,32 @@ fun FamilyMeshHomeScreen() {
                                         )
                                     ) {
                                         is InvitationClaimAcceptanceResult.Verified ->
-                                            "Claim verified against the pending request. The invitation was created by " +
-                                                "${result.claim.inviterDeviceKeyId.take(16)}…; the owner decision is still separate."
+                                            "ادعا با درخواست در انتظار تطبیق داده شد؛ دعوت‌نامه را " +
+                                                "${result.claim.inviterDeviceKeyId.take(16)}… ساخته است و تصمیم مالک هنوز جداست."
                                         InvitationClaimAcceptanceResult.RequestNotFound ->
-                                            "No pending request on this device matches that claim."
+                                            "هیچ درخواست در انتظاری روی این دستگاه با این ادعا یکی نیست."
                                         InvitationClaimAcceptanceResult.InvalidClaim ->
-                                            "A signature, the key fingerprint, the role, or the window did not verify."
+                                            "امضا، اثر انگشت کلید، نقش یا بازه‌ی زمانی تأیید نشد."
                                         InvitationClaimAcceptanceResult.InviterNotAuthorized ->
-                                            "The inviting device does not resolve as a member allowed to invite."
+                                            "دستگاه دعوت‌کننده به‌عنوان عضوی مجاز به دعوت شناخته نشد."
                                         InvitationClaimAcceptanceResult.Unavailable ->
-                                            "Could not check the claim. Try again later."
+                                            "بررسی ادعا انجام نشد؛ بعداً دوباره تلاش کن."
                                     }
                                 } catch (cancelled: CancellationException) {
                                     throw cancelled
                                 } catch (_: Exception) {
-                                    claimStatus = "The claim code is malformed or could not be verified."
+                                    claimStatus = "کد ادعا نادرست است یا تأیید نشد."
                                 } finally { isProcessingClaim = false }
                             }
                         },
                         enabled = importedClaimText.isNotBlank() && !isProcessingClaim,
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text(if (isProcessingClaim) "Checking claim…" else "Check invitation claim") }
+                    ) { Text(if (isProcessingClaim) "در حال بررسی ادعا…" else "بررسی ادعای دعوت‌نامه") }
                     claimStatus?.let {
                         Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Text(
-                        "A valid signature proves control of the device key only. This preview does not authenticate the sender, approve membership, or synchronize replay protection between devices.",
+                        "امضای معتبر فقط کنترل کلید دستگاه را اثبات می‌کند؛ این نسخه فرستنده را احراز نمی‌کند، عضویت نمی‌دهد و محافظت تکرار را بین دستگاه‌ها همگام نمی‌کند.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -534,8 +534,8 @@ fun FamilyMeshHomeScreen() {
             Card(modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Owner decisions", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Text("Only the device recorded as this installation's initial owner can sign a decision. An approval is a signed statement; it does not add a member or grant access.",
+                    Text("تصمیم‌های مالک", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text("فقط دستگاهی که به‌عنوان مالک اول این نصب ثبت شده می‌تواند تصمیم امضا کند. تأیید یک اظهار امضاشده است و عضو اضافه یا دسترسی نمی‌دهد.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     pendingEnrollmentRequests.forEach { request ->
                         val ownerAnchor = initialOwners.firstOrNull { it.familySpaceId == request.familySpaceId }
@@ -545,11 +545,11 @@ fun FamilyMeshHomeScreen() {
                             System.currentTimeMillis() < request.expiresAtEpochMillis &&
                             inboxEntry?.isTerminal != true
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Request ${request.requestId.take(12)}… · ${request.deviceKeyId.take(16)}…",
+                            Text("درخواست ${request.requestId.take(12)}… · ${request.deviceKeyId.take(16)}…",
                                 style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                            Text("Family: ${familySpaces.firstOrNull { it.id == request.familySpaceId }?.name ?: request.familySpaceId.take(12)}",
+                            Text("خانواده: ${familySpaces.firstOrNull { it.id == request.familySpaceId }?.name ?: request.familySpaceId.take(12)}",
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("State: ${inboxEntry?.state?.name ?: "UNAVAILABLE"}",
+                            Text("وضعیت: ${inboxEntry?.state?.name ?: "UNAVAILABLE"}",
                                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Button(enabled = canDecide && !isProcessingDecision, onClick = {
@@ -566,32 +566,32 @@ fun FamilyMeshHomeScreen() {
                                                 is OwnerDecisionIssuanceResult.Issued -> {
                                                     generatedDecisionText = result.decisionText
                                                     inboxRevision += 1
-                                                    "Signed approval created and recorded. Copy it and send it to the applicant."
+                                                    "تأیید امضاشده ساخته و ثبت شد؛ آن را کپی کن و برای متقاضی بفرست."
                                                 }
                                                 is OwnerDecisionIssuanceResult.AlreadyIssued -> {
                                                     generatedDecisionText = result.decisionText
                                                     if (result.approved) {
-                                                        "An approval is already recorded for this request; its exact code is shown."
+                                                        "برای این درخواست از قبل تأییدی ثبت شده و همان کد دقیق نشان داده می‌شود."
                                                     } else {
-                                                        "A rejection is already recorded for this request; its exact code is shown instead."
+                                                        "برای این درخواست از قبل ردی ثبت شده و همان کد دقیق نشان داده می‌شود."
                                                     }
                                                 }
                                                 OwnerDecisionIssuanceResult.RequestNotDecidable ->
-                                                    "This request is outside its decision window."
+                                                    "این درخواست از بازه‌ی تصمیم بیرون است."
                                                 OwnerDecisionIssuanceResult.NoLocalOwner ->
-                                                    "Only the trusted initial-owner device can decide."
+                                                    "فقط دستگاه مالک اول مورد اعتماد می‌تواند تصمیم بگیرد."
                                                 OwnerDecisionIssuanceResult.InvalidRequest ->
-                                                    "The decision time is not valid."
+                                                    "زمان تصمیم معتبر نیست."
                                                 OwnerDecisionIssuanceResult.Unavailable ->
-                                                    "Could not record the decision, so nothing was issued."
+                                                    "ثبت تصمیم انجام نشد و چیزی صادر نشد."
                                             }
                                         } catch (cancelled: CancellationException) {
                                             throw cancelled
                                         } catch (_: Exception) {
-                                            decisionStatus = "Could not sign: this device must be the trusted initial owner and the request must be valid."
+                                            decisionStatus = "امضا انجام نشد؛ این دستگاه باید مالک اول مورد اعتماد باشد و درخواست معتبر باشد."
                                         } finally { isProcessingDecision = false }
                                     }
-                                }) { Text("Approve") }
+                                }) { Text("تأیید") }
                                 OutlinedButton(enabled = canDecide && !isProcessingDecision, onClick = {
                                     isProcessingDecision = true
                                     coroutineScope.launch {
@@ -606,49 +606,49 @@ fun FamilyMeshHomeScreen() {
                                                 is OwnerDecisionIssuanceResult.Issued -> {
                                                     generatedDecisionText = result.decisionText
                                                     inboxRevision += 1
-                                                    "Signed rejection created and recorded. Copy it and send it to the applicant."
+                                                    "رد امضاشده ساخته و ثبت شد؛ آن را کپی کن و برای متقاضی بفرست."
                                                 }
                                                 is OwnerDecisionIssuanceResult.AlreadyIssued -> {
                                                     generatedDecisionText = result.decisionText
                                                     if (result.approved) {
-                                                        "An approval is already recorded for this request; its exact code is shown instead."
+                                                        "برای این درخواست از قبل تأییدی ثبت شده و همان کد دقیق نشان داده می‌شود."
                                                     } else {
-                                                        "A rejection is already recorded for this request; its exact code is shown."
+                                                        "برای این درخواست از قبل ردی ثبت شده و همان کد دقیق نشان داده می‌شود."
                                                     }
                                                 }
                                                 OwnerDecisionIssuanceResult.RequestNotDecidable ->
-                                                    "This request is outside its decision window."
+                                                    "این درخواست از بازه‌ی تصمیم بیرون است."
                                                 OwnerDecisionIssuanceResult.NoLocalOwner ->
-                                                    "Only the trusted initial-owner device can decide."
+                                                    "فقط دستگاه مالک اول مورد اعتماد می‌تواند تصمیم بگیرد."
                                                 OwnerDecisionIssuanceResult.InvalidRequest ->
-                                                    "The decision time is not valid."
+                                                    "زمان تصمیم معتبر نیست."
                                                 OwnerDecisionIssuanceResult.Unavailable ->
-                                                    "Could not record the decision, so nothing was issued."
+                                                    "ثبت تصمیم انجام نشد و چیزی صادر نشد."
                                             }
                                         } catch (cancelled: CancellationException) {
                                             throw cancelled
                                         } catch (_: Exception) {
-                                            decisionStatus = "Could not sign: this device must be the trusted initial owner and the request must be valid."
+                                            decisionStatus = "امضا انجام نشد؛ این دستگاه باید مالک اول مورد اعتماد باشد و درخواست معتبر باشد."
                                         } finally { isProcessingDecision = false }
                                     }
-                                }) { Text("Reject") }
+                                }) { Text("رد") }
                             }
-                            if (!canDecide) Text("Only the trusted initial-owner device can decide, and only before expiry.",
+                            if (!canDecide) Text("فقط دستگاه مالک اول مورد اعتماد می‌تواند تصمیم بگیرد و فقط پیش از انقضا.",
                                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     if (generatedDecisionText.isNotBlank()) {
                         OutlinedTextField(value = generatedDecisionText, onValueChange = {}, readOnly = true,
-                            modifier = Modifier.fillMaxWidth(), label = { Text("Signed decision code (FMOD1)") }, minLines = 3)
+                            modifier = Modifier.fillMaxWidth(), label = { Text("کد تصمیم امضاشده (FMOD1)") }, minLines = 3)
                         OutlinedButton(onClick = {
                             clipboardManager.setText(AnnotatedString(generatedDecisionText))
-                            decisionStatus = "Decision code copied."
-                        }, modifier = Modifier.fillMaxWidth()) { Text("Copy decision code") }
+                            decisionStatus = "کد تصمیم کپی شد."
+                        }, modifier = Modifier.fillMaxWidth()) { Text("کپی کد تصمیم") }
                     }
-                    Text("Import an owner decision", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text("دریافت تصمیم مالک", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     OutlinedTextField(value = importedDecisionText,
                         onValueChange = { importedDecisionText = it.take(4000); decisionStatus = null },
-                        modifier = Modifier.fillMaxWidth(), label = { Text("Paste FMOD1 decision code") },
+                        modifier = Modifier.fillMaxWidth(), label = { Text("کد تصمیم FMOD1 را بچسبان") },
                         minLines = 3, enabled = !isProcessingDecision)
                     OutlinedButton(enabled = importedDecisionText.isNotBlank() && !isProcessingDecision,
                         modifier = Modifier.fillMaxWidth(), onClick = {
@@ -659,21 +659,21 @@ fun FamilyMeshHomeScreen() {
                                     decisionStatus = when (decisionAcceptanceService.accept(decoded, System.currentTimeMillis().coerceAtLeast(0L))) {
                                         EnrollmentDecisionAcceptanceResult.RECORDED ->
                                             if (decoded.outcome == EnrollmentDecisionOutcome.APPROVED)
-                                                "Owner approval verified and saved. Membership has not yet been created."
-                                            else "Owner rejection verified and saved."
-                                        EnrollmentDecisionAcceptanceResult.ALREADY_RECORDED -> "This exact signed decision was already recorded."
-                                        EnrollmentDecisionAcceptanceResult.INVALID_OR_UNTRUSTED -> "Signature, pinned owner, request, or timestamp did not verify."
-                                        EnrollmentDecisionAcceptanceResult.REQUEST_NOT_PENDING -> "No matching pending request exists on this device."
-                                        EnrollmentDecisionAcceptanceResult.CONFLICT -> "A conflicting decision is already recorded."
-                                        EnrollmentDecisionAcceptanceResult.STORAGE_UNAVAILABLE -> "Could not safely save the decision."
+                                                "تأیید مالک بررسی و ذخیره شد؛ عضویت هنوز ساخته نشده است."
+                                            else "رد مالک بررسی و ذخیره شد."
+                                        EnrollmentDecisionAcceptanceResult.ALREADY_RECORDED -> "دقیقاً همین تصمیم امضاشده قبلاً ثبت شده بود."
+                                        EnrollmentDecisionAcceptanceResult.INVALID_OR_UNTRUSTED -> "امضا، مالک پین‌شده، درخواست یا زمان تأیید نشد."
+                                        EnrollmentDecisionAcceptanceResult.REQUEST_NOT_PENDING -> "هیچ درخواست در انتظاری روی این دستگاه نیست."
+                                        EnrollmentDecisionAcceptanceResult.CONFLICT -> "یک تصمیم ناسازگار از قبل ثبت شده است."
+                                        EnrollmentDecisionAcceptanceResult.STORAGE_UNAVAILABLE -> "ذخیره‌ی امن تصمیم انجام نشد."
                                     }
                                 } catch (cancelled: CancellationException) {
                                     throw cancelled
                                 } catch (_: Exception) {
-                                    decisionStatus = "The decision code is malformed or could not be verified."
+                                    decisionStatus = "کد تصمیم نادرست است یا تأیید نشد."
                                 } finally { isProcessingDecision = false }
                             }
-                        }) { Text(if (isProcessingDecision) "Verifying…" else "Verify and save decision") }
+                        }) { Text(if (isProcessingDecision) "در حال بررسی…" else "بررسی و ذخیره‌ی تصمیم") }
                     decisionStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
             }
@@ -683,9 +683,9 @@ fun FamilyMeshHomeScreen() {
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
             ) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Complete device enrollment", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text("تکمیل ثبت دستگاه", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "On the applicant device, paste the owner's approved FMOD1 decision and sign an acceptance. Then transfer the FMJA1 acceptance back to the initial-owner device to create the authenticated membership record.",
+                        "روی دستگاه متقاضی، کد تصمیم تأییدشده‌ی مالک (FMOD1) را بچسبان و یک پذیرش امضا کن. سپس کد پذیرش FMJA1 را به دستگاه مالک اول ببر تا رکورد عضویت تأییدشده ساخته شود.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -697,7 +697,7 @@ fun FamilyMeshHomeScreen() {
                             acceptanceStatus = null
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Approved owner decision (FMOD1)") },
+                        label = { Text("تصمیم تأییدشده‌ی مالک (FMOD1)") },
                         minLines = 3,
                         enabled = !isProcessingAcceptance
                     )
@@ -708,18 +708,18 @@ fun FamilyMeshHomeScreen() {
                                 try {
                                     val decision = EnrollmentDecisionTextCodec.decode(importedApprovalForAcceptance.trim())
                                     val identity = deviceKeyManager.getPublicIdentity()
-                                        ?: throw IllegalStateException("Device identity is unavailable.")
+                                        ?: throw IllegalStateException("هویت دستگاه در دسترس نیست.")
                                     val signed = EnrollmentAcceptanceSigner(messageSigner).sign(
                                         decision = decision,
                                         applicantIdentity = identity,
                                         acceptedAtEpochMillis = System.currentTimeMillis().coerceAtLeast(0L)
                                     )
                                     generatedAcceptanceText = EnrollmentAcceptanceTextCodec.encode(signed)
-                                    acceptanceStatus = "Applicant acceptance signed. Transfer the FMJA1 code to the initial-owner device."
+                                    acceptanceStatus = "پذیرش متقاضی امضا شد؛ کد FMJA1 را به دستگاه مالک اول ببر."
                                 } catch (cancelled: CancellationException) {
                                     throw cancelled
                                 } catch (_: Exception) {
-                                    acceptanceStatus = "Could not sign acceptance. Check that this is an approved decision addressed to this device."
+                                    acceptanceStatus = "امضای پذیرش انجام نشد؛ بررسی کن که این تصمیم تأییدشده برای همین دستگاه باشد."
                                 } finally {
                                     isProcessingAcceptance = false
                                 }
@@ -727,26 +727,26 @@ fun FamilyMeshHomeScreen() {
                         },
                         enabled = importedApprovalForAcceptance.isNotBlank() && deviceIdentity != null && !isProcessingAcceptance,
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text(if (isProcessingAcceptance) "Signing acceptance…" else "Sign applicant acceptance") }
+                    ) { Text(if (isProcessingAcceptance) "در حال امضای پذیرش…" else "امضای پذیرش متقاضی") }
                     if (generatedAcceptanceText.isNotBlank()) {
                         OutlinedTextField(
                             value = generatedAcceptanceText,
                             onValueChange = {},
                             readOnly = true,
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Signed acceptance code (FMJA1)") },
+                            label = { Text("کد پذیرش امضاشده (FMJA1)") },
                             minLines = 3
                         )
                         OutlinedButton(
                             onClick = {
                                 clipboardManager.setText(AnnotatedString(generatedAcceptanceText))
-                                acceptanceStatus = "Acceptance code copied."
+                                acceptanceStatus = "کد پذیرش کپی شد."
                             },
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("Copy FMJA1 acceptance") }
+                        ) { Text("کپی پذیرش FMJA1") }
                     }
                     androidx.compose.material3.HorizontalDivider()
-                    Text("Owner: import applicant acceptance", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text("مالک: دریافت پذیرش متقاضی", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     OutlinedTextField(
                         value = importedAcceptanceText,
                         onValueChange = {
@@ -754,7 +754,7 @@ fun FamilyMeshHomeScreen() {
                             acceptanceStatus = null
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Paste signed acceptance (FMJA1)") },
+                        label = { Text("پذیرش امضاشده (FMJA1) را بچسبان") },
                         minLines = 3,
                         enabled = !isProcessingAcceptance
                     )
@@ -771,26 +771,26 @@ fun FamilyMeshHomeScreen() {
                                         )
                                     ) {
                                         EnrollmentFinalizationOutcome.Finalized ->
-                                            "Membership finalized and saved atomically on this device."
+                                            "عضویت روی این دستگاه نهایی و اتمی ذخیره شد."
                                         EnrollmentFinalizationOutcome.AlreadyFinalized ->
-                                            "This exact acceptance was already finalized."
+                                            "دقیقاً همین پذیرش قبلاً نهایی شده بود."
                                         EnrollmentFinalizationOutcome.InvalidOrUntrusted ->
-                                            "Acceptance or owner trust verification failed."
+                                            "پذیرش یا اعتماد مالک تأیید نشد."
                                         EnrollmentFinalizationOutcome.RequestNotPending ->
-                                            "No matching pending request exists on this owner device."
+                                            "هیچ درخواست در انتظار منطبقی روی این دستگاه مالک نیست."
                                         EnrollmentFinalizationOutcome.Conflict ->
-                                            "A conflicting enrollment record already exists."
+                                            "یک رکورد ثبت دستگاه ناسازگار از قبل وجود دارد."
                                         EnrollmentFinalizationOutcome.StorageUnavailable ->
-                                            "Could not safely finalize enrollment. Try again later."
+                                            "نهایی‌سازی امن ثبت انجام نشد؛ بعداً دوباره تلاش کن."
                                         EnrollmentFinalizationOutcome.OwnerDecisionNotRecorded ->
-                                            "This owner device has no record of issuing that exact decision."
+                                            "این دستگاه مالک هیچ رکوردی از صدور دقیقاً همان تصمیم ندارد."
                                         EnrollmentFinalizationOutcome.OwnerDecisionMismatch ->
-                                            "The acceptance names a decision this owner device did not issue."
+                                            "پذیرش به تصمیمی اشاره می‌کند که این دستگاه مالک صادر نکرده است."
                                     }
                                 } catch (cancelled: CancellationException) {
                                     throw cancelled
                                 } catch (_: Exception) {
-                                    acceptanceStatus = "The FMJA1 code is malformed or could not be processed."
+                                    acceptanceStatus = "کد FMJA1 نادرست است یا پردازش نشد."
                                 } finally {
                                     isProcessingAcceptance = false
                                 }
@@ -798,7 +798,7 @@ fun FamilyMeshHomeScreen() {
                         },
                         enabled = importedAcceptanceText.isNotBlank() && !isProcessingAcceptance,
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text(if (isProcessingAcceptance) "Finalizing…" else "Verify and finalize membership") }
+                    ) { Text(if (isProcessingAcceptance) "در حال نهایی‌سازی…" else "بررسی و نهایی‌سازی عضویت") }
                     acceptanceStatus?.let {
                         Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -808,38 +808,38 @@ fun FamilyMeshHomeScreen() {
             Card(modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Verify and trust a family owner", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Text("Paste the owner's FMOT1 code. Its signature proves possession of the included key only. Compare the complete fingerprint with the owner through a separate trusted channel before pinning.",
+                    Text("بررسی و اعتماد به مالک خانواده", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text("کد FMOT1 مالک را بچسبان. امضای آن فقط مالکیت کلید درونش را اثبات می‌کند. اثر انگشت کامل را از یک کانال مورد اعتماد دیگر با مالک مقایسه کن و بعد پین کن.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     OutlinedTextField(value = importedOwnerBundleText,
                         onValueChange = { importedOwnerBundleText = it.take(4000); ownerBundlePreview = null; ownerBundleStatus = null },
-                        modifier = Modifier.fillMaxWidth(), label = { Text("Paste owner trust bundle (FMOT1)") },
+                        modifier = Modifier.fillMaxWidth(), label = { Text("بسته‌ی اعتماد مالک (FMOT1) را بچسبان") },
                         minLines = 3, enabled = !isPinningOwner)
                     OutlinedButton(onClick = {
                         try {
                             val decoded = InitialOwnerTrustBundleCodec.decode(importedOwnerBundleText.trim())
                             if (familySpaces.none { it.id == decoded.familySpaceId }) {
                                 ownerBundlePreview = null
-                                ownerBundleStatus = "This family space is not saved on this device."
+                                ownerBundleStatus = "این خانواده روی این دستگاه ذخیره نشده است."
                             } else {
                                 ownerBundlePreview = decoded
                                 ownerFingerprintConfirmation = ""
-                                ownerBundleStatus = "Signature valid. Independent fingerprint comparison is still required."
+                                ownerBundleStatus = "امضا معتبر است؛ مقایسه‌ی مستقل اثر انگشت هنوز لازم است."
                             }
                         } catch (_: Exception) {
                             ownerBundlePreview = null
-                            ownerBundleStatus = "The bundle is malformed or its signature is invalid."
+                            ownerBundleStatus = "بسته نادرست است یا امضایش معتبر نیست."
                         }
                     }, enabled = importedOwnerBundleText.isNotBlank() && !isPinningOwner,
-                        modifier = Modifier.fillMaxWidth()) { Text("Verify owner bundle") }
+                        modifier = Modifier.fillMaxWidth()) { Text("بررسی بسته‌ی مالک") }
                     ownerBundlePreview?.let { bundle ->
-                        Text("Family ID: ${bundle.familySpaceId}", style = MaterialTheme.typography.bodySmall)
-                        Text("Owner key fingerprint — compare every character:", style = MaterialTheme.typography.labelMedium)
+                        Text("شناسه‌ی خانواده: ${bundle.familySpaceId}", style = MaterialTheme.typography.bodySmall)
+                        Text("اثر انگشت کلید مالک — همه‌ی نویسه‌ها را مقایسه کن:", style = MaterialTheme.typography.labelMedium)
                         Text(bundle.ownerDeviceKeyId, style = MaterialTheme.typography.bodySmall)
                         OutlinedTextField(value = ownerFingerprintConfirmation,
                             onValueChange = { ownerFingerprintConfirmation = it.take(128) },
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Enter independently confirmed fingerprint") },
+                            label = { Text("اثر انگشت تأییدشده‌ی مستقل را بنویس") },
                             singleLine = true, enabled = !isPinningOwner)
                         Button(onClick = {
                             isPinningOwner = true
@@ -855,22 +855,22 @@ fun FamilyMeshHomeScreen() {
                                         pinnedAtEpochMillis = System.currentTimeMillis().coerceAtLeast(bundle.establishedAtEpochMillis)
                                     )
                                     ownerBundleStatus = when (result) {
-                                        InitialOwnerPinResult.PINNED -> "Owner key pinned locally."
-                                        InitialOwnerPinResult.ALREADY_PINNED -> "This exact owner key is already pinned."
-                                        InitialOwnerPinResult.CONFLICT -> "A different owner key is already pinned. Replacement is blocked."
+                                        InitialOwnerPinResult.PINNED -> "کلید مالک روی این دستگاه پین شد."
+                                        InitialOwnerPinResult.ALREADY_PINNED -> "دقیقاً همین کلید مالک از قبل پین شده است."
+                                        InitialOwnerPinResult.CONFLICT -> "کلید مالک دیگری پین شده و جایگزینی ممکن نیست."
                                     }
                                 } catch (_: Exception) {
-                                    ownerBundleStatus = "Fingerprint mismatch or local storage error."
+                                    ownerBundleStatus = "اثر انگشت یکی نیست یا خطای ذخیره‌سازی محلی."
                                 } finally { isPinningOwner = false }
                             }
                         }, enabled = !isPinningOwner &&
                             ownerFingerprintConfirmation.trim().equals(bundle.ownerDeviceKeyId, ignoreCase = true),
                             modifier = Modifier.fillMaxWidth()) {
-                            Text(if (isPinningOwner) "Saving…" else "Confirm fingerprint and pin owner")
+                            Text(if (isPinningOwner) "در حال ذخیره…" else "تأیید اثر انگشت و پین مالک")
                         }
                     }
                     trustedOwners.forEach { owner ->
-                        Text("Pinned owner · ${owner.familySpaceId.take(12)}… · ${owner.ownerDeviceKeyId.take(16)}…",
+                        Text("مالک پین‌شده · ${owner.familySpaceId.take(12)}… · ${owner.ownerDeviceKeyId.take(16)}…",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     ownerBundleStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall,
@@ -881,20 +881,20 @@ fun FamilyMeshHomeScreen() {
             Card(modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
                 Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Your family spaces", style = MaterialTheme.typography.titleLarge,
+                    Text("خانواده‌های شما", style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                     Text(
                         text = if (familySpaces.isEmpty()) {
-                            "No family spaces are saved on this device yet."
+                            "هنوز خانواده‌ای روی این دستگاه ذخیره نشده است."
                         } else {
-                            "${familySpaces.size} family space(s) saved locally on this device."
+                            "${familySpaces.size} خانواده روی این دستگاه ذخیره شده است."
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     Surface(color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f), shape = MaterialTheme.shapes.small) {
                         Text(
-                            if (familySpaces.isEmpty()) "NO LOCAL SPACE" else "LOCAL ONLY",
+                            if (familySpaces.isEmpty()) "خانواده‌ای نیست" else "فقط محلی",
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurface
@@ -908,13 +908,13 @@ fun FamilyMeshHomeScreen() {
                                 onClick = { bootstrapFamilySpaceId = space.id },
                                 enabled = deviceIdentity != null && !isEstablishingOwner && displayName.isNotBlank(),
                                 modifier = Modifier.fillMaxWidth()
-                            ) { Text("Set this device as initial owner") }
+                            ) { Text("این دستگاه را مالک اول کن") }
                             if (deviceIdentity == null) {
-                                Text("Create a device signing identity before setting an initial owner.", style = MaterialTheme.typography.bodySmall)
+                                Text("پیش از ثبت مالک اول، هویت امضای دستگاه را بساز.", style = MaterialTheme.typography.bodySmall)
                             }
                         } else {
                             Text(
-                                "Initial owner set on this device · key ${trust.ownerDeviceKeyId.take(16)}…",
+                                "مالک اول روی این دستگاه ثبت شد · کلید ${trust.ownerDeviceKeyId.take(16)}…",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
@@ -928,30 +928,30 @@ fun FamilyMeshHomeScreen() {
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
             ) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Authenticated devices", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text("دستگاه‌های تأییدشده", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     val selectedSpace = familySpaces.firstOrNull { it.id == selectedFamilySpaceId }
                     Text(
-                        selectedSpace?.name?.let { "Verified membership records for $it on this device." }
-                            ?: "Select or create a family space to view verified membership records.",
+                        selectedSpace?.name?.let { "رکوردهای عضویت تأییدشده برای $it روی این دستگاه." }
+                            ?: "برای دیدن رکوردهای عضویت تأییدشده یک خانواده بساز یا انتخاب کن.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     if (selectedSpace != null && authenticatedDevices.isEmpty()) {
-                        Text("No authenticated devices have been finalized for this family space yet.")
+                        Text("هنوز دستگاهی برای این خانواده نهایی نشده است.")
                     }
                     authenticatedDevices.forEach { member ->
                         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(member.role.name.replace('_', ' '), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                            Text("Device key: ${member.deviceKeyId}", style = MaterialTheme.typography.bodySmall)
+                            Text("کلید دستگاه: ${member.deviceKeyId}", style = MaterialTheme.typography.bodySmall)
                             Text(
-                                "Joined: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(member.joinedAtEpochMillis))}",
+                                "پیوستن: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(member.joinedAtEpochMillis))}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
                     Text(
-                        "These entries are backed by verified applicant acceptance records. They are local to this installation and are not synchronized to other devices.",
+                        "این رکوردها با پذیرش‌های تأییدشده‌ی متقاضیان پشتیبانی می‌شوند؛ فقط روی این نصب هستند و با دستگاه‌های دیگر همگام نمی‌شوند.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -959,13 +959,13 @@ fun FamilyMeshHomeScreen() {
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Create a family space", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("ساخت خانواده", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 OutlinedTextField(
                     value = familyName,
                     onValueChange = { familyName = it.take(FamilySpace.MAX_NAME_LENGTH) },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Family space name") },
-                    supportingText = { Text("1–60 characters · Saved only on this device") },
+                    label = { Text("نام خانواده") },
+                    supportingText = { Text("۱ تا ۶۰ نویسه · فقط روی همین دستگاه ذخیره می‌شود") },
                     singleLine = true
                 )
                 Button(
@@ -978,33 +978,33 @@ fun FamilyMeshHomeScreen() {
                                 )
                             }.onSuccess {
                                 familyName = ""
-                                snackbarHostState.showSnackbar("Family space saved on this device.")
+                                snackbarHostState.showSnackbar("خانواده روی این دستگاه ذخیره شد.")
                             }.onFailure {
-                                snackbarHostState.showSnackbar("Could not create the family space. Check its name and try again.")
+                                snackbarHostState.showSnackbar("ساخت خانواده انجام نشد؛ نام را بررسی کن.")
                             }
                         }
                     },
                     enabled = profile != null && familyName.trim().isNotEmpty(),
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("Create family space") }
+                ) { Text("ساخت خانواده") }
                 OutlinedButton(
-                    onClick = { coroutineScope.launch { snackbarHostState.showSnackbar("Joining with an invitation is not available yet.") } },
+                    onClick = { coroutineScope.launch { snackbarHostState.showSnackbar("پیوستن با دعوت‌نامه هنوز از اینجا ممکن نیست.") } },
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("Join with an invitation") }
+                ) { Text("پیوستن با دعوت‌نامه") }
             }
 
             Card(modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Privacy by design", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    InfoRow("Platform", "Android 12 and newer")
-                    InfoRow("Storage", "Family spaces saved locally")
-                    InfoRow("Network", "No connection established")
-                    InfoRow("Encryption", "Not configured yet")
+                    Text("حریم خصوصی در طراحی", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    InfoRow("پلتفرم", "اندروید ۱۲ و جدیدتر")
+                    InfoRow("ذخیره‌سازی", "خانواده‌ها روی همین دستگاه ذخیره می‌شوند")
+                    InfoRow("شبکه", "هیچ اتصالی برقرار نمی‌شود")
+                    InfoRow("رمزنگاری", "هنوز پیکربندی نشده است")
                 }
             }
             Spacer(modifier = Modifier.height(4.dp))
-            Text("Early preview · Local family-space storage only",
+            Text("پیش‌نمایش اولیه · فقط ذخیره‌سازی محلی خانواده",
                 style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -1018,7 +1018,7 @@ private fun FamilySpaceRow(space: FamilySpace) {
     ) {
         Text(space.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onPrimaryContainer)
-        Text("Local ID: ${space.id.take(8)}…", style = MaterialTheme.typography.labelSmall,
+        Text("شناسه‌ی محلی: ${space.id.take(8)}…", style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onPrimaryContainer)
     }
 }

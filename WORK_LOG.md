@@ -1470,3 +1470,26 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   can still appear for a moment.
 - Next exact action: Persian and English resources with an RTL review, which is the
   last product item and needs no device.
+
+
+
+## 2026-12-10 — The setup screen speaks Persian
+
+### Work completed
+
+- Every visible string of the setup screen was translated to Persian, so the
+  first screen a user sees no longer mixes two languages. The other three
+  screens were already Persian.
+- Nothing else changed: the same actions, the same typed results, and the same
+  local-only statements.
+
+### Verification
+
+- Pending: this run only has to compile the screen.
+
+### Limitations and next exact action
+
+- The strings are still literals in the screen, not resources, so an English
+  build needs the planned resource extraction (`values/` and `values-en/`) before
+  the localization item can be closed.
+- Next exact action: read this run, then extract the strings into resources.
