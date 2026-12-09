@@ -623,3 +623,25 @@ membership authorization, revocation, recovery, or forward secrecy.
 - Verification status: the previous run failed on two fixtures (a chain row
   needs its family row, and a message key belongs to the chain state at its
   counter); both are fixed and the run is pending.
+
+
+## Invitation claims and chain cleanup — 2026-12-09
+
+- `SignedInvitationClaim` (`FMRC1.`) binds one invitation to one enrollment
+  request: it carries the exact invitation text, the request ID, the family,
+  and the applicant, and the applicant signs all of it. The enrollment
+  request payload is unchanged.
+- `InvitationClaimVerifier` accepts a claim only for the exact pending
+  request, its family and applicant, an invited role equal to the requested
+  role, a valid window, and the applicant signature.
+  `InvitationClaimAcceptanceService` then resolves the inviter through
+  `FamilyAuthorizationService` with `CREATE_INVITATION` and refuses an
+  inviter without that authority.
+- `DeviceRemovalService` now also deletes both ratchet chains of the removed
+  peer, together with its record, key, and conversation.
+- Tests: claim verification (request, family, role, applicant, expiry, a
+  changed text, text round trip), the owner-side acceptance service (verified,
+  missing request, unauthorized inviter, role mismatch, wrong signature), and
+  the chain deletion on removal.
+- Still missing: the UI that issues a claim, the owner decision payload
+  reference, removal propagation, and recovery.

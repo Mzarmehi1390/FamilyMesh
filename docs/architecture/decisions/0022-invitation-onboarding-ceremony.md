@@ -92,3 +92,13 @@ Added after the first onboarding pass:
 - The invitations screen can inspect a pasted text, shows the family, role,
   and fingerprint, and stores it after confirmation; stored records can be
   deleted.
+- `SignedInvitationClaim` (`FMRC1.`) carries the exact invitation text, the
+  request, and the applicant, signed by the applicant, so the owner can check
+  who invited the request without changing the enrollment request payload.
+- `InvitationClaimVerifier` requires the exact pending request, its family and
+  applicant, the invited role equal to the requested role, a valid window, and
+  the applicant signature; `InvitationClaimAcceptanceService` then resolves
+  the inviter through `FamilyAuthorizationService` with
+  `CREATE_INVITATION`.
+- Still missing: the UI that issues a claim with a request, and any change to
+  the owner decision payload. The decision remains the grant.
