@@ -148,7 +148,8 @@ Required gates:
 - [ ] Threat-model the complete enrollment flow, including local database tampering, clock skew, compromised devices, and offline peers
 - [ ] Add Android API 31+ Keystore instrumentation coverage, including ECDH agreement
 - [ ] Add Room migration and transactional persistence tests on Android
-- [ ] Implement a BLE transport and a Wi-Fi Direct transport, then verify a real message exchange between two devices
+- [x] Implement a BLE transport and a Wi-Fi Direct transport over one shared link frame (ADR 0017, ADR 0030)
+- [ ] Verify a real message exchange between two devices over either transport
 
 A draft COSE v2 profile and migration considerations are documented in
 ADR 0003. Its proposals are not production decisions until interoperability
