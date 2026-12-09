@@ -3,6 +3,7 @@ package com.familymesh.app.di
 import com.familymesh.app.mesh.MeshRuntime
 import com.familymesh.core.common.domain.DeviceMembershipRepository
 import com.familymesh.core.common.domain.DeviceRemovalService
+import com.familymesh.core.common.domain.OwnerDecisionLedgerRepository
 import com.familymesh.core.common.domain.FamilyLeaveService
 import com.familymesh.core.common.domain.FamilySpaceRepository
 import com.familymesh.core.common.domain.EnrollmentNonceStore
@@ -38,6 +39,9 @@ import com.familymesh.core.crypto.AgreementKeyBindingIssuer
 import com.familymesh.core.crypto.FamilyInvitationSigner
 import com.familymesh.core.crypto.DeviceAgreementKeyManager
 import com.familymesh.core.crypto.MessageCipherSuite
+import com.familymesh.core.storage.family.RoomOwnerDecisionLedgerRepository
+import com.familymesh.core.identity.OwnerDecisionIssuanceService
+import com.familymesh.core.identity.EnrollmentDecisionSigner
 import com.familymesh.core.identity.DeviceEnrollmentProofAcceptanceService
 import com.familymesh.core.identity.EnrollmentDecisionAcceptanceService
 import com.familymesh.core.identity.EnrollmentFinalizationService
@@ -120,6 +124,10 @@ val appModule = module {
         )
     }
     single { DeviceRemovalService(get(), get(), get(), get(), get()) }
+    single<OwnerDecisionLedgerRepository> {
+        RoomOwnerDecisionLedgerRepository(get<FamilyMeshDatabase>().ownerDecisionDao())
+    }
+    single { OwnerDecisionIssuanceService(EnrollmentDecisionSigner(get(), get(), get()), get()) }
     single { FamilyLeaveService(get(), get(), get()) }
     single { DeviceRemovalNoticeSigner(get<DeviceMessageSigner>()) }
     single { RemovalNoticeAcceptanceService(get(), get(), get()) }

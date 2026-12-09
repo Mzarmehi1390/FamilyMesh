@@ -55,6 +55,8 @@ import com.familymesh.core.identity.EnrollmentAcceptanceSigner
 import com.familymesh.core.identity.EnrollmentAcceptanceTextCodec
 import com.familymesh.core.identity.EnrollmentFinalizationService
 import com.familymesh.core.identity.EnrollmentFinalizationOutcome
+import com.familymesh.core.identity.OwnerDecisionIssuanceResult
+import com.familymesh.core.identity.OwnerDecisionIssuanceService
 import com.familymesh.core.identity.InitialOwnerTrustBundleCodec
 import com.familymesh.core.identity.InitialOwnerTrustBundle
 import java.util.UUID
@@ -91,6 +93,7 @@ fun FamilyMeshHomeScreen() {
     val enrollmentFinalizationService: EnrollmentFinalizationService = koinInject()
     val enrollmentFinalizationRepository: EnrollmentFinalizationRepository = koinInject()
     val claimAcceptanceService: InvitationClaimAcceptanceService = koinInject()
+    val ownerDecisionIssuanceService: OwnerDecisionIssuanceService = koinInject()
     val clipboardManager = LocalClipboardManager.current
     val profile by profileRepository.profile.collectAsState(initial = null)
     val familySpaces by familySpaceRepository.observeFamilySpaces().collectAsState(initial = emptyList())
@@ -535,10 +538,34 @@ fun FamilyMeshHomeScreen() {
                                     isProcessingDecision = true
                                     coroutineScope.launch {
                                         try {
-                                            val signed = EnrollmentDecisionSigner(initialOwnerTrustRepository, deviceKeyManager, messageSigner)
-                                                .sign(request, EnrollmentDecisionOutcome.APPROVED, System.currentTimeMillis().coerceAtLeast(0L))
-                                            generatedDecisionText = EnrollmentDecisionTextCodec.encode(signed)
-                                            decisionStatus = "Signed approval created. Copy it and send it to the applicant."
+                                            decisionStatus = when (
+                                                val result = ownerDecisionIssuanceService.issue(
+                                                    request = request,
+                                                    outcome = EnrollmentDecisionOutcome.APPROVED,
+                                                    decidedAtEpochMillis = System.currentTimeMillis().coerceAtLeast(0L),
+                                                )
+                                            ) {
+                                                is OwnerDecisionIssuanceResult.Issued -> {
+                                                    generatedDecisionText = result.decisionText
+                                                    "Signed approval created and recorded. Copy it and send it to the applicant."
+                                                }
+                                                is OwnerDecisionIssuanceResult.AlreadyIssued -> {
+                                                    generatedDecisionText = result.decisionText
+                                                    if (result.approved) {
+                                                        "An approval is already recorded for this request; its exact code is shown."
+                                                    } else {
+                                                        "A rejection is already recorded for this request; its exact code is shown instead."
+                                                    }
+                                                }
+                                                OwnerDecisionIssuanceResult.RequestNotDecidable ->
+                                                    "This request is outside its decision window."
+                                                OwnerDecisionIssuanceResult.NoLocalOwner ->
+                                                    "Only the trusted initial-owner device can decide."
+                                                OwnerDecisionIssuanceResult.InvalidRequest ->
+                                                    "The decision time is not valid."
+                                                OwnerDecisionIssuanceResult.Unavailable ->
+                                                    "Could not record the decision, so nothing was issued."
+                                            }
                                         } catch (cancelled: CancellationException) {
                                             throw cancelled
                                         } catch (_: Exception) {
@@ -550,10 +577,36 @@ fun FamilyMeshHomeScreen() {
                                     isProcessingDecision = true
                                     coroutineScope.launch {
                                         try {
-                                            val signed = EnrollmentDecisionSigner(initialOwnerTrustRepository, deviceKeyManager, messageSigner)
-                                                .sign(request, EnrollmentDecisionOutcome.REJECTED, System.currentTimeMillis().coerceAtLeast(0L))
-                                            generatedDecisionText = EnrollmentDecisionTextCodec.encode(signed)
-                                            decisionStatus = "Signed rejection created. Copy it and send it to the applicant."
+                                            decisionStatus = when (
+                                                val result = ownerDecisionIssuanceService.issue(
+                                                    request = request,
+                                                    outcome = EnrollmentDecisionOutcome.REJECTED,
+                                                    decidedAtEpochMillis = System.currentTimeMillis().coerceAtLeast(0L),
+                                                )
+                                            ) {
+                                                is OwnerDecisionIssuanceResult.Issued -> {
+                                                    generatedDecisionText = result.decisionText
+                                                    "Signed rejection created and recorded. Copy it and send it to the applicant."
+                                                }
+                                                is OwnerDecisionIssuanceResult.AlreadyIssued -> {
+                                                    generatedDecisionText = result.decisionText
+                                                    if (result.approved) {
+                                                        "An approval is already recorded for this request; its exact code is shown instead."
+                                                    } else {
+                                                        "A rejection is already recorded for this request; its exact code is shown."
+                                                    }
+                                                }
+                                                OwnerDecisionIssuanceResult.RequestNotDecidable ->
+                                                    "This request is outside its decision window."
+                                                OwnerDecisionIssuanceResult.NoLocalOwner ->
+                                                    "Only the trusted initial-owner device can decide."
+                                                OwnerDecisionIssuanceResult.InvalidRequest ->
+                                                    "The decision time is not valid."
+                                                OwnerDecisionIssuanceResult.Unavailable ->
+                                                    "Could not record the decision, so nothing was issued."
+                                            }
+                                        } catch (cancelled: CancellationException) {
+                                            throw cancelled
                                         } catch (_: Exception) {
                                             decisionStatus = "Could not sign: this device must be the trusted initial owner and the request must be valid."
                                         } finally { isProcessingDecision = false }

@@ -31,14 +31,14 @@ class FamilyMeshMigrationTest {
 
     @After
     fun tearDown() {
-        for (version in 1..12) {
+        for (version in 1..13) {
             context.deleteDatabase(databaseName(version))
         }
     }
 
     @Test
     fun everySupportedStartVersion_migratesToCurrentAndPreservesRowsAndConstraints() {
-        for (startVersion in 1..12) {
+        for (startVersion in 1..13) {
             val name = databaseName(startVersion)
             context.deleteDatabase(name)
 
@@ -89,6 +89,7 @@ class FamilyMeshMigrationTest {
                     )
                 }
                 assertEquals(0, count(database, "conversation_chains"))
+                assertEquals(0, count(database, "owner_issued_decisions"))
                 assertFinalConstraints(database, startVersion)
             } finally {
                 migrated.close()
@@ -304,6 +305,27 @@ class FamilyMeshMigrationTest {
                     "ON conversation_chains(familySpaceId)"
             )
         }
+        if (version >= 13) {
+            database.execSQL(
+                "CREATE TABLE IF NOT EXISTS owner_issued_decisions (" +
+                    "familySpaceId TEXT NOT NULL, requestId TEXT NOT NULL, " +
+                    "applicantDeviceKeyId TEXT NOT NULL, ownerDeviceKeyId TEXT NOT NULL, " +
+                    "outcome TEXT NOT NULL, decidedAtEpochMillis INTEGER NOT NULL, " +
+                    "decisionText TEXT NOT NULL, recordedAtEpochMillis INTEGER NOT NULL, " +
+                    "PRIMARY KEY(familySpaceId, requestId), " +
+                    "FOREIGN KEY(familySpaceId) REFERENCES family_spaces(id) " +
+                    "ON UPDATE NO ACTION ON DELETE CASCADE)"
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS " +
+                    "index_owner_issued_decisions_familySpaceId_recordedAtEpochMillis " +
+                    "ON owner_issued_decisions(familySpaceId, recordedAtEpochMillis)"
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_owner_issued_decisions_ownerDeviceKeyId " +
+                    "ON owner_issued_decisions(ownerDeviceKeyId)"
+            )
+        }
     }
 
     private fun seedRows(database: SupportSQLiteDatabase, version: Int) {
@@ -391,6 +413,8 @@ class FamilyMeshMigrationTest {
             "index_family_invitations_familySpaceId_createdAtEpochMillis",
             "index_received_invitations_inviterDeviceKeyId",
             "index_conversation_chains_familySpaceId",
+            "index_owner_issued_decisions_familySpaceId_recordedAtEpochMillis",
+            "index_owner_issued_decisions_ownerDeviceKeyId",
         )
         expectedIndices.forEach { indexName ->
             assertEquals(
@@ -446,6 +470,7 @@ class FamilyMeshMigrationTest {
             "chat_messages",
             "peer_agreement_keys",
             "family_invitations",
+            "owner_issued_decisions",
         ).forEach { table -> assertEquals(0, count(database, table)) }
         // Historical v5 intentionally has no FK, so this row survives family deletion.
         assertEquals(if (startVersion >= 5) 1 else 0, count(database, "trusted_initial_owners"))

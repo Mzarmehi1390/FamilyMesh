@@ -504,6 +504,78 @@ data class TrustedInitialOwnerEntity(
     val pinnedAtEpochMillis: Long,
 )
 
+/**
+ * The owner's own ledger of the exact decisions this installation signed.
+ *
+ * It is separate from `enrollment_decisions`, which is the applicant-side
+ * table: one record is what this device said as the family owner, the other is
+ * what it accepted as an applicant (ADR 0008).
+ */
+@Entity(
+    tableName = "owner_issued_decisions",
+    primaryKeys = ["familySpaceId", "requestId"],
+    foreignKeys = [ForeignKey(entity = FamilySpaceEntity::class, parentColumns = ["id"], childColumns = ["familySpaceId"], onDelete = ForeignKey.CASCADE)],
+    indices = [
+        Index(value = ["familySpaceId", "recordedAtEpochMillis"]),
+        Index(value = ["ownerDeviceKeyId"]),
+    ]
+)
+data class OwnerIssuedDecisionEntity(
+    val familySpaceId: String,
+    val requestId: String,
+    val applicantDeviceKeyId: String,
+    val ownerDeviceKeyId: String,
+    val outcome: String,
+    val decidedAtEpochMillis: Long,
+    val decisionText: String,
+    val recordedAtEpochMillis: Long,
+)
+
+@Dao
+interface OwnerDecisionDao {
+    @Query(
+        "SELECT * FROM owner_issued_decisions " +
+            "WHERE familySpaceId = :familySpaceId AND requestId = :requestId LIMIT 1"
+    )
+    suspend fun getIssuedDecision(
+        familySpaceId: String,
+        requestId: String,
+    ): OwnerIssuedDecisionEntity?
+
+    @Query(
+        "SELECT * FROM owner_issued_decisions " +
+            "ORDER BY recordedAtEpochMillis DESC, requestId ASC"
+    )
+    fun observeIssuedDecisions(): Flow<List<OwnerIssuedDecisionEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIssuedDecision(entity: OwnerIssuedDecisionEntity): Long
+
+    /**
+     * Records the first artifact for one request and never overwrites it.
+     *
+     * The recording time is local, so a repeat of the same signed artifact is
+     * idempotent even when it is recorded again later.
+     */
+    @Transaction
+    suspend fun recordIssuedDecision(entity: OwnerIssuedDecisionEntity): String {
+        val existing = getIssuedDecision(entity.familySpaceId, entity.requestId)
+        if (existing != null) {
+            return if (existing.outcome == entity.outcome &&
+                existing.applicantDeviceKeyId == entity.applicantDeviceKeyId &&
+                existing.ownerDeviceKeyId == entity.ownerDeviceKeyId &&
+                existing.decidedAtEpochMillis == entity.decidedAtEpochMillis &&
+                existing.decisionText == entity.decisionText
+            ) {
+                "ALREADY_RECORDED"
+            } else {
+                "CONFLICT"
+            }
+        }
+        return if (insertIssuedDecision(entity) != -1L) "RECORDED" else "CONFLICT"
+    }
+}
+
 @Dao
 interface FamilySpaceDao {
     @Query("SELECT * FROM family_spaces ORDER BY createdAtEpochMillis DESC, id ASC")
@@ -552,8 +624,8 @@ interface FamilySpaceDao {
 }
 
 @Database(
-    entities = [FamilySpaceEntity::class, FamilyMemberEntity::class, ConsumedEnrollmentNonceEntity::class, PendingEnrollmentRequestEntity::class, InitialOwnerTrustEntity::class, TrustedInitialOwnerEntity::class, EnrollmentDecisionEntity::class, AuthenticatedFamilyDeviceEntity::class, ConversationEntity::class, ChatMessageEntity::class, PeerAgreementKeyEntity::class, FamilyInvitationEntity::class, ReceivedInvitationEntity::class, ConversationChainEntity::class],
-    version = 12,
+    entities = [FamilySpaceEntity::class, FamilyMemberEntity::class, ConsumedEnrollmentNonceEntity::class, PendingEnrollmentRequestEntity::class, InitialOwnerTrustEntity::class, TrustedInitialOwnerEntity::class, EnrollmentDecisionEntity::class, AuthenticatedFamilyDeviceEntity::class, ConversationEntity::class, ChatMessageEntity::class, PeerAgreementKeyEntity::class, FamilyInvitationEntity::class, ReceivedInvitationEntity::class, ConversationChainEntity::class, OwnerIssuedDecisionEntity::class],
+    version = 13,
     exportSchema = true
 )
 abstract class FamilyMeshDatabase : RoomDatabase() {
@@ -563,6 +635,7 @@ abstract class FamilyMeshDatabase : RoomDatabase() {
     abstract fun invitationDao(): InvitationDao
     abstract fun receivedInvitationDao(): ReceivedInvitationDao
     abstract fun conversationChainDao(): ConversationChainDao
+    abstract fun ownerDecisionDao(): OwnerDecisionDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -744,10 +817,34 @@ abstract class FamilyMeshDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_12_13 = object : Migration(12, 13) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS owner_issued_decisions (" +
+                        "familySpaceId TEXT NOT NULL, requestId TEXT NOT NULL, " +
+                        "applicantDeviceKeyId TEXT NOT NULL, ownerDeviceKeyId TEXT NOT NULL, " +
+                        "outcome TEXT NOT NULL, decidedAtEpochMillis INTEGER NOT NULL, " +
+                        "decisionText TEXT NOT NULL, recordedAtEpochMillis INTEGER NOT NULL, " +
+                        "PRIMARY KEY(familySpaceId, requestId), " +
+                        "FOREIGN KEY(familySpaceId) REFERENCES family_spaces(id) " +
+                        "ON UPDATE NO ACTION ON DELETE CASCADE)"
+                )
+                database.execSQL(
+                    "CREATE INDEX IF NOT EXISTS " +
+                        "index_owner_issued_decisions_familySpaceId_recordedAtEpochMillis " +
+                        "ON owner_issued_decisions(familySpaceId, recordedAtEpochMillis)"
+                )
+                database.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_owner_issued_decisions_ownerDeviceKeyId " +
+                        "ON owner_issued_decisions(ownerDeviceKeyId)"
+                )
+            }
+        }
+
         internal fun migrationsForTesting(): Array<Migration> = arrayOf(
             MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4,
             MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
-            MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12,
+            MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13,
         )
 
         fun create(context: Context): FamilyMeshDatabase =
@@ -758,7 +855,7 @@ abstract class FamilyMeshDatabase : RoomDatabase() {
             ).addMigrations(
                 MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4,
                 MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
-                MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12,
+                MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13,
             ).build()
     }
 }
