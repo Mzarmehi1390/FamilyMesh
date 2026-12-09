@@ -26,6 +26,7 @@ import com.familymesh.core.storage.family.RoomMessagingRepository
 import com.familymesh.core.storage.family.RoomPeerAgreementKeyRepository
 import com.familymesh.core.crypto.AndroidKeystoreAgreementKeyManager
 import com.familymesh.core.crypto.AgreementKeyBindingIssuer
+import com.familymesh.core.crypto.FamilyInvitationSigner
 import com.familymesh.core.crypto.DeviceAgreementKeyManager
 import com.familymesh.core.crypto.MessageCipherSuite
 import com.familymesh.core.identity.DeviceEnrollmentProofAcceptanceService
@@ -81,6 +82,7 @@ val appModule = module {
     single<InvitationRepository> {
         RoomInvitationRepository(get<FamilyMeshDatabase>().invitationDao())
     }
+    single { FamilyInvitationSigner(get<DeviceMessageSigner>()) }
     single {
         MeshRuntime(
             context = androidContext(),

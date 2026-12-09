@@ -37,7 +37,7 @@ secrecy, no revocation, no recovery, and no production authorization.
 | Applicant acceptance + owner finalization | IMPLEMENTED_AND_TESTED | Both signatures verified; local Room v7 record |
 | Production membership authorization | PARTIAL | `LocalAuthenticatedMembershipResolver` resolves the pinned owner and finalized devices from this database; device-local view only, not globally current membership |
 | Canonical COSE protocol | IN_PROGRESS | Draft v2 profile, one primitive known-answer fixture, schema-parity review, and source-backed v1 field inventory and v2 time/text proposal (including signed-event vs local-receipt semantics and pending-expiry lifecycle gap) documented; production implementation and independent interoperability validation not complete |
-| Invitations / revocation / recovery | PARTIAL | Invitation model, pure lifecycle policy, Room v9 invitation store with atomic single-use redemption, and tests; no invitation text, UI, or enrollment hand-off, and no device removal or recovery |
+| Invitations / revocation / recovery | PARTIAL | Lifecycle, Room v9 store, signed `FMIV1.` text, and an issuing-device screen with create, copy, and revoke; no redemption flow, no enrollment hand-off, no device removal or recovery |
 | E2EE messaging | IMPLEMENTED_AND_TESTED (library layer) | ADR 0015: P-256 ECDH + HKDF-SHA-256 + AES-256-GCM, `FMM1.` envelope; unit tests only; static pairwise key, no forward secrecy |
 | BLE / Wi-Fi Direct / internet P2P / relay | PARTIAL | Loopback and BLE transports, frame codec, link-claim codec; BLE is IMPLEMENTED_UNVERIFIED, Wi-Fi Direct and relay are absent |
 | Cross-device synchronization | NOT_STARTED | Manual text transfer only; no message persistence |
@@ -399,3 +399,26 @@ membership authorization, revocation, recovery, or forward secrecy.
   `BluetoothLeAdvertiser.startAdvertising` returns nothing, so the boolean
   check was invalid. It now observes `AdvertiseCallback.onStartFailure`. No
   green result is claimed for this commit.
+
+
+## Signed invitation text and invitation screen — 2026-12-09
+
+- ADR 0020 adds `SignedFamilyInvitation`: the inviting device signs the
+  invitation ID, family, proposed role, validity window, and its own device
+  key ID. `FamilyInvitationVerifier` needs a signing key from a trusted
+  record, and authority to invite stays a separate
+  `FamilyAuthorizationService` check.
+- `SignedFamilyInvitationTextCodec` (`FMIV1.`) uses the same canonical,
+  bounded envelope family as the rest of the protocol and rejects padding,
+  another version, unknown roles, truncation, and trailing bytes.
+- `FamilyMeshInvitationsScreen` creates and signs an invitation for the
+  selected family and role, copies the text, lists invitations with their
+  effective state, and revokes a pending one. It states that the text is not
+  encrypted and that redeeming it does not enroll a device yet.
+- Tests added: signature verification, a changed validity window, another
+  signing key, a malformed signing key, the text round trip, and padded or
+  truncated text.
+- Verification status: the verify job failed on
+  `BleLinkCodecTest.rejectsTruncatedOrTrailingBytes`, which expected an
+  `IllegalArgumentException` for a truncated frame that surfaces as an
+  `EOFException`. The test is fixed; no green result is claimed yet.
