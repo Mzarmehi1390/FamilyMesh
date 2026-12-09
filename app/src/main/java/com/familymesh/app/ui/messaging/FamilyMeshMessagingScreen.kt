@@ -121,7 +121,26 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                 inbound = inbound,
                 nowEpochMillis = System.currentTimeMillis(),
             )
-            if (result is IncomingMessageResult.Stored) receivedCount += 1
+            when (result) {
+                is IncomingMessageResult.Stored -> {
+                    receivedCount += 1
+                    val peerKey = agreementKeys.findAgreementKey(
+                        familySpaceId = familySpaceId,
+                        deviceKeyId = result.message.senderDeviceKeyId,
+                    )
+                    if (peerKey != null) {
+                        runtime.receiptService()?.sendReceipt(
+                            familySpaceId = familySpaceId,
+                            peerDeviceKeyId = result.message.senderDeviceKeyId,
+                            peerAgreementPublicKeyBytes = peerKey,
+                            messageId = result.message.id,
+                            receivedAtEpochMillis = System.currentTimeMillis(),
+                        )
+                    }
+                }
+                is IncomingMessageResult.ReceiptApplied -> receivedCount += 1
+                else -> Unit
+            }
         }
     }
 

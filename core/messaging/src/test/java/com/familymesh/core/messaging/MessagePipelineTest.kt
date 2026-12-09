@@ -287,6 +287,109 @@ class MessagePipelineTest {
         )
     }
 
+    @Test
+    fun aStoredMessageIsAcknowledgedByASealedReceipt() = runBlocking {
+        val (senderTransport, receiverTransport) =
+            LoopbackMeshTransport.createPair("device-a", "device-b")
+        senderTransport.start()
+        receiverTransport.start()
+
+        val senderRepository = InMemoryMessagingRepository()
+        val receiverRepository = InMemoryMessagingRepository()
+        val senderAgreementKeys = InMemoryAgreementKeyRepository().apply {
+            storeVerifiedAgreementKey("family-1", "device-b", "agreement-b", agreementKeyBytes, now)
+        }
+        val receiverAgreementKeys = InMemoryAgreementKeyRepository().apply {
+            storeVerifiedAgreementKey("family-1", "device-a", "agreement-a", agreementKeyBytes, now)
+        }
+
+        val sender = MessageSendService(
+            transport = senderTransport,
+            cipherSuite = cipherSuite(),
+            repository = senderRepository,
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-a")),
+            messageIds = { "message-1" },
+        )
+        val senderReceiver = MessageReceiveService(
+            cipherSuite = cipherSuite(),
+            repository = senderRepository,
+            agreementKeys = senderAgreementKeys,
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-a")),
+        )
+        val receiver = MessageReceiveService(
+            cipherSuite = cipherSuite(),
+            repository = receiverRepository,
+            agreementKeys = receiverAgreementKeys,
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-b")),
+        )
+        val receiptService = MessageReceiptService(
+            transport = receiverTransport,
+            cipherSuite = cipherSuite(),
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-b")),
+            receiptIds = { "receipt-1" },
+        )
+
+        assertTrue(sender.send("family-1", "device-b", agreementKeyBytes, "پیام", now) is
+            OutgoingMessageResult.Sent)
+        val delivered = withTimeout(5_000) { receiverTransport.observeInbound().first() }
+        val stored = receiver.receive("family-1", delivered, now)
+        assertTrue(stored.toString(), stored is IncomingMessageResult.Stored)
+        val messageId = (stored as IncomingMessageResult.Stored).message.id
+
+        assertEquals(
+            ReceiptSendResult.Sent,
+            receiptService.sendReceipt(
+                familySpaceId = "family-1",
+                peerDeviceKeyId = "device-a",
+                peerAgreementPublicKeyBytes = agreementKeyBytes,
+                messageId = messageId,
+                receivedAtEpochMillis = now,
+            ),
+        )
+
+        val acknowledgement = withTimeout(5_000) { senderTransport.observeInbound().first() }
+        val applied = senderReceiver.receive("family-1", acknowledgement, now)
+
+        assertTrue(applied.toString(), applied is IncomingMessageResult.ReceiptApplied)
+        assertEquals(messageId, (applied as IncomingMessageResult.ReceiptApplied).messageId)
+        assertEquals(
+            MessageDeliveryState.DELIVERED,
+            senderRepository.findMessage(messageId)?.deliveryState,
+        )
+    }
+
+    @Test
+    fun aReceiptForAnUnknownMessageIsRefused() = runBlocking {
+        val (senderTransport, receiverTransport) =
+            LoopbackMeshTransport.createPair("device-a", "device-b")
+        senderTransport.start()
+        receiverTransport.start()
+        val senderAgreementKeys = InMemoryAgreementKeyRepository().apply {
+            storeVerifiedAgreementKey("family-1", "device-b", "agreement-b", agreementKeyBytes, now)
+        }
+        val senderReceiver = MessageReceiveService(
+            cipherSuite = cipherSuite(),
+            repository = InMemoryMessagingRepository(),
+            agreementKeys = senderAgreementKeys,
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-a")),
+        )
+        val receiptService = MessageReceiptService(
+            transport = receiverTransport,
+            cipherSuite = cipherSuite(),
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-b")),
+        )
+
+        receiptService.sendReceipt(
+            "family-1", "device-a", agreementKeyBytes, "missing-message", now,
+        )
+        val acknowledgement = withTimeout(5_000) { senderTransport.observeInbound().first() }
+
+        assertEquals(
+            IncomingMessageResult.UnknownReceiptTarget,
+            senderReceiver.receive("family-1", acknowledgement, now),
+        )
+    }
+
     private fun cipherSuite() = MessageCipherSuite(FakeAgreementKeyManager(sharedSecret))
 
     private fun identity(keyId: String) = DevicePublicIdentity(

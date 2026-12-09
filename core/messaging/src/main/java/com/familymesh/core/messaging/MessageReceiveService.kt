@@ -6,6 +6,8 @@ import com.familymesh.core.common.domain.messaging.MessagingRepository
 import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
 import com.familymesh.core.crypto.MessageCipherSuite
 import com.familymesh.core.crypto.MessageContentException
+import com.familymesh.core.crypto.MessageContentType
+import com.familymesh.core.crypto.MessageReceipt
 import com.familymesh.core.crypto.SealedMessageTextCodec
 import com.familymesh.core.identity.DeviceKeyManager
 import com.familymesh.core.transport.MeshInboundPayload
@@ -66,7 +68,7 @@ class MessageReceiveService(
         ) ?: return IncomingMessageResult.UnknownPeer
 
         val plaintext = try {
-            cipherSuite.open(
+            cipherSuite.openContent(
                 message = sealed,
                 peerAgreementPublicKeyBytes = peerAgreementKey,
                 localDeviceKeyId = identity.keyId,
@@ -79,7 +81,24 @@ class MessageReceiveService(
             return IncomingMessageResult.KeyUnavailable
         }
 
-        val body = decodeText(plaintext) ?: return IncomingMessageResult.InvalidPayload
+        if (plaintext.contentType == MessageContentType.RECEIPT) {
+            val receipt = try {
+                MessageReceipt.decode(plaintext.plaintext)
+            } catch (_: Exception) {
+                return IncomingMessageResult.InvalidPayload
+            }
+            if (receipt.familySpaceId != familySpaceId) {
+                return IncomingMessageResult.OtherFamily
+            }
+            val target = repository.findMessage(receipt.messageId)
+                ?: return IncomingMessageResult.UnknownReceiptTarget
+            if (target.outgoing && target.deliveryState != MessageDeliveryState.DELIVERED) {
+                repository.updateDeliveryState(receipt.messageId, MessageDeliveryState.DELIVERED)
+            }
+            return IncomingMessageResult.ReceiptApplied(receipt.messageId)
+        }
+
+        val body = decodeText(plaintext.plaintext) ?: return IncomingMessageResult.InvalidPayload
         val conversation = try {
             repository.ensureConversation(
                 familySpaceId = familySpaceId,
@@ -122,6 +141,12 @@ class MessageReceiveService(
 sealed interface IncomingMessageResult {
     /** The message was authenticated, decrypted, and stored. */
     data class Stored(val message: ChatMessage) : IncomingMessageResult
+
+    /** A sealed receipt confirmed that the peer stored one outgoing message. */
+    data class ReceiptApplied(val messageId: String) : IncomingMessageResult
+
+    /** A receipt named a message this installation does not know. */
+    data object UnknownReceiptTarget : IncomingMessageResult
 
     /** This message ID is already stored; the envelope is a replay. */
     data object Duplicate : IncomingMessageResult

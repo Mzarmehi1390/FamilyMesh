@@ -8,6 +8,7 @@ import com.familymesh.core.identity.DeviceKeyManager
 import com.familymesh.core.messaging.AgreementKeyAcceptanceService
 import com.familymesh.core.messaging.MessageDeliveryService
 import com.familymesh.core.messaging.MessageReceiveService
+import com.familymesh.core.messaging.MessageReceiptService
 import com.familymesh.core.messaging.MessageSendService
 import com.familymesh.core.transport.BleMeshTransport
 import com.familymesh.core.transport.MeshTransport
@@ -32,6 +33,7 @@ class MeshRuntime(
     private var sendService: MessageSendService? = null
     private var receiveService: MessageReceiveService? = null
     private var deliveryService: MessageDeliveryService? = null
+    private var receiptService: MessageReceiptService? = null
 
     val acceptanceService: AgreementKeyAcceptanceService
         get() = agreementKeyAcceptanceService
@@ -50,6 +52,7 @@ class MeshRuntime(
             deviceKeyManager = deviceKeyManager,
         )
         deliveryService = MessageDeliveryService(repository, agreementKeys, sender)
+        receiptService = MessageReceiptService(current, cipherSuite, deviceKeyManager)
         current.start()
         return current
     }
@@ -63,4 +66,6 @@ class MeshRuntime(
     fun receiveService(): MessageReceiveService? = receiveService
 
     fun deliveryService(): MessageDeliveryService? = deliveryService
+
+    fun receiptService(): MessageReceiptService? = receiptService
 }

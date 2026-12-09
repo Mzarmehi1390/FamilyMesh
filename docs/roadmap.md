@@ -78,6 +78,7 @@ Select and document reviewed cryptographic building blocks, key lifecycle, and m
 - [x] Add AES-256-GCM pairwise content encryption with header-bound associated data
 - [x] Add the bounded `FMM1.` sealed-message text envelope
 - [x] Add sealing/opening suite and tamper, wrong-recipient, and wrong-peer tests
+- [x] Add sealed delivery receipts so `DELIVERED` means the peer stored the message (ADR 0024)
 - [x] Persist conversations, messages, and verified peer agreement keys in Room v8 (ADR 0016)
 - [x] Add send/receive pipeline with time-window, replay, and unknown-peer refusals
 - [ ] Add a symmetric ratchet with persisted counters and a durable replay record

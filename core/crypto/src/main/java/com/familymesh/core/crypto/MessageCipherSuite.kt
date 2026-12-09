@@ -24,6 +24,7 @@ class MessageCipherSuite(
         messageId: String,
         sentAtEpochMillis: Long,
         plaintext: ByteArray,
+        contentType: MessageContentType = MessageContentType.MESSAGE,
     ): SealedMessage {
         require(plaintext.isNotEmpty() &&
             plaintext.size <= AesGcmContentCipher.MAX_PLAINTEXT_BYTES
@@ -46,6 +47,7 @@ class MessageCipherSuite(
             recipientDeviceKeyId = recipientDeviceKeyId,
             messageId = messageId,
             sentAtEpochMillis = sentAtEpochMillis,
+            contentType = contentType,
         )
         val ciphertext = contentCipher.seal(
             key = key.contentKeyBytes(),
@@ -61,14 +63,27 @@ class MessageCipherSuite(
             sentAtEpochMillis = sentAtEpochMillis,
             nonce = nonce,
             ciphertext = ciphertext,
+            contentType = contentType,
         )
     }
 
     /**
-     * Opens one message for the current device.
+     * Opens one envelope and reports what it carries.
      *
      * Throws [MessageContentException.AuthenticationFailed] when the header,
      * the ciphertext, or the conversation key does not match.
+     */
+    suspend fun openContent(
+        message: SealedMessage,
+        peerAgreementPublicKeyBytes: ByteArray,
+        localDeviceKeyId: String,
+    ): OpenedMessage {
+        val plaintext = open(message, peerAgreementPublicKeyBytes, localDeviceKeyId)
+        return OpenedMessage(message.contentType, plaintext)
+    }
+
+    /**
+     * Opens one message for the current device and returns its plaintext.
      */
     suspend fun open(
         message: SealedMessage,
@@ -93,6 +108,16 @@ class MessageCipherSuite(
             associatedData = message.associatedData(),
         )
     }
+}
+
+/** One opened envelope: what it carries and its plaintext. */
+class OpenedMessage(
+    val contentType: MessageContentType,
+    plaintext: ByteArray,
+) {
+    private val bytes = plaintext.copyOf()
+
+    val plaintext: ByteArray get() = bytes.copyOf()
 }
 
 private fun secureRandomNonceSource(): () -> ByteArray = {

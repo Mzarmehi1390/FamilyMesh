@@ -25,6 +25,7 @@ class SealedMessage(
     val sentAtEpochMillis: Long,
     nonce: ByteArray,
     ciphertext: ByteArray,
+    val contentType: MessageContentType = MessageContentType.MESSAGE,
 ) {
     private val nonceValue = nonce.copyOf()
     private val ciphertextValue = ciphertext.copyOf()
@@ -65,11 +66,13 @@ class SealedMessage(
             recipientDeviceKeyId = recipientDeviceKeyId,
             messageId = messageId,
             sentAtEpochMillis = sentAtEpochMillis,
+            contentType = contentType,
         )
 
     internal fun writeHeader(output: DataOutputStream) {
         output.write(DOMAIN)
         output.writeInt(VERSION)
+        output.writeInt(contentType.ordinal)
         output.writeTextField(familySpaceId, MAX_IDENTIFIER_LENGTH)
         output.writeTextField(senderDeviceKeyId, MAX_IDENTIFIER_LENGTH)
         output.writeTextField(recipientDeviceKeyId, MAX_IDENTIFIER_LENGTH)
@@ -90,11 +93,13 @@ class SealedMessage(
             recipientDeviceKeyId: String,
             messageId: String,
             sentAtEpochMillis: Long,
+            contentType: MessageContentType = MessageContentType.MESSAGE,
         ): ByteArray {
             val output = ByteArrayOutputStream()
             DataOutputStream(output).use { data ->
                 data.write(DOMAIN)
                 data.writeInt(VERSION)
+                data.writeInt(contentType.ordinal)
                 data.writeTextField(familySpaceId, MAX_IDENTIFIER_LENGTH)
                 data.writeTextField(senderDeviceKeyId, MAX_IDENTIFIER_LENGTH)
                 data.writeTextField(recipientDeviceKeyId, MAX_IDENTIFIER_LENGTH)
@@ -151,6 +156,9 @@ object SealedMessageTextCodec {
         input.readFully(domain)
         require(domain.contentEquals(SealedMessage.DOMAIN)) { "Unexpected sealed message domain." }
         require(input.readInt() == SealedMessage.VERSION) { "Unsupported sealed message version." }
+        val contentTypeOrdinal = input.readInt()
+        val contentType = MessageContentType.entries.getOrNull(contentTypeOrdinal)
+            ?: throw IllegalArgumentException("Unknown message content type.")
         val familySpaceId = input.readTextField(SealedMessage.MAX_IDENTIFIER_LENGTH)
         val senderDeviceKeyId = input.readTextField(SealedMessage.MAX_IDENTIFIER_LENGTH)
         val recipientDeviceKeyId = input.readTextField(SealedMessage.MAX_IDENTIFIER_LENGTH)
@@ -168,6 +176,7 @@ object SealedMessageTextCodec {
             sentAtEpochMillis = sentAtEpochMillis,
             nonce = nonce,
             ciphertext = ciphertext,
+            contentType = contentType,
         )
     }
 }

@@ -38,7 +38,7 @@ secrecy, no revocation, no recovery, and no production authorization.
 | Production membership authorization | PARTIAL | `LocalAuthenticatedMembershipResolver` resolves the pinned owner and finalized devices from this database; device-local view only, not globally current membership |
 | Canonical COSE protocol | IN_PROGRESS | Draft v2 profile, one primitive known-answer fixture, schema-parity review, and source-backed v1 field inventory and v2 time/text proposal (including signed-event vs local-receipt semantics and pending-expiry lifecycle gap) documented; production implementation and independent interoperability validation not complete |
 | Invitations / revocation / recovery | PARTIAL | Lifecycle, Room v10 issuing and received stores, signed `FMIV1.` text, issuing screen, fingerprint-confirmed received invitations, and authorized local device removal; no enrollment hand-off, distributed revocation, key rotation, or recovery |
-| E2EE messaging | IMPLEMENTED_AND_TESTED (library layer) | ADR 0015: P-256 ECDH + HKDF-SHA-256 + AES-256-GCM, `FMM1.` envelope; unit tests only; static pairwise key, no forward secrecy |
+| E2EE messaging | IMPLEMENTED_AND_TESTED | ADR 0015/0024: P-256 ECDH + HKDF-SHA-256 + AES-256-GCM, `FMM1.` envelope with message and receipt content types, sealed delivery receipts; static pairwise key, no forward secrecy or read state |
 | BLE / Wi-Fi Direct / internet P2P / relay | PARTIAL | Loopback and BLE transports, frame codec, link-claim codec; BLE is IMPLEMENTED_UNVERIFIED, Wi-Fi Direct and relay are absent |
 | Cross-device synchronization | NOT_STARTED | Manual text transfer only; no message persistence |
 | Message persistence and chat UI | PARTIAL | Room v8 store, send/receive pipeline, and a chat screen over the BLE runtime; the screen is UNVERIFIED and has no delivery-status surface yet |
@@ -518,3 +518,24 @@ membership authorization, revocation, recovery, or forward secrecy.
   test source set.
 - Still missing: the invitation reference in the enrollment request and the
   owner decision, distributed revocation, key rotation, and recovery.
+
+
+## Sealed delivery receipts — 2026-12-09
+
+- ADR 0024: the `FMM1.` header now carries a content type (`MESSAGE` or
+  `RECEIPT`) inside the authenticated header, so it cannot be changed without
+  breaking decryption.
+- A receipt is a second sealed envelope whose plaintext names the family, the
+  message ID that arrived, and when it was stored. `MessageReceiptService`
+  sends it, and `MessageReceiveService` applies it: the sender marks its own
+  stored message `DELIVERED`.
+- Receipts go through every envelope check: canonical text, family, transport
+  peer identity, recipient device, time window, verified peer agreement key,
+  and authentication. A receipt for an unknown message, another family, or a
+  message this device did not send is refused.
+- The chat screen sends a receipt for every stored message, so `DELIVERED`
+  now means the peer stored it. It still does not mean a person read it.
+- Tests added: message → receipt → `DELIVERED`, an unknown receipt target
+  refused, and the envelope round trip preserving the content type.
+- `verify` passed on `a137fb5`: all unit tests, the debug APK, and the
+  migrations from versions `1..10` on the JVM.
