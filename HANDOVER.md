@@ -409,3 +409,23 @@ revocation, and recovery are also resolved.
 - Verification status: CI `verify` passed for the messaging foundation
   (unit tests, debug APK, Room schema snapshot). The emulator job for the
   newer schema is still running, and the removal increment is not pushed yet.
+
+
+## 2026-12-09 — Invitation onboarding handover (ADR 0022)
+
+- `FMIV1.` now carries the inviter's signing public key, and the signature
+  covers it. The fingerprint of that key must equal the invitation's
+  `inviterDeviceKeyId`; `verifySelfConsistent` checks exactly that.
+- An invitee has no family records, so `verifySelfConsistent` is all it can
+  check alone. A `Accepted` result with `requiresFingerprintConfirmation`
+  means the fingerprint has not been compared yet; do not store or act on it
+  before the out-of-band comparison.
+- `verify` is for callers that already hold a trusted key for that device;
+  it still does not prove current membership or authority to invite.
+- Parity note: the invitation text is unencrypted and is a bearer offer.
+- Not implemented: the received-invitation table (schema v10), the redemption
+  screen, and the invitation reference in the enrollment request and owner
+  decision.
+- Verification status: the `google_apis` emulator never booted, so the job
+  now uses an `aosp_atd` image; the first run with it is pending. No green
+  result is claimed for this increment.

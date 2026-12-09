@@ -1000,3 +1000,36 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 - Next exact action: push the removal increment, read the emulator result for
   the v8 and v9 migrations, then design the invitation-onboarding ceremony
   that lets a new device verify an inviter it has never met.
+
+
+## 2026-12-09 — Invitation onboarding ceremony (ADR 0022)
+
+### CI evidence
+
+- `verify` passed on `683f198`: every module's unit tests, `assembleDebug`,
+  and the Room schema snapshot.
+- `storage-instrumentation` failed before Gradle again: the `google_apis`
+  API 34 emulator never reported boot within the timeout. The job now uses an
+  `aosp_atd` image, which is built for CI, and keeps one retry.
+
+### Work completed
+
+- `SignedFamilyInvitation` now carries the inviter's P-256 signing public
+  key, and the signature covers it, so a key cannot be swapped or paired with
+  another device key ID.
+- `FamilyInvitationVerifier.verifySelfConsistent` checks the fingerprint and
+  the signature with no family record at all; `verify` additionally requires
+  the embedded key to equal a trusted one.
+- `InvitationAcceptanceService` accepts a text without a trusted key only
+  with `requiresFingerprintConfirmation`, and returns the fingerprint for the
+  out-of-band comparison. The invitation screen shows it after creation.
+- ADR 0022 is accepted with the implemented and missing parts recorded.
+
+### Limitations and next exact action
+
+- No received-invitation table (schema v10), no redemption screen, and no
+  invitation reference in the enrollment request or owner decision.
+- No distributed revocation, key rotation, ownership transfer, or recovery.
+- Next exact action: read the ATD instrumentation result, then add the
+  received-invitation table and the redemption screen that stores a
+  confirmed invitation.
