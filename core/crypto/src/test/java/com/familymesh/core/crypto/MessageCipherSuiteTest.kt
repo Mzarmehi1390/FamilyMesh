@@ -91,6 +91,51 @@ class MessageCipherSuiteTest {
         }
     }
 
+    @Test
+    fun sealsAndOpensWithARatchetMessageKey() {
+        val key = ByteArray(AesGcmContentCipher.KEY_LENGTH_BYTES) { 0x33.toByte() }
+        val envelope = sealWithRatchet(key, counter = 5)
+
+        runBlocking {
+            val opened = suite().openWithKey(key, envelope, "device-b")
+            assertArrayEquals("متن".toByteArray(Charsets.UTF_8), opened.plaintext)
+        }
+    }
+
+    @Test
+    fun aChangedRatchetCounterFailsAuthentication() {
+        val key = ByteArray(AesGcmContentCipher.KEY_LENGTH_BYTES) { 0x33.toByte() }
+        val envelope = sealWithRatchet(key, counter = 5)
+        val changed = SealedMessage(
+            familySpaceId = envelope.familySpaceId,
+            senderDeviceKeyId = envelope.senderDeviceKeyId,
+            recipientDeviceKeyId = envelope.recipientDeviceKeyId,
+            messageId = envelope.messageId,
+            sentAtEpochMillis = envelope.sentAtEpochMillis,
+            nonce = envelope.nonce,
+            ciphertext = envelope.ciphertext,
+            contentType = envelope.contentType,
+            ratchetCounter = envelope.ratchetCounter + 1,
+        )
+
+        assertThrows(MessageContentException.AuthenticationFailed::class.java) {
+            runBlocking { suite().openWithKey(key, changed, "device-b") }
+        }
+    }
+
+    private fun sealWithRatchet(key: ByteArray, counter: Int): SealedMessage = runBlocking {
+        suite().sealWithKey(
+            keyBytes = key,
+            familySpaceId = "family-1",
+            senderDeviceKeyId = "device-a",
+            recipientDeviceKeyId = "device-b",
+            messageId = "message-ratchet",
+            sentAtEpochMillis = 1_760_000_000_000L,
+            ratchetCounter = counter,
+            plaintext = "متن".toByteArray(Charsets.UTF_8),
+        )
+    }
+
     private fun sealSample(
         plaintext: ByteArray = "متن".toByteArray(Charsets.UTF_8),
     ): SealedMessage = runBlocking {

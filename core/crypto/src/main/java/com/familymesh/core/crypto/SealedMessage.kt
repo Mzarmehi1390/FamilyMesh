@@ -26,6 +26,7 @@ class SealedMessage(
     nonce: ByteArray,
     ciphertext: ByteArray,
     val contentType: MessageContentType = MessageContentType.MESSAGE,
+    val ratchetCounter: Int = 0,
 ) {
     private val nonceValue = nonce.copyOf()
     private val ciphertextValue = ciphertext.copyOf()
@@ -50,6 +51,7 @@ class SealedMessage(
             "Sender and recipient devices must differ."
         }
         require(sentAtEpochMillis >= 0L) { "Send time must not be negative." }
+        require(ratchetCounter >= 0) { "Ratchet counter must not be negative." }
         require(nonceValue.size == AesGcmContentCipher.NONCE_LENGTH_BYTES) {
             "Message nonce has an unsupported length."
         }
@@ -67,12 +69,14 @@ class SealedMessage(
             messageId = messageId,
             sentAtEpochMillis = sentAtEpochMillis,
             contentType = contentType,
+            ratchetCounter = ratchetCounter,
         )
 
     internal fun writeHeader(output: DataOutputStream) {
         output.write(DOMAIN)
         output.writeInt(VERSION)
         output.writeInt(contentType.ordinal)
+        output.writeInt(ratchetCounter)
         output.writeTextField(familySpaceId, MAX_IDENTIFIER_LENGTH)
         output.writeTextField(senderDeviceKeyId, MAX_IDENTIFIER_LENGTH)
         output.writeTextField(recipientDeviceKeyId, MAX_IDENTIFIER_LENGTH)
@@ -94,12 +98,14 @@ class SealedMessage(
             messageId: String,
             sentAtEpochMillis: Long,
             contentType: MessageContentType = MessageContentType.MESSAGE,
+            ratchetCounter: Int = 0,
         ): ByteArray {
             val output = ByteArrayOutputStream()
             DataOutputStream(output).use { data ->
                 data.write(DOMAIN)
                 data.writeInt(VERSION)
                 data.writeInt(contentType.ordinal)
+                data.writeInt(ratchetCounter)
                 data.writeTextField(familySpaceId, MAX_IDENTIFIER_LENGTH)
                 data.writeTextField(senderDeviceKeyId, MAX_IDENTIFIER_LENGTH)
                 data.writeTextField(recipientDeviceKeyId, MAX_IDENTIFIER_LENGTH)
@@ -159,6 +165,8 @@ object SealedMessageTextCodec {
         val contentTypeOrdinal = input.readInt()
         val contentType = MessageContentType.entries.getOrNull(contentTypeOrdinal)
             ?: throw IllegalArgumentException("Unknown message content type.")
+        val ratchetCounter = input.readInt()
+        require(ratchetCounter >= 0) { "Invalid ratchet counter." }
         val familySpaceId = input.readTextField(SealedMessage.MAX_IDENTIFIER_LENGTH)
         val senderDeviceKeyId = input.readTextField(SealedMessage.MAX_IDENTIFIER_LENGTH)
         val recipientDeviceKeyId = input.readTextField(SealedMessage.MAX_IDENTIFIER_LENGTH)
@@ -177,6 +185,7 @@ object SealedMessageTextCodec {
             nonce = nonce,
             ciphertext = ciphertext,
             contentType = contentType,
+            ratchetCounter = ratchetCounter,
         )
     }
 }

@@ -27,6 +27,7 @@ class SealedMessageTextCodecTest {
         assertEquals(message.messageId, decoded.messageId)
         assertEquals(message.sentAtEpochMillis, decoded.sentAtEpochMillis)
         assertEquals(message.contentType, decoded.contentType)
+        assertEquals(message.ratchetCounter, decoded.ratchetCounter)
         assertArrayEquals(message.nonce, decoded.nonce)
         assertArrayEquals(message.ciphertext, decoded.ciphertext)
     }

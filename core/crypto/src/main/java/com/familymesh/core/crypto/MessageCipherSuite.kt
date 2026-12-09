@@ -16,6 +16,83 @@ class MessageCipherSuite(
     private val contentCipher: AesGcmContentCipher = AesGcmContentCipher(),
     private val nonceSource: () -> ByteArray = secureRandomNonceSource(),
 ) {
+    /**
+     * Seals one message with a caller-supplied message key, such as a ratchet
+     * message key, and records the counter in the authenticated header.
+     */
+    suspend fun sealWithKey(
+        keyBytes: ByteArray,
+        familySpaceId: String,
+        senderDeviceKeyId: String,
+        recipientDeviceKeyId: String,
+        messageId: String,
+        sentAtEpochMillis: Long,
+        ratchetCounter: Int,
+        plaintext: ByteArray,
+        contentType: MessageContentType = MessageContentType.MESSAGE,
+    ): SealedMessage {
+        require(plaintext.isNotEmpty() &&
+            plaintext.size <= AesGcmContentCipher.MAX_PLAINTEXT_BYTES
+        ) { "Plaintext is empty or too large." }
+        require(keyBytes.size == AesGcmContentCipher.KEY_LENGTH_BYTES) {
+            "Message key must be 256 bits."
+        }
+        require(ratchetCounter >= 0) { "Ratchet counter must not be negative." }
+
+        val nonce = nonceSource()
+        require(nonce.size == AesGcmContentCipher.NONCE_LENGTH_BYTES) {
+            "Nonce source returned an unsupported nonce."
+        }
+        val associatedData = SealedMessage.buildAssociatedData(
+            familySpaceId = familySpaceId,
+            senderDeviceKeyId = senderDeviceKeyId,
+            recipientDeviceKeyId = recipientDeviceKeyId,
+            messageId = messageId,
+            sentAtEpochMillis = sentAtEpochMillis,
+            contentType = contentType,
+            ratchetCounter = ratchetCounter,
+        )
+        val ciphertext = contentCipher.seal(
+            key = keyBytes,
+            nonce = nonce,
+            plaintext = plaintext,
+            associatedData = associatedData,
+        )
+        return SealedMessage(
+            familySpaceId = familySpaceId,
+            senderDeviceKeyId = senderDeviceKeyId,
+            recipientDeviceKeyId = recipientDeviceKeyId,
+            messageId = messageId,
+            sentAtEpochMillis = sentAtEpochMillis,
+            nonce = nonce,
+            ciphertext = ciphertext,
+            contentType = contentType,
+            ratchetCounter = ratchetCounter,
+        )
+    }
+
+    /** Opens one envelope sealed with a caller-supplied message key. */
+    suspend fun openWithKey(
+        keyBytes: ByteArray,
+        message: SealedMessage,
+        localDeviceKeyId: String,
+    ): OpenedMessage {
+        require(localDeviceKeyId.isNotBlank()) { "Local device key ID must not be blank." }
+        require(message.recipientDeviceKeyId == localDeviceKeyId) {
+            "The message is not addressed to this device."
+        }
+        require(keyBytes.size == AesGcmContentCipher.KEY_LENGTH_BYTES) {
+            "Message key must be 256 bits."
+        }
+        val plaintext = contentCipher.open(
+            key = keyBytes,
+            nonce = message.nonce,
+            ciphertext = message.ciphertext,
+            associatedData = message.associatedData(),
+        )
+        return OpenedMessage(message.contentType, plaintext)
+    }
+
     suspend fun seal(
         familySpaceId: String,
         senderDeviceKeyId: String,
