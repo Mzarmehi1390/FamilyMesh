@@ -966,3 +966,37 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 - Next exact action: read the verify and emulator results, fix what they
   report, then implement the invitation redemption flow that hands a verified
   invitation to an enrollment request.
+
+
+## 2026-12-09 — Verify green, then local device removal
+
+### CI evidence
+
+- The `verify` job passed on commit `683f198` in 2m 34s: unit tests for
+  `core:common`, `core:identity`, `core:crypto`, `core:transport`,
+  `core:messaging`, and the app, plus `assembleDebug` and the Room schema
+  snapshot upload. This is the first green verify job for the messaging
+  foundation.
+- The emulator job for the same commit was still running at this update; the
+  new v8 and v9 migrations and the new DAO tests have not been confirmed on
+  a device yet.
+
+### Work completed
+
+- ADR 0021 and `DeviceRemovalService`: authorization through the device-local
+  resolver, protection of the pinned owner, refusal of self-removal, and
+  cleanup of the device record, peer agreement key, and conversation.
+- `DeviceMembershipRepository` with its Room implementation, deletion queries
+  on the messaging DAO, and deletion paths on the messaging and agreement-key
+  repositories.
+- A removal action per authenticated device in the chat screen.
+- Unit tests for owner, admin, unverified actor, protected owner,
+  self-removal, missing target, and another family.
+
+### Limitations and next exact action
+
+- Removal is device-local; no propagation, no key rotation, no self-leave, no
+  recovery.
+- Next exact action: push the removal increment, read the emulator result for
+  the v8 and v9 migrations, then design the invitation-onboarding ceremony
+  that lets a new device verify an inviter it has never met.

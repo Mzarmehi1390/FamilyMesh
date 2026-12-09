@@ -393,3 +393,19 @@ revocation, and recovery are also resolved.
 - Verification status: the verify job failed on two tests that expected an
   `IllegalArgumentException` where truncation surfaces as an `EOFException`;
   both are fixed. No green result is claimed yet.
+
+
+## 2026-12-09 — Local device removal handover (ADR 0021)
+
+- `DeviceRemovalService` requires `REVOKE_MEMBER` from the authorization
+  service before it changes anything. It protects the pinned owner, refuses
+  self-removal, and then removes the device record, the stored peer agreement
+  key, and the conversation with its messages.
+- Never treat a local removal as distributed revocation. Other installations
+  and the removed device learn nothing, and the removed device can still hold
+  the old pairwise key. Key rotation after removal is not implemented.
+- The chat screen exposes a removal action per authenticated device; the
+  outcome is shown as a typed message, not a generic success.
+- Verification status: CI `verify` passed for the messaging foundation
+  (unit tests, debug APK, Room schema snapshot). The emulator job for the
+  newer schema is still running, and the removal increment is not pushed yet.
