@@ -23,13 +23,18 @@ android {
         unitTests.isIncludeAndroidResources = true
     }
     sourceSets.getByName("test").assets.srcDir("$projectDir/schemas")
-    sourceSets.getByName("debug").assets.srcDir("$projectDir/schemas")
-    sourceSets.getByName("androidTest").assets.srcDir("$projectDir/schemas")
+    sourceSets.getByName("test").assets.srcDir(layout.buildDirectory.dir("generated/roomSchemas"))
+    sourceSets.getByName("debug").assets.srcDir(layout.buildDirectory.dir("generated/roomSchemas"))
 }
-// Robolectric reads the assets of the debug variant, so the generated Room schema
-// files must exist before the debug assets are merged.
+// Robolectric reads the debug variant's assets, so the Room schema files that KSP
+// writes into schemas/ are copied into the generated assets before they are merged.
+val copyRoomSchemasForTests = tasks.register<Copy>("copyRoomSchemasForTests") {
+    dependsOn("kspDebugKotlin")
+    from("$projectDir/schemas")
+    into(layout.buildDirectory.dir("generated/roomSchemas"))
+}
 tasks.matching { it.name == "mergeDebugAssets" }
-    .configureEach { dependsOn("kspDebugKotlin") }
+    .configureEach { dependsOn(copyRoomSchemasForTests) }
 dependencies {
     implementation(project(":core:common"))
     api(libs.androidx.room.runtime)

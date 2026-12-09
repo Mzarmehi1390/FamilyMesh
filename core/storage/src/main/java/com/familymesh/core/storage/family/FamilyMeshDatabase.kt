@@ -170,6 +170,46 @@ data class FamilyInvitationEntity(
     val redeemedAtEpochMillis: Long?,
 )
 
+/**
+ * One invitation this installation received and confirmed out of band.
+ *
+ * There is deliberately no foreign key to `family_spaces`: the invitee is not
+ * a member of that family yet, so this record must survive even though the
+ * family has no local row.
+ */
+@Entity(
+    tableName = "received_invitations",
+    primaryKeys = ["familySpaceId", "invitationId"],
+    indices = [Index(value = ["inviterDeviceKeyId"])]
+)
+data class ReceivedInvitationEntity(
+    val familySpaceId: String,
+    val invitationId: String,
+    val role: String,
+    val expiresAtEpochMillis: Long,
+    val inviterDeviceKeyId: String,
+    val inviterKeyFingerprint: String,
+    val confirmedAtEpochMillis: Long,
+)
+
+@Dao
+interface ReceivedInvitationDao {
+    @Query("SELECT * FROM received_invitations ORDER BY confirmedAtEpochMillis DESC, invitationId ASC")
+    fun observeReceivedInvitations(): Flow<List<ReceivedInvitationEntity>>
+
+    @Query("SELECT * FROM received_invitations WHERE familySpaceId = :familySpaceId AND invitationId = :invitationId LIMIT 1")
+    suspend fun getReceivedInvitation(
+        familySpaceId: String,
+        invitationId: String,
+    ): ReceivedInvitationEntity?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertReceivedInvitation(entity: ReceivedInvitationEntity): Long
+
+    @Query("DELETE FROM received_invitations WHERE familySpaceId = :familySpaceId AND invitationId = :invitationId")
+    suspend fun deleteReceivedInvitation(familySpaceId: String, invitationId: String): Int
+}
+
 @Dao
 interface EnrollmentNonceDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -458,8 +498,8 @@ interface FamilySpaceDao {
 }
 
 @Database(
-    entities = [FamilySpaceEntity::class, FamilyMemberEntity::class, ConsumedEnrollmentNonceEntity::class, PendingEnrollmentRequestEntity::class, InitialOwnerTrustEntity::class, TrustedInitialOwnerEntity::class, EnrollmentDecisionEntity::class, AuthenticatedFamilyDeviceEntity::class, ConversationEntity::class, ChatMessageEntity::class, PeerAgreementKeyEntity::class, FamilyInvitationEntity::class],
-    version = 9,
+    entities = [FamilySpaceEntity::class, FamilyMemberEntity::class, ConsumedEnrollmentNonceEntity::class, PendingEnrollmentRequestEntity::class, InitialOwnerTrustEntity::class, TrustedInitialOwnerEntity::class, EnrollmentDecisionEntity::class, AuthenticatedFamilyDeviceEntity::class, ConversationEntity::class, ChatMessageEntity::class, PeerAgreementKeyEntity::class, FamilyInvitationEntity::class, ReceivedInvitationEntity::class],
+    version = 10,
     exportSchema = true
 )
 abstract class FamilyMeshDatabase : RoomDatabase() {
@@ -467,6 +507,7 @@ abstract class FamilyMeshDatabase : RoomDatabase() {
     abstract fun enrollmentNonceDao(): EnrollmentNonceDao
     abstract fun messagingDao(): MessagingDao
     abstract fun invitationDao(): InvitationDao
+    abstract fun receivedInvitationDao(): ReceivedInvitationDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -606,9 +647,26 @@ abstract class FamilyMeshDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS received_invitations (" +
+                        "familySpaceId TEXT NOT NULL, invitationId TEXT NOT NULL, role TEXT NOT NULL, " +
+                        "expiresAtEpochMillis INTEGER NOT NULL, inviterDeviceKeyId TEXT NOT NULL, " +
+                        "inviterKeyFingerprint TEXT NOT NULL, confirmedAtEpochMillis INTEGER NOT NULL, " +
+                        "PRIMARY KEY(familySpaceId, invitationId))"
+                )
+                database.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_received_invitations_inviterDeviceKeyId " +
+                        "ON received_invitations(inviterDeviceKeyId)"
+                )
+            }
+        }
+
         internal fun migrationsForTesting(): Array<Migration> = arrayOf(
             MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4,
             MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
+            MIGRATION_9_10,
         )
 
         fun create(context: Context): FamilyMeshDatabase =
@@ -619,6 +677,7 @@ abstract class FamilyMeshDatabase : RoomDatabase() {
             ).addMigrations(
                 MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4,
                 MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
+                MIGRATION_9_10,
             ).build()
     }
 }

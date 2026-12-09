@@ -27,8 +27,8 @@ class FamilyMeshMigrationTest {
     )
 
     @Test
-    fun everySupportedStartVersion_migratesToV9AndPreservesRowsAndConstraints() {
-        for (startVersion in 1..9) {
+    fun everySupportedStartVersion_migratesToV10AndPreservesRowsAndConstraints() {
+        for (startVersion in 1..10) {
             val databaseName = "familymesh-migration-v$startVersion.db"
             context.deleteDatabase(databaseName)
 
@@ -38,7 +38,7 @@ class FamilyMeshMigrationTest {
 
             val migrated = helper.runMigrationsAndValidate(
                 databaseName,
-                9,
+                10,
                 true,
                 *FamilyMeshDatabase.migrationsForTesting(),
             )
@@ -56,6 +56,7 @@ class FamilyMeshMigrationTest {
                 assertEquals(0, count(migrated, "chat_messages"))
                 assertEquals(0, count(migrated, "peer_agreement_keys"))
                 assertEquals(0, count(migrated, "family_invitations"))
+                assertEquals(0, count(migrated, "received_invitations"))
                 assertFinalConstraints(migrated, startVersion)
             } finally {
                 migrated.close()
@@ -126,6 +127,7 @@ class FamilyMeshMigrationTest {
             "index_chat_messages_senderDeviceKeyId",
             "index_peer_agreement_keys_agreementKeyId",
             "index_family_invitations_familySpaceId_createdAtEpochMillis",
+            "index_received_invitations_inviterDeviceKeyId",
         )
         expectedIndices.forEach { indexName ->
             assertEquals(1, scalarLong(database, "SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name = '$indexName'"))

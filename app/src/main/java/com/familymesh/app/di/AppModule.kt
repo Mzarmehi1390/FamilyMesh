@@ -12,6 +12,7 @@ import com.familymesh.core.common.domain.InitialOwnerPinRepository
 import com.familymesh.core.common.domain.FamilyAuthorizationService
 import com.familymesh.core.common.domain.TrustedFamilyMembershipResolver
 import com.familymesh.core.common.domain.invitation.InvitationRepository
+import com.familymesh.core.common.domain.invitation.ReceivedInvitationRepository
 import com.familymesh.core.common.domain.messaging.MessagingRepository
 import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
 import com.familymesh.core.storage.FamilyMeshPreferences
@@ -28,6 +29,7 @@ import com.familymesh.core.storage.family.RoomInitialOwnerPinRepository
 import com.familymesh.core.storage.family.RoomInvitationRepository
 import com.familymesh.core.storage.family.RoomMessagingRepository
 import com.familymesh.core.storage.family.RoomPeerAgreementKeyRepository
+import com.familymesh.core.storage.family.RoomReceivedInvitationRepository
 import com.familymesh.core.crypto.AndroidKeystoreAgreementKeyManager
 import com.familymesh.core.crypto.AgreementKeyBindingIssuer
 import com.familymesh.core.crypto.FamilyInvitationSigner
@@ -42,6 +44,8 @@ import com.familymesh.core.identity.DeviceKeySecurityInfoProvider
 import com.familymesh.core.identity.DeviceMessageSigner
 import com.familymesh.core.identity.InitialOwnerTrustBundleService
 import com.familymesh.core.messaging.AgreementKeyAcceptanceService
+import com.familymesh.core.messaging.InvitationAcceptanceService
+import com.familymesh.core.messaging.InvitationOnboardingService
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
@@ -87,6 +91,11 @@ val appModule = module {
         RoomInvitationRepository(get<FamilyMeshDatabase>().invitationDao())
     }
     single { FamilyInvitationSigner(get<DeviceMessageSigner>()) }
+    single { InvitationAcceptanceService() }
+    single<ReceivedInvitationRepository> {
+        RoomReceivedInvitationRepository(get<FamilyMeshDatabase>().receivedInvitationDao())
+    }
+    single { InvitationOnboardingService(get(), get()) }
     single<DeviceMembershipRepository> {
         RoomDeviceMembershipRepository(
             familySpaceDao = get<FamilyMeshDatabase>().familySpaceDao(),

@@ -24,7 +24,7 @@ import com.familymesh.core.crypto.SignedFamilyInvitationTextCodec
 class InvitationAcceptanceService {
     fun accept(
         text: String,
-        expectedFamilySpaceId: String,
+        expectedFamilySpaceId: String? = null,
         trustedInviterSigningPublicKeyBytes: ByteArray? = null,
         nowEpochMillis: Long,
     ): InvitationAcceptanceResult {
@@ -42,7 +42,7 @@ class InvitationAcceptanceService {
         ) {
             return InvitationAcceptanceResult.AuthenticationFailed
         }
-        if (signed.familySpaceId != expectedFamilySpaceId) {
+        if (expectedFamilySpaceId != null && signed.familySpaceId != expectedFamilySpaceId) {
             return InvitationAcceptanceResult.OtherFamily
         }
 
