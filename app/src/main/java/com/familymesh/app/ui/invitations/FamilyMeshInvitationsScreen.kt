@@ -23,9 +23,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.familymesh.app.R
 import com.familymesh.core.common.domain.FamilyRole
 import com.familymesh.core.common.domain.FamilySpaceRepository
 import com.familymesh.core.common.domain.invitation.FamilyInvitation
@@ -56,6 +59,7 @@ import org.koin.compose.koinInject
 @Composable
 fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
     val clipboardManager = LocalClipboardManager.current
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val familySpaceRepository: FamilySpaceRepository = koinInject()
     val invitationRepository: InvitationRepository = koinInject()
@@ -105,15 +109,15 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            text = "دعوت‌نامه‌ها",
+            text = stringResource(R.string.invitations_title),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
         )
-        OutlinedButton(onClick = onBack) { Text("بازگشت") }
+        OutlinedButton(onClick = onBack) { Text(stringResource(R.string.back)) }
 
-        Text("خانواده", fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.family), fontWeight = FontWeight.SemiBold)
         if (families.isEmpty()) {
-            Text("ابتدا در صفحه اصلی یک خانواده بساز.")
+            Text(stringResource(R.string.create_family_first))
         }
         families.forEach { family ->
             OutlinedButton(onClick = { familySpaceId = family.id }) {
@@ -121,30 +125,36 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
             }
         }
 
-        Text("نقش پیشنهادی", fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.proposed_role), fontWeight = FontWeight.SemiBold)
         FamilyRole.entries.forEach { candidate ->
             OutlinedButton(onClick = { role = candidate }) {
                 Text(if (candidate == role) "✓ ${candidate.name}" else candidate.name)
             }
         }
 
-        Text("مدت اعتبار", fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.lifetime), fontWeight = FontWeight.SemiBold)
         listOf(1, 24, 168).forEach { hours ->
             OutlinedButton(onClick = { lifetimeHours = hours }) {
-                Text(if (hours == lifetimeHours) "✓ $hours ساعت" else "$hours ساعت")
+                Text(
+                    if (hours == lifetimeHours) {
+                        "✓ " + stringResource(R.string.lifetime_hours, hours)
+                    } else {
+                        stringResource(R.string.lifetime_hours, hours)
+                    }
+                )
             }
         }
 
         Button(
             onClick = {
                 if (familySpaceId.isBlank()) {
-                    status = "ابتدا خانواده را انتخاب کن."
+                    status = context.getString(R.string.choose_family_first)
                 } else {
                     scope.launch {
                         try {
                             val identity = deviceKeyManager.getPublicIdentity()
                             if (identity == null) {
-                                status = "هویت دستگاه وجود ندارد."
+                                status = context.getString(R.string.no_device_identity)
                                 return@launch
                             }
                             val createdAt = System.currentTimeMillis()
@@ -156,15 +166,17 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                             )
                             val signed = invitationSigner.sign(invitation, identity)
                             lastText = SignedFamilyInvitationTextCodec.encode(signed)
-                            status = "دعوت‌نامه ساخته شد. اثر انگشت کلید شما: " +
-                                signed.inviterKeyFingerprint().take(16) + "…"
+                            status = context.getString(
+                                R.string.invitation_created,
+                                signed.inviterKeyFingerprint().take(16),
+                            )
                         } catch (_: Exception) {
-                            status = "ساخت دعوت‌نامه ناموفق بود."
+                            status = context.getString(R.string.invitation_create_failed)
                         }
                     }
                 }
             }
-        ) { Text("ساخت دعوت‌نامه") }
+        ) { Text(stringResource(R.string.create_invitation)) }
         status?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 
         if (lastText.isNotEmpty()) {
@@ -172,20 +184,18 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
             OutlinedButton(
                 onClick = {
                     clipboardManager.setText(AnnotatedString(lastText))
-                    status = "متن دعوت‌نامه کپی شد."
+                    status = context.getString(R.string.invitation_copied)
                 }
-            ) { Text("کپی متن دعوت‌نامه") }
+            ) { Text(stringResource(R.string.copy_invitation)) }
             Text(
-                text = "این متن رمزنگاری نشده است؛ هر کسی آن را داشته باشد تا زمانی " +
-                    "که منقضی نشده بتواند درخواست پیوستن بدهد. پیوستن هنوز به‌صورت " +
-                    "خودکار انجام نمی‌شود.",
+                text = stringResource(R.string.invitation_is_bearer),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
 
-        Text("دعوت‌نامه‌های این خانواده", fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.family_invitations), fontWeight = FontWeight.SemiBold)
         if (invitations.isEmpty()) {
-            Text("هنوز دعوت‌نامه‌ای ثبت نشده.")
+            Text(stringResource(R.string.no_invitations))
         }
         invitations.forEach { invitation ->
             InvitationRow(
@@ -198,23 +208,23 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                             nowEpochMillis = System.currentTimeMillis(),
                         )
                         status = if (revoked) {
-                            "دعوت‌نامه لغو شد."
+                            context.getString(R.string.invitation_revoked)
                         } else {
-                            "این دعوت‌نامه قابل لغو نیست."
+                            context.getString(R.string.invitation_not_revocable)
                         }
                     }
                 },
             )
         }
 
-        Text("دریافت دعوت‌نامه", fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.receive_invitation), fontWeight = FontWeight.SemiBold)
         OutlinedTextField(
             value = importedInvitationText,
             onValueChange = {
                 importedInvitationText = it
                 inspectedInvitation = null
             },
-            label = { Text("متن دعوت‌نامه (FMIV1.)") },
+            label = { Text(stringResource(R.string.invitation_text_label)) },
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedButton(
@@ -224,23 +234,22 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                     nowEpochMillis = System.currentTimeMillis(),
                 )
             }
-        ) { Text("بررسی دعوت‌نامه") }
+        ) { Text(stringResource(R.string.inspect_invitation)) }
 
         val inspected = inspectedInvitation
         if (inspected is InvitationAcceptanceResult.Accepted) {
-            Text("خانواده: ${shortId(inspected.invitation.familySpaceId)}")
-            Text("نقش پیشنهادی: ${inspected.invitation.role.name}")
-            Text("اثر انگشت کلید دعوت‌کننده:")
+            Text(stringResource(R.string.inspected_family, shortId(inspected.invitation.familySpaceId)))
+            Text(stringResource(R.string.inspected_role, inspected.invitation.role.name))
+            Text(stringResource(R.string.inviter_fingerprint))
             Text(inspected.inviterKeyFingerprint, style = MaterialTheme.typography.bodySmall)
             Text(
-                text = "این اثر انگشت را از یک کانال دیگر با دعوت‌کننده مقایسه کن. " +
-                    "بدون این مقایسه، دعوت‌نامه معتبر نیست.",
+                text = stringResource(R.string.compare_fingerprint),
                 style = MaterialTheme.typography.bodySmall,
             )
             OutlinedTextField(
                 value = confirmedFingerprint,
                 onValueChange = { confirmedFingerprint = it },
-                label = { Text("اثر انگشت تأییدشده") },
+                label = { Text(stringResource(R.string.confirmed_fingerprint)) },
                 modifier = Modifier.fillMaxWidth(),
             )
             Button(
@@ -253,13 +262,13 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                         )
                         receivedStatus = when (result) {
                             is InvitationOnboardingResult.Stored ->
-                                "دعوت‌نامه ذخیره شد؛ ثبت دستگاه هنوز انجام نشده است."
+                                context.getString(R.string.invitation_stored)
                             InvitationOnboardingResult.FingerprintMismatch ->
-                                "اثر انگشت واردشده با کلید دعوت‌کننده یکی نیست."
+                                context.getString(R.string.fingerprint_mismatch)
                             InvitationOnboardingResult.Conflict ->
-                                "برای این دعوت‌نامه رکورد دیگری ذخیره شده است."
+                                context.getString(R.string.invitation_record_conflict)
                             is InvitationOnboardingResult.Refused ->
-                                "دعوت‌نامه پذیرفته نشد: ${result.result}"
+                                context.getString(R.string.invitation_refused, result.result.toString())
                         }
                         if (result is InvitationOnboardingResult.Stored) {
                             importedInvitationText = ""
@@ -268,13 +277,13 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                         }
                     }
                 }
-            ) { Text("تأیید و ذخیره") }
+            ) { Text(stringResource(R.string.confirm_and_store)) }
         } else if (inspected != null) {
-            Text("نتیجه: $inspected", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.inspection_result, inspected.toString()), style = MaterialTheme.typography.bodySmall)
         }
         receivedStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 
-        Text("ثبت دعوت در درخواست پیوستن", fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.claim_section), fontWeight = FontWeight.SemiBold)
         OutlinedTextField(
             value = enrollmentRequestCode,
             onValueChange = {
@@ -282,19 +291,18 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                 claimText = ""
                 claimStatus = null
             },
-            label = { Text("کد درخواست دستگاه‌تان (FMER1.)") },
+            label = { Text(stringResource(R.string.enrollment_request_code)) },
             modifier = Modifier.fillMaxWidth(),
             minLines = 3,
         )
         Text(
-            text = "این کد را در بخش «ثبت دستگاه» ساخته‌اید. ادعای دعوت فقط برای " +
-                "دعوت‌نامه‌ای ساخته می‌شود که همین دستگاه تأیید کرده باشد.",
+            text = stringResource(R.string.claim_explanation),
             style = MaterialTheme.typography.bodySmall,
         )
 
-        Text("دعوت‌نامه‌های دریافتی", fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.received_invitations), fontWeight = FontWeight.SemiBold)
         if (received.isEmpty()) {
-            Text("هنوز دعوت‌نامه‌ای دریافت و تأیید نشده.")
+            Text(stringResource(R.string.no_received_invitation))
         }
         received.forEach { invitation ->
             Card(modifier = Modifier.fillMaxWidth()) {
@@ -304,7 +312,10 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                 ) {
                     Text("${invitation.role.name} • ${shortId(invitation.familySpaceId)}")
                     Text(
-                        text = "اثر انگشت: ${invitation.inviterKeyFingerprint.take(16)}…",
+                        text = stringResource(
+                            R.string.fingerprint_short,
+                            invitation.inviterKeyFingerprint.take(16),
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     OutlinedButton(
@@ -316,7 +327,7 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                                     )
                                     val identity = deviceKeyManager.getPublicIdentity()
                                     if (identity == null || decoded.identity.keyId != identity.keyId) {
-                                        claimStatus = "این کد درخواست مربوط به همین دستگاه نیست."
+                                        claimStatus = context.getString(R.string.claim_not_this_device)
                                         return@launch
                                     }
                                     claimStatus = when (
@@ -330,31 +341,30 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                                     ) {
                                         is InvitationClaimIssuanceResult.Issued -> {
                                             claimText = issued.claimText
-                                            "ادعای دعوت ساخته شد. آن را همراه کد درخواست برای " +
-                                                "مدیر خانواده بفرست."
+                                            context.getString(R.string.claim_created)
                                         }
                                         InvitationClaimIssuanceResult.RequestNotSpecified ->
-                                            "ابتدا کد درخواست دستگاه را وارد کن."
+                                            context.getString(R.string.claim_request_missing)
                                         InvitationClaimIssuanceResult.InvitationNotConfirmed ->
-                                            "این دعوت‌نامه روی همین دستگاه تأیید نشده است."
+                                            context.getString(R.string.claim_invitation_not_confirmed)
                                         InvitationClaimIssuanceResult.InvitationTextMissing ->
-                                            "متن این دعوت‌نامه ذخیره نشده؛ دعوت را دوباره بررسی و تأیید کن."
+                                            context.getString(R.string.claim_invitation_text_missing)
                                         InvitationClaimIssuanceResult.MalformedInvitation ->
-                                            "متن ذخیره‌شده دعوت‌نامه معتبر نیست."
+                                            context.getString(R.string.claim_malformed)
                                         InvitationClaimIssuanceResult.ConfirmedInvitationMismatch ->
-                                            "متن ذخیره‌شده با رکورد تأییدشده یکی نیست."
+                                            context.getString(R.string.claim_mismatch)
                                         InvitationClaimIssuanceResult.InvitationExpired ->
-                                            "این دعوت‌نامه منقضی شده و دیگر قابل استفاده نیست."
+                                            context.getString(R.string.claim_expired)
                                         InvitationClaimIssuanceResult.Unavailable ->
-                                            "ساخت ادعا انجام نشد. دوباره تلاش کن."
+                                            context.getString(R.string.claim_unavailable)
                                     }
                                 } catch (_: Exception) {
-                                    claimStatus = "کد درخواست خوانده نشد."
+                                    claimStatus = context.getString(R.string.claim_code_unreadable)
                                 }
                             }
                         },
                         enabled = enrollmentRequestCode.isNotBlank(),
-                    ) { Text("ساخت ادعای دعوت (FMRC1.)") }
+                    ) { Text(stringResource(R.string.create_claim)) }
                     OutlinedButton(
                         onClick = {
                             scope.launch {
@@ -363,13 +373,13 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                                     invitationId = invitation.invitationId,
                                 )
                                 receivedStatus = if (deleted) {
-                                    "دعوت‌نامه دریافتی حذف شد."
+                                    context.getString(R.string.received_deleted)
                                 } else {
-                                    "حذف انجام نشد."
+                                    context.getString(R.string.delete_failed)
                                 }
                             }
                         }
-                    ) { Text("حذف") }
+                    ) { Text(stringResource(R.string.delete)) }
                 }
             }
         }
@@ -379,9 +389,9 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
             OutlinedButton(
                 onClick = {
                     clipboardManager.setText(AnnotatedString(claimText))
-                    claimStatus = "متن ادعای دعوت کپی شد."
+                    claimStatus = context.getString(R.string.claim_copied)
                 }
-            ) { Text("کپی ادعای دعوت") }
+            ) { Text(stringResource(R.string.copy_claim)) }
         }
     }
 }
@@ -400,11 +410,11 @@ private fun InvitationRow(
         ) {
             Text("${invitation.role.name} • ${state.name}")
             Text(
-                text = "شناسه: ${shortId(invitation.id)}",
+                text = stringResource(R.string.invitation_id_row, shortId(invitation.id)),
                 style = MaterialTheme.typography.bodySmall,
             )
             if (state == InvitationState.PENDING) {
-                OutlinedButton(onClick = onRevoke) { Text("لغو") }
+                OutlinedButton(onClick = onRevoke) { Text(stringResource(R.string.revoke)) }
             }
         }
     }
