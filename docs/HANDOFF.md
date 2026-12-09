@@ -1,7 +1,7 @@
 ## 2026-12-09 — Additional COSE v2 type-mismatch self-checks
 
-- Added pure-Kotlin review fixtures for nested-x-as-indefinite-array, unprotected-as-false, outcome-as-null, algorithm-as-null, signature-as-false, and version-as-indefinite-null.
-- Previous hex-pattern fixes remain. Continue protocol-review support.
+- Added pure-Kotlin review fixtures for nested-y-as-indefinite-null, unprotected-as-indefinite-null, content-type-as-indefinite-null, algorithm-as-indefinite-null, signature-as-indefinite-null, outcome-as-indefinite-null, nested-kty-as-null, nested-crv-as-null, and nested-x-as-true.
+- Previous fixtures remain. Continue protocol-review support.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
 (Previous entries preserved.)
