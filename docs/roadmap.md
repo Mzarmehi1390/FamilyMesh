@@ -124,6 +124,7 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Show the setup screen in Persian with the rest of the app
 - [x] Move the invitation screen's text into `values/` and `values-en/` resources
 - [x] Move the chat screen's text into the same resources
+- [x] Show each message's time and let it be copied
 - [ ] Move the setup screen's text into the same resources
 
 ## Milestone 5 — Hardening and release

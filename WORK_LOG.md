@@ -1574,3 +1574,28 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   been reviewed.
 - Next exact action: move the setup screen's text into the same resources, then
   review an English device against the Persian one.
+
+
+
+## 2026-12-10 — Message detail in the chat
+
+### Work completed
+
+- Every message now shows its send time next to its direction and delivery
+  state, and a copy action puts its text on the clipboard.
+- Both labels come from the resource files, so the Persian and English builds
+  show the same action.
+- This is the first frontend increment after the logic layer closed: the remaining
+  logic gaps (Diffie-Hellman ratchet, escrow, ownership transfer, expiry
+  policy) are open protocol decisions rather than missing code.
+
+### Verification
+
+- Pending: this run compiles the row and its resource.
+
+### Limitations and next exact action
+
+- The list still scrolls as one column, so it does not jump to the newest
+  message.
+- Next exact action: move the setup screen's text into the resources, the last
+  screen without an English version.
