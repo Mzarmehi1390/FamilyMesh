@@ -8,6 +8,7 @@ import com.familymesh.core.common.domain.InitialOwnerTrustRepository
 import com.familymesh.core.common.domain.InitialOwnerPinRepository
 import com.familymesh.core.common.domain.FamilyAuthorizationService
 import com.familymesh.core.common.domain.TrustedFamilyMembershipResolver
+import com.familymesh.core.common.domain.invitation.InvitationRepository
 import com.familymesh.core.common.domain.messaging.MessagingRepository
 import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
 import com.familymesh.core.storage.FamilyMeshPreferences
@@ -20,6 +21,7 @@ import com.familymesh.core.storage.family.RoomEnrollmentDecisionRepository
 import com.familymesh.core.storage.family.RoomEnrollmentFinalizationRepository
 import com.familymesh.core.storage.family.RoomInitialOwnerTrustRepository
 import com.familymesh.core.storage.family.RoomInitialOwnerPinRepository
+import com.familymesh.core.storage.family.RoomInvitationRepository
 import com.familymesh.core.storage.family.RoomMessagingRepository
 import com.familymesh.core.storage.family.RoomPeerAgreementKeyRepository
 import com.familymesh.core.crypto.AndroidKeystoreAgreementKeyManager
@@ -76,6 +78,9 @@ val appModule = module {
         )
     }
     single { FamilyAuthorizationService(get<TrustedFamilyMembershipResolver>()) }
+    single<InvitationRepository> {
+        RoomInvitationRepository(get<FamilyMeshDatabase>().invitationDao())
+    }
     single {
         MeshRuntime(
             context = androidContext(),

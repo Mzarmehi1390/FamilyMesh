@@ -24,8 +24,8 @@ class FamilyMeshMigrationInstrumentedTest {
     )
 
     @Test
-    fun everySupportedStartVersion_migratesToV8AndPreservesRowsAndConstraints() {
-        for (startVersion in 1..8) {
+    fun everySupportedStartVersion_migratesToV9AndPreservesRowsAndConstraints() {
+        for (startVersion in 1..9) {
             val databaseName = "familymesh-migration-v$startVersion.db"
             context.deleteDatabase(databaseName)
 
@@ -35,7 +35,7 @@ class FamilyMeshMigrationInstrumentedTest {
 
             val migrated = helper.runMigrationsAndValidate(
                 databaseName,
-                8,
+                9,
                 true,
                 *FamilyMeshDatabase.migrationsForTesting(),
             )
@@ -52,6 +52,7 @@ class FamilyMeshMigrationInstrumentedTest {
                 assertEquals(0, count(migrated, "conversations"))
                 assertEquals(0, count(migrated, "chat_messages"))
                 assertEquals(0, count(migrated, "peer_agreement_keys"))
+                assertEquals(0, count(migrated, "family_invitations"))
                 assertFinalConstraints(migrated, startVersion)
             } finally {
                 migrated.close()
@@ -121,6 +122,7 @@ class FamilyMeshMigrationInstrumentedTest {
             "index_chat_messages_conversationId_sentAtEpochMillis",
             "index_chat_messages_senderDeviceKeyId",
             "index_peer_agreement_keys_agreementKeyId",
+            "index_family_invitations_familySpaceId_createdAtEpochMillis",
         )
         expectedIndices.forEach { indexName ->
             assertEquals(1, scalarLong(database, "SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name = '$indexName'"))
@@ -163,6 +165,7 @@ class FamilyMeshMigrationInstrumentedTest {
             "conversations",
             "chat_messages",
             "peer_agreement_keys",
+            "family_invitations",
         ).forEach { table -> assertEquals(0, count(database, table)) }
         // Historical v5 intentionally has no FK, so this row survives family deletion.
         assertEquals(if (startVersion >= 5) 1 else 0, count(database, "trusted_initial_owners"))

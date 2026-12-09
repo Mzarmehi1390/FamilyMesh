@@ -37,7 +37,7 @@ secrecy, no revocation, no recovery, and no production authorization.
 | Applicant acceptance + owner finalization | IMPLEMENTED_AND_TESTED | Both signatures verified; local Room v7 record |
 | Production membership authorization | PARTIAL | `LocalAuthenticatedMembershipResolver` resolves the pinned owner and finalized devices from this database; device-local view only, not globally current membership |
 | Canonical COSE protocol | IN_PROGRESS | Draft v2 profile, one primitive known-answer fixture, schema-parity review, and source-backed v1 field inventory and v2 time/text proposal (including signed-event vs local-receipt semantics and pending-expiry lifecycle gap) documented; production implementation and independent interoperability validation not complete |
-| Invitations / revocation / recovery | PARTIAL | Invitation model, pure lifecycle policy, and repository contract with tests; no persistence, encoding, or UI, and no device removal or recovery |
+| Invitations / revocation / recovery | PARTIAL | Invitation model, pure lifecycle policy, Room v9 invitation store with atomic single-use redemption, and tests; no invitation text, UI, or enrollment hand-off, and no device removal or recovery |
 | E2EE messaging | IMPLEMENTED_AND_TESTED (library layer) | ADR 0015: P-256 ECDH + HKDF-SHA-256 + AES-256-GCM, `FMM1.` envelope; unit tests only; static pairwise key, no forward secrecy |
 | BLE / Wi-Fi Direct / internet P2P / relay | PARTIAL | Loopback and BLE transports, frame codec, link-claim codec; BLE is IMPLEMENTED_UNVERIFIED, Wi-Fi Direct and relay are absent |
 | Cross-device synchronization | NOT_STARTED | Manual text transfer only; no message persistence |
@@ -373,9 +373,29 @@ membership authorization, revocation, recovery, or forward secrecy.
 - Not implemented: Room persistence (schema v9), invitation text encoding,
   redemption UI, and the transition from a redeemed invitation to an
   enrollment request.
-- No device removal, revocation propagation, ownership transfer, or recovery.
 - Verification status: no CI run, emulator run, or device run. The screen
   compiles against unchanged module APIs, but neither the UI nor the BLE path
   has executed.
 - Still missing: Wi-Fi Direct link, retry worker, delivery-status surface,
   membership resolver, invitations, removal, revocation, recovery, ratchet.
+
+
+## Invitation persistence — 2026-12-09
+
+- Room version 9 adds `family_invitations` with an additive `8 → 9`
+  migration. `InvitationDao` performs redemption in one transaction: it reads
+  the row, applies `InvitationLifecyclePolicy`, and updates only while the
+  state is still `PENDING`, so two devices cannot consume one invitation.
+- `RoomInvitationRepository` implements the contract, refuses an invitation
+  lifetime longer than the accepted seven days, and maps the DAO codes to
+  typed redemption results.
+- Instrumentation tests cover single redemption, expiry, revocation, an
+  unknown invitation, an oversized lifetime, and family-delete cascade. The
+  migration test now covers start versions `1..9`.
+- Not implemented: invitation text encoding, redemption UI, and the hand-off
+  from a redeemed invitation to an enrollment request.
+- Verification status: the previous verify job failed at
+  `:core:transport:compileDebugKotlin` because
+  `BluetoothLeAdvertiser.startAdvertising` returns nothing, so the boolean
+  check was invalid. It now observes `AdvertiseCallback.onStartFailure`. No
+  green result is claimed for this commit.

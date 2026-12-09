@@ -247,8 +247,14 @@ class BleMeshTransport(
             .setIncludeDeviceName(false)
             .addServiceUuid(ParcelUuid(SERVICE_UUID))
             .build()
-        val callback = object : AdvertiseCallback() {}
-        if (!leAdvertiser.startAdvertising(settings, data, callback)) {
+        val callback = object : AdvertiseCallback() {
+            override fun onStartFailure(errorCode: Int) {
+                stateFlow.value = MeshTransportState.FAILED
+            }
+        }
+        try {
+            leAdvertiser.startAdvertising(settings, data, callback)
+        } catch (_: IllegalArgumentException) {
             throw IllegalStateException("BLE advertising was refused")
         }
         advertiser = leAdvertiser

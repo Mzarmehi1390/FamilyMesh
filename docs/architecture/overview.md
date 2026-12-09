@@ -23,7 +23,9 @@ persistence, and UI can evolve independently.
   pairwise conversation-key derivation, AES-256-GCM content encryption, and
   the `FMM1.` sealed-message envelope.
 - **core:transport** — bounded frame codec, fragmentation and reassembly, the
-  `MeshTransport` contract, and a loopback transport used by tests.
+  `MeshTransport` contract, a loopback transport, and a BLE GATT transport.
+- **core:messaging** — send, receive, and queued-flush services, the message
+  acceptance window, and agreement-key acceptance.
 
 ## Dependency direction
 
