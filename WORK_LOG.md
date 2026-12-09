@@ -1164,3 +1164,45 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 - No Diffie-Hellman ratchet, no chain rotation on removal, no recovery.
 - Next exact action: read the run, then add the group rotation and the
   invitation reference in the enrollment decision.
+
+
+
+## 2026-12-10 — Invitation claim carried in both directions
+
+### Work completed
+
+- ADR 0026 records why the `FMRC1.` claim could not be produced: the applicant
+  kept no invitation text, and the owner held no copy of the applicant's
+  signing key.
+- Room version 12 adds the nullable `received_invitations.invitationText` column
+  with an additive `11 → 12` migration; a pre-v12 row keeps no text and the
+  issuance service refuses it with `InvitationTextMissing`.
+- `ReceivedInvitation` carries the confirmed text, and
+  `InvitationOnboardingService` stores the exact text it verified and confirmed.
+- `SignedInvitationClaim` now carries the applicant's P-256 signing public key.
+  The claim verifier requires that key's fingerprint to equal the claimed
+  device key ID, that ID to equal the pending request's device key ID, and the
+  signature to cover the invitation text; it takes an optional pinned applicant
+  key and an optional trusted inviter key.
+- `InvitationClaimIssuanceService` finds the confirmed record, decodes and
+  self-verifies the stored text, requires it to match the record field by
+  field, requires the invitation to be inside its window, then signs.
+- The invitations screen decodes the applicant's own `FMER1.` code, refuses a
+  code from another device, issues `FMRC1.` for a confirmed received
+  invitation, and copies it. The home screen checks a pasted `FMRC1.` against
+  the pending requests it holds.
+
+### Verification
+
+- `8579576` and `a0f58e9` passed `verify` (unit tests, debug APK, Room schema
+  snapshot, migrations `1..11` on Robolectric).
+- The new claim-issuance, claim-format, received-invitation, and `1..12`
+  migration tests are written but not yet run; this increment is pending.
+
+### Limitations and next exact action
+
+- Still missing: the invitation reference inside the owner decision, removal
+  propagation, chain rotation after removal, recovery, and a Wi-Fi Direct
+  transport.
+- Next exact action: read this run; if it passes, add the owner decision's
+  invitation reference behind ADR 0008/0012 and the removal propagation.

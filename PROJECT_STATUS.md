@@ -28,7 +28,7 @@ secrecy, no revocation, no recovery, and no production authorization.
 |---|---|---|
 | Native Android + Compose foundation | IMPLEMENTED_AND_TESTED | CI builds debug APK |
 | Modular Gradle architecture | IMPLEMENTED_AND_TESTED | Seven modules present |
-| Room / DataStore local storage | IMPLEMENTED_AND_TESTED | Room schema v9; DAO, resolver, and migration tests now run on the JVM with Robolectric (ADR 0023) |
+| Room / DataStore local storage | IMPLEMENTED_AND_TESTED | Room schema v12; DAO, resolver, and migration tests now run on the JVM with Robolectric (ADR 0023) |
 | Android Keystore device signing | IMPLEMENTED_UNVERIFIED | P-256-only verification enforced; unit tests; device/API instrumentation pending |
 | Signed enrollment proof | IMPLEMENTED_AND_TESTED | Bounded local codec and verifier tests |
 | Local nonce replay protection | IMPLEMENTED_AND_TESTED | One database only; not distributed |
@@ -37,8 +37,8 @@ secrecy, no revocation, no recovery, and no production authorization.
 | Applicant acceptance + owner finalization | IMPLEMENTED_AND_TESTED | Both signatures verified; local Room v7 record |
 | Production membership authorization | PARTIAL | `LocalAuthenticatedMembershipResolver` resolves the pinned owner and finalized devices from this database; device-local view only, not globally current membership |
 | Canonical COSE protocol | IN_PROGRESS | Draft v2 profile, one primitive known-answer fixture, schema-parity review, and source-backed v1 field inventory and v2 time/text proposal (including signed-event vs local-receipt semantics and pending-expiry lifecycle gap) documented; production implementation and independent interoperability validation not complete |
-| Invitations / revocation / recovery | PARTIAL | Lifecycle, Room v10 issuing and received stores, signed `FMIV1.` text, issuing screen, fingerprint-confirmed received invitations, and authorized local device removal; no enrollment hand-off, distributed revocation, key rotation, or recovery |
-| E2EE messaging | IMPLEMENTED_AND_TESTED | ADR 0015/0024: P-256 ECDH + HKDF-SHA-256 + AES-256-GCM, `FMM1.` envelope with message and receipt content types, sealed delivery receipts; ADR 0025 adds the ratchet core but it is not wired, so the pairwise key is still static |
+| Invitations / revocation / recovery | PARTIAL | Lifecycle, Room v10/v12 issuing and received stores, signed `FMIV1.` text, issuing screen, fingerprint-confirmed received invitations, `FMRC1.` claim issuance and owner-side check, and authorized local device removal; no enrollment hand-off, distributed revocation, key rotation, or recovery |
+| E2EE messaging | IMPLEMENTED_AND_TESTED | ADR 0015/0024: P-256 ECDH + HKDF-SHA-256 + AES-256-GCM, `FMM1.` envelope with message and receipt content types, sealed delivery receipts; ADR 0025 ratchet chains are persisted and wired, so the pairwise key only seeds the chains; no DH ratchet or post-compromise recovery |
 | BLE / Wi-Fi Direct / internet P2P / relay | PARTIAL | Loopback and BLE transports, frame codec, link-claim codec; BLE is IMPLEMENTED_UNVERIFIED, Wi-Fi Direct and relay are absent |
 | Cross-device synchronization | NOT_STARTED | Manual text transfer only; no message persistence |
 | Message persistence and chat UI | PARTIAL | Room v8 store, send/receive pipeline, and a chat screen over the BLE runtime; the screen is UNVERIFIED and has no delivery-status surface yet |
@@ -645,3 +645,40 @@ membership authorization, revocation, recovery, or forward secrecy.
   the chain deletion on removal.
 - Still missing: the UI that issues a claim, the owner decision payload
   reference, removal propagation, and recovery.
+
+
+
+## Invitation claim carriage end to end — 2026-12-10
+
+- ADR 0026 records two blockers found while wiring ADR 0022's claim: the
+  applicant had nowhere to keep the confirmed invitation text, and the owner
+  held no copy of the applicant's signing key.
+- Room version 12 adds a nullable `received_invitations.invitationText` with an
+  additive `11 → 12` migration. A row written before v12 has no text, so
+  `InvitationClaimIssuanceService` answers `InvitationTextMissing` instead of
+  inventing one.
+- `FMRC1.` now carries the applicant's P-256 signing public key next to the
+  invitation text. The key's fingerprint must equal the claimed device key ID,
+  that ID must equal the pending request's device key ID, and the signature
+  covers every field, so the owner verifies a claim from its own pending
+  request without holding the applicant's key beforehand. A caller can still pin
+  the key it learned out of band.
+- `InvitationClaimIssuanceService` builds the claim from the stored confirmed
+  record: it decodes and self-verifies the stored text, requires the text to
+  match the record field by field, and requires the invitation to be inside its
+  window.
+- The invitations screen takes the applicant's own `FMER1.` code, refuses a code
+  whose key is another device's, issues `FMRC1.` for a confirmed received
+  invitation, and copies it. The home screen accepts a pasted `FMRC1.` and runs
+  the owner-side acceptance service against its pending requests.
+- Tests: claim issuance (issued, unconfirmed invitation, mismatched record,
+  missing text, expired window, empty request ID, unreadable store), the claim
+  format (embedded key bound to the device key ID, swapped key refused, pinned
+  key refused, round trip), the received-invitation text round trip, and the
+  migration test from versions `1..12` including a v10/v11 row that arrives
+  without text.
+- Verification status: this increment is pending; the previous claims
+  (`8579576`, `a0f58e9`) passed `verify`.
+- Still missing: an invitation reference inside the owner decision, removal
+  propagation, chain rotation after removal, recovery, a Wi-Fi Direct
+  transport, and any device or emulator run of the BLE and Compose paths.
