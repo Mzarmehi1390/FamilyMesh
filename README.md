@@ -23,16 +23,19 @@ message can be stored, offered to a transport, received, authenticated, and
 shown to the message domain. The whole path is tested in-process between two
 device identities.
 
-This is **not** a production-ready messaging system. The BLE link and the chat
-screen exist as code paths but have not been verified on a device or emulator,
-there is no Wi-Fi Direct link, no relay, no
+This is **not** a production-ready messaging system. The Bluetooth LE and
+Wi-Fi Direct links and the chat screen exist as code paths but have not been
+verified on a device or emulator, there is no relay, no
 cross-device membership synchronization, no distributed revocation, no
 recovery, and no post-compromise recovery (there is no Diffie-Hellman ratchet).
 Invitations can be created, signed, shared, and revoked on the issuing device;
 another device can verify an invitation, confirm the inviter fingerprint out
-of band, and store it locally. The owner or an admin can remove an
-authenticated device from this installation. Storing an invitation does not
-enroll a device and a local removal does not reach other devices. See the
+of band, and store it locally, then carry a signed claim for its own
+enrollment request. The owner or an admin can remove an authenticated device
+from this installation, and the pinned owner can propagate that removal to the
+remaining devices over an encrypted link. Storing an invitation does not
+enroll a device, a local removal does not revoke anything elsewhere, and a
+device can also leave a family on its own without telling anyone. See the
 [project status](PROJECT_STATUS.md), [handover](HANDOVER.md), and
 [roadmap](docs/roadmap.md).
 
@@ -92,9 +95,10 @@ Diffie-Hellman ratchet yet, so a compromised device stays compromised until
 new keys are established, and removing a device does not rotate the chains of
 the remaining peers. A local message store, a send/receive pipeline, sealed
 delivery receipts, and a background retry pass for queued messages exist, so
-`DELIVERED` means the peer stored the message. A BLE link implements the
-transport contract, but the BLE path has not run between two devices yet, and
-no message has been exchanged over a radio link.
+`DELIVERED` means the peer stored the message. Bluetooth LE and Wi-Fi Direct
+links implement the transport contract over the same bounded link frame, but
+neither path has run between two devices yet, and no message has been
+exchanged over a radio link.
 
 See [Architecture](docs/architecture/overview.md),
 [Device identity and trust](docs/architecture/device-identity-and-trust.md),
