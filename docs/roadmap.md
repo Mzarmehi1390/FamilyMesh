@@ -56,7 +56,9 @@
 - [ ] Define trusted initial-owner ceremony and ownership transfer
 - [ ] Define trusted device enrollment, revocation, and recovery
 - [x] Add authorized local device removal with message and key cleanup (ADR 0021)
-- [ ] Propagate a removal to other devices and rotate the pairwise key
+- [x] Propagate a removal notice from the pinned owner to the remaining devices (ADR 0027)
+- [ ] Verify a removal notice between two devices over BLE
+- [ ] Rotate the pairwise key and chains after a removal
 - [ ] Add a self-leave flow
 - [ ] Implement invitation lifecycle only after protocol review
 - [x] Implement the invitation domain model and pure lifecycle policy (ADR 0019)

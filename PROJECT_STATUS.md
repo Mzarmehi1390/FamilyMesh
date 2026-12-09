@@ -682,3 +682,36 @@ membership authorization, revocation, recovery, or forward secrecy.
 - Still missing: an invitation reference inside the owner decision, removal
   propagation, chain rotation after removal, recovery, a Wi-Fi Direct
   transport, and any device or emulator run of the BLE and Compose paths.
+
+
+
+## Removal propagated to the remaining devices — 2026-12-10
+
+- ADR 0027: the pinned initial owner signs one `FMRM1.` removal notice and
+  seals it separately to every remaining authenticated device, following the
+  same "artifact carries its key" pattern as `FMIV1.` and `FMRC1.`.
+- `MessageContentType.REMOVAL` is appended after `MESSAGE` and `RECEIPT`
+  because the envelope serializes the ordinal, so the existing content types
+  keep their numbers. The notice is the plaintext of a normal sealed envelope
+  sealed through the pairwise ratchet chain, so only a family peer that holds
+  that key can read it and the removed device receives nothing.
+- `MessageReceiveService` returns `RemovalNoticeReceived(noticeText)` and stores
+  nothing for that content type.
+- `RemovalNoticeAcceptanceService` accepts a notice only when this device pinned
+  an initial owner for that family, the notice verifies, its owner device key ID
+  and embedded key equal the pinned owner, and it is inside its window; it then
+  runs the same authorized local removal and treats an unknown device as
+  `AlreadyRemoved`, so a replay changes nothing.
+- The chat screen propagates after a successful local removal and applies an
+  arriving notice, reporting each outcome.
+- Tests: the notice envelope (signature, embedded-key binding, swapped key,
+  changed target, window, owner-as-target, round trip, malformed text) and the
+  acceptance service (applied, repeated, another signer, unknown family,
+  expired, tampered, pinned-key mismatch).
+- Not implemented, and not claimed: no removal ledger, no delivery guarantee,
+  no key or chain rotation after a removal, no self-leave flow. A device that
+  misses the notice keeps its old records.
+- Verification status: pending; the run for `c22cd3c` failed on an app compile
+  error and on the v12 migration test's missing-table guard, both addressed
+  here. CI now annotates compiler and test failures, because the log needs a
+  signed-in session.

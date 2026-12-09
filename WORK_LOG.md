@@ -1206,3 +1206,46 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   transport.
 - Next exact action: read this run; if it passes, add the owner decision's
   invitation reference behind ADR 0008/0012 and the removal propagation.
+
+
+
+## 2026-12-10 — Removal notice propagated to the remaining devices
+
+### Work completed
+
+- ADR 0027 records the gap: local removal left every other device believing
+  the removed device was still a valid peer.
+- `SignedDeviceRemovalNotice` (`FMRM1.`) is signed by the pinned initial owner
+  and carries the family, the removal, the removed device, the window, and the
+  owner's signing public key bound to its device key ID.
+- `RemovalPropagationService` refuses on any device that is not the pinned
+  owner, signs one notice per removal, and seals it separately to each
+  remaining device through that device's ratchet chain. A peer without a stored
+  agreement key is skipped and counted instead of blocking the others.
+- `MessageContentType.REMOVAL` is appended so the serialized ordinals of
+  `MESSAGE` and `RECEIPT` do not change, and `MessageReceiveService` returns
+  `RemovalNoticeReceived` without storing a chat message.
+- `RemovalNoticeAcceptanceService` re-checks the local family anchor, the
+  notice's signature, the pinned owner and key, and the window, then runs
+  `DeviceRemovalService` so authority and cleanup stay in one place. A repeated
+  notice is `AlreadyRemoved`.
+- The chat screen propagates after a successful removal and applies an arriving
+  notice.
+- CI now tees the Gradle output and echoes compiler and test failures as
+  annotations, because a failed job's log is only readable when signed in.
+
+### Verification
+
+- The run for `c22cd3c` failed twice: `:app:compileDebugKotlin` reported a
+  compilation error whose text the log did not show, and the v12 migration test
+  queried `received_invitations` for start versions that predate the table.
+  The migration test now guards that query.
+- This increment is pending.
+
+### Limitations and next exact action
+
+- No removal ledger, no delivery guarantee, no rotation of keys or chains after
+  a removal, and no self-leave flow.
+- Next exact action: read the annotated run, fix the app compile error exactly
+  as reported, then add a pipeline test that seals a notice through the ratchet
+  and applies it on the receiving side.
