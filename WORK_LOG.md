@@ -1636,3 +1636,33 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   peer list, which is not the Telegram flow.
 - The setup and invitation screens still use their own layout.
 - Next exact action: read the run, then build the peer list as the home screen.
+
+
+
+## 2026-12-10 — The chat list as the home
+
+### Work completed
+
+- `MessagingRepository.observeChats` and a Room query return one row per
+  conversation with its latest body, time, direction, delivery state, and
+  queued count; the four test fakes implement it with an empty flow.
+- `FamilyMeshChatsScreen` lists every authenticated device of the chosen family,
+  newest first, with an avatar, the family name, the peer's short key, the last
+  message (prefixed with "شما:" when it is outgoing), its delivery mark, and a
+  queued badge. A family chip row appears when more than one family exists, and
+  the "+" button opens the invitations screen.
+- The app shell opens on the chat list, has three tabs (chats, invitations,
+  setup), hides the tabs while a chat is open, and passes the chosen family and
+  peer into `FamilyMeshChatScreen`, whose back action returns to the list.
+
+### Verification
+
+- The first run was cancelled by the next push; the corrected run is pending.
+- The list and the rows are compiled, not seen.
+
+### Limitations and next exact action
+
+- There are no person names or profile photos: a row is a family and a device
+  key, because the identity model has no person record.
+- Next exact action: read the run, then give the setup and invitation screens
+  the same shell.
