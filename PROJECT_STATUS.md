@@ -447,7 +447,8 @@ membership authorization, revocation, recovery, or forward secrecy.
   nothing, the pinned initial owner cannot be removed, and self-removal is
   refused.
 - On success the authenticated-device record, the stored peer agreement key,
-  and the conversation with its messages are removed from this installation.
+  the conversation with its messages, and both ratchet chains for that peer
+  are removed from this installation.
 - The chat screen offers a removal action per authenticated device and shows
   the typed outcome.
 - This is a local removal. It does not reach other installations or the
@@ -608,3 +609,17 @@ membership authorization, revocation, recovery, or forward secrecy.
 - Verification status: the ratchet tests failed twice on my own expectation
   that a message key comes from the counter-zero chain; the tests now advance
   the chain to the counter. This run is pending.
+
+
+## Removal clears the ratchet chains — 2026-12-09
+
+- `DeviceRemovalService` takes an optional `ConversationChainRepository` and
+  deletes both chains of the removed peer together with its record, key, and
+  conversation. Koin passes the Room-backed chain repository.
+- The removal test now asserts the chain deletion as well.
+- This still does not rotate the chains of the remaining peers, so a removed
+  device that kept its old chain state can still read messages sealed before
+  the removal. Rotation remains an open item.
+- Verification status: the previous run failed on two fixtures (a chain row
+  needs its family row, and a message key belongs to the chain state at its
+  counter); both are fixed and the run is pending.

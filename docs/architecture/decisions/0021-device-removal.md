@@ -36,8 +36,9 @@ records untouched, so it needs its own reviewed flow.
 ### D4 — Removal cleans up the local consequences
 
 On success the service removes the authenticated-device record, the stored
-peer agreement key, and the conversation with all of its messages, in that
-order. Message content for that device is not retained after removal.
+peer agreement key, the conversation with all of its messages, and both
+ratchet chains for that peer. Message content and chain state for that
+device are not retained after removal.
 
 ### D5 — Removal is local and is not revocation everywhere
 

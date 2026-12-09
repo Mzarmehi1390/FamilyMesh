@@ -109,7 +109,7 @@ val appModule = module {
             enrollmentNonceDao = get<FamilyMeshDatabase>().enrollmentNonceDao(),
         )
     }
-    single { DeviceRemovalService(get(), get(), get(), get()) }
+    single { DeviceRemovalService(get(), get(), get(), get(), get()) }
     single {
         MeshRuntime(
             context = androidContext(),

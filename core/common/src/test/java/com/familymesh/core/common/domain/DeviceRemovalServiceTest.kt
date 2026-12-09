@@ -41,11 +41,13 @@ class DeviceRemovalServiceTest {
         membership: FakeMembership = FakeMembership(),
         agreementKeys: FakeAgreementKeys = FakeAgreementKeys(),
         messaging: FakeMessaging = FakeMessaging(),
+        chains: FakeChains = FakeChains(),
     ) = DeviceRemovalService(
         authorizationService = FamilyAuthorizationService(resolver),
         membership = membership,
         agreementKeys = agreementKeys,
         messaging = messaging,
+        chains = chains,
     )
 
     @Test
@@ -53,14 +55,16 @@ class DeviceRemovalServiceTest {
         val membership = FakeMembership(devices = mutableSetOf("member-device"))
         val agreementKeys = FakeAgreementKeys()
         val messaging = FakeMessaging()
+        val chains = FakeChains()
 
-        val result = service(membership, agreementKeys, messaging)
+        val result = service(membership, agreementKeys, messaging, chains)
             .remove(FAMILY_ID, "owner-device", "member-device")
 
         assertEquals(DeviceRemovalResult.Removed, result)
         assertFalse("member-device" in membership.devices)
         assertTrue(agreementKeys.deleted)
         assertTrue(messaging.deleted)
+        assertTrue(chains.deleted)
     }
 
     @Test
@@ -149,6 +153,32 @@ class DeviceRemovalServiceTest {
         override suspend fun deleteAgreementKey(
             familySpaceId: String,
             deviceKeyId: String,
+        ): Boolean {
+            deleted = true
+            return true
+        }
+    }
+
+    private class FakeChains : com.familymesh.core.common.domain.messaging.ConversationChainRepository {
+        var deleted = false
+
+        override suspend fun findChain(
+            familySpaceId: String,
+            peerDeviceKeyId: String,
+            direction: com.familymesh.core.common.domain.messaging.RatchetDirection,
+        ): com.familymesh.core.common.domain.messaging.ConversationChainState? = null
+
+        override suspend fun insertChain(
+            state: com.familymesh.core.common.domain.messaging.ConversationChainState,
+        ): Boolean = false
+
+        override suspend fun updateChain(
+            state: com.familymesh.core.common.domain.messaging.ConversationChainState,
+        ): Boolean = false
+
+        override suspend fun deleteChains(
+            familySpaceId: String,
+            peerDeviceKeyId: String,
         ): Boolean {
             deleted = true
             return true

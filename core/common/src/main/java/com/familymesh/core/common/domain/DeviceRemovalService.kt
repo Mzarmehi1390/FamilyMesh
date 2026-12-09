@@ -1,5 +1,6 @@
 package com.familymesh.core.common.domain
 
+import com.familymesh.core.common.domain.messaging.ConversationChainRepository
 import com.familymesh.core.common.domain.messaging.MessagingRepository
 import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
 
@@ -20,6 +21,7 @@ class DeviceRemovalService(
     private val membership: DeviceMembershipRepository,
     private val agreementKeys: PeerAgreementKeyRepository,
     private val messaging: MessagingRepository,
+    private val chains: ConversationChainRepository? = null,
 ) {
     suspend fun remove(
         familySpaceId: String,
@@ -58,6 +60,7 @@ class DeviceRemovalService(
 
         agreementKeys.deleteAgreementKey(familySpaceId, targetDeviceKeyId)
         messaging.deleteConversation(familySpaceId, targetDeviceKeyId)
+        chains?.deleteChains(familySpaceId, targetDeviceKeyId)
         return DeviceRemovalResult.Removed
     }
 }
