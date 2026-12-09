@@ -857,3 +857,18 @@ membership authorization, revocation, recovery, or forward secrecy.
   every device, the lost installation still resolves where the notice did not
   arrive.
 - Verification status: documentation only; the flows it names are the tested ones.
+
+
+
+## Localization through resources — 2026-12-10
+
+- The invitations and chat screens read all of their text from
+  `values/strings.xml` (Persian, the default) and `values-en/strings.xml`
+  (English), with format arguments for counts, roles, and fingerprints.
+- The screens use `stringResource` in layout and `context.getString` inside
+  coroutines, because those bodies are not composable contexts.
+- The setup screen still holds Persian literals inline; it is the last screen to
+  move, and it has no English text yet.
+- Verification: the feature commits `6129941` and `21c64f0` passed `verify`
+  (unit tests, debug APK, Room snapshot). One run failed first on
+  `stringResource` inside `mutableStateOf`, which the next commit fixed.

@@ -70,6 +70,13 @@ bash ./gradlew assembleDebug
 GitHub Actions runs both commands through the wrapper on Ubuntu with JDK 17.
 Successful runs publish the `familymesh-debug-apk` artifact for seven days.
 
+## Localization
+
+The invitations and chat screens read their text from
+`app/src/main/res/values/strings.xml` (Persian, the default) and
+`app/src/main/res/values-en/strings.xml` (English). The setup screen still
+holds its Persian text inline and is the last screen to move.
+
 ## Security notes
 
 Cleartext traffic and Android automatic backup are disabled by default.
