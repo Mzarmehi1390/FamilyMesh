@@ -26,8 +26,8 @@ device identities.
 This is **not** a production-ready messaging system. The Bluetooth LE and
 Wi-Fi Direct links and the chat screen exist as code paths but have not been
 verified on a device or emulator, there is no relay, no
-cross-device membership synchronization, no distributed revocation, no
-recovery, and no post-compromise recovery (there is no Diffie-Hellman ratchet).
+cross-device membership synchronization, and no distributed revocation, and no
+post-compromise recovery (there is no Diffie-Hellman ratchet).
 Invitations can be created, signed, shared, and revoked on the issuing device;
 another device can verify an invitation, confirm the inviter fingerprint out
 of band, and store it locally, then carry a signed claim for its own
@@ -35,7 +35,10 @@ enrollment request. The owner or an admin can remove an authenticated device
 from this installation, and the pinned owner can propagate that removal to the
 remaining devices over an encrypted link. Storing an invitation does not
 enroll a device, a local removal does not revoke anything elsewhere, and a
-device can also leave a family on its own without telling anyone. See the
+device can also leave a family on its own without telling anyone. Recovery is
+only the documented composition of those flows — remove the lost installation,
+invite its replacement, approve it (ADR 0031) — so a lost installation's own
+messages are gone and no key is escrowed. See the
 [project status](PROJECT_STATUS.md), [handover](HANDOVER.md), and
 [roadmap](docs/roadmap.md).
 

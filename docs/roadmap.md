@@ -55,6 +55,8 @@
 - [ ] Complete protocol review for canonical encoding, key identifiers, signature canonicality, and persistent replay protection
 - [x] Implement Android Keystore P-256 signing-key storage and public identity retrieval
 - [x] Add explicit local device-identity setup and protection-level status to the home screen
+- [x] Document recovery as the composition of removal, re-invitation, and approval (ADR 0031)
+- [ ] Add key escrow, ownership transfer, or old-message recovery
 - [ ] Define trusted initial-owner ceremony and ownership transfer
 - [ ] Define trusted device enrollment, revocation, and recovery
 - [x] Add authorized local device removal with message and key cleanup (ADR 0021)

@@ -840,3 +840,20 @@ membership authorization, revocation, recovery, or forward secrecy.
   workflow still installs Gradle 8.13 because it checks out older commits that
   do not contain the wrapper.
 - Verification status: pending; this run is the wrapper's first build.
+
+
+
+## Recovery is the documented composition — 2026-12-10
+
+- ADR 0031 closes the recovery item without inventing a mechanism: recovery is
+  the owner running three existing flows in order — remove the lost installation
+  and optionally propagate that removal, invite the replacement installation and
+  confirm its fingerprint, then check the claim and issue and finalize the
+  decision against the recorded artifact.
+- Each step already fails closed on its own, so a wrong order is refused by the
+  flow that is out of order.
+- Not available and not claimed: key escrow, old-message recovery, message-history
+  transfer, ownership transfer, and key rotation. Until a removal notice reaches
+  every device, the lost installation still resolves where the notice did not
+  arrive.
+- Verification status: documentation only; the flows it names are the tested ones.

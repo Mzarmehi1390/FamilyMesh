@@ -1423,3 +1423,27 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   out commits from before the wrapper.
 - Next exact action: read this run; if the wrapper is refused, restore the Gradle
   install step and record why.
+
+
+
+## 2026-12-10 — Recovery defined as a composition
+
+### Work completed
+
+- ADR 0031 defines recovery as the owner running the existing removal,
+  propagation, invitation, claim, issuance, and finalization flows in order.
+- It records exactly what stays unavailable: key escrow, old-message recovery,
+  message-history transfer, ownership transfer, and key rotation.
+- The README and the status file now state the same definition instead of
+  listing recovery as absent.
+
+### Verification
+
+- Documentation only; the flows it relies on are the tested ones.
+
+### Limitations and next exact action
+
+- A lost installation's own messages are unrecoverable by design, and an
+  ownership transfer still has no approved protocol.
+- Next exact action: the remaining product work is Persian/English localization
+  with right-to-left review, which needs neither the protocol nor a device.
