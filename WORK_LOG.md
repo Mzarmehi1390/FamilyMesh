@@ -1249,3 +1249,39 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 - Next exact action: read the annotated run, fix the app compile error exactly
   as reported, then add a pipeline test that seals a notice through the ratchet
   and applies it on the receiving side.
+
+
+
+## 2026-12-10 — Local self-leave
+
+### Work completed
+
+- ADR 0028 records the gap and the decision: leaving is a local deletion,
+  confirmed by typing the family's name.
+- `FamilySpaceRepository.deleteFamilySpace` is implemented by the Room
+  repository as one row deletion, so every table that cascades from
+  `family_spaces` goes with it.
+- `InitialOwnerPinRepository.deleteTrustedOwner` and a matching DAO query drop
+  the pin, which has no foreign key and would otherwise survive a leave and
+  block pinning the family again.
+- `FamilyLeaveService` deletes the family first, then the pin and the received
+  invitations that name it, and reports a partial cleanup separately from a
+  refused deletion.
+- The chat screen has a confirmation field and a leave action, with the
+  limitation stated next to it.
+- `FamilyLeaveServiceTest` covers a full leave, a mismatched name, an unknown
+  family, a partial cleanup, and a refused deletion.
+
+### Verification
+
+- `d715a38` passed `verify`: every unit test, the debug APK, and the Room
+  schema snapshot, including the invitation-claim, removal-notice, and
+  ratchet-sealed propagation tests.
+- This increment is pending.
+
+### Limitations and next exact action
+
+- Leaving tells nobody: other devices keep their records until the owner
+  removes the device and propagates that removal.
+- Next exact action: read this run, then implement the owner decision ledger
+  from ADR 0008 (schema v13) with the exact-FMJA1 replay digest.

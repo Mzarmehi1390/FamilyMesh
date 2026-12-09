@@ -715,3 +715,28 @@ membership authorization, revocation, recovery, or forward secrecy.
   error and on the v12 migration test's missing-table guard, both addressed
   here. CI now annotates compiler and test failures, because the log needs a
   signed-in session.
+
+
+
+## Local self-leave — 2026-12-10
+
+- ADR 0028: a device can now leave a family itself, after the user types the
+  family's name to confirm, instead of keeping the family, its members, and its
+  message history forever.
+- `FamilyLeaveService` deletes the family row, which cascades to this device's
+  members, devices, pending requests, decisions, owner trust, invitations,
+  conversations, messages, peer keys, and chains.
+- Two records have no foreign key to the family and are dropped explicitly:
+  the initial-owner pin (`InitialOwnerPinRepository.deleteTrustedOwner`) and the
+  received invitations that name that family.
+- A partial cleanup is reported as `Left(familySpaceId, fullyCleanedUp = false)`
+  rather than as a total failure, because the departure itself happened.
+- No schema change and no migration: one DAO query, two repository methods,
+  one service, one test file, and one section in the chat screen.
+- `FamilyLeaveServiceTest` covers a full leave, a mismatched name, an unknown
+  family, a partial cleanup, and a refused deletion.
+- Not implemented and not claimed: telling the other devices, deleting data
+  they hold, or ownership transfer. A removal notice from the owner is still
+  the only path that reaches other devices.
+- Verification status: `d715a38` passed `verify` (unit tests, debug APK, Room
+  schema snapshot); this increment is pending.

@@ -59,7 +59,8 @@
 - [x] Propagate a removal notice from the pinned owner to the remaining devices (ADR 0027)
 - [ ] Verify a removal notice between two devices over BLE
 - [ ] Rotate the pairwise key and chains after a removal
-- [ ] Add a self-leave flow
+- [x] Add a local self-leave flow that drops the family, its pin, and its accepted invitations (ADR 0028)
+- [ ] Tell the other devices when this device leaves
 - [ ] Implement invitation lifecycle only after protocol review
 - [x] Implement the invitation domain model and pure lifecycle policy (ADR 0019)
 - [x] Persist invitations and encode invitation text
