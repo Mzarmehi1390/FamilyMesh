@@ -153,4 +153,5 @@
     <string name="chat_notice_expired">The removal notice expired.</string>
     <string name="chat_notice_refused">The device removal was refused.</string>
     <string name="chat_notice_unavailable">The removal notice could not be applied.</string>
+    <string name="chat_claim_note">A valid signature proves control of the device key only; this build does not authenticate the sender, approve membership, or synchronize replay protection between devices.</string>
 </resources>
