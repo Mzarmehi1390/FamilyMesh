@@ -39,7 +39,6 @@ class InvitationClaimAcceptanceServiceTest {
 
         val result = service.verifyClaim(
             claim = claim(),
-            applicantSigningPublicKeyBytes = applicantKeyPair.public.encoded,
             nowEpochMillis = now,
         )
 
@@ -56,9 +55,7 @@ class InvitationClaimAcceptanceServiceTest {
 
         assertEquals(
             InvitationClaimAcceptanceResult.RequestNotFound,
-            service.verifyClaim(
-                claim(), applicantKeyPair.public.encoded, now,
-            ),
+            service.verifyClaim(claim(), now),
         )
     }
 
@@ -68,9 +65,7 @@ class InvitationClaimAcceptanceServiceTest {
 
         assertEquals(
             InvitationClaimAcceptanceResult.InviterNotAuthorized,
-            service.verifyClaim(
-                claim(), applicantKeyPair.public.encoded, now,
-            ),
+            service.verifyClaim(claim(), now),
         )
     }
 
@@ -80,20 +75,20 @@ class InvitationClaimAcceptanceServiceTest {
 
         assertEquals(
             InvitationClaimAcceptanceResult.InvalidClaim,
-            service.verifyClaim(
-                claim(), applicantKeyPair.public.encoded, now,
-            ),
+            service.verifyClaim(claim(), now),
         )
     }
 
     @Test
-    fun refusesAClaimWithAnotherApplicantSignature() = runBlocking {
+    fun refusesAClaimPinnedToAnotherApplicantKey() = runBlocking {
         val service = service(request = request(), inviterIsOwner = true)
 
         assertEquals(
             InvitationClaimAcceptanceResult.InvalidClaim,
             service.verifyClaim(
-                claim(), inviterKeyPair.public.encoded, now,
+                claim = claim(),
+                nowEpochMillis = now,
+                trustedApplicantSigningPublicKeyBytes = inviterKeyPair.public.encoded,
             ),
         )
     }

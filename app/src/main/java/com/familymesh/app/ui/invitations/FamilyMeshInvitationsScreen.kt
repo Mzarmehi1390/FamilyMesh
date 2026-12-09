@@ -36,7 +36,10 @@ import com.familymesh.core.common.domain.invitation.ReceivedInvitationRepository
 import com.familymesh.core.crypto.FamilyInvitationSigner
 import com.familymesh.core.crypto.SignedFamilyInvitationTextCodec
 import com.familymesh.core.identity.DeviceKeyManager
+import com.familymesh.core.identity.EnrollmentProofTextCodec
 import com.familymesh.core.messaging.InvitationAcceptanceResult
+import com.familymesh.core.messaging.InvitationClaimIssuanceResult
+import com.familymesh.core.messaging.InvitationClaimIssuanceService
 import com.familymesh.core.messaging.InvitationOnboardingResult
 import com.familymesh.core.messaging.InvitationOnboardingService
 import kotlinx.coroutines.launch
@@ -60,6 +63,7 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
     val deviceKeyManager: DeviceKeyManager = koinInject()
     val onboardingService: InvitationOnboardingService = koinInject()
     val receivedInvitations: ReceivedInvitationRepository = koinInject()
+    val claimIssuanceService: InvitationClaimIssuanceService = koinInject()
 
     val families by familySpaceRepository.observeFamilySpaces().collectAsState(initial = emptyList())
     var familySpaceId by remember { mutableStateOf("") }
@@ -71,6 +75,9 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
     var inspectedInvitation by remember { mutableStateOf<InvitationAcceptanceResult?>(null) }
     var confirmedFingerprint by remember { mutableStateOf("") }
     var receivedStatus by remember { mutableStateOf<String?>(null) }
+    var enrollmentRequestCode by remember { mutableStateOf("") }
+    var claimText by remember { mutableStateOf("") }
+    var claimStatus by remember { mutableStateOf<String?>(null) }
     val received by receivedInvitations.observeReceivedInvitations()
         .collectAsState(initial = emptyList())
 
@@ -267,6 +274,24 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
         }
         receivedStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 
+        Text("ثبت دعوت در درخواست پیوستن", fontWeight = FontWeight.SemiBold)
+        OutlinedTextField(
+            value = enrollmentRequestCode,
+            onValueChange = {
+                enrollmentRequestCode = it
+                claimText = ""
+                claimStatus = null
+            },
+            label = { Text("کد درخواست دستگاه‌تان (FMER1.)") },
+            modifier = Modifier.fillMaxWidth(),
+            minLines = 3,
+        )
+        Text(
+            text = "این کد را در بخش «ثبت دستگاه» ساخته‌اید. ادعای دعوت فقط برای " +
+                "دعوت‌نامه‌ای ساخته می‌شود که همین دستگاه تأیید کرده باشد.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+
         Text("دعوت‌نامه‌های دریافتی", fontWeight = FontWeight.SemiBold)
         if (received.isEmpty()) {
             Text("هنوز دعوت‌نامه‌ای دریافت و تأیید نشده.")
@@ -285,6 +310,54 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                     OutlinedButton(
                         onClick = {
                             scope.launch {
+                                try {
+                                    val decoded = EnrollmentProofTextCodec.decode(
+                                        enrollmentRequestCode.trim()
+                                    )
+                                    val identity = deviceKeyManager.getPublicIdentity()
+                                    if (identity == null || decoded.identity.keyId != identity.keyId) {
+                                        claimStatus = "این کد درخواست مربوط به همین دستگاه نیست."
+                                        return@launch
+                                    }
+                                    claimStatus = when (
+                                        val issued = claimIssuanceService.issue(
+                                            familySpaceId = invitation.familySpaceId,
+                                            invitationId = invitation.invitationId,
+                                            requestId = decoded.proof.requestId,
+                                            applicantIdentity = identity,
+                                            nowEpochMillis = System.currentTimeMillis(),
+                                        )
+                                    ) {
+                                        is InvitationClaimIssuanceResult.Issued -> {
+                                            claimText = issued.claimText
+                                            "ادعای دعوت ساخته شد. آن را همراه کد درخواست برای " +
+                                                "مدیر خانواده بفرست."
+                                        }
+                                        InvitationClaimIssuanceResult.RequestNotSpecified ->
+                                            "ابتدا کد درخواست دستگاه را وارد کن."
+                                        InvitationClaimIssuanceResult.InvitationNotConfirmed ->
+                                            "این دعوت‌نامه روی همین دستگاه تأیید نشده است."
+                                        InvitationClaimIssuanceResult.InvitationTextMissing ->
+                                            "متن این دعوت‌نامه ذخیره نشده؛ دعوت را دوباره بررسی و تأیید کن."
+                                        InvitationClaimIssuanceResult.MalformedInvitation ->
+                                            "متن ذخیره‌شده دعوت‌نامه معتبر نیست."
+                                        InvitationClaimIssuanceResult.ConfirmedInvitationMismatch ->
+                                            "متن ذخیره‌شده با رکورد تأییدشده یکی نیست."
+                                        InvitationClaimIssuanceResult.InvitationExpired ->
+                                            "این دعوت‌نامه منقضی شده و دیگر قابل استفاده نیست."
+                                        InvitationClaimIssuanceResult.Unavailable ->
+                                            "ساخت ادعا انجام نشد. دوباره تلاش کن."
+                                    }
+                                } catch (_: Exception) {
+                                    claimStatus = "کد درخواست خوانده نشد."
+                                }
+                            }
+                        },
+                        enabled = enrollmentRequestCode.isNotBlank(),
+                    ) { Text("ساخت ادعای دعوت (FMRC1.)") }
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch {
                                 val deleted = receivedInvitations.deleteReceivedInvitation(
                                     familySpaceId = invitation.familySpaceId,
                                     invitationId = invitation.invitationId,
@@ -299,6 +372,16 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                     ) { Text("حذف") }
                 }
             }
+        }
+        claimStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        if (claimText.isNotEmpty()) {
+            Text(claimText, style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(
+                onClick = {
+                    clipboardManager.setText(AnnotatedString(claimText))
+                    claimStatus = "متن ادعای دعوت کپی شد."
+                }
+            ) { Text("کپی ادعای دعوت") }
         }
     }
 }

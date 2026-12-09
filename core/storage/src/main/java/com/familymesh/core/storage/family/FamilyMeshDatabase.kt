@@ -190,6 +190,7 @@ data class ReceivedInvitationEntity(
     val inviterDeviceKeyId: String,
     val inviterKeyFingerprint: String,
     val confirmedAtEpochMillis: Long,
+    val invitationText: String?,
 )
 
 @Entity(
@@ -549,7 +550,7 @@ interface FamilySpaceDao {
 
 @Database(
     entities = [FamilySpaceEntity::class, FamilyMemberEntity::class, ConsumedEnrollmentNonceEntity::class, PendingEnrollmentRequestEntity::class, InitialOwnerTrustEntity::class, TrustedInitialOwnerEntity::class, EnrollmentDecisionEntity::class, AuthenticatedFamilyDeviceEntity::class, ConversationEntity::class, ChatMessageEntity::class, PeerAgreementKeyEntity::class, FamilyInvitationEntity::class, ReceivedInvitationEntity::class, ConversationChainEntity::class],
-    version = 11,
+    version = 12,
     exportSchema = true
 )
 abstract class FamilyMeshDatabase : RoomDatabase() {
@@ -730,10 +731,20 @@ abstract class FamilyMeshDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                // The confirmed invitation text is nullable on purpose: rows written
+                // before v12 have no text to re-present in an invitation claim.
+                database.execSQL(
+                    "ALTER TABLE received_invitations ADD COLUMN invitationText TEXT"
+                )
+            }
+        }
+
         internal fun migrationsForTesting(): Array<Migration> = arrayOf(
             MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4,
             MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
-            MIGRATION_9_10, MIGRATION_10_11,
+            MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12,
         )
 
         fun create(context: Context): FamilyMeshDatabase =
@@ -744,7 +755,7 @@ abstract class FamilyMeshDatabase : RoomDatabase() {
             ).addMigrations(
                 MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4,
                 MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
-                MIGRATION_9_10, MIGRATION_10_11,
+                MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12,
             ).build()
     }
 }

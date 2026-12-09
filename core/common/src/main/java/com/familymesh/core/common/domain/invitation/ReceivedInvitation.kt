@@ -10,6 +10,11 @@ import kotlinx.coroutines.flow.Flow
  * window, the inviting device, the inviter key fingerprint that was compared,
  * and when it was confirmed. It is not membership, it does not enroll a
  * device, and it never grants a role.
+ *
+ * [invitationText] is the exact signed `FMIV1.` text that was confirmed, so a
+ * later invitation claim can present the invitation the applicant actually
+ * accepted instead of one re-typed from memory. An empty value means the record
+ * predates storing the text (schema v12) and cannot back a claim.
  */
 data class ReceivedInvitation(
     val familySpaceId: String,
@@ -19,6 +24,7 @@ data class ReceivedInvitation(
     val inviterDeviceKeyId: String,
     val inviterKeyFingerprint: String,
     val confirmedAtEpochMillis: Long,
+    val invitationText: String = "",
 ) {
     init {
         require(familySpaceId.isNotBlank()) { "Family space ID must not be blank." }

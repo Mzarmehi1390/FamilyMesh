@@ -56,6 +56,7 @@ class InvitationOnboardingService(
             inviterDeviceKeyId = accepted.inviterDeviceKeyId,
             inviterKeyFingerprint = accepted.inviterKeyFingerprint,
             confirmedAtEpochMillis = nowEpochMillis,
+            invitationText = text.trim(),
         )
         return if (repository.storeConfirmedInvitation(invitation)) {
             InvitationOnboardingResult.Stored(invitation)

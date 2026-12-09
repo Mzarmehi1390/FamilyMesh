@@ -68,6 +68,9 @@ import com.familymesh.core.identity.DeviceKeyManagerException
 import com.familymesh.core.identity.DeviceKeySecurityInfoProvider
 import com.familymesh.core.identity.DeviceKeySecurityLevel
 import com.familymesh.core.identity.DevicePublicIdentity
+import com.familymesh.core.crypto.SignedInvitationClaimTextCodec
+import com.familymesh.core.messaging.InvitationClaimAcceptanceResult
+import com.familymesh.core.messaging.InvitationClaimAcceptanceService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -87,6 +90,7 @@ fun FamilyMeshHomeScreen() {
     val decisionAcceptanceService: EnrollmentDecisionAcceptanceService = koinInject()
     val enrollmentFinalizationService: EnrollmentFinalizationService = koinInject()
     val enrollmentFinalizationRepository: EnrollmentFinalizationRepository = koinInject()
+    val claimAcceptanceService: InvitationClaimAcceptanceService = koinInject()
     val clipboardManager = LocalClipboardManager.current
     val profile by profileRepository.profile.collectAsState(initial = null)
     val familySpaces by familySpaceRepository.observeFamilySpaces().collectAsState(initial = emptyList())
@@ -105,6 +109,9 @@ fun FamilyMeshHomeScreen() {
     var importedProofText by remember { mutableStateOf("") }
     var proofStatus by remember { mutableStateOf<String?>(null) }
     var isProcessingProof by remember { mutableStateOf(false) }
+    var importedClaimText by remember { mutableStateOf("") }
+    var claimStatus by remember { mutableStateOf<String?>(null) }
+    var isProcessingClaim by remember { mutableStateOf(false) }
     var bootstrapFamilySpaceId by remember { mutableStateOf<String?>(null) }
     var isEstablishingOwner by remember { mutableStateOf(false) }
     var importedOwnerBundleText by remember { mutableStateOf("") }
@@ -453,6 +460,53 @@ fun FamilyMeshHomeScreen() {
                             }
                         }
                     }
+                    Text("Invitation claim", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    OutlinedTextField(
+                        value = importedClaimText,
+                        onValueChange = { importedClaimText = it.take(20000); claimStatus = null },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Paste the applicant's FMRC1 claim") },
+                        minLines = 3,
+                        enabled = !isProcessingClaim
+                    )
+                    OutlinedButton(
+                        onClick = {
+                            isProcessingClaim = true
+                            claimStatus = null
+                            coroutineScope.launch {
+                                try {
+                                    val claim = SignedInvitationClaimTextCodec.decode(importedClaimText.trim())
+                                    claimStatus = when (
+                                        claimAcceptanceService.verifyClaim(
+                                            claim = claim,
+                                            nowEpochMillis = System.currentTimeMillis().coerceAtLeast(0L)
+                                        )
+                                    ) {
+                                        is InvitationClaimAcceptanceResult.Verified ->
+                                            "Claim verified against the pending request. The invitation was created by " +
+                                                "${claim.inviterDeviceKeyId.take(16)}…; the owner decision is still separate."
+                                        InvitationClaimAcceptanceResult.RequestNotFound ->
+                                            "No pending request on this device matches that claim."
+                                        InvitationClaimAcceptanceResult.InvalidClaim ->
+                                            "A signature, the key fingerprint, the role, or the window did not verify."
+                                        InvitationClaimAcceptanceResult.InviterNotAuthorized ->
+                                            "The inviting device does not resolve as a member allowed to invite."
+                                        InvitationClaimAcceptanceResult.Unavailable ->
+                                            "Could not check the claim. Try again later."
+                                    }
+                                } catch (cancelled: CancellationException) {
+                                    throw cancelled
+                                } catch (_: Exception) {
+                                    claimStatus = "The claim code is malformed or could not be verified."
+                                } finally { isProcessingClaim = false }
+                            }
+                        },
+                        enabled = importedClaimText.isNotBlank() && !isProcessingClaim,
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(if (isProcessingClaim) "Checking claim…" else "Check invitation claim") }
+                    claimStatus?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     Text(
                         "A valid signature proves control of the device key only. This preview does not authenticate the sender, approve membership, or synchronize replay protection between devices.",
                         style = MaterialTheme.typography.bodySmall,
@@ -460,7 +514,6 @@ fun FamilyMeshHomeScreen() {
                     )
                 }
             }
-
             Card(modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

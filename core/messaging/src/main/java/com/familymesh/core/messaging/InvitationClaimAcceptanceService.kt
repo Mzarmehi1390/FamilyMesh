@@ -13,10 +13,11 @@ import com.familymesh.core.crypto.VerifiedInvitationClaim
  * Checks an invitation claim on the owner device.
  *
  * The claim is only accepted when it names a request this installation is
- * still reviewing, when both signatures hold, when the invited role and the
- * requested role agree, when the invitation is inside its window, and when the
- * inviter resolves as a member allowed to create an invitation. The claim
- * still does not approve the request; the owner decision remains the grant.
+ * still reviewing, when its applicant key matches the claimed device key ID and
+ * both signatures hold, when the invited role and the requested role agree,
+ * when the invitation is inside its window, and when the inviter resolves as a
+ * member allowed to create an invitation. The claim still does not approve the
+ * request; the owner decision remains the grant.
  */
 class InvitationClaimAcceptanceService(
     private val finalization: EnrollmentFinalizationRepository,
@@ -24,8 +25,8 @@ class InvitationClaimAcceptanceService(
 ) {
     suspend fun verifyClaim(
         claim: SignedInvitationClaim,
-        applicantSigningPublicKeyBytes: ByteArray,
         nowEpochMillis: Long,
+        trustedApplicantSigningPublicKeyBytes: ByteArray? = null,
         trustedInviterSigningPublicKeyBytes: ByteArray? = null,
     ): InvitationClaimAcceptanceResult {
         val request = try {
@@ -38,7 +39,7 @@ class InvitationClaimAcceptanceService(
             claim = claim,
             request = request,
             nowEpochMillis = nowEpochMillis,
-            applicantSigningPublicKeyBytes = applicantSigningPublicKeyBytes,
+            trustedApplicantSigningPublicKeyBytes = trustedApplicantSigningPublicKeyBytes,
             trustedInviterSigningPublicKeyBytes = trustedInviterSigningPublicKeyBytes,
         ) ?: return InvitationClaimAcceptanceResult.InvalidClaim
 

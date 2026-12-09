@@ -50,6 +50,7 @@ class ReceivedInvitationDaoTest {
         assertEquals(FAMILY_ID, stored?.familySpaceId)
         assertEquals(FamilyRole.MEMBER, stored?.role)
         assertEquals("fingerprint-1", stored?.inviterKeyFingerprint)
+        assertEquals("FMIV1.c2VlZGVk", stored?.invitationText)
         assertNull(database.familySpaceDao().getTrustedOwner(FAMILY_ID))
     }
 
@@ -104,6 +105,7 @@ class ReceivedInvitationDaoTest {
         inviterDeviceKeyId = "device-owner",
         inviterKeyFingerprint = "fingerprint-1",
         confirmedAtEpochMillis = 2_000L,
+        invitationText = "FMIV1.c2VlZGVk",
     )
 
     private companion object {

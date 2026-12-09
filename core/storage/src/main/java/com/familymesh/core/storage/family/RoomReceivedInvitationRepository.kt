@@ -49,6 +49,7 @@ private fun ReceivedInvitationEntity.toDomain() = ReceivedInvitation(
     inviterDeviceKeyId = inviterDeviceKeyId,
     inviterKeyFingerprint = inviterKeyFingerprint,
     confirmedAtEpochMillis = confirmedAtEpochMillis,
+    invitationText = invitationText.orEmpty(),
 )
 
 private fun ReceivedInvitation.toEntity() = ReceivedInvitationEntity(
@@ -59,4 +60,5 @@ private fun ReceivedInvitation.toEntity() = ReceivedInvitationEntity(
     inviterDeviceKeyId = inviterDeviceKeyId,
     inviterKeyFingerprint = inviterKeyFingerprint,
     confirmedAtEpochMillis = confirmedAtEpochMillis,
+    invitationText = invitationText.takeIf { it.isNotBlank() },
 )

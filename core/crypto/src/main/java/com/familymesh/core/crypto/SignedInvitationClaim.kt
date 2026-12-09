@@ -21,6 +21,11 @@ import java.util.Base64
  * check "who invited this device" while the invitation itself stays a
  * statement signed by the invite.
  *
+ * It also carries the applicant's signing public key, the way an invitation
+ * carries the inviter's key: the owner has the pending request's device key ID
+ * but not its key bytes. The key is bound to the claimed device key ID by its
+ * fingerprint, and the signature covers both, so neither can be swapped.
+ *
  * The claim is not membership and not approval. The owner still verifies the
  * invitation, its window, the invited role, and the inviter's authority.
  */
@@ -30,10 +35,13 @@ class SignedInvitationClaim(
     val requestId: String,
     val applicantDeviceKeyId: String,
     val invitationText: String,
+    applicantSigningPublicKeyBytes: ByteArray,
     signature: ByteArray,
 ) {
+    private val publicKeyValue = applicantSigningPublicKeyBytes.copyOf()
     private val signatureValue = signature.copyOf()
 
+    val applicantSigningPublicKeyBytes: ByteArray get() = publicKeyValue.copyOf()
     val signature: ByteArray get() = signatureValue.copyOf()
 
     init {
@@ -52,10 +60,17 @@ class SignedInvitationClaim(
         require(invitationText.isNotBlank() && invitationText.length <= MAX_INVITATION_TEXT_LENGTH) {
             "Invitation text is empty or too long."
         }
+        require(publicKeyValue.isNotEmpty() && publicKeyValue.size <= MAX_PUBLIC_KEY_BYTES) {
+            "Applicant public key is empty or too large."
+        }
         require(signatureValue.isNotEmpty() && signatureValue.size <= MAX_SIGNATURE_BYTES) {
             "Claim signature is empty or too large."
         }
     }
+
+    /** Fingerprint of the embedded applicant key, which must equal the claimed device key ID. */
+    fun applicantKeyFingerprint(): String =
+        DeviceKeyFingerprint.fromEncodedPublicKey(publicKeyValue)
 
     internal fun signingBytes(): ByteArray {
         val output = ByteArrayOutputStream()
@@ -67,6 +82,7 @@ class SignedInvitationClaim(
             data.writeField(requestId.toByteArray(Charsets.UTF_8), MAX_IDENTIFIER_LENGTH)
             data.writeField(applicantDeviceKeyId.toByteArray(Charsets.UTF_8), MAX_IDENTIFIER_LENGTH)
             data.writeField(invitationText.toByteArray(Charsets.UTF_8), MAX_INVITATION_TEXT_LENGTH)
+            data.writeField(publicKeyValue, MAX_PUBLIC_KEY_BYTES)
         }
         return output.toByteArray()
     }
@@ -74,6 +90,7 @@ class SignedInvitationClaim(
     companion object {
         const val MAX_IDENTIFIER_LENGTH = 128
         const val MAX_INVITATION_TEXT_LENGTH = 4000
+        const val MAX_PUBLIC_KEY_BYTES = 512
         const val MAX_SIGNATURE_BYTES = 256
         internal const val VERSION = 1
         internal val DOMAIN = "FamilyMesh:invitation-claim:v1\u0000".toByteArray(Charsets.UTF_8)
@@ -99,6 +116,7 @@ class InvitationClaimSigner(private val messageSigner: DeviceMessageSigner) {
             requestId = requestId,
             applicantDeviceKeyId = applicantIdentity.keyId,
             invitationText = invitationText,
+            applicantSigningPublicKeyBytes = applicantIdentity.publicKeyBytes,
             signature = byteArrayOf(1),
         )
         return SignedInvitationClaim(
@@ -107,6 +125,7 @@ class InvitationClaimSigner(private val messageSigner: DeviceMessageSigner) {
             requestId = unsigned.requestId,
             applicantDeviceKeyId = unsigned.applicantDeviceKeyId,
             invitationText = unsigned.invitationText,
+            applicantSigningPublicKeyBytes = unsigned.applicantSigningPublicKeyBytes,
             signature = messageSigner.sign(unsigned.signingBytes()),
         )
     }
@@ -129,7 +148,12 @@ class VerifiedInvitationClaim(
  *
  * The owner already knows the pending request, so it can require the claim to
  * name that request, its family, its applicant, and its requested role. The
- * invitation is verified as self-consistent; the inviter's authority is a
+ * applicant key travels with the claim and must match the claimed device key ID,
+ * so the signature proves the applicant's binding without the owner holding the
+ * applicant's key beforehand. [trustedApplicantSigningPublicKeyBytes] pins that
+ * key when the owner already learned it out of band.
+ *
+ * The invitation is verified as self-consistent; the inviter's authority is a
  * separate `FamilyAuthorizationService` check, because a signature proves who
  * invited, not whether that device may invite.
  */
@@ -138,7 +162,7 @@ object InvitationClaimVerifier {
         claim: SignedInvitationClaim,
         request: com.familymesh.core.common.domain.PendingEnrollmentRequest,
         nowEpochMillis: Long,
-        applicantSigningPublicKeyBytes: ByteArray,
+        trustedApplicantSigningPublicKeyBytes: ByteArray? = null,
         trustedInviterSigningPublicKeyBytes: ByteArray? = null,
     ): VerifiedInvitationClaim? {
         return try {
@@ -148,7 +172,16 @@ object InvitationClaimVerifier {
             ) {
                 return null
             }
-            val publicKey = P256PublicKeyParser.decode(applicantSigningPublicKeyBytes)
+            if (claim.applicantKeyFingerprint() != claim.applicantDeviceKeyId) {
+                return null
+            }
+            if (trustedApplicantSigningPublicKeyBytes != null &&
+                DeviceKeyFingerprint.fromEncodedPublicKey(trustedApplicantSigningPublicKeyBytes) !=
+                claim.applicantDeviceKeyId
+            ) {
+                return null
+            }
+            val publicKey = P256PublicKeyParser.decode(claim.applicantSigningPublicKeyBytes)
                 ?: return null
             if (!Signature.getInstance("SHA256withECDSA").run {
                     initVerify(publicKey)
@@ -194,14 +227,15 @@ object InvitationClaimVerifier {
 /**
  * Bounded, versioned `FMRC1.` text envelope for one signed claim.
  *
- * It embeds the exact invitation text, so the owner verifies the invitation
- * that the applicant actually received. The envelope is not encrypted and is
- * only transferred with the claim, which is signed.
+ * It embeds the exact invitation text and the applicant's signing key, so the
+ * owner verifies the invitation that the applicant actually received and the
+ * key that signed the claim. The envelope is not encrypted and is only
+ * transferred with the claim, which is signed.
  */
 object SignedInvitationClaimTextCodec {
     private const val PREFIX = "FMRC1."
-    private const val MAX_TEXT_LENGTH = 12000
-    private const val MAX_PAYLOAD_BYTES = 6144
+    private const val MAX_TEXT_LENGTH = 20000
+    private const val MAX_PAYLOAD_BYTES = 8192
 
     fun encode(claim: SignedInvitationClaim): String {
         val bytes = ByteArrayOutputStream()
@@ -226,6 +260,10 @@ object SignedInvitationClaimTextCodec {
             output.writeField(
                 claim.invitationText.toByteArray(Charsets.UTF_8),
                 SignedInvitationClaim.MAX_INVITATION_TEXT_LENGTH,
+            )
+            output.writeField(
+                claim.applicantSigningPublicKeyBytes,
+                SignedInvitationClaim.MAX_PUBLIC_KEY_BYTES,
             )
             output.writeField(claim.signature, SignedInvitationClaim.MAX_SIGNATURE_BYTES)
         }
@@ -257,6 +295,9 @@ object SignedInvitationClaimTextCodec {
         val requestId = input.readText(SignedInvitationClaim.MAX_IDENTIFIER_LENGTH)
         val applicantDeviceKeyId = input.readText(SignedInvitationClaim.MAX_IDENTIFIER_LENGTH)
         val invitationText = input.readText(SignedInvitationClaim.MAX_INVITATION_TEXT_LENGTH)
+        val applicantSigningPublicKeyBytes = input.readField(
+            SignedInvitationClaim.MAX_PUBLIC_KEY_BYTES
+        )
         val signature = input.readField(SignedInvitationClaim.MAX_SIGNATURE_BYTES)
         require(input.available() == 0) { "Invitation claim contains trailing data." }
 
@@ -266,6 +307,7 @@ object SignedInvitationClaimTextCodec {
             requestId = requestId,
             applicantDeviceKeyId = applicantDeviceKeyId,
             invitationText = invitationText,
+            applicantSigningPublicKeyBytes = applicantSigningPublicKeyBytes,
             signature = signature,
         )
     }

@@ -31,14 +31,14 @@ class FamilyMeshMigrationTest {
 
     @After
     fun tearDown() {
-        for (version in 1..10) {
+        for (version in 1..12) {
             context.deleteDatabase(databaseName(version))
         }
     }
 
     @Test
     fun everySupportedStartVersion_migratesToCurrentAndPreservesRowsAndConstraints() {
-        for (startVersion in 1..11) {
+        for (startVersion in 1..12) {
             val name = databaseName(startVersion)
             context.deleteDatabase(name)
 
@@ -77,7 +77,15 @@ class FamilyMeshMigrationTest {
                 assertEquals(0, count(database, "chat_messages"))
                 assertEquals(0, count(database, "peer_agreement_keys"))
                 assertEquals(0, count(database, "family_invitations"))
-                assertEquals(0, count(database, "received_invitations"))
+                assertEquals(if (startVersion >= 10) 1 else 0, count(database, "received_invitations"))
+                assertEquals(
+                    if (startVersion >= 12) "FMIV1.seeded" else null,
+                    scalarText(
+                        database,
+                        "SELECT invitationText FROM received_invitations " +
+                            "WHERE invitationId = 'received-$startVersion'",
+                    ),
+                )
                 assertEquals(0, count(database, "conversation_chains"))
                 assertFinalConstraints(database, startVersion)
             } finally {
@@ -272,8 +280,9 @@ class FamilyMeshMigrationTest {
                 "CREATE TABLE IF NOT EXISTS received_invitations (" +
                     "familySpaceId TEXT NOT NULL, invitationId TEXT NOT NULL, role TEXT NOT NULL, " +
                     "expiresAtEpochMillis INTEGER NOT NULL, inviterDeviceKeyId TEXT NOT NULL, " +
-                    "inviterKeyFingerprint TEXT NOT NULL, confirmedAtEpochMillis INTEGER NOT NULL, " +
-                    "PRIMARY KEY(familySpaceId, invitationId))"
+                    "inviterKeyFingerprint TEXT NOT NULL, confirmedAtEpochMillis INTEGER NOT NULL" +
+                    (if (version >= 12) ", invitationText TEXT" else "") +
+                    ", PRIMARY KEY(familySpaceId, invitationId))"
             )
             database.execSQL(
                 "CREATE INDEX IF NOT EXISTS index_received_invitations_inviterDeviceKeyId " +
@@ -339,6 +348,26 @@ class FamilyMeshMigrationTest {
             database.execSQL(
                 "INSERT INTO authenticated_family_devices VALUES (?, ?, ?, ?, ?, ?, ?)",
                 arrayOf("family-$version", "authenticated-$version", "authenticated-device-$version", "cHVibGlj", "MEMBER", 1_900L, "c2ln"),
+            )
+        }
+        if (version >= 10) {
+            val values = mutableListOf<Any?>(
+                "family-$version",
+                "received-$version",
+                "MEMBER",
+                8_100L,
+                "inviter-$version",
+                "fingerprint-$version",
+                2_100L,
+            )
+            val textColumn = if (version >= 12) ", invitationText" else ""
+            val textPlaceholder = if (version >= 12) ", ?" else ""
+            if (version >= 12) values.add("FMIV1.seeded")
+            database.execSQL(
+                "INSERT INTO received_invitations (familySpaceId, invitationId, role, " +
+                    "expiresAtEpochMillis, inviterDeviceKeyId, inviterKeyFingerprint, " +
+                    "confirmedAtEpochMillis$textColumn) VALUES (?, ?, ?, ?, ?, ?, ?$textPlaceholder)",
+                values.toTypedArray(),
             )
         }
     }
@@ -427,6 +456,12 @@ class FamilyMeshMigrationTest {
         database.query(sql).use { cursor ->
             check(cursor.moveToFirst())
             cursor.getLong(0)
+        }
+
+    private fun scalarText(database: SupportSQLiteDatabase, sql: String): String? =
+        database.query(sql).use { cursor ->
+            check(cursor.moveToFirst())
+            cursor.getString(0)
         }
 
     private fun databaseName(version: Int): String = "familymesh-migration-v$version.db"

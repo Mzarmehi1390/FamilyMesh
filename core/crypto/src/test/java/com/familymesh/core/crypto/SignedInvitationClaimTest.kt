@@ -15,7 +15,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SignedInvitationClaimTest {
@@ -31,7 +30,6 @@ class SignedInvitationClaimTest {
             claim = claim,
             request = request(),
             nowEpochMillis = now,
-            applicantSigningPublicKeyBytes = applicantKeyPair.public.encoded,
         )
 
         assertNotNull(verified)
@@ -43,14 +41,28 @@ class SignedInvitationClaimTest {
             DeviceKeyFingerprint.fromEncodedPublicKey(inviterKeyPair.public.encoded),
             verified?.inviterKeyFingerprint,
         )
-        assertTrue(
+    }
+
+    @Test
+    fun theClaimedApplicantKeyIsBoundToTheClaimedDeviceKeyId() {
+        val claim = claim()
+
+        assertEquals(applicantIdentity().keyId, claim.applicantKeyFingerprint())
+        assertNotNull(
             InvitationClaimVerifier.verify(
                 claim = claim,
                 request = request(),
                 nowEpochMillis = now,
-                applicantSigningPublicKeyBytes = applicantKeyPair.public.encoded,
+                trustedApplicantSigningPublicKeyBytes = applicantKeyPair.public.encoded,
+            )
+        )
+        assertNotNull(
+            InvitationClaimVerifier.verify(
+                claim = claim,
+                request = request(),
+                nowEpochMillis = now,
                 trustedInviterSigningPublicKeyBytes = inviterKeyPair.public.encoded,
-            ) != null
+            )
         )
     }
 
@@ -61,37 +73,49 @@ class SignedInvitationClaimTest {
         assertNull(
             InvitationClaimVerifier.verify(
                 claim, request(requestId = "request-2"), now,
-                applicantKeyPair.public.encoded,
             )
         )
         assertNull(
             InvitationClaimVerifier.verify(
                 claim, request(familySpaceId = "family-2"), now,
-                applicantKeyPair.public.encoded,
             )
         )
         assertNull(
             InvitationClaimVerifier.verify(
                 claim, request(role = FamilyRole.ADMIN), now,
-                applicantKeyPair.public.encoded,
             )
         )
         assertNull(
             InvitationClaimVerifier.verify(
-                claim, request(), now, inviterKeyPair.public.encoded,
+                claim,
+                request(),
+                now,
+                trustedApplicantSigningPublicKeyBytes = inviterKeyPair.public.encoded,
             )
         )
+    }
+
+    @Test
+    fun rejectsAClaimWhoseEmbeddedKeyDoesNotMatchItsDeviceKeyId() {
+        val claim = claim()
+        val swapped = SignedInvitationClaim(
+            familySpaceId = claim.familySpaceId,
+            invitationId = claim.invitationId,
+            requestId = claim.requestId,
+            applicantDeviceKeyId = claim.applicantDeviceKeyId,
+            invitationText = claim.invitationText,
+            applicantSigningPublicKeyBytes = inviterKeyPair.public.encoded,
+            signature = claim.signature,
+        )
+
+        assertNull(InvitationClaimVerifier.verify(swapped, request(), now))
     }
 
     @Test
     fun rejectsAnExpiredInvitation() {
         val claim = claim()
 
-        assertNull(
-            InvitationClaimVerifier.verify(
-                claim, request(), 61_000L, applicantKeyPair.public.encoded,
-            )
-        )
+        assertNull(InvitationClaimVerifier.verify(claim, request(), 61_000L))
     }
 
     @Test
@@ -103,14 +127,11 @@ class SignedInvitationClaimTest {
             requestId = claim.requestId,
             applicantDeviceKeyId = claim.applicantDeviceKeyId,
             invitationText = claim.invitationText + "x",
+            applicantSigningPublicKeyBytes = claim.applicantSigningPublicKeyBytes,
             signature = claim.signature,
         )
 
-        assertNull(
-            InvitationClaimVerifier.verify(
-                changed, request(), now, applicantKeyPair.public.encoded,
-            )
-        )
+        assertNull(InvitationClaimVerifier.verify(changed, request(), now))
     }
 
     @Test
@@ -124,11 +145,8 @@ class SignedInvitationClaimTest {
         assertEquals(claim.invitationId, decoded.invitationId)
         assertEquals(claim.requestId, decoded.requestId)
         assertEquals(claim.invitationText, decoded.invitationText)
-        assertNotNull(
-            InvitationClaimVerifier.verify(
-                decoded, request(), now, applicantKeyPair.public.encoded,
-            )
-        )
+        assertEquals(claim.applicantDeviceKeyId, decoded.applicantDeviceKeyId)
+        assertNotNull(InvitationClaimVerifier.verify(decoded, request(), now))
     }
 
     @Test
