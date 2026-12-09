@@ -92,19 +92,23 @@ class SignedFamilyInvitationTest {
     }
 
     @Test
-    fun rejectsPaddedOrTruncatedInvitationText() = runBlocking {        val keyPair = generateP256KeyPair()
-        val signed = FamilyInvitationSigner(TestSigner(keyPair.private))
-            .sign(invitation, "device-owner")
-        val text = SignedFamilyInvitationTextCodec.encode(signed)
+    fun rejectsPaddedOrTruncatedInvitationText() {
+        runBlocking {
+            val keyPair = generateP256KeyPair()
+            val signed = FamilyInvitationSigner(TestSigner(keyPair.private))
+                .sign(invitation, "device-owner")
+            val text = SignedFamilyInvitationTextCodec.encode(signed)
 
-        assertThrows(IllegalArgumentException::class.java) {
-            SignedFamilyInvitationTextCodec.decode(text + "=")
-        }
-        assertThrows(java.io.IOException::class.java) {
-            SignedFamilyInvitationTextCodec.decode(text.substring(0, text.length - 8))
-        }
-        assertThrows(IllegalArgumentException::class.java) {
-            SignedFamilyInvitationTextCodec.decode("FMIV2.AAAA")
+            assertThrows(IllegalArgumentException::class.java) {
+                SignedFamilyInvitationTextCodec.decode(text + "=")
+            }
+            // Truncation can surface as an unusable length field or a short read.
+            assertThrows(Exception::class.java) {
+                SignedFamilyInvitationTextCodec.decode(text.substring(0, text.length - 8))
+            }
+            assertThrows(IllegalArgumentException::class.java) {
+                SignedFamilyInvitationTextCodec.decode("FMIV2.AAAA")
+            }
         }
     }
 

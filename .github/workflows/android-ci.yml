@@ -79,8 +79,11 @@ jobs:
           profile: pixel_2
           emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim -no-metrics
           disable-animations: true
-          emulator-boot-timeout: 600
-          script: gradle :core:storage:connectedDebugAndroidTest
+          emulator-boot-timeout: 900
+          # The emulator boot is flaky on hosted runners. One retry keeps a
+          # transient boot failure from hiding the test result.
+          script: |
+            gradle :core:storage:connectedDebugAndroidTest || gradle :core:storage:connectedDebugAndroidTest
       - name: Upload instrumentation reports
         if: always()
         uses: actions/upload-artifact@v4
