@@ -1106,3 +1106,34 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   testing, and no device run.
 - Next exact action: read the receipt run, then design the enrollment
   reference that lets the owner verify an invitation at decision time.
+
+
+## 2026-12-09 — Ratchet core, envelope counter, and chain persistence
+
+### CI evidence
+
+- `verify` passed on `ae577f2` (background retry pass) and on `48bed61`
+  (sealed delivery receipts), each in about two and a half minutes.
+
+### Work completed
+
+- `SymmetricRatchet` with per-direction chains, message keys, chain steps,
+  the 256-counter skip bound, and unit tests.
+- The ratchet counter in the authenticated `FMM1.` header and associated
+  data, plus `MessageCipherSuite.sealWithKey`, `openWithKey`, and
+  `conversationKey` for seeding a chain.
+- Room v11 `conversation_chains` with its migration, DAO, repository, and
+  Robolectric tests; the migration suite now covers versions `1..11`.
+- `ConversationRatchetService`: seeding, sealing, opening, advancing, the
+  behind-the-chain refusal, and the fail-closed state error. Tests cover two
+  devices through their chains, a message behind the chain, the skip bound,
+  and independent directions.
+
+### Limitations and next exact action
+
+- The send, receive, and receipt services still use the static conversation
+  key, so no runtime forward secrecy is claimed.
+- No Diffie-Hellman ratchet, no rotation on removal, no recovery.
+- Next exact action: wire the three services to the ratchet chains, with a
+  pipeline test that proves a sealed message carries a counter and the
+  receiver advances, then read the run.

@@ -570,3 +570,23 @@ membership authorization, revocation, recovery, or forward secrecy.
   claims no runtime forward secrecy.
 - Still absent: a Diffie-Hellman ratchet (post-compromise recovery), key
   rotation on device removal, and chain persistence (Room v11).
+
+
+## Ratchet chains persisted and used — 2026-12-09
+
+- Room version 11 adds `conversation_chains` keyed by family, peer, and
+  direction, with an additive `10 → 11` migration and a cascade from the
+  family.
+- `ConversationRatchetService` seeds both directions from the pairwise key,
+  seals each message with the chain message key at the chain counter, then
+  rewrites the chain. Opening advances to the envelope counter, rewrites the
+  chain, and refuses a message whose key was already discarded.
+- A missing or unreadable chain state fails with `RatchetException`; the
+  service never falls back to the static key.
+- Tests: two devices sealing and opening through their chains, a message
+  behind the chain, the skip bound, independent directions, and the DAO
+  insert-once, separate-direction, update and delete paths. The migration test
+  now covers versions `1..11`.
+- Not wired: `MessageSendService`, `MessageReceiveService`, and
+  `MessageReceiptService` still use the static conversation key, so runtime
+  forward secrecy is not claimed yet.

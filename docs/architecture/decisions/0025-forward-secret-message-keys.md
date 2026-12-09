@@ -66,7 +66,15 @@ downgrade would remove the guarantee.
   steps, the skip bound, and unit tests for symmetry, direction separation,
   counter separation, advancing, backwards refusal, the skip bound, and
   defensive copies.
-- Not implemented: the counter in the envelope header, chain persistence
-  (Room v11), and switching the send/receive services to chain keys. Until
-  that lands, messages still use the static conversation key, and this ADR
-  claims no forward secrecy at runtime.
+- Implemented: the ratchet counter in the authenticated `FMM1.` header and
+  associated data, `MessageCipherSuite.sealWithKey` / `openWithKey`, and
+  `Room` schema v11 `conversation_chains` with its migration and tests.
+- Implemented: `ConversationRatchetService`, which seeds both directions from
+  the pairwise key, seals with the chain message key, advances and rewrites
+  the chain, refuses a message behind the chain, and fails when the state is
+  missing instead of falling back to the static key. Tests cover two devices
+  through their chains, a message behind the chain, the skip bound, and
+  independent directions.
+- Not wired: the send, receive, and receipt services still use the static
+  conversation key. Until they call the ratchet service, the runtime keeps
+  the static key path and this ADR claims no runtime forward secrecy.

@@ -466,3 +466,25 @@ revocation, and recovery are also resolved.
 - Verification status: `verify` passed on `a137fb5` (all unit tests, the
   debug APK, and migrations `1..10` on the JVM). The receipt increment is
   pushed and its run is pending.
+
+
+## 2026-12-09 — Ratchet chains persisted and used
+
+- Room version 11 adds `conversation_chains`, keyed by family, peer, and
+  direction, with a cascade from the family. Do not store one row per
+  conversation: the send and receive directions are separate chains and must
+  stay separate.
+- `ConversationRatchetService` seeds a chain from the pairwise key only when
+  no row exists, seals with the chain message key at the chain counter, and
+  rewrites the chain afterwards. Opening advances to the envelope counter and
+  rewrites the chain.
+- A message behind the chain is refused with `MessageKeyDiscarded`, and a
+  missing or unreadable chain fails with `StateUnavailable`. Never add a
+  fallback to the static key; a silent downgrade would remove the
+  guarantee.
+- The counter is inside the authenticated `FMM1.` header and associated
+  data, so a rewritten counter fails decryption.
+- Not wired: the send, receive, and receipt services still use the static
+  conversation key. Runtime forward secrecy is not claimed.
+- Verification status: the ratchet increment is pushed and its run is
+  pending; `verify` passed on `0c0ccaa`'s predecessor checks.

@@ -85,8 +85,10 @@ visible here.
 Message content is encrypted pairwise with a P-256 ECDH agreement key,
 HKDF-SHA-256, and AES-256-GCM as recorded in [ADR
 0015](docs/architecture/decisions/0015-messaging-crypto-and-transport-decisions.md).
-The pairwise key is static, so forward secrecy is not implemented. A local
-message store, a send/receive pipeline, sealed delivery receipts, and a
+The pairwise key encrypts every message, so forward secrecy is not active at
+runtime: a symmetric ratchet with persisted per-direction chains is
+implemented, but the send and receive services still use the static key. A
+local message store, a send/receive pipeline, sealed delivery receipts, and a
 background retry pass for queued messages exist, so `DELIVERED` means the peer
 stored the message. A BLE link implements the transport contract, but the BLE
 path has not run between two devices yet, and no message has been exchanged

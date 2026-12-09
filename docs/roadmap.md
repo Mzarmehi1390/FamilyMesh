@@ -84,6 +84,8 @@ Select and document reviewed cryptographic building blocks, key lifecycle, and m
 - [ ] Add a symmetric ratchet with persisted counters and a durable replay record
 - [x] Implement the symmetric ratchet core with per-direction chains (ADR 0025)
 - [ ] Carry the ratchet counter in the envelope and persist chain state (Room v11)
+- [x] Carry the ratchet counter in the authenticated envelope and persist both chains (Room v11)
+- [ ] Switch the send, receive, and receipt services to the ratchet chains
 - [ ] Rotate the pairwise key on membership change
 - [ ] Add Android instrumentation coverage for Keystore ECDH
 - [ ] Threat-model the complete message path before claiming production security
