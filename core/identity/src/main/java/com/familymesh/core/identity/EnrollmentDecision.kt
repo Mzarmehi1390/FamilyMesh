@@ -70,10 +70,12 @@ class EnrollmentDecisionSigner(
             ?: throw IllegalStateException("No unique local initial-owner anchor exists.")
         val identity = keyManager.getPublicIdentity()
             ?: throw IllegalStateException("This device has no signing identity.")
-        require(identity.keyId == trust.ownerDeviceKeyId) {
+        // A missing anchor, a missing identity, or a foreign owner is local state,
+        // not a bad argument: callers map these to "no local owner".
+        check(identity.keyId == trust.ownerDeviceKeyId) {
             "The current device is not the locally trusted initial owner."
         }
-        require(DeviceKeyFingerprint.fromEncodedPublicKey(identity.publicKeyBytes) == identity.keyId) {
+        check(DeviceKeyFingerprint.fromEncodedPublicKey(identity.publicKeyBytes) == identity.keyId) {
             "The local public-key fingerprint is invalid."
         }
         val unsigned = SignedEnrollmentDecision(
