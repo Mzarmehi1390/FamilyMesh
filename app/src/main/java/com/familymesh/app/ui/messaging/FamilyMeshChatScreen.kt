@@ -934,7 +934,6 @@ private fun ChatEmptyState() {
         Text(
             text = stringResource(R.string.chat_no_conversation),
             style = MaterialTheme.typography.titleMedium,
-            mainContentAlignment = TextAlign.Center,
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(6.dp))
