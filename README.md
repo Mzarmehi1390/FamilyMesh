@@ -28,11 +28,12 @@ screen exist as code paths but have not been verified on a device or emulator,
 there is no Wi-Fi Direct link, no relay, no automatic retry worker, no
 cross-device membership synchronization, no distributed revocation, no
 recovery, and no forward secrecy (the pairwise conversation key is static).
-Invitations can be created, signed, shared, and revoked on the issuing device,
-and the owner or an admin can remove an authenticated device from this
-installation, but redeeming an invitation does not enroll a device and a local
-removal does not reach other devices. See the [project
-status](PROJECT_STATUS.md), [handover](HANDOVER.md), and
+Invitations can be created, signed, shared, and revoked on the issuing device;
+another device can verify an invitation, confirm the inviter fingerprint out
+of band, and store it locally. The owner or an admin can remove an
+authenticated device from this installation. Storing an invitation does not
+enroll a device and a local removal does not reach other devices. See the
+[project status](PROJECT_STATUS.md), [handover](HANDOVER.md), and
 [roadmap](docs/roadmap.md).
 
 ## Platform and stack

@@ -37,7 +37,7 @@ secrecy, no revocation, no recovery, and no production authorization.
 | Applicant acceptance + owner finalization | IMPLEMENTED_AND_TESTED | Both signatures verified; local Room v7 record |
 | Production membership authorization | PARTIAL | `LocalAuthenticatedMembershipResolver` resolves the pinned owner and finalized devices from this database; device-local view only, not globally current membership |
 | Canonical COSE protocol | IN_PROGRESS | Draft v2 profile, one primitive known-answer fixture, schema-parity review, and source-backed v1 field inventory and v2 time/text proposal (including signed-event vs local-receipt semantics and pending-expiry lifecycle gap) documented; production implementation and independent interoperability validation not complete |
-| Invitations / revocation / recovery | PARTIAL | Lifecycle, Room v9 store, signed `FMIV1.` text, issuing-device screen, received-text verification, and authorized local device removal; no distributed revocation, key rotation, redemption screen, enrollment hand-off, or recovery |
+| Invitations / revocation / recovery | PARTIAL | Lifecycle, Room v10 issuing and received stores, signed `FMIV1.` text, issuing screen, fingerprint-confirmed received invitations, and authorized local device removal; no enrollment hand-off, distributed revocation, key rotation, or recovery |
 | E2EE messaging | IMPLEMENTED_AND_TESTED (library layer) | ADR 0015: P-256 ECDH + HKDF-SHA-256 + AES-256-GCM, `FMM1.` envelope; unit tests only; static pairwise key, no forward secrecy |
 | BLE / Wi-Fi Direct / internet P2P / relay | PARTIAL | Loopback and BLE transports, frame codec, link-claim codec; BLE is IMPLEMENTED_UNVERIFIED, Wi-Fi Direct and relay are absent |
 | Cross-device synchronization | NOT_STARTED | Manual text transfer only; no message persistence |
@@ -494,3 +494,27 @@ membership authorization, revocation, recovery, or forward secrecy.
   cascades, transactions, and expiry rules now execute as real SQLite on every
   push. What it does not prove: device-specific behaviour, Keystore, BLE,
   performance, or a different SQLite build.
+
+
+## Received invitations stored after fingerprint confirmation — 2026-12-09
+
+- Room version 10 adds `received_invitations`, keyed by family and invitation,
+  with no foreign key to `family_spaces`: an invitee has no row for that
+  family yet. A stored record survives family deletion and is deletable.
+- `InvitationOnboardingService` inspects an `FMIV1.` text, requires the typed
+  fingerprint to match the signing key, and only then stores the record. An
+  identical replay is idempotent; a different record for the same invitation
+  is a conflict.
+- The invitations screen can paste and inspect a text, shows the family, the
+  proposed role, and the inviter fingerprint, stores it after confirmation,
+  and lists or deletes stored records. It states that storing does not enroll
+  a device.
+- Tests added: received-invitation store, replay, conflict, deletion, and
+  survival of family deletion, plus onboarding acceptance, fingerprint
+  mismatch, empty fingerprint, expiry, and conflict. The migration test now
+  covers versions `1..10`.
+- The Room schema fixtures are copied into the generated debug assets after
+  KSP wrote them, because Robolectric reads the debug assets rather than the
+  test source set.
+- Still missing: the invitation reference in the enrollment request and the
+  owner decision, distributed revocation, key rotation, and recovery.

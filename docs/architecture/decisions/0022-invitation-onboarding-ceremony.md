@@ -76,11 +76,19 @@ Implemented:
 
 Still missing:
 
-- A received-invitation table (schema v10) with a confirmation flag, its
-  migration, and an instrumentation test.
-- A redemption screen that stores a confirmed invitation.
-- The invitation reference in the enrollment request and in the owner
-  decision. That part touches the reviewed enrollment protocol and must not
-  be invented locally.
+- An invitation reference in the enrollment request and in the owner
+  decision. That part touches the reviewed enrollment protocol and must not be
+  invented locally.
 - No distributed revocation, key rotation, ownership transfer, or recovery is
   implied.
+
+Added after the first onboarding pass:
+
+- Room version 10 adds `received_invitations`, keyed by family and invitation,
+  with no foreign key to `family_spaces`, because the invitee has no family row.
+- `InvitationOnboardingService` inspects a text, requires the typed
+  fingerprint to match the signing key, and only then stores the record. A
+  different record for the same invitation is a conflict.
+- The invitations screen can inspect a pasted text, shows the family, role,
+  and fingerprint, and stores it after confirmation; stored records can be
+  deleted.

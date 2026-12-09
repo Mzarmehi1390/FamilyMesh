@@ -31,9 +31,13 @@ import com.familymesh.core.common.domain.invitation.FamilyInvitation
 import com.familymesh.core.common.domain.invitation.InvitationLifecyclePolicy
 import com.familymesh.core.common.domain.invitation.InvitationRepository
 import com.familymesh.core.common.domain.invitation.InvitationState
+import com.familymesh.core.common.domain.invitation.ReceivedInvitationRepository
 import com.familymesh.core.crypto.FamilyInvitationSigner
 import com.familymesh.core.crypto.SignedFamilyInvitationTextCodec
 import com.familymesh.core.identity.DeviceKeyManager
+import com.familymesh.core.messaging.InvitationAcceptanceResult
+import com.familymesh.core.messaging.InvitationOnboardingResult
+import com.familymesh.core.messaging.InvitationOnboardingService
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -53,6 +57,8 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
     val invitationRepository: InvitationRepository = koinInject()
     val invitationSigner: FamilyInvitationSigner = koinInject()
     val deviceKeyManager: DeviceKeyManager = koinInject()
+    val onboardingService: InvitationOnboardingService = koinInject()
+    val receivedInvitations: ReceivedInvitationRepository = koinInject()
 
     val families by familySpaceRepository.observeFamilySpaces().collectAsState(initial = emptyList())
     var familySpaceId by remember { mutableStateOf("") }
@@ -60,6 +66,12 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
     var lifetimeHours by remember { mutableStateOf(24) }
     var status by remember { mutableStateOf<String?>(null) }
     var lastText by remember { mutableStateOf("") }
+    var importedInvitationText by remember { mutableStateOf("") }
+    var inspectedInvitation by remember { mutableStateOf<InvitationAcceptanceResult?>(null) }
+    var confirmedFingerprint by remember { mutableStateOf("") }
+    var receivedStatus by remember { mutableStateOf<String?>(null) }
+    val received by receivedInvitations.observeReceivedInvitations()
+        .collectAsState(initial = emptyList())
 
     LaunchedEffect(families) {
         if (familySpaceId.isBlank() && families.isNotEmpty()) {
@@ -185,6 +197,107 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                     }
                 },
             )
+        }
+
+        Text("دریافت دعوت‌نامه", fontWeight = FontWeight.SemiBold)
+        OutlinedTextField(
+            value = importedInvitationText,
+            onValueChange = {
+                importedInvitationText = it
+                inspectedInvitation = null
+            },
+            label = { Text("متن دعوت‌نامه (FMIV1.)") },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedButton(
+            onClick = {
+                inspectedInvitation = onboardingService.inspect(
+                    text = importedInvitationText,
+                    nowEpochMillis = System.currentTimeMillis(),
+                )
+            }
+        ) { Text("بررسی دعوت‌نامه") }
+
+        val inspected = inspectedInvitation
+        if (inspected is InvitationAcceptanceResult.Accepted) {
+            Text("خانواده: ${shortId(inspected.invitation.familySpaceId)}")
+            Text("نقش پیشنهادی: ${inspected.invitation.role.name}")
+            Text("اثر انگشت کلید دعوت‌کننده:")
+            Text(inspected.inviterKeyFingerprint, style = MaterialTheme.typography.bodySmall)
+            Text(
+                text = "این اثر انگشت را از یک کانال دیگر با دعوت‌کننده مقایسه کن. " +
+                    "بدون این مقایسه، دعوت‌نامه معتبر نیست.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            OutlinedTextField(
+                value = confirmedFingerprint,
+                onValueChange = { confirmedFingerprint = it },
+                label = { Text("اثر انگشت تأییدشده") },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Button(
+                onClick = {
+                    scope.launch {
+                        val result = onboardingService.confirmAndStore(
+                            text = importedInvitationText,
+                            confirmedFingerprint = confirmedFingerprint,
+                            nowEpochMillis = System.currentTimeMillis(),
+                        )
+                        receivedStatus = when (result) {
+                            is InvitationOnboardingResult.Stored ->
+                                "دعوت‌نامه ذخیره شد؛ ثبت دستگاه هنوز انجام نشده است."
+                            InvitationOnboardingResult.FingerprintMismatch ->
+                                "اثر انگشت واردشده با کلید دعوت‌کننده یکی نیست."
+                            InvitationOnboardingResult.Conflict ->
+                                "برای این دعوت‌نامه رکورد دیگری ذخیره شده است."
+                            is InvitationOnboardingResult.Refused ->
+                                "دعوت‌نامه پذیرفته نشد: ${result.result}"
+                        }
+                        if (result is InvitationOnboardingResult.Stored) {
+                            importedInvitationText = ""
+                            confirmedFingerprint = ""
+                            inspectedInvitation = null
+                        }
+                    }
+                }
+            ) { Text("تأیید و ذخیره") }
+        } else if (inspected != null) {
+            Text("نتیجه: $inspected", style = MaterialTheme.typography.bodySmall)
+        }
+        receivedStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+
+        Text("دعوت‌نامه‌های دریافتی", fontWeight = FontWeight.SemiBold)
+        if (received.isEmpty()) {
+            Text("هنوز دعوت‌نامه‌ای دریافت و تأیید نشده.")
+        }
+        received.forEach { invitation ->
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text("${invitation.role.name} • ${shortId(invitation.familySpaceId)}")
+                    Text(
+                        text = "اثر انگشت: ${invitation.inviterKeyFingerprint.take(16)}…",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch {
+                                val deleted = receivedInvitations.deleteReceivedInvitation(
+                                    familySpaceId = invitation.familySpaceId,
+                                    invitationId = invitation.invitationId,
+                                )
+                                receivedStatus = if (deleted) {
+                                    "دعوت‌نامه دریافتی حذف شد."
+                                } else {
+                                    "حذف انجام نشد."
+                                }
+                            }
+                        }
+                    ) { Text("حذف") }
+                }
+            }
         }
     }
 }

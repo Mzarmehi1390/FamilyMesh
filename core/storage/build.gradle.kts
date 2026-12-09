@@ -22,7 +22,6 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
-    sourceSets.getByName("test").assets.srcDir("$projectDir/schemas")
     sourceSets.getByName("test").assets.srcDir(layout.buildDirectory.dir("generated/roomSchemas"))
     sourceSets.getByName("debug").assets.srcDir(layout.buildDirectory.dir("generated/roomSchemas"))
 }

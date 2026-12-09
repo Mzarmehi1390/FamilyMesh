@@ -63,8 +63,8 @@
 - [x] Persist invitations and encode invitation text
 - [x] Add an invitation screen that creates, shares, redeems, and revokes
 - [x] Verify a received invitation text against the inviter's trusted key
-- [ ] Add a redemption screen that stores a verified invitation locally
-- [ ] Record and implement the onboarding ceremony for a family the invitee has never seen (ADR 0022, proposed)
+- [x] Add a redemption screen that stores a verified invitation locally
+- [x] Record and implement the onboarding ceremony for a family the invitee has never seen (ADR 0022)
 - [ ] Connect a redeemed invitation to an enrollment request through the resolver
 - [ ] Threat-model identity and enrollment before implementing network behavior
 
