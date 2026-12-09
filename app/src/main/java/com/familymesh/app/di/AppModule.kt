@@ -78,7 +78,7 @@ val appModule = module {
     single<InitialOwnerPinRepository> { RoomInitialOwnerPinRepository(get<FamilyMeshDatabase>().familySpaceDao()) }
     single { DeviceEnrollmentProofAcceptanceService(get()) }
     single { EnrollmentDecisionAcceptanceService(get(), get()) }
-    single { EnrollmentFinalizationService(get(), get(), get()) }
+    single { EnrollmentFinalizationService(get(), get(), get(), get()) }
     single { InitialOwnerTrustBundleService(get(), get(), get()) }
     single<FamilySpaceRepository> {
         RoomFamilySpaceRepository(get<FamilyMeshDatabase>().familySpaceDao())

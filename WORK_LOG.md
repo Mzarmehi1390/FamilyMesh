@@ -1315,3 +1315,31 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   expiry policy, and the invitation reference in the decision.
 - Next exact action: read the run, then require the owner ledger match inside
   `EnrollmentFinalizationService` and add its failing-closed tests.
+
+
+
+## 2026-12-10 — Finalization compares the owner ledger
+
+### Work completed
+
+- `EnrollmentFinalizationService` requires the ledger and compares the exact
+  artifact inside the acceptance with the recorded one before inserting
+  membership; a missing or different record fails closed.
+- `EnrollmentFinalizationOutcome` gained `OwnerDecisionNotRecorded` and
+  `OwnerDecisionMismatch`, and the home screen reports both.
+- `EnrollmentFinalizationServiceTest` supplies a ledger that holds the exact
+  text of the decision under test, and adds the two refusal cases.
+- `FamilyLeaveServiceTest` assertions were inverted twice (the confirmation
+  name and the deletion expectations) and are corrected here.
+
+### Verification
+
+- `db89701` failed only on those two self-leave assertions; every other module
+  and test in that run passed, including the Room v13 ledger.
+
+### Limitations and next exact action
+
+- Still missing: derived inbox states, the expiry policy, and the invitation
+  reference in the decision.
+- Next exact action: read this run, then derive the inbox states from the
+  request, ledger, and membership records.

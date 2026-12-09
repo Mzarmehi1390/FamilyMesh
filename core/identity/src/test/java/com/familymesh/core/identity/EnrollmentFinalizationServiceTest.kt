@@ -6,6 +6,9 @@ import com.familymesh.core.common.domain.EnrollmentFinalizationResult
 import com.familymesh.core.common.domain.FamilyRole
 import com.familymesh.core.common.domain.InitialOwnerTrust
 import com.familymesh.core.common.domain.InitialOwnerTrustRepository
+import com.familymesh.core.common.domain.OwnerDecisionLedgerRepository
+import com.familymesh.core.common.domain.OwnerDecisionRecordResult
+import com.familymesh.core.common.domain.OwnerIssuedDecision
 import com.familymesh.core.common.domain.PendingEnrollmentRequest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,6 +45,9 @@ class EnrollmentFinalizationServiceTest {
         ownerDeviceKeyId = ownerKeyId,
         establishedAtEpochMillis = 100L,
     )
+
+    /** What the owner ledger holds for the decision the next acceptance names. */
+    private var recordedDecisionText: String? = null
 
     @Test
     fun validAcceptanceCreatesAuthenticatedDeviceAndConsumesPendingRequest() = runBlocking {
@@ -120,15 +126,43 @@ class EnrollmentFinalizationServiceTest {
         assertEquals(EnrollmentFinalizationOutcome.Conflict, service(repository).finalize(acceptance(), 500L))
     }
 
+    @Test
+    fun anAcceptanceWithoutAnOwnerLedgerRecordIsNotFinalized() = runBlocking {
+        val repository = FakeFinalizationRepository(request)
+        val service = service(repository, ledger = FakeLedger { null })
+
+        assertEquals(
+            EnrollmentFinalizationOutcome.OwnerDecisionNotRecorded,
+            service.finalize(acceptance(), 500L),
+        )
+        assertNull(repository.finalized)
+        assertNotNull(repository.pending)
+    }
+
+    @Test
+    fun anAcceptanceOfADifferentArtifactIsNotFinalized() = runBlocking {
+        val repository = FakeFinalizationRepository(request)
+        val service = service(repository, ledger = FakeLedger { "FMOD1.another-decision" })
+
+        assertEquals(
+            EnrollmentFinalizationOutcome.OwnerDecisionMismatch,
+            service.finalize(acceptance(), 500L),
+        )
+        assertNull(repository.finalized)
+        assertNotNull(repository.pending)
+    }
+
     private fun service(
         repository: FakeFinalizationRepository,
         keyManager: DeviceKeyManager = FakeKeyManager(
             DevicePublicIdentity(ownerKeyId, ownerPair.public.encoded, 100L),
         ),
+        ledger: OwnerDecisionLedgerRepository = FakeLedger { recordedDecisionText },
     ) = EnrollmentFinalizationService(
         trustRepository = FakeTrustRepository(anchor),
         keyManager = keyManager,
         repository = repository,
+        ledger = ledger,
     )
 
     private suspend fun acceptance(): SignedEnrollmentAcceptance {
@@ -150,9 +184,38 @@ class EnrollmentFinalizationServiceTest {
             decisionUnsigned.decidedAtEpochMillis,
             sign(ownerPair, decisionUnsigned.signingBytes()),
         )
+        recordedDecisionText = EnrollmentDecisionTextCodec.encode(decision)
         val applicantIdentity = DevicePublicIdentity(applicantKeyId, applicantPair.public.encoded, 200L)
         return EnrollmentAcceptanceSigner(DeviceMessageSigner { sign(applicantPair, it) })
             .sign(decision, applicantIdentity, 400L)
+    }
+
+    private class FakeLedger(
+        private val decisionText: () -> String?,
+    ) : OwnerDecisionLedgerRepository {
+        override suspend fun findIssuedDecision(
+            familySpaceId: String,
+            requestId: String,
+        ): OwnerIssuedDecision? {
+            val text = decisionText() ?: return null
+            return OwnerIssuedDecision(
+                familySpaceId = familySpaceId,
+                requestId = requestId,
+                applicantDeviceKeyId = "applicant-key",
+                ownerDeviceKeyId = "owner-key",
+                outcome = "APPROVED",
+                decidedAtEpochMillis = 300L,
+                decisionText = text,
+                recordedAtEpochMillis = 350L,
+            )
+        }
+
+        override fun observeIssuedDecisions(): Flow<List<OwnerIssuedDecision>> =
+            MutableStateFlow(emptyList())
+
+        override suspend fun recordIssuedDecision(
+            decision: OwnerIssuedDecision,
+        ): OwnerDecisionRecordResult = OwnerDecisionRecordResult.RECORDED
     }
 
     private class FakeTrustRepository(private val owner: InitialOwnerTrust) : InitialOwnerTrustRepository {

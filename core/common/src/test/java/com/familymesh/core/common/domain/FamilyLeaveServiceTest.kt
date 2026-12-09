@@ -23,10 +23,10 @@ class FamilyLeaveServiceTest {
             )
         )
 
-        val result = service(families, pins, received).leave(FAMILY_ID, " خانواده ")
+        val result = service(families, pins, received).leave(FAMILY_ID, " $FAMILY_NAME ")
 
         assertEquals(FamilyLeaveResult.Left(FAMILY_ID, fullyCleanedUp = true), result)
-        assertFalse(FAMILY_ID in families.deleted)
+        assertTrue(FAMILY_ID in families.deleted)
         assertEquals(listOf("family-2"), received.remainingFamilies())
         assertTrue(pins.deleted)
     }
@@ -42,7 +42,7 @@ class FamilyLeaveServiceTest {
         val result = service(families, pins, received).leave(FAMILY_ID, "another family")
 
         assertEquals(FamilyLeaveResult.ConfirmationMismatch, result)
-        assertEquals(listOf(FAMILY_ID), families.deleted)
+        assertTrue(families.deleted.isEmpty())
         assertFalse(pins.deleted)
         assertEquals(1, received.remainingFamilies().size)
     }

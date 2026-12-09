@@ -762,6 +762,10 @@ fun FamilyMeshHomeScreen() {
                                             "A conflicting enrollment record already exists."
                                         EnrollmentFinalizationOutcome.StorageUnavailable ->
                                             "Could not safely finalize enrollment. Try again later."
+                                        EnrollmentFinalizationOutcome.OwnerDecisionNotRecorded ->
+                                            "This owner device has no record of issuing that exact decision."
+                                        EnrollmentFinalizationOutcome.OwnerDecisionMismatch ->
+                                            "The acceptance names a decision this owner device did not issue."
                                     }
                                 } catch (cancelled: CancellationException) {
                                     throw cancelled

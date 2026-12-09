@@ -78,3 +78,25 @@ Still unaccepted from ADR 0008, and therefore not implemented:
 - the expiry policy between a receipt deadline and a signed-event deadline,
   which ADR 0006 leaves open. No `EXPIRED` transition exists.
 - The owner decision payload still does not reference an invitation.
+
+
+
+## Follow-up — the ledger is required at finalization
+
+Finalization now requires the ledger. `EnrollmentFinalizationService` takes
+the ledger and, after both signatures verify, compares the exact
+`EnrollmentDecisionTextCodec.encode(acceptance.decision)` with the recorded
+artifact for that request:
+
+- no record: `OwnerDecisionNotRecorded`, so nothing is finalized;
+- a different artifact: `OwnerDecisionMismatch`, so nothing is finalized;
+- a matching artifact: finalization proceeds as before.
+
+The parameter is required, not optional, so no caller can finalize without a
+ledger; the app always passes the Room-backed one. `EnrollmentFinalization-
+ServiceTest` keeps its earlier cases with a ledger that holds the exact text of
+the decision under test and adds the two fail-closed cases.
+
+Still unaccepted: the derived inbox states and the expiry policy. The
+`AlreadyFinalized` replay path does not consult the ledger, because it only
+confirms a record that was already created through this check.

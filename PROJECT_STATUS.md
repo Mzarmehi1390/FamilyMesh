@@ -769,3 +769,20 @@ membership authorization, revocation, recovery, or forward secrecy.
   match at `FMJA1` finalization, the open expiry policy (ADR 0006), and an
   invitation reference inside the decision.
 - Verification status: pending.
+
+
+
+## Finalization requires the owner ledger match — 2026-12-10
+
+- `EnrollmentFinalizationService` now takes the owner ledger as a required
+  dependency and, after both signatures verify, compares the exact decision
+  text inside the acceptance with the artifact this owner device recorded.
+- No record is `OwnerDecisionNotRecorded` and a different artifact is
+  `OwnerDecisionMismatch`; neither creates membership. A matching artifact
+  finalizes as before, and an exact replay still reports `AlreadyFinalized`.
+- The home screen reports both refusals.
+- Tests: the existing finalization cases now run against a ledger holding the
+  exact decision text, plus two fail-closed cases.
+- Not implemented: derived inbox states and the expiry policy (ADR 0006).
+- Verification status: the `db89701` run failed on two inverted assertions in
+  `FamilyLeaveServiceTest`, which are fixed here; this increment is pending.
