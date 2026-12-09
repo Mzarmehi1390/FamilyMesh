@@ -106,7 +106,9 @@ fun FamilyMeshHomeScreen() {
     val initialOwners by initialOwnerTrustRepository.observeInitialOwners().collectAsState(initial = emptyList())
     val trustedOwners by initialOwnerPinRepository.observeTrustedOwners().collectAsState(initial = emptyList())
 
-    LaunchedEffect(pendingEnrollmentRequests) {
+    var inboxRevision by remember { mutableStateOf(0) }
+
+    LaunchedEffect(pendingEnrollmentRequests, inboxRevision) {
         inboxEntries = when (val result = ownerInboxService.entries(pendingEnrollmentRequests)) {
             is OwnerInboxResult.Available -> result.entries.associateBy { it.request.requestId }
             OwnerInboxResult.Unavailable -> emptyMap()
@@ -563,6 +565,7 @@ fun FamilyMeshHomeScreen() {
                                             ) {
                                                 is OwnerDecisionIssuanceResult.Issued -> {
                                                     generatedDecisionText = result.decisionText
+                                                    inboxRevision += 1
                                                     "Signed approval created and recorded. Copy it and send it to the applicant."
                                                 }
                                                 is OwnerDecisionIssuanceResult.AlreadyIssued -> {
@@ -602,6 +605,7 @@ fun FamilyMeshHomeScreen() {
                                             ) {
                                                 is OwnerDecisionIssuanceResult.Issued -> {
                                                     generatedDecisionText = result.decisionText
+                                                    inboxRevision += 1
                                                     "Signed rejection created and recorded. Copy it and send it to the applicant."
                                                 }
                                                 is OwnerDecisionIssuanceResult.AlreadyIssued -> {
