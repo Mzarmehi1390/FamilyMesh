@@ -1,3 +1,21 @@
+## 2026-12-09 — Additional COSE v2 type-mismatch self-checks (nested-y-as-true, nested-crv-as-true, nested-kty-as-true, content-type-as-true, algorithm-as-true, signature-as-true)
+
+### Observation / Action
+
+- Added two pure-Kotlin self-check classes documenting that closed schemas must reject nested y-coordinates encoded as the true simple value, nested curves encoded as the true simple value, nested key types encoded as the true simple value, content types encoded as the true simple value, algorithms encoded as the true simple value, and signatures encoded as the true simple value.
+- Previous fixtures remain. No other changes.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Protocol-review fixtures strengthened with additional schema-rejection cases. Unit tests expected to pass. Next Android CI verify job expected green.
+
+### Next
+
+- Continue protocol-review support (additional schema-rejection cases, high-S policy fixtures) and any remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-09 — Additional COSE v2 type-mismatch self-checks (nested-y-as-indefinite-null, unprotected-as-indefinite-null, content-type-as-indefinite-null, algorithm-as-indefinite-null, signature-as-indefinite-null, outcome-as-indefinite-null, nested-kty-as-null, nested-crv-as-null, nested-x-as-true)
 
 ### Observation / Action
