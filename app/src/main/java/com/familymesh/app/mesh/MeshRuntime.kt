@@ -12,6 +12,13 @@ import com.familymesh.core.messaging.MessageReceiptService
 import com.familymesh.core.messaging.MessageSendService
 import com.familymesh.core.transport.BleMeshTransport
 import com.familymesh.core.transport.MeshTransport
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 /**
  * Owns the one radio transport of this installation and the services that run
@@ -29,6 +36,8 @@ class MeshRuntime(
     private val agreementKeys: PeerAgreementKeyRepository,
     private val agreementKeyAcceptanceService: AgreementKeyAcceptanceService,
 ) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var retryJob: Job? = null
     private var transport: MeshTransport? = null
     private var sendService: MessageSendService? = null
     private var receiveService: MessageReceiveService? = null
@@ -54,10 +63,20 @@ class MeshRuntime(
         deliveryService = MessageDeliveryService(repository, agreementKeys, sender)
         receiptService = MessageReceiptService(current, cipherSuite, deviceKeyManager)
         current.start()
+        if (retryJob == null) {
+            retryJob = scope.launch {
+                while (isActive) {
+                    delay(RETRY_INTERVAL_MILLIS)
+                    runCatching { deliveryService?.flushAll() }
+                }
+            }
+        }
         return current
     }
 
     suspend fun stop() {
+        retryJob?.cancel()
+        retryJob = null
         transport?.stop()
     }
 
@@ -68,4 +87,8 @@ class MeshRuntime(
     fun deliveryService(): MessageDeliveryService? = deliveryService
 
     fun receiptService(): MessageReceiptService? = receiptService
+
+    private companion object {
+        const val RETRY_INTERVAL_MILLIS = 30_000L
+    }
 }

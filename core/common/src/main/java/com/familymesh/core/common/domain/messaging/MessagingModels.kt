@@ -84,6 +84,9 @@ interface MessagingRepository {
         createdAtEpochMillis: Long,
     ): Conversation
 
+    /** Every known conversation, across all families. */
+    suspend fun listConversations(): List<Conversation>
+
     suspend fun findMessage(messageId: String): ChatMessage?
 
     /** Outgoing messages still waiting for a reachable peer, oldest first. */

@@ -44,6 +44,9 @@ class RoomMessagingRepository(
     override suspend fun findMessage(messageId: String): ChatMessage? =
         dao.getMessage(messageId)?.toDomain()
 
+    override suspend fun listConversations(): List<Conversation> =
+        dao.listConversations().map(ConversationEntity::toDomain)
+
     override suspend fun findQueuedMessages(conversationId: String): List<ChatMessage> =
         dao.getQueuedMessages(conversationId).map(ChatMessageEntity::toDomain)
 

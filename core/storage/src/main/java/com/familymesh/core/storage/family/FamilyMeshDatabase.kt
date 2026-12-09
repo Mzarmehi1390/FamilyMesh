@@ -322,6 +322,9 @@ interface MessagingDao {
     @Query("SELECT * FROM conversations WHERE familySpaceId = :familySpaceId ORDER BY createdAtEpochMillis DESC, conversationId ASC")
     fun observeConversations(familySpaceId: String): Flow<List<ConversationEntity>>
 
+    @Query("SELECT * FROM conversations ORDER BY createdAtEpochMillis DESC, conversationId ASC")
+    suspend fun listConversations(): List<ConversationEntity>
+
     @Query("SELECT * FROM conversations WHERE familySpaceId = :familySpaceId AND peerDeviceKeyId = :peerDeviceKeyId LIMIT 1")
     suspend fun getConversation(familySpaceId: String, peerDeviceKeyId: String): ConversationEntity?
 

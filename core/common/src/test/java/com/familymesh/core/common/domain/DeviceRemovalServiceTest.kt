@@ -172,6 +172,8 @@ class DeviceRemovalServiceTest {
 
         override suspend fun findMessage(messageId: String): ChatMessage? = null
 
+        override suspend fun listConversations(): List<Conversation> = emptyList()
+
         override suspend fun findQueuedMessages(conversationId: String): List<ChatMessage> =
             emptyList()
 

@@ -390,6 +390,52 @@ class MessagePipelineTest {
         )
     }
 
+    @Test
+    fun aQueuedMessageIsFlushedOnTheBackgroundRetryPass() = runBlocking {
+        val (senderTransport, receiverTransport) =
+            LoopbackMeshTransport.createPair("device-a", "device-b")
+        val senderRepository = InMemoryMessagingRepository()
+        val senderAgreementKeys = InMemoryAgreementKeyRepository().apply {
+            storeVerifiedAgreementKey(
+                "family-1", "device-b", "agreement-b", agreementKeyBytes, now,
+            )
+        }
+        val sender = MessageSendService(
+            transport = senderTransport,
+            cipherSuite = cipherSuite(),
+            repository = senderRepository,
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-a")),
+            messageIds = { "message-queued" },
+        )
+        assertTrue(
+            sender.send("family-1", "device-b", agreementKeyBytes, "پیام", now) is
+                OutgoingMessageResult.Queued
+        )
+
+        val delivery = MessageDeliveryService(
+            repository = senderRepository,
+            agreementKeys = senderAgreementKeys,
+            sendService = sender,
+            now = { now },
+        )
+        assertEquals(
+            QueuedFlushSummary(sent = 0, failed = 0, remaining = 1),
+            delivery.flushAll(),
+        )
+
+        senderTransport.start()
+        receiverTransport.start()
+
+        val summary = delivery.flushAll()
+
+        assertEquals(1, summary.sent)
+        assertEquals(0, summary.remaining)
+        assertEquals(
+            MessageDeliveryState.SENT,
+            senderRepository.findMessage("message-queued")?.deliveryState,
+        )
+    }
+
     private fun cipherSuite() = MessageCipherSuite(FakeAgreementKeyManager(sharedSecret))
 
     private fun identity(keyId: String) = DevicePublicIdentity(
@@ -452,6 +498,8 @@ class MessagePipelineTest {
         }
 
         override suspend fun findMessage(messageId: String): ChatMessage? = messages[messageId]
+
+        override suspend fun listConversations(): List<Conversation> = conversations.toList()
 
         override suspend fun findQueuedMessages(conversationId: String): List<ChatMessage> =
             messages.values

@@ -15,7 +15,42 @@ class MessageDeliveryService(
     private val repository: MessagingRepository,
     private val agreementKeys: PeerAgreementKeyRepository,
     private val sendService: MessageSendService,
+    private val now: () -> Long = { System.currentTimeMillis() },
 ) {
+    /**
+     * Re-offers the queued messages of every known conversation.
+     *
+     * This is what the background retry loop calls; it never sends anything
+     * for a peer whose agreement key is unknown, and it never blocks on a
+     * peer that is unreachable.
+     */
+    suspend fun flushAll(): QueuedFlushSummary {
+        val conversations = try {
+            repository.listConversations()
+        } catch (_: Exception) {
+            return QueuedFlushSummary(sent = 0, failed = 0, remaining = 0)
+        }
+        var sent = 0
+        var failed = 0
+        var remaining = 0
+        for (conversation in conversations) {
+            when (
+                val result = flush(
+                    familySpaceId = conversation.familySpaceId,
+                    peerDeviceKeyId = conversation.peerDeviceKeyId,
+                    nowEpochMillis = now(),
+                )
+            ) {
+                is MessageDeliveryResult.Flushed -> {
+                    sent += result.sent
+                    failed += result.failed
+                    remaining += result.remaining
+                }
+                MessageDeliveryResult.MissingPeerKey -> Unit
+            }
+        }
+        return QueuedFlushSummary(sent = sent, failed = failed, remaining = remaining)
+    }
     suspend fun flush(
         familySpaceId: String,
         peerDeviceKeyId: String,
@@ -71,3 +106,10 @@ sealed interface MessageDeliveryResult {
     /** The peer agreement key is not stored, so nothing can be sealed for it. */
     data object MissingPeerKey : MessageDeliveryResult
 }
+
+/** Totals from one background retry pass. */
+data class QueuedFlushSummary(
+    val sent: Int,
+    val failed: Int,
+    val remaining: Int,
+)
