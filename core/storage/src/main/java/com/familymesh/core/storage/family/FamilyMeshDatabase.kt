@@ -192,6 +192,20 @@ data class ReceivedInvitationEntity(
     val confirmedAtEpochMillis: Long,
 )
 
+@Entity(
+    tableName = "conversation_chains",
+    primaryKeys = ["familySpaceId", "peerDeviceKeyId", "direction"],
+    foreignKeys = [ForeignKey(entity = FamilySpaceEntity::class, parentColumns = ["id"], childColumns = ["familySpaceId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index(value = ["familySpaceId"])]
+)
+data class ConversationChainEntity(
+    val familySpaceId: String,
+    val peerDeviceKeyId: String,
+    val direction: String,
+    val chainKeyBase64: String,
+    val nextCounter: Int,
+)
+
 @Dao
 interface ReceivedInvitationDao {
     @Query("SELECT * FROM received_invitations ORDER BY confirmedAtEpochMillis DESC, invitationId ASC")
@@ -208,6 +222,39 @@ interface ReceivedInvitationDao {
 
     @Query("DELETE FROM received_invitations WHERE familySpaceId = :familySpaceId AND invitationId = :invitationId")
     suspend fun deleteReceivedInvitation(familySpaceId: String, invitationId: String): Int
+}
+
+@Dao
+interface ConversationChainDao {
+    @Query(
+        "SELECT * FROM conversation_chains " +
+            "WHERE familySpaceId = :familySpaceId AND peerDeviceKeyId = :peerDeviceKeyId " +
+            "AND direction = :direction LIMIT 1"
+    )
+    suspend fun getChain(
+        familySpaceId: String,
+        peerDeviceKeyId: String,
+        direction: String,
+    ): ConversationChainEntity?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertChain(entity: ConversationChainEntity): Long
+
+    @Query(
+        "UPDATE conversation_chains SET chainKeyBase64 = :chainKeyBase64, nextCounter = :nextCounter " +
+            "WHERE familySpaceId = :familySpaceId AND peerDeviceKeyId = :peerDeviceKeyId " +
+            "AND direction = :direction"
+    )
+    suspend fun updateChain(
+        familySpaceId: String,
+        peerDeviceKeyId: String,
+        direction: String,
+        chainKeyBase64: String,
+        nextCounter: Int,
+    ): Int
+
+    @Query("DELETE FROM conversation_chains WHERE familySpaceId = :familySpaceId AND peerDeviceKeyId = :peerDeviceKeyId")
+    suspend fun deleteChains(familySpaceId: String, peerDeviceKeyId: String): Int
 }
 
 @Dao
@@ -501,8 +548,8 @@ interface FamilySpaceDao {
 }
 
 @Database(
-    entities = [FamilySpaceEntity::class, FamilyMemberEntity::class, ConsumedEnrollmentNonceEntity::class, PendingEnrollmentRequestEntity::class, InitialOwnerTrustEntity::class, TrustedInitialOwnerEntity::class, EnrollmentDecisionEntity::class, AuthenticatedFamilyDeviceEntity::class, ConversationEntity::class, ChatMessageEntity::class, PeerAgreementKeyEntity::class, FamilyInvitationEntity::class, ReceivedInvitationEntity::class],
-    version = 10,
+    entities = [FamilySpaceEntity::class, FamilyMemberEntity::class, ConsumedEnrollmentNonceEntity::class, PendingEnrollmentRequestEntity::class, InitialOwnerTrustEntity::class, TrustedInitialOwnerEntity::class, EnrollmentDecisionEntity::class, AuthenticatedFamilyDeviceEntity::class, ConversationEntity::class, ChatMessageEntity::class, PeerAgreementKeyEntity::class, FamilyInvitationEntity::class, ReceivedInvitationEntity::class, ConversationChainEntity::class],
+    version = 11,
     exportSchema = true
 )
 abstract class FamilyMeshDatabase : RoomDatabase() {
@@ -511,6 +558,7 @@ abstract class FamilyMeshDatabase : RoomDatabase() {
     abstract fun messagingDao(): MessagingDao
     abstract fun invitationDao(): InvitationDao
     abstract fun receivedInvitationDao(): ReceivedInvitationDao
+    abstract fun conversationChainDao(): ConversationChainDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -666,10 +714,26 @@ abstract class FamilyMeshDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS conversation_chains (" +
+                        "familySpaceId TEXT NOT NULL, peerDeviceKeyId TEXT NOT NULL, " +
+                        "direction TEXT NOT NULL, chainKeyBase64 TEXT NOT NULL, nextCounter INTEGER NOT NULL, " +
+                        "PRIMARY KEY(familySpaceId, peerDeviceKeyId, direction), " +
+                        "FOREIGN KEY(familySpaceId) REFERENCES family_spaces(id) ON UPDATE NO ACTION ON DELETE CASCADE)"
+                )
+                database.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_conversation_chains_familySpaceId " +
+                        "ON conversation_chains(familySpaceId)"
+                )
+            }
+        }
+
         internal fun migrationsForTesting(): Array<Migration> = arrayOf(
             MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4,
             MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
-            MIGRATION_9_10,
+            MIGRATION_9_10, MIGRATION_10_11,
         )
 
         fun create(context: Context): FamilyMeshDatabase =
@@ -680,7 +744,7 @@ abstract class FamilyMeshDatabase : RoomDatabase() {
             ).addMigrations(
                 MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4,
                 MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
-                MIGRATION_9_10,
+                MIGRATION_9_10, MIGRATION_10_11,
             ).build()
     }
 }

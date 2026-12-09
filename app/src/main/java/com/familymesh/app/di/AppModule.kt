@@ -14,11 +14,13 @@ import com.familymesh.core.common.domain.TrustedFamilyMembershipResolver
 import com.familymesh.core.common.domain.invitation.InvitationRepository
 import com.familymesh.core.common.domain.invitation.ReceivedInvitationRepository
 import com.familymesh.core.common.domain.messaging.MessagingRepository
+import com.familymesh.core.common.domain.messaging.ConversationChainRepository
 import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
 import com.familymesh.core.storage.FamilyMeshPreferences
 import com.familymesh.core.storage.LocalProfileRepository
 import com.familymesh.core.storage.family.FamilyMeshDatabase
 import com.familymesh.core.storage.family.LocalAuthenticatedMembershipResolver
+import com.familymesh.core.storage.family.RoomConversationChainRepository
 import com.familymesh.core.storage.family.RoomDeviceMembershipRepository
 import com.familymesh.core.storage.family.RoomFamilySpaceRepository
 import com.familymesh.core.storage.family.RoomEnrollmentNonceStore
@@ -45,6 +47,7 @@ import com.familymesh.core.identity.DeviceMessageSigner
 import com.familymesh.core.identity.InitialOwnerTrustBundleService
 import com.familymesh.core.messaging.AgreementKeyAcceptanceService
 import com.familymesh.core.messaging.InvitationAcceptanceService
+import com.familymesh.core.messaging.ConversationRatchetService
 import com.familymesh.core.messaging.InvitationOnboardingService
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
@@ -96,6 +99,10 @@ val appModule = module {
         RoomReceivedInvitationRepository(get<FamilyMeshDatabase>().receivedInvitationDao())
     }
     single { InvitationOnboardingService(get(), get()) }
+    single<ConversationChainRepository> {
+        RoomConversationChainRepository(get<FamilyMeshDatabase>().conversationChainDao())
+    }
+    single { ConversationRatchetService(get(), get()) }
     single<DeviceMembershipRepository> {
         RoomDeviceMembershipRepository(
             familySpaceDao = get<FamilyMeshDatabase>().familySpaceDao(),

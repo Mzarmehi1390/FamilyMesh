@@ -17,6 +17,25 @@ class MessageCipherSuite(
     private val nonceSource: () -> ByteArray = secureRandomNonceSource(),
 ) {
     /**
+     * Derives the pairwise conversation key for one peer, so a caller can
+     * seed a ratchet chain from it.
+     */
+    suspend fun conversationKey(
+        familySpaceId: String,
+        localDeviceKeyId: String,
+        peerDeviceKeyId: String,
+        peerAgreementPublicKeyBytes: ByteArray,
+    ): ByteArray {
+        val sharedSecret = agreementKeyManager.agreeWith(peerAgreementPublicKeyBytes)
+        return keyDeriver.derive(
+            sharedSecret = sharedSecret,
+            familySpaceId = familySpaceId,
+            localDeviceKeyId = localDeviceKeyId,
+            peerDeviceKeyId = peerDeviceKeyId,
+        ).contentKeyBytes()
+    }
+
+    /**
      * Seals one message with a caller-supplied message key, such as a ratchet
      * message key, and records the counter in the authenticated header.
      */

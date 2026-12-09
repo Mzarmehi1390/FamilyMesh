@@ -38,7 +38,7 @@ class FamilyMeshMigrationTest {
 
     @Test
     fun everySupportedStartVersion_migratesToCurrentAndPreservesRowsAndConstraints() {
-        for (startVersion in 1..10) {
+        for (startVersion in 1..11) {
             val name = databaseName(startVersion)
             context.deleteDatabase(name)
 
@@ -78,6 +78,7 @@ class FamilyMeshMigrationTest {
                 assertEquals(0, count(database, "peer_agreement_keys"))
                 assertEquals(0, count(database, "family_invitations"))
                 assertEquals(0, count(database, "received_invitations"))
+                assertEquals(0, count(database, "conversation_chains"))
                 assertFinalConstraints(database, startVersion)
             } finally {
                 migrated.close()
@@ -279,6 +280,19 @@ class FamilyMeshMigrationTest {
                     "ON received_invitations(inviterDeviceKeyId)"
             )
         }
+        if (version >= 11) {
+            database.execSQL(
+                "CREATE TABLE IF NOT EXISTS conversation_chains (" +
+                    "familySpaceId TEXT NOT NULL, peerDeviceKeyId TEXT NOT NULL, " +
+                    "direction TEXT NOT NULL, chainKeyBase64 TEXT NOT NULL, nextCounter INTEGER NOT NULL, " +
+                    "PRIMARY KEY(familySpaceId, peerDeviceKeyId, direction), " +
+                    "FOREIGN KEY(familySpaceId) REFERENCES family_spaces(id) ON UPDATE NO ACTION ON DELETE CASCADE)"
+            )
+            database.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_conversation_chains_familySpaceId " +
+                    "ON conversation_chains(familySpaceId)"
+            )
+        }
     }
 
     private fun seedRows(database: SupportSQLiteDatabase, version: Int) {
@@ -345,6 +359,7 @@ class FamilyMeshMigrationTest {
             "index_peer_agreement_keys_agreementKeyId",
             "index_family_invitations_familySpaceId_createdAtEpochMillis",
             "index_received_invitations_inviterDeviceKeyId",
+            "index_conversation_chains_familySpaceId",
         )
         expectedIndices.forEach { indexName ->
             assertEquals(
