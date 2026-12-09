@@ -86,6 +86,8 @@ fun FamilyMeshChatsScreen(
 
     val familyName = families.firstOrNull { it.id == familySpaceId }?.name
         ?: stringResource(R.string.chat_family)
+    val newChatText = stringResource(R.string.chats_new_chat)
+    val youText = stringResource(R.string.chats_you)
     val rows = remember(devices, chats) {
         devices.map { device ->
             device to chats.firstOrNull { it.peerDeviceKeyId == device.deviceKeyId }
@@ -133,15 +135,14 @@ fun FamilyMeshChatsScreen(
                         item(key = "empty") { EmptyChats() }
                     }
                     items(rows, key = { it.first.deviceKeyId }) { (device, chat) ->
+                        val lastBody = chat?.lastBody
                         ChatListRow(
                             title = familyName,
-                            subtitle = chat?.let {
-                                if (it.hasMessages) {
-                                    previewOf(it)
-                                } else {
-                                    stringResource(R.string.chats_new_chat)
-                                }
-                            } ?: stringResource(R.string.chats_new_chat),
+                            subtitle = if (lastBody == null) {
+                                newChatText
+                            } else {
+                                (if (chat?.lastOutgoing == true) youText else "") + lastBody
+                            },
                             deviceKeyId = device.deviceKeyId,
                             chat = chat,
                             onClick = { onOpenChat(familySpaceId, device.deviceKeyId) },
@@ -151,16 +152,6 @@ fun FamilyMeshChatsScreen(
             }
         }
     }
-}
-
-@Composable
-private fun previewOf(chat: ChatSummary): String {
-    val prefix = if (chat.lastOutgoing) {
-        stringResource(R.string.chats_you)
-    } else {
-        ""
-    }
-    return prefix + (chat.lastBody ?: "")
 }
 
 @Composable
