@@ -100,7 +100,8 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
     var familySpaceId by remember { mutableStateOf("") }
     var peerDeviceKeyId by remember { mutableStateOf("") }
     var transport by remember { mutableStateOf<MeshTransport?>(null) }
-    var radioStatus by remember { mutableStateOf(stringResource(R.string.chat_radio_bt_off)) }
+    val bluetoothOffText = stringResource(R.string.chat_radio_bt_off)
+    var radioStatus by remember { mutableStateOf(bluetoothOffText) }
     var ownBindingText by remember { mutableStateOf("") }
     var importedBindingText by remember { mutableStateOf("") }
     var keyStatus by remember { mutableStateOf<String?>(null) }
