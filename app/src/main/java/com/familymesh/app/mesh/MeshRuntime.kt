@@ -13,6 +13,7 @@ import com.familymesh.core.messaging.MessageReceiptService
 import com.familymesh.core.messaging.MessageSendService
 import com.familymesh.core.transport.BleMeshTransport
 import com.familymesh.core.transport.MeshTransport
+import com.familymesh.core.transport.WifiDirectMeshTransport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -27,7 +28,9 @@ import kotlinx.coroutines.launch
  *
  * The transport needs the local device key ID, which only exists after the
  * setup flow has provisioned the identity, so it is created on first start
- * rather than in the dependency graph.
+ * rather than in the dependency graph. One radio runs at a time: the caller
+ * chooses Bluetooth LE or Wi-Fi Direct, and the first choice is kept for the
+ * life of this runtime.
  */
 class MeshRuntime(
     private val context: Context,
@@ -41,6 +44,7 @@ class MeshRuntime(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var retryJob: Job? = null
     private var transport: MeshTransport? = null
+    private var radio: MeshRadio? = null
     private var sendService: MessageSendService? = null
     private var receiveService: MessageReceiveService? = null
     private var deliveryService: MessageDeliveryService? = null
@@ -49,11 +53,17 @@ class MeshRuntime(
     val acceptanceService: AgreementKeyAcceptanceService
         get() = agreementKeyAcceptanceService
 
+    /** The radio this runtime carries, once a transport was created. */
+    fun activeRadio(): MeshRadio? = radio
+
     /** Returns null when this installation has no device identity yet. */
-    suspend fun start(): MeshTransport? {
+    suspend fun start(radio: MeshRadio = MeshRadio.BLUETOOTH_LE): MeshTransport? {
         val identity = deviceKeyManager.getPublicIdentity() ?: return null
         val current = transport
-            ?: BleMeshTransport(context, identity.keyId).also { transport = it }
+            ?: createTransport(radio, identity.keyId).also {
+                transport = it
+                this.radio = radio
+            }
         val sender = MessageSendService(
             transport = current,
             cipherSuite = cipherSuite,
@@ -102,7 +112,19 @@ class MeshRuntime(
 
     fun receiptService(): MessageReceiptService? = receiptService
 
+    private fun createTransport(radio: MeshRadio, localDeviceKeyId: String): MeshTransport =
+        when (radio) {
+            MeshRadio.BLUETOOTH_LE -> BleMeshTransport(context, localDeviceKeyId)
+            MeshRadio.WIFI_DIRECT -> WifiDirectMeshTransport(context, localDeviceKeyId)
+        }
+
     private companion object {
         const val RETRY_INTERVAL_MILLIS = 30_000L
     }
+}
+
+/** The serverless link this installation can carry. */
+enum class MeshRadio {
+    BLUETOOTH_LE,
+    WIFI_DIRECT,
 }

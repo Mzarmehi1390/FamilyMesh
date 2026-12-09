@@ -59,7 +59,7 @@ sender indefinitely.
 
 ## Consequences and limits
 
-- Implemented: `BleMeshTransport`, `BleLinkCodec`, and link-claim tests.
+- Implemented: `BleMeshTransport`, `MeshLinkCodec`, and link-claim tests.
 - The BLE implementation is **not verified on hardware or an emulator yet**.
   GATT discovery, MTU behaviour, concurrent writes, and Android 12+ permission
   flows all need device tests before this can be called working.

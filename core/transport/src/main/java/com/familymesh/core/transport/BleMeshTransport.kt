@@ -129,7 +129,7 @@ class BleMeshTransport(
         SecureRandom().nextBytes(transferId)
         MeshFrameCodec.fragment(payload, transferId).forEach { frame ->
             val written = link.write(
-                BleLinkCodec.encode(BleLinkFrame(localDeviceKeyId, frame))
+                MeshLinkCodec.encode(MeshLinkFrame(localDeviceKeyId, frame))
             )
             if (!written) return MeshSendResult.PeerUnavailable
         }
@@ -187,7 +187,7 @@ class BleMeshTransport(
                     null
                 } else {
                     try {
-                        BleLinkCodec.decode(value)
+                        MeshLinkCodec.decode(value)
                     } catch (_: Exception) {
                         null
                     }
@@ -352,7 +352,7 @@ class BleMeshTransport(
         }
     }
 
-    private fun handleLinkFrame(linkFrame: BleLinkFrame) {
+    private fun handleLinkFrame(linkFrame: MeshLinkFrame) {
         scope.launch {
             val assembled = try {
                 assemblerLock.withLock {

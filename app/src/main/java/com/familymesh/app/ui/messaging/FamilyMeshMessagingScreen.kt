@@ -1,6 +1,7 @@
 package com.familymesh.app.ui.messaging
 
 import android.Manifest
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +33,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.familymesh.app.mesh.MeshRadio
 import com.familymesh.app.mesh.MeshRuntime
 import com.familymesh.core.common.domain.DeviceRemovalResult
 import com.familymesh.core.common.domain.DeviceRemovalService
@@ -119,6 +121,20 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                 "ابتدا در صفحه اصلی هویت دستگاه را بساز."
             } else {
                 "بلوتوث فعال است؛ دستگاه‌های خانواده را جست‌وجو می‌کند."
+            }
+        }
+    }
+
+    val wifiDirectLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) {
+        scope.launch {
+            val started = runtime.start(MeshRadio.WIFI_DIRECT)
+            transport = started
+            radioStatus = if (started == null) {
+                "ابتدا در صفحه اصلی هویت دستگاه را بساز."
+            } else {
+                "وای‌فای دایرکت فعال است؛ دستگاه‌های خانواده را جست‌وجو می‌کند."
             }
         }
     }
@@ -231,6 +247,22 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                     )
                 }
             ) { Text("فعال‌سازی بلوتوث") }
+            Button(
+                onClick = {
+                    val permissions = if (
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                    ) {
+                        arrayOf(Manifest.permission.NEARBY_WIFI_DEVICES)
+                    } else {
+                        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+                    }
+                    wifiDirectLauncher.launch(permissions)
+                }
+            ) { Text("فعال‌سازی وای‌فای دایرکت") }
+            Text(
+                text = "هر بار فقط یک مسیر بی‌سیم اجرا می‌شود؛ پس از انتخاب، تا راه‌اندازی دوباره همان مسیر می‌ماند.",
+                style = MaterialTheme.typography.bodySmall,
+            )
 
             Text("خانواده", fontWeight = FontWeight.SemiBold)
             if (families.isEmpty()) {

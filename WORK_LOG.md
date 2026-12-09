@@ -1367,3 +1367,34 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   pending list; `EXPIRED` remains blocked on the expiry policy.
 - Next exact action: read the run, then decide the expiry policy, since it is
   the last open enrollment decision that a local implementation can settle.
+
+
+
+## 2026-12-10 — Wi-Fi Direct transport
+
+### Work completed
+
+- ADR 0030 records the second serverless link and the shared link frame.
+- `BleLinkCodec`/`BleLinkFrame` became `MeshLinkCodec`/`MeshLinkFrame` with
+  the same wire bytes; the BLE transport and its test follow the rename.
+- `LinkFrameStream` writes a four-byte length before each link frame and reads a
+  frame only once its body has arrived, with a bounded length and a half-frame
+  error.
+- `WifiDirectMeshTransport` forms one Wi-Fi Direct group, listens on the group
+  owner, connects as a member, announces the sender identity with one reserved
+  hello frame, and carries the same `MeshFrame`s as BLE.
+- `MeshRuntime` chooses the radio on its first start; the chat screen offers
+  both and requests the matching permission, and the manifest declares both
+  Wi-Fi permissions and optional Wi-Fi Direct hardware.
+- Tests: `MeshLinkCodecTest` (renamed) and `LinkFrameStreamTest`.
+
+### Verification
+
+- This increment is pending.
+
+### Limitations and next exact action
+
+- Neither radio has run on a device; group formation, GATT MTU, and permission
+  flows remain unverified.
+- Next exact action: read this run, then verify one radio between two devices
+  before claiming any transport works.

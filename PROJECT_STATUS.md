@@ -39,7 +39,7 @@ secrecy, no revocation, no recovery, and no production authorization.
 | Canonical COSE protocol | IN_PROGRESS | Draft v2 profile, one primitive known-answer fixture, schema-parity review, and source-backed v1 field inventory and v2 time/text proposal (including signed-event vs local-receipt semantics and pending-expiry lifecycle gap) documented; production implementation and independent interoperability validation not complete |
 | Invitations / revocation / recovery | PARTIAL | Lifecycle, Room v10/v12 issuing and received stores, signed `FMIV1.` text, issuing screen, fingerprint-confirmed received invitations, `FMRC1.` claim issuance and owner-side check, and authorized local device removal; no enrollment hand-off, distributed revocation, key rotation, or recovery |
 | E2EE messaging | IMPLEMENTED_AND_TESTED | ADR 0015/0024: P-256 ECDH + HKDF-SHA-256 + AES-256-GCM, `FMM1.` envelope with message and receipt content types, sealed delivery receipts; ADR 0025 ratchet chains are persisted and wired, so the pairwise key only seeds the chains; no DH ratchet or post-compromise recovery |
-| BLE / Wi-Fi Direct / internet P2P / relay | PARTIAL | Loopback and BLE transports, frame codec, link-claim codec; BLE is IMPLEMENTED_UNVERIFIED, Wi-Fi Direct and relay are absent |
+| BLE / Wi-Fi Direct / internet P2P / relay | PARTIAL | Loopback, BLE, and Wi-Fi Direct transports over one shared link codec; both radios are IMPLEMENTED_UNVERIFIED, and internet P2P and relay are absent |
 | Cross-device synchronization | NOT_STARTED | Manual text transfer only; no message persistence |
 | Message persistence and chat UI | PARTIAL | Room v8 store, send/receive pipeline, and a chat screen over the BLE runtime; the screen is UNVERIFIED and has no delivery-status surface yet |
 | Owner decision ledger (ADR 0008/0012) | NOT_STARTED | Moved to a schema version after v8 by ADR 0016; approval gate unchanged |
@@ -801,3 +801,27 @@ membership authorization, revocation, recovery, or forward secrecy.
   for a rejected request.
 - `OwnerInboxServiceTest` covers the three states and an unreadable ledger.
 - Verification status: pending, together with the finalization ledger check.
+
+
+
+## Wi-Fi Direct transport — 2026-12-10
+
+- ADR 0030: the second serverless link now has a transport. The BLE-only link
+  frame became a shared `MeshLinkCodec`/`MeshLinkFrame` with the same bytes,
+  and `LinkFrameStream` adds the length-prefixed framing a byte stream needs.
+- `WifiDirectMeshTransport` joins one Wi-Fi Direct group, listens on port 8988
+  as the group owner, connects as a member, and announces the sender's device
+  key ID in one reserved hello frame, so a link is bound to a device key ID
+  rather than to a MAC address or a group role.
+- `MeshRuntime` takes a `MeshRadio` on first start and keeps one radio at a
+  time; the chat screen offers Bluetooth LE and Wi-Fi Direct and requests
+  `NEARBY_WIFI_DEVICES` on API 33+ or `ACCESS_FINE_LOCATION` below it.
+- The manifest adds both Wi-Fi permissions with their bounds and marks Wi-Fi
+  Direct as optional hardware.
+- Unit tested: the shared link codec (renamed cases) and the stream framing
+  (two frames back to back, a clean end of stream, a half frame, an oversized
+  length).
+- Not tested: the transport itself. Group formation, group-owner sockets, and
+  the hello handshake have never run on a device or an emulator, so this
+  transport is IMPLEMENTED_UNVERIFIED exactly like the BLE one.
+- Verification status: pending.

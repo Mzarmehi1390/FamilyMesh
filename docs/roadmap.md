@@ -105,8 +105,8 @@ Design peer discovery, transport abstraction, offline behavior, revocation propa
 - [x] Add a bounded transport frame codec with fragmentation and reassembly
 - [x] Add the `MeshTransport` contract and a loopback transport for tests
 - [x] Implement a BLE transport against the contract (ADR 0017; not yet verified on hardware)
-- [ ] Verify the BLE transport between two devices, including GATT MTU and permission flows
-- [ ] Implement the Wi-Fi Direct transport against the contract
+- [x] Implement the Wi-Fi Direct transport against the contract (ADR 0030; not verified on hardware)
+- [ ] Verify both radio transports between two devices, including group formation, GATT MTU, and permission flows
 - [ ] Add peer discovery, offline queueing, and delivery acknowledgement
 
 ## Milestone 4 — Product experience
