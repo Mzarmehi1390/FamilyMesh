@@ -32,7 +32,11 @@ class OwnerDecisionIssuanceServiceTest {
         val ledger = FakeLedger()
         val service = service(ledger = ledger)
 
-        val result = service.issue(request(), EnrollmentDecisionOutcome.APPROVED, decidedAt = 500L)
+        val result = service.issue(
+            request(),
+            EnrollmentDecisionOutcome.APPROVED,
+            decidedAtEpochMillis = 500L,
+        )
 
         assertTrue(result.toString(), result is OwnerDecisionIssuanceResult.Issued)
         val issued = result as OwnerDecisionIssuanceResult.Issued
@@ -50,10 +54,17 @@ class OwnerDecisionIssuanceServiceTest {
     fun aSecondIssueReturnsTheRecordedArtifactInsteadOfSigningAgain() = runBlocking {
         val ledger = FakeLedger()
         val service = service(ledger = ledger)
-        val first = service.issue(request(), EnrollmentDecisionOutcome.APPROVED, decidedAt = 500L)
-            as OwnerDecisionIssuanceResult.Issued
+        val first = service.issue(
+            request(),
+            EnrollmentDecisionOutcome.APPROVED,
+            decidedAtEpochMillis = 500L,
+        ) as OwnerDecisionIssuanceResult.Issued
 
-        val second = service.issue(request(), EnrollmentDecisionOutcome.REJECTED, decidedAt = 600L)
+        val second = service.issue(
+            request(),
+            EnrollmentDecisionOutcome.REJECTED,
+            decidedAtEpochMillis = 600L,
+        )
 
         assertTrue(second.toString(), second is OwnerDecisionIssuanceResult.AlreadyIssued)
         val alreadyIssued = second as OwnerDecisionIssuanceResult.AlreadyIssued
@@ -69,7 +80,11 @@ class OwnerDecisionIssuanceServiceTest {
 
         assertEquals(
             OwnerDecisionIssuanceResult.NoLocalOwner,
-            service.issue(request(), EnrollmentDecisionOutcome.APPROVED, decidedAt = 500L),
+            service.issue(
+                request(),
+                EnrollmentDecisionOutcome.APPROVED,
+                decidedAtEpochMillis = 500L,
+            ),
         )
         assertTrue(ledger.records.isEmpty())
     }
@@ -81,7 +96,11 @@ class OwnerDecisionIssuanceServiceTest {
 
         assertEquals(
             OwnerDecisionIssuanceResult.RequestNotDecidable,
-            service.issue(request(), EnrollmentDecisionOutcome.APPROVED, decidedAt = 1_000L),
+            service.issue(
+                request(),
+                EnrollmentDecisionOutcome.APPROVED,
+                decidedAtEpochMillis = 1_000L,
+            ),
         )
         assertTrue(ledger.records.isEmpty())
     }
@@ -93,7 +112,11 @@ class OwnerDecisionIssuanceServiceTest {
 
         assertEquals(
             OwnerDecisionIssuanceResult.InvalidRequest,
-            service.issue(request(), EnrollmentDecisionOutcome.APPROVED, decidedAt = -1L),
+            service.issue(
+                request(),
+                EnrollmentDecisionOutcome.APPROVED,
+                decidedAtEpochMillis = -1L,
+            ),
         )
         assertTrue(ledger.records.isEmpty())
     }
@@ -105,7 +128,11 @@ class OwnerDecisionIssuanceServiceTest {
 
         assertEquals(
             OwnerDecisionIssuanceResult.Unavailable,
-            service.issue(request(), EnrollmentDecisionOutcome.APPROVED, decidedAt = 500L),
+            service.issue(
+                request(),
+                EnrollmentDecisionOutcome.APPROVED,
+                decidedAtEpochMillis = 500L,
+            ),
         )
         assertTrue(ledger.records.isEmpty())
     }

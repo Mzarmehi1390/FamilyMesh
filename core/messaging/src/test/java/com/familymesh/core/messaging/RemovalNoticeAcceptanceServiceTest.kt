@@ -190,6 +190,8 @@ class RemovalNoticeAcceptanceServiceTest {
                 confirmedFingerprint: String,
                 pinnedAtEpochMillis: Long,
             ): InitialOwnerPinResult = InitialOwnerPinResult.CONFLICT
+
+            override suspend fun deleteTrustedOwner(familySpaceId: String): Boolean = true
         },
         removal = DeviceRemovalService(
             authorizationService = FamilyAuthorizationService(

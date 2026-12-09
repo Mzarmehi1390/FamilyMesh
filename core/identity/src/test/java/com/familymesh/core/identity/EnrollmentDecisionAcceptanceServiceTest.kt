@@ -166,6 +166,9 @@ class EnrollmentDecisionAcceptanceServiceTest {
             confirmedFingerprint: String,
             pinnedAtEpochMillis: Long,
         ): InitialOwnerPinResult = error("Pinning is not used by this test fake.")
+
+        override suspend fun deleteTrustedOwner(familySpaceId: String): Boolean =
+            error("Deleting a pin is not used by this test fake.")
     }
 
     private class FakeRepository(initial: PendingEnrollmentRequest?) : EnrollmentDecisionRepository {
