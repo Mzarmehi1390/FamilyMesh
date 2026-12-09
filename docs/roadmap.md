@@ -123,7 +123,8 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [ ] Add Persian and English localization with right-to-left layout support
 - [x] Show the setup screen in Persian with the rest of the app
 - [x] Move the invitation screen's text into `values/` and `values-en/` resources
-- [ ] Move the setup and chat screens' text into the same resources
+- [x] Move the chat screen's text into the same resources
+- [ ] Move the setup screen's text into the same resources
 
 ## Milestone 5 — Hardening and release
 

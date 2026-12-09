@@ -1547,3 +1547,30 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   has been reviewed on an English device.
 - Next exact action: move the chat screen's text into the same resources, then
   the setup screen's.
+
+
+
+## 2026-12-10 — The chat screen comes from resources
+
+### Work completed
+
+- The chat screen's text moved into `values/strings.xml` and `values-en/`:
+  the radio status, family and leave sections, agreement-key section, peer
+  reachability, device removal and its propagation results, the queued retry,
+  sending, and the per-message delivery label.
+- `stringResource` is used where the text sits in the layout, and
+  `context.getString` inside the coroutines that set status text, because those
+  bodies are not composable scopes.
+- Three of the four screens now read their text from resources; the setup screen
+  still holds Latin-script Persian literals.
+
+### Verification
+
+- Pending: this run has to compile the screen and its resources.
+
+### Limitations and next exact action
+
+- The setup screen is not in resources yet, and no English layout direction has
+  been reviewed.
+- Next exact action: move the setup screen's text into the same resources, then
+  review an English device against the Persian one.
