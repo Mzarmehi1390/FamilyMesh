@@ -539,3 +539,18 @@ membership authorization, revocation, recovery, or forward secrecy.
   refused, and the envelope round trip preserving the content type.
 - `verify` passed on `a137fb5`: all unit tests, the debug APK, and the
   migrations from versions `1..10` on the JVM.
+
+
+## Background retry pass for queued messages — 2026-12-09
+
+- `MessageDeliveryService.flushAll` walks every known conversation and
+  re-offers its queued messages; a peer whose agreement key is unknown is
+  skipped instead of blocking the pass.
+- `MeshRuntime` runs that pass every 30 seconds while the transport is
+  started and cancels it on stop, so a queued message leaves the queue once
+  the peer becomes reachable.
+- `MessagingRepository` gained `listConversations` and the messaging DAO the
+  matching query.
+- Tests added: the retry pass leaves a message queued while the peer is
+  unreachable and sends it once both transports are running.
+- `verify` passed on `48bed61`, the delivery-receipt increment.

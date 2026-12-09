@@ -25,7 +25,7 @@ device identities.
 
 This is **not** a production-ready messaging system. The BLE link and the chat
 screen exist as code paths but have not been verified on a device or emulator,
-there is no Wi-Fi Direct link, no relay, no automatic retry worker, no
+there is no Wi-Fi Direct link, no relay, no
 cross-device membership synchronization, no distributed revocation, no
 recovery, and no forward secrecy (the pairwise conversation key is static).
 Invitations can be created, signed, shared, and revoked on the issuing device;
@@ -86,10 +86,11 @@ Message content is encrypted pairwise with a P-256 ECDH agreement key,
 HKDF-SHA-256, and AES-256-GCM as recorded in [ADR
 0015](docs/architecture/decisions/0015-messaging-crypto-and-transport-decisions.md).
 The pairwise key is static, so forward secrecy is not implemented. A local
-message store, a send/receive pipeline, and sealed delivery receipts exist, so
-`DELIVERED` means the peer stored the message. A BLE link implements the
-transport contract, but the BLE path has not run between two devices yet, and
-no message has been exchanged over a radio link.
+message store, a send/receive pipeline, sealed delivery receipts, and a
+background retry pass for queued messages exist, so `DELIVERED` means the peer
+stored the message. A BLE link implements the transport contract, but the BLE
+path has not run between two devices yet, and no message has been exchanged
+over a radio link.
 
 See [Architecture](docs/architecture/overview.md),
 [Device identity and trust](docs/architecture/device-identity-and-trust.md),
