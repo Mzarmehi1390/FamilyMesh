@@ -32,8 +32,10 @@ class SymmetricRatchetTest {
         val chain = SymmetricRatchet.directionChainKey(conversationKey, "device-a", "device-b")
 
         val first = SymmetricRatchet.advance(chain, 0, 0).messageKeyBytes
-        val second = SymmetricRatchet.advance(chain, 0, 1).messageKeyBytes
-        val sameChainAtOne = SymmetricRatchet.advance(chain, 1, 1).messageKeyBytes
+        val afterOne = SymmetricRatchet.advance(chain, 0, 1)
+        val second = afterOne.messageKeyBytes
+        val sameChainAtOne = SymmetricRatchet.advance(afterOne.nextChainKeyBytes, 1, 1)
+            .messageKeyBytes
 
         assertNotEquals(first.toList(), second.toList())
         assertArrayEquals(second, sameChainAtOne)
