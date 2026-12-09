@@ -6,7 +6,7 @@ import java.util.Base64
  * Decodes the single canonical unpadded Base64URL representation emitted by
  * FamilyMesh transfer envelopes. Rejects padding and alternate encodings.
  */
-internal object CanonicalBase64Url {
+object CanonicalBase64Url {
     private val alphabet = Regex("[A-Za-z0-9_-]+")
 
     fun decode(value: String): ByteArray {

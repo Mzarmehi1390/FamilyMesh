@@ -656,3 +656,184 @@ No runtime, Room entity, schema version, protocol, cryptography, expiry-policy, 
 ### Next exact action
 
 Refresh run #41864521401 job conclusions. Check the seven authentic JSON files into `core/storage/schemas/com.familymesh.core.storage.family.FamilyMeshDatabase/`, add MigrationTestHelper coverage for all supported start versions 1–7 with representative data and post-migration constraints, and run the tests on API 34.
+
+
+
+## 2026-12-09 — Messaging foundation implemented (ADR 0015)
+
+### Baseline
+
+- Branch: `main`
+- Baseline commit: `968b580` (Room migration preservation assertions)
+- Baseline CI: the last verified full run remains #176 for an earlier commit;
+  no run is claimed for this increment.
+
+### Decision
+
+- The project owner reopened the messaging-scope gates and instructed the
+  implementation to proceed with pairwise end-to-end message encryption and
+  serverless transport. The decision and its explicit non-claims are recorded
+  in ADR 0015. Enrollment persistence gates (ADR 0008/0012) and ADR 0006
+  expiry decisions stay open.
+
+### Work completed
+
+- Added `:core:crypto`: `HkdfSha256`, `ConversationKeyDeriver` with
+  `ConversationKeyDeriverTest`, `AesGcmContentCipher` with
+  `MessageContentException`, `DeviceAgreementKeyManager` plus
+  `AndroidKeystoreAgreementKeyManager` (P-256, `PURPOSE_AGREE_KEY`),
+  `AgreementKeyFingerprint`, `SignedAgreementKeyBinding` with issuer and
+  verifier, `SealedMessage` with the `FMM1.` codec, and
+  `MessageCipherSuite`.
+- Added `:core:transport`: `MeshFrame`, `MeshFrameCodec`,
+  `MeshFrameAssembler`, the `MeshTransport` contract with
+  `MeshTransportState`, `MeshPeer`, `MeshInboundPayload`, and
+  `MeshSendResult`, and `LoopbackMeshTransport`.
+- Added pairwise conversation, message, delivery-state, and
+  `MessagingRepository` contracts under `:core:common`.
+- Made `CanonicalBase64Url` and `P256PublicKeyParser` public so the crypto
+  module reuses the existing canonical-encoding and P-256-only rules instead
+  of adding a second convention.
+- Added `docs/architecture/messaging.md` and ADR 0015, and updated the
+  README, roadmap, architecture overview, project status, and handover.
+
+### Tests added
+
+- RFC 5869 Appendix A.1 and A.3 HKDF known-answer vectors.
+- Conversation-key symmetry, family/peer/secret domain separation, key size,
+  and defensive-copy behavior.
+- AES-GCM round trip, associated-data tamper, ciphertext tamper, wrong key,
+  and invalid key/nonce/ciphertext sizes.
+- `FMM1.` round trip, canonical Base64URL rejection, wrong prefix, truncated
+  payload, trailing data, and invalid nonce length.
+- Seal/open round trip, changed-header and changed-sender authentication
+  failure, wrong-recipient refusal, and empty plaintext refusal.
+- Signed agreement-key binding verification, another-signing-key rejection,
+  changed agreement key ID, and malformed signing key.
+- Frame fragmentation, reassembly, duplicate chunk, changed chunk count,
+  another transfer, unknown version, trailing data, and oversized payload.
+- Loopback transport fragmented delivery, peer reporting, unknown peer,
+  stopped state, and oversized payload.
+
+### Limitations and next exact action
+
+- No chat UI, no Room conversation/message tables (schema remains v7), no BLE
+  or Wi-Fi Direct radio, no relay, no ratchet or forward secrecy, no key
+  rotation on membership change, no verified membership resolver, no
+  revocation, no recovery.
+- Keystore ECDH is not verified on a device; it fails closed with typed
+  errors.
+- Next exact action: create a branch, run `gradle testDebugUnitTest` and
+  `gradle assembleDebug` on CI, fix any compile or test failure, then
+  implement the BLE transport and the Room message store behind the new
+  contracts.
+
+
+
+## 2026-12-09 — Message store and pipeline implemented (ADR 0016)
+
+### Work completed
+
+- Bumped Room to version 8 with an additive migration adding `conversations`,
+  `chat_messages`, and `peer_agreement_keys`, plus `MessagingDao`,
+  `RoomMessagingRepository`, and `RoomPeerAgreementKeyRepository`.
+- Added `:core:messaging` with `MessageSendService`, `MessageReceiveService`,
+  `AgreementKeyAcceptanceService`, and `MessageAcceptancePolicy`, and wired
+  the crypto, storage, messaging, and agreement-key singletons into Koin.
+- Changed `MeshTransport.observeInbound` to promise one complete payload per
+  transfer and made the loopback transport reassemble frames internally.
+- Added `MessagingDaoInstrumentedTest` and extended
+  `FamilyMeshMigrationInstrumentedTest` to cover start versions `1..8`, the
+  new indices, and cascades.
+- Added ADR 0016, extended the messaging architecture document, and updated
+  the README, roadmap, project status, and handover.
+
+### Tests added
+
+- Acceptance-policy window boundaries and negative timestamps.
+- Full pipeline: seal, frame, transfer, reassemble, decode, authenticate,
+  store, with the decrypted body asserted.
+- Replay refusal, unknown peer, stale send time, and wrong recipient.
+- Offline send leaving a `QUEUED` row.
+- Messaging DAO: conversation stability per peer, message-ID dedupe, delivery
+  state updates, agreement-key conflict, and family/conversation cascades.
+
+### Limitations and next exact action
+
+- No chat UI, no radio transport, no retry worker, no membership resolver,
+  no invitations, removal, revocation, recovery, or ratchet.
+- No CI or emulator run has executed for this increment; the v8 schema
+  fixture is generated by KSP in CI before instrumentation.
+- Next exact action: implement the BLE transport behind `MeshTransport`,
+  register the send/receive services in Koin, add the conversation list and
+  chat screen, then verify the whole path on CI and on an emulator.
+
+
+## 2026-12-09 — BLE transport and agreement-key exchange implemented (ADR 0017)
+
+### Work completed
+
+- Added `BleMeshTransport`: one GATT service (readable identity
+  characteristic, writable inbound characteristic), BLE advertising,
+  scanning, client connection per discovered peer, link registration under
+  the read device key ID, serialized writes with a timeout, and fail-closed
+  state when permissions or the adapter are missing.
+- Added `BleLinkCodec` and `BleLinkFrame` to carry the claimed sender
+  device key ID with each chunk; the claim stays untrusted.
+- Added `AgreementKeyBindingTextCodec` (`FMAB1.`) for out-of-band sharing of
+  a signed agreement-key binding.
+- Declared `BLUETOOTH_SCAN` (`neverForLocation`), `BLUETOOTH_ADVERTISE`,
+  `BLUETOOTH_CONNECT`, and a non-required `bluetooth_le` feature.
+- Added ADR 0017 and updated the README, roadmap, project status, and
+  handover.
+
+### Tests added
+
+- Link-claim round trip, Persian peer identity, unsupported version,
+  truncation, trailing bytes, and invalid identity length.
+- `FMAB1.` round trip with verification against the signing key.
+
+### Limitations and next exact action
+
+- BLE has not run on a device or emulator; discovery ordering, MTU,
+  serialization, and permissions remain unverified.
+- No Wi-Fi Direct link, chat UI, retry worker, membership resolver,
+  invitations, removal, revocation, recovery, or ratchet.
+- Next exact action: add the mesh runtime and chat screen (peer selection,
+  agreement-key exchange, conversation list, send box), request Bluetooth
+  permissions at the UI boundary, then verify the pipeline on an emulator and
+  between two devices.
+
+
+## 2026-12-09 — Chat screen and mesh runtime
+
+### Work completed
+
+- Added `MeshRuntime`: the single BLE transport of the installation, created
+  after the device identity exists, with the send and receive services built
+  over it.
+- Added `FamilyMeshApp` as the activity root: setup/enrollment screen by
+  default, one button to the chat screen.
+- Added `FamilyMeshMessagingScreen`: Bluetooth permission request and radio
+  state, family selection, authenticated-device list, own agreement-key
+  creation with an `FMAB1.` copy box, peer `FMAB1.` import verified against
+  the peer signing key, conversation message list, and a send box reporting
+  `SENT`, `QUEUED`, or a refusal. Inbound transfers are handed to the receive
+  service for the selected family.
+- Registered `MeshRuntime` in Koin and added the crypto, transport, and
+  messaging modules to the app dependency graph.
+
+### Tests added
+
+- None. The new code is UI and wiring; there is no unit-testable seam beyond
+  the already tested services and transport.
+
+### Limitations and next exact action
+
+- Nothing has run: no CI, no emulator, no device. UI state handling, the
+  permission flow, GATT, and the two-device exchange remain unverified.
+- No Wi-Fi Direct link, retry worker, delivery-status surface, membership
+  resolver, invitations, removal, revocation, recovery, or ratchet.
+- Next exact action: add a queued-message retry worker and a delivery-status
+  surface, then verify the whole path on CI, on an emulator, and between two
+  devices.

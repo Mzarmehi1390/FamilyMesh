@@ -60,13 +60,38 @@
 
 Select and document reviewed cryptographic building blocks, key lifecycle, and message envelope formats before implementation.
 
+- [x] Record messaging crypto and transport decisions in ADR 0015 (owner decision)
+- [x] Add a separate P-256 ECDH agreement key with a signed binding to the device signing key
+- [x] Add HKDF-SHA-256 conversation-key derivation with RFC 5869 known-answer tests
+- [x] Add AES-256-GCM pairwise content encryption with header-bound associated data
+- [x] Add the bounded `FMM1.` sealed-message text envelope
+- [x] Add sealing/opening suite and tamper, wrong-recipient, and wrong-peer tests
+- [x] Persist conversations, messages, and verified peer agreement keys in Room v8 (ADR 0016)
+- [x] Add send/receive pipeline with time-window, replay, and unknown-peer refusals
+- [ ] Add a symmetric ratchet with persisted counters and a durable replay record
+- [ ] Rotate the pairwise key on membership change
+- [ ] Add Android instrumentation coverage for Keystore ECDH
+- [ ] Threat-model the complete message path before claiming production security
+
 ## Milestone 3 — Connectivity and synchronization
 
 Design peer discovery, transport abstraction, offline behavior, revocation propagation, and synchronization. Avoid treating transport security as a replacement for end-to-end encryption.
 
+- [x] Add a bounded transport frame codec with fragmentation and reassembly
+- [x] Add the `MeshTransport` contract and a loopback transport for tests
+- [x] Implement a BLE transport against the contract (ADR 0017; not yet verified on hardware)
+- [ ] Verify the BLE transport between two devices, including GATT MTU and permission flows
+- [ ] Implement the Wi-Fi Direct transport against the contract
+- [ ] Add peer discovery, offline queueing, and delivery acknowledgement
+
 ## Milestone 4 — Product experience
 
 Build family spaces, conversations, delivery states, accessibility, and localization.
+
+- [x] Add the conversation list and chat screen over the implemented message store
+- [x] Add agreement-key sharing and peer-key acceptance to the chat flow
+- [ ] Show delivery states and an explicit offline/queued indicator
+- [ ] Add Persian and English localization with right-to-left layout support
 
 ## Milestone 5 — Hardening and release
 
@@ -74,24 +99,27 @@ Expand automated tests, threat-model review, privacy review, release signing, an
 
 ## Current work package
 
-**WP — Identity and trusted enrollment protocol review.** The local proof,
-decision, acceptance, and owner-side finalization flow is implemented and
-covered by unit tests. Do not begin network transport or claim production
-membership authorization until the protocol review gates are closed.
+**WP — Messaging transport, persistence, and chat experience.** ADR 0015 is
+accepted and its library layer is implemented and unit tested. The next
+increment is a real radio transport, a Room message store, and the chat UI, so
+the implemented encryption can carry a message between two devices. Enrollment
+protocol gates that do not block messaging remain open and are listed below.
 
 Required gates:
 - [x] Review current bounded parsing and reject non-canonical Base64URL aliases across all four transfer envelopes
 - [x] Enforce P-256-only public-key parsing at all enrollment signature-verification boundaries
-- [ ] Select canonical interoperable COSE_Key / COSE_Sign1 wire representation
+- [x] Record messaging crypto and transport decisions (ADR 0015) and implement them with unit tests
+- [ ] Select canonical interoperable COSE_Key / COSE_Sign1 wire representation (deferred by ADR 0015 until a second implementation exists)
 - [x] Add first reproducible primitive COSE v2 known-answer vector (one artifact context; not full interoperability approval)
 - [ ] Define strict ECDSA-to-COSE signature conversion and low-S policy
 - [ ] Finalize versioned public-key serialization and key-ID derivation (current v1 remains SHA-256 over X.509 SPKI with domain separation)
 - [ ] Resolve the gap between the proposed COSE ESP256 profile and current JCA ECDSA / X.509 / custom length-prefixed payload implementation
-- [ ] Define replay protection and nonce retention across multiple devices
+- [ ] Define replay protection and nonce retention across multiple devices (messaging v1 has a local dedupe window only)
 - [ ] Define trusted owner ceremony, ownership transfer, revocation, and recovery
 - [ ] Threat-model the complete enrollment flow, including local database tampering, clock skew, compromised devices, and offline peers
-- [ ] Add Android API 31+ Keystore instrumentation coverage
+- [ ] Add Android API 31+ Keystore instrumentation coverage, including ECDH agreement
 - [ ] Add Room migration and transactional persistence tests on Android
+- [ ] Implement a BLE transport and a Wi-Fi Direct transport, then verify a real message exchange between two devices
 
 A draft COSE v2 profile and migration considerations are documented in
 ADR 0003. Its proposals are not production decisions until interoperability

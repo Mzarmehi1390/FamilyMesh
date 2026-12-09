@@ -102,6 +102,54 @@ data class AuthenticatedFamilyDeviceEntity(
     val acceptanceSignatureBase64: String,
 )
 
+@Entity(
+    tableName = "conversations",
+    primaryKeys = ["familySpaceId", "peerDeviceKeyId"],
+    foreignKeys = [ForeignKey(entity = FamilySpaceEntity::class, parentColumns = ["id"], childColumns = ["familySpaceId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index(value = ["conversationId"], unique = true)]
+)
+data class ConversationEntity(
+    val conversationId: String,
+    val familySpaceId: String,
+    val peerDeviceKeyId: String,
+    val createdAtEpochMillis: Long,
+)
+
+@Entity(
+    tableName = "chat_messages",
+    primaryKeys = ["id"],
+    foreignKeys = [ForeignKey(entity = ConversationEntity::class, parentColumns = ["conversationId"], childColumns = ["conversationId"], onDelete = ForeignKey.CASCADE)],
+    indices = [
+        Index(value = ["conversationId", "sentAtEpochMillis"]),
+        Index(value = ["senderDeviceKeyId"]),
+    ]
+)
+data class ChatMessageEntity(
+    val id: String,
+    val conversationId: String,
+    val familySpaceId: String,
+    val senderDeviceKeyId: String,
+    val recipientDeviceKeyId: String,
+    val body: String,
+    val sentAtEpochMillis: Long,
+    val deliveryState: String,
+    val outgoing: Boolean,
+)
+
+@Entity(
+    tableName = "peer_agreement_keys",
+    primaryKeys = ["familySpaceId", "deviceKeyId"],
+    foreignKeys = [ForeignKey(entity = FamilySpaceEntity::class, parentColumns = ["id"], childColumns = ["familySpaceId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index(value = ["agreementKeyId"])]
+)
+data class PeerAgreementKeyEntity(
+    val familySpaceId: String,
+    val deviceKeyId: String,
+    val agreementKeyId: String,
+    val publicKeyBase64: String,
+    val verifiedAtEpochMillis: Long,
+)
+
 @Dao
 interface EnrollmentNonceDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -194,6 +242,47 @@ interface EnrollmentNonceDao {
     }
 }
 
+@Dao
+interface MessagingDao {
+    @Query("SELECT * FROM conversations WHERE familySpaceId = :familySpaceId ORDER BY createdAtEpochMillis DESC, conversationId ASC")
+    fun observeConversations(familySpaceId: String): Flow<List<ConversationEntity>>
+
+    @Query("SELECT * FROM conversations WHERE familySpaceId = :familySpaceId AND peerDeviceKeyId = :peerDeviceKeyId LIMIT 1")
+    suspend fun getConversation(familySpaceId: String, peerDeviceKeyId: String): ConversationEntity?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertConversation(entity: ConversationEntity): Long
+
+    @Query("DELETE FROM conversations WHERE familySpaceId = :familySpaceId AND peerDeviceKeyId = :peerDeviceKeyId")
+    suspend fun deleteConversation(familySpaceId: String, peerDeviceKeyId: String): Int
+
+    @Transaction
+    suspend fun ensureConversation(entity: ConversationEntity): ConversationEntity {
+        getConversation(entity.familySpaceId, entity.peerDeviceKeyId)?.let { return it }
+        insertConversation(entity)
+        return getConversation(entity.familySpaceId, entity.peerDeviceKeyId)
+            ?: throw IllegalStateException("Conversation was not persisted.")
+    }
+
+    @Query("SELECT * FROM chat_messages WHERE conversationId = :conversationId ORDER BY sentAtEpochMillis ASC, id ASC")
+    fun observeMessages(conversationId: String): Flow<List<ChatMessageEntity>>
+
+    @Query("SELECT * FROM chat_messages WHERE id = :id LIMIT 1")
+    suspend fun getMessage(id: String): ChatMessageEntity?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertMessage(entity: ChatMessageEntity): Long
+
+    @Query("UPDATE chat_messages SET deliveryState = :deliveryState WHERE id = :id")
+    suspend fun updateDeliveryState(id: String, deliveryState: String): Int
+
+    @Query("SELECT * FROM peer_agreement_keys WHERE familySpaceId = :familySpaceId AND deviceKeyId = :deviceKeyId LIMIT 1")
+    suspend fun getPeerAgreementKey(familySpaceId: String, deviceKeyId: String): PeerAgreementKeyEntity?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertPeerAgreementKey(entity: PeerAgreementKeyEntity): Long
+}
+
 @Entity(
     tableName = "initial_owner_trust",
     primaryKeys = ["familySpaceId"],
@@ -232,6 +321,9 @@ interface FamilySpaceDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertFamilySpace(entity: FamilySpaceEntity)
 
+    @Query("DELETE FROM family_spaces WHERE id = :familySpaceId")
+    suspend fun deleteFamilySpace(familySpaceId: String): Int
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertFamilyMember(entity: FamilyMemberEntity)
 
@@ -259,13 +351,14 @@ interface FamilySpaceDao {
 }
 
 @Database(
-    entities = [FamilySpaceEntity::class, FamilyMemberEntity::class, ConsumedEnrollmentNonceEntity::class, PendingEnrollmentRequestEntity::class, InitialOwnerTrustEntity::class, TrustedInitialOwnerEntity::class, EnrollmentDecisionEntity::class, AuthenticatedFamilyDeviceEntity::class],
-    version = 7,
+    entities = [FamilySpaceEntity::class, FamilyMemberEntity::class, ConsumedEnrollmentNonceEntity::class, PendingEnrollmentRequestEntity::class, InitialOwnerTrustEntity::class, TrustedInitialOwnerEntity::class, EnrollmentDecisionEntity::class, AuthenticatedFamilyDeviceEntity::class, ConversationEntity::class, ChatMessageEntity::class, PeerAgreementKeyEntity::class],
+    version = 8,
     exportSchema = true
 )
 abstract class FamilyMeshDatabase : RoomDatabase() {
     abstract fun familySpaceDao(): FamilySpaceDao
     abstract fun enrollmentNonceDao(): EnrollmentNonceDao
+    abstract fun messagingDao(): MessagingDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -343,9 +436,54 @@ abstract class FamilyMeshDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS conversations (" +
+                        "conversationId TEXT NOT NULL, familySpaceId TEXT NOT NULL, " +
+                        "peerDeviceKeyId TEXT NOT NULL, createdAtEpochMillis INTEGER NOT NULL, " +
+                        "PRIMARY KEY(familySpaceId, peerDeviceKeyId), " +
+                        "FOREIGN KEY(familySpaceId) REFERENCES family_spaces(id) ON UPDATE NO ACTION ON DELETE CASCADE)"
+                )
+                database.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS index_conversations_conversationId " +
+                        "ON conversations(conversationId)"
+                )
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS chat_messages (" +
+                        "id TEXT NOT NULL, conversationId TEXT NOT NULL, familySpaceId TEXT NOT NULL, " +
+                        "senderDeviceKeyId TEXT NOT NULL, recipientDeviceKeyId TEXT NOT NULL, " +
+                        "body TEXT NOT NULL, sentAtEpochMillis INTEGER NOT NULL, " +
+                        "deliveryState TEXT NOT NULL, outgoing INTEGER NOT NULL, " +
+                        "PRIMARY KEY(id), " +
+                        "FOREIGN KEY(conversationId) REFERENCES conversations(conversationId) ON UPDATE NO ACTION ON DELETE CASCADE)"
+                )
+                database.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_chat_messages_conversationId_sentAtEpochMillis " +
+                        "ON chat_messages(conversationId, sentAtEpochMillis)"
+                )
+                database.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_chat_messages_senderDeviceKeyId " +
+                        "ON chat_messages(senderDeviceKeyId)"
+                )
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS peer_agreement_keys (" +
+                        "familySpaceId TEXT NOT NULL, deviceKeyId TEXT NOT NULL, " +
+                        "agreementKeyId TEXT NOT NULL, publicKeyBase64 TEXT NOT NULL, " +
+                        "verifiedAtEpochMillis INTEGER NOT NULL, " +
+                        "PRIMARY KEY(familySpaceId, deviceKeyId), " +
+                        "FOREIGN KEY(familySpaceId) REFERENCES family_spaces(id) ON UPDATE NO ACTION ON DELETE CASCADE)"
+                )
+                database.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_peer_agreement_keys_agreementKeyId " +
+                        "ON peer_agreement_keys(agreementKeyId)"
+                )
+            }
+        }
+
         internal fun migrationsForTesting(): Array<Migration> = arrayOf(
             MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4,
-            MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7,
+            MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8,
         )
 
         fun create(context: Context): FamilyMeshDatabase =
@@ -353,6 +491,9 @@ abstract class FamilyMeshDatabase : RoomDatabase() {
                 context.applicationContext,
                 FamilyMeshDatabase::class.java,
                 "familymesh.db"
-            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).build()
+            ).addMigrations(
+                MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4,
+                MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8,
+            ).build()
     }
 }

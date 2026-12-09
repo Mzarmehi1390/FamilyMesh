@@ -1,0 +1,120 @@
+package com.familymesh.core.messaging
+
+import com.familymesh.core.common.domain.messaging.ChatMessage
+import com.familymesh.core.common.domain.messaging.MessageDeliveryState
+import com.familymesh.core.common.domain.messaging.MessagingRepository
+import com.familymesh.core.crypto.MessageCipherSuite
+import com.familymesh.core.crypto.SealedMessageTextCodec
+import com.familymesh.core.identity.DeviceKeyManager
+import com.familymesh.core.transport.MeshSendResult
+import com.familymesh.core.transport.MeshTransport
+import java.util.UUID
+
+/**
+ * Seals one outgoing message, stores it locally, and hands it to the transport.
+ *
+ * The message is persisted before it is offered to the transport, so a crash
+ * or an unreachable peer leaves a `QUEUED` row instead of losing the message.
+ * Delivery is not acknowledged by this class; `SENT` means only that the
+ * transport accepted the bytes.
+ */
+class MessageSendService(
+    private val transport: MeshTransport,
+    private val cipherSuite: MessageCipherSuite,
+    private val repository: MessagingRepository,
+    private val deviceKeyManager: DeviceKeyManager,
+    private val messageIds: () -> String = { UUID.randomUUID().toString() },
+) {
+    suspend fun send(
+        familySpaceId: String,
+        peerDeviceKeyId: String,
+        peerAgreementPublicKeyBytes: ByteArray,
+        body: String,
+        sentAtEpochMillis: Long,
+    ): OutgoingMessageResult {
+        if (body.isBlank() || body.length > ChatMessage.MAX_BODY_CHARACTERS) {
+            return OutgoingMessageResult.InvalidRequest
+        }
+        if (sentAtEpochMillis < 0L) return OutgoingMessageResult.InvalidRequest
+
+        val identity = try {
+            deviceKeyManager.getPublicIdentity()
+        } catch (_: Exception) {
+            null
+        } ?: return OutgoingMessageResult.NoDeviceIdentity
+
+        val sealed = try {
+            cipherSuite.seal(
+                familySpaceId = familySpaceId,
+                senderDeviceKeyId = identity.keyId,
+                recipientDeviceKeyId = peerDeviceKeyId,
+                peerAgreementPublicKeyBytes = peerAgreementPublicKeyBytes,
+                messageId = messageIds(),
+                sentAtEpochMillis = sentAtEpochMillis,
+                plaintext = body.toByteArray(Charsets.UTF_8),
+            )
+        } catch (_: IllegalArgumentException) {
+            return OutgoingMessageResult.InvalidRequest
+        } catch (_: Exception) {
+            return OutgoingMessageResult.KeyUnavailable
+        }
+
+        val conversation = try {
+            repository.ensureConversation(
+                familySpaceId = familySpaceId,
+                peerDeviceKeyId = peerDeviceKeyId,
+                createdAtEpochMillis = sentAtEpochMillis,
+            )
+        } catch (_: Exception) {
+            return OutgoingMessageResult.InvalidRequest
+        }
+
+        val message = try {
+            ChatMessage(
+                id = sealed.messageId,
+                conversationId = conversation.id,
+                familySpaceId = familySpaceId,
+                senderDeviceKeyId = identity.keyId,
+                recipientDeviceKeyId = peerDeviceKeyId,
+                body = body,
+                sentAtEpochMillis = sentAtEpochMillis,
+                deliveryState = MessageDeliveryState.QUEUED,
+                outgoing = true,
+            )
+        } catch (_: IllegalArgumentException) {
+            return OutgoingMessageResult.InvalidRequest
+        }
+        if (!repository.insertMessage(message)) return OutgoingMessageResult.InvalidRequest
+
+        val payload = SealedMessageTextCodec.encode(sealed).toByteArray(Charsets.UTF_8)
+        return when (transport.send(peerDeviceKeyId, payload)) {
+            MeshSendResult.Sent -> {
+                repository.updateDeliveryState(message.id, MessageDeliveryState.SENT)
+                OutgoingMessageResult.Sent(message.copy(deliveryState = MessageDeliveryState.SENT))
+            }
+            MeshSendResult.PeerUnavailable -> OutgoingMessageResult.Queued(message)
+            MeshSendResult.PayloadRejected -> {
+                repository.updateDeliveryState(message.id, MessageDeliveryState.FAILED)
+                OutgoingMessageResult.Failed(message.copy(deliveryState = MessageDeliveryState.FAILED))
+            }
+        }
+    }
+}
+
+sealed interface OutgoingMessageResult {
+    /** The transport accepted the bytes; the peer has not confirmed receipt. */
+    data class Sent(val message: ChatMessage) : OutgoingMessageResult
+
+    /** The peer is not reachable; the message stays queued locally. */
+    data class Queued(val message: ChatMessage) : OutgoingMessageResult
+
+    /** The transport refused the payload; the message is marked failed. */
+    data class Failed(val message: ChatMessage) : OutgoingMessageResult
+
+    data object InvalidRequest : OutgoingMessageResult
+
+    data object NoDeviceIdentity : OutgoingMessageResult
+
+    /** The local agreement key or the peer agreement key is unusable. */
+    data object KeyUnavailable : OutgoingMessageResult
+}

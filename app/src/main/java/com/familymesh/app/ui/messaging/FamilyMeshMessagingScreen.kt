@@ -1,0 +1,368 @@
+package com.familymesh.app.ui.messaging
+
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.familymesh.app.mesh.MeshRuntime
+import com.familymesh.core.common.domain.EnrollmentFinalizationRepository
+import com.familymesh.core.common.domain.FamilySpaceRepository
+import com.familymesh.core.common.domain.messaging.ChatMessage
+import com.familymesh.core.common.domain.messaging.MessagingRepository
+import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
+import com.familymesh.core.crypto.AgreementKeyBindingIssuer
+import com.familymesh.core.crypto.AgreementKeyBindingTextCodec
+import com.familymesh.core.crypto.DeviceAgreementKeyManager
+import com.familymesh.core.identity.DeviceKeyManager
+import com.familymesh.core.messaging.AgreementKeyAcceptanceResult
+import com.familymesh.core.messaging.IncomingMessageResult
+import com.familymesh.core.messaging.OutgoingMessageResult
+import com.familymesh.core.transport.MeshTransport
+import java.util.Base64
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
+
+/**
+ * Family chat over the implemented mesh stack.
+ *
+ * The screen is honest about its state: it shows whether the radio is running,
+ * whether the peer agreement key is known, and whether a message was sent,
+ * queued, or refused. A peer can only be messaged after its signed agreement
+ * key was verified and stored.
+ */
+@Composable
+fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val clipboardManager = LocalClipboardManager.current
+    val scope = rememberCoroutineScope()
+    val runtime: MeshRuntime = koinInject()
+    val deviceKeyManager: DeviceKeyManager = koinInject()
+    val agreementKeyManager: DeviceAgreementKeyManager = koinInject()
+    val bindingIssuer: AgreementKeyBindingIssuer = koinInject()
+    val agreementKeys: PeerAgreementKeyRepository = koinInject()
+    val familySpaceRepository: FamilySpaceRepository = koinInject()
+    val finalizationRepository: EnrollmentFinalizationRepository = koinInject()
+    val messagingRepository: MessagingRepository = koinInject()
+
+    val families by familySpaceRepository.observeFamilySpaces().collectAsState(initial = emptyList())
+    var familySpaceId by remember { mutableStateOf("") }
+    var peerDeviceKeyId by remember { mutableStateOf("") }
+    var transport by remember { mutableStateOf<MeshTransport?>(null) }
+    var radioStatus by remember { mutableStateOf("بلوتوث فعال نیست.") }
+    var ownBindingText by remember { mutableStateOf("") }
+    var importedBindingText by remember { mutableStateOf("") }
+    var keyStatus by remember { mutableStateOf<String?>(null) }
+    var body by remember { mutableStateOf("") }
+    var sendStatus by remember { mutableStateOf<String?>(null) }
+    var receivedCount by remember { mutableStateOf(0) }
+
+    LaunchedEffect(families) {
+        if (familySpaceId.isBlank() && families.isNotEmpty()) {
+            familySpaceId = families.first().id
+        }
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) {
+        scope.launch {
+            val started = runtime.start()
+            transport = started
+            radioStatus = if (started == null) {
+                "ابتدا در صفحه اصلی هویت دستگاه را بساز."
+            } else {
+                "بلوتوث فعال است؛ دستگاه‌های خانواده را جست‌وجو می‌کند."
+            }
+        }
+    }
+
+    LaunchedEffect(transport, familySpaceId) {
+        val current = transport ?: return@LaunchedEffect
+        val receiver = runtime.receiveService() ?: return@LaunchedEffect
+        if (familySpaceId.isBlank()) return@LaunchedEffect
+        current.observeInbound().collect { inbound ->
+            val result = receiver.receive(
+                familySpaceId = familySpaceId,
+                inbound = inbound,
+                nowEpochMillis = System.currentTimeMillis(),
+            )
+            if (result is IncomingMessageResult.Stored) receivedCount += 1
+        }
+    }
+
+    val devices by finalizationRepository
+        .observeAuthenticatedDevices(familySpaceId)
+        .collectAsState(initial = emptyList())
+    val conversations by messagingRepository
+        .observeConversations(familySpaceId)
+        .collectAsState(initial = emptyList())
+    val conversation = conversations.firstOrNull { it.peerDeviceKeyId == peerDeviceKeyId }
+    val messageFlow = remember(conversation?.id, familySpaceId) {
+        conversation?.let { messagingRepository.observeMessages(it.id) }
+            ?: flowOf(emptyList<ChatMessage>())
+    }
+    val messages by messageFlow.collectAsState(initial = emptyList<ChatMessage>())
+
+    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = "گفت‌وگوی خانواده",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+            )
+            OutlinedButton(onClick = onBack) { Text("بازگشت") }
+
+            Text(radioStatus, style = MaterialTheme.typography.bodySmall)
+            Button(
+                onClick = {
+                    permissionLauncher.launch(
+                        arrayOf(
+                            Manifest.permission.BLUETOOTH_SCAN,
+                            Manifest.permission.BLUETOOTH_ADVERTISE,
+                            Manifest.permission.BLUETOOTH_CONNECT,
+                        )
+                    )
+                }
+            ) { Text("فعال‌سازی بلوتوث") }
+
+            Text("خانواده", fontWeight = FontWeight.SemiBold)
+            if (families.isEmpty()) {
+                Text("ابتدا در صفحه اصلی یک خانواده بساز.")
+            }
+            families.forEach { family ->
+                OutlinedButton(onClick = { familySpaceId = family.id }) {
+                    Text(
+                        if (family.id == familySpaceId) "✓ ${family.name}" else family.name
+                    )
+                }
+            }
+
+            Text("کلید توافق من", fontWeight = FontWeight.SemiBold)
+            OutlinedButton(
+                onClick = {
+                    scope.launch {
+                        try {
+                            val identity = deviceKeyManager.getPublicIdentity()
+                            if (identity == null) {
+                                keyStatus = "هویت دستگاه وجود ندارد."
+                                return@launch
+                            }
+                            val agreementKey = agreementKeyManager.getAgreementPublicKey()
+                                ?: agreementKeyManager.createAgreementKey()
+                            val binding = bindingIssuer.bind(
+                                deviceKeyId = identity.keyId,
+                                agreementKey = agreementKey,
+                                createdAtEpochMillis = System.currentTimeMillis(),
+                            )
+                            ownBindingText = AgreementKeyBindingTextCodec.encode(binding)
+                            keyStatus = "کلید توافق ساخته شد؛ متن زیر را به همتا بده."
+                        } catch (_: Exception) {
+                            keyStatus = "ساخت کلید توافق ناموفق بود."
+                        }
+                    }
+                }
+            ) { Text("ساخت یا نمایش کلید من") }
+            if (ownBindingText.isNotEmpty()) {
+                Text(ownBindingText, style = MaterialTheme.typography.bodySmall)
+                OutlinedButton(
+                    onClick = {
+                        clipboardManager.setText(AnnotatedString(ownBindingText))
+                        keyStatus = "متن کلید کپی شد."
+                    }
+                ) { Text("کپی متن کلید") }
+            }
+            keyStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+
+            Text("دستگاه‌های تأییدشده", fontWeight = FontWeight.SemiBold)
+            if (devices.isEmpty()) {
+                Text("برای این خانواده دستگاه تأییدشده‌ای ثبت نشده است.")
+            }
+            devices.forEach { device ->
+                OutlinedButton(onClick = { peerDeviceKeyId = device.deviceKeyId }) {
+                    Text(
+                        if (device.deviceKeyId == peerDeviceKeyId) {
+                            "✓ ${shortKey(device.deviceKeyId)}"
+                        } else {
+                            shortKey(device.deviceKeyId)
+                        }
+                    )
+                }
+            }
+
+            OutlinedTextField(
+                value = importedBindingText,
+                onValueChange = { importedBindingText = it },
+                label = { Text("کلید توافق همتا (FMAB1.)") },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedButton(
+                onClick = {
+                    val device = devices.firstOrNull { it.deviceKeyId == peerDeviceKeyId }
+                    val binding = try {
+                        AgreementKeyBindingTextCodec.decode(importedBindingText.trim())
+                    } catch (_: Exception) {
+                        null
+                    }
+                    if (peerDeviceKeyId.isBlank() || device == null) {
+                        keyStatus = "ابتدا دستگاه همتا را انتخاب کن."
+                    } else if (binding == null) {
+                        keyStatus = "متن کلید معتبر نیست."
+                    } else {
+                        scope.launch {
+                            val signingKey = try {
+                                Base64.getDecoder().decode(device.publicKeyBase64)
+                            } catch (_: Exception) {
+                                null
+                            }
+                            if (signingKey == null) {
+                                keyStatus = "کلید امضای همتا معتبر نیست."
+                                return@launch
+                            }
+                            val result = runtime.acceptanceService.accept(
+                                familySpaceId = familySpaceId,
+                                deviceKeyId = peerDeviceKeyId,
+                                deviceSigningPublicKeyBytes = signingKey,
+                                binding = binding,
+                                nowEpochMillis = System.currentTimeMillis(),
+                            )
+                            keyStatus = when (result) {
+                                AgreementKeyAcceptanceResult.Stored ->
+                                    "کلید توافق همتا ذخیره شد."
+                                AgreementKeyAcceptanceResult.Conflict ->
+                                    "کلید دیگری برای این دستگاه ذخیره شده است."
+                                AgreementKeyAcceptanceResult.AuthenticationFailed ->
+                                    "امضای کلید تأیید نشد."
+                                AgreementKeyAcceptanceResult.Rejected ->
+                                    "کلید توافق پذیرفته نشد."
+                            }
+                        }
+                    }
+                }
+            ) { Text("بررسی و ذخیره کلید همتا") }
+
+            Text("پیام‌ها", fontWeight = FontWeight.SemiBold)
+            if (messages.isEmpty()) {
+                Text("هنوز پیامی نیست.")
+            }
+            messages.forEach { message -> MessageRow(message) }
+
+            OutlinedTextField(
+                value = body,
+                onValueChange = { body = it },
+                label = { Text("پیام") },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Button(
+                onClick = {
+                    val currentTransport = transport
+                    val peerKeyId = peerDeviceKeyId
+                    val family = familySpaceId
+                    val text = body
+                    if (currentTransport == null) {
+                        sendStatus = "بلوتوث فعال نیست."
+                    } else if (family.isBlank() || peerKeyId.isBlank()) {
+                        sendStatus = "خانواده و دستگاه همتا را انتخاب کن."
+                    } else if (text.isBlank()) {
+                        sendStatus = "متن پیام خالی است."
+                    } else {
+                        scope.launch {
+                            val peerAgreementKey = agreementKeys.findAgreementKey(family, peerKeyId)
+                            if (peerAgreementKey == null) {
+                                sendStatus = "کلید توافق همتا ذخیره نشده است."
+                                return@launch
+                            }
+                            val service = runtime.sendService()
+                            if (service == null) {
+                                sendStatus = "مسیر ارسال آماده نیست."
+                                return@launch
+                            }
+                            val result = service.send(
+                                familySpaceId = family,
+                                peerDeviceKeyId = peerKeyId,
+                                peerAgreementPublicKeyBytes = peerAgreementKey,
+                                body = text,
+                                sentAtEpochMillis = System.currentTimeMillis(),
+                            )
+                            sendStatus = when (result) {
+                                is OutgoingMessageResult.Sent -> {
+                                    body = ""
+                                    "ارسال شد."
+                                }
+                                is OutgoingMessageResult.Queued -> {
+                                    body = ""
+                                    "در صف ماند؛ همتا در دسترس نیست."
+                                }
+                                is OutgoingMessageResult.Failed -> "ارسال ناموفق بود."
+                                OutgoingMessageResult.InvalidRequest -> "درخواست نامعتبر است."
+                                OutgoingMessageResult.NoDeviceIdentity -> "هویت دستگاه وجود ندارد."
+                                OutgoingMessageResult.KeyUnavailable -> "کلید توافق در دسترس نیست."
+                            }
+                        }
+                    }
+                }
+            ) { Text("ارسال") }
+            sendStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            Text(
+                text = "پیام‌های دریافتی این نشست: $receivedCount",
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
+@Composable
+private fun MessageRow(message: ChatMessage) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Text(message.body)
+            Text(
+                text = if (message.outgoing) {
+                    "ارسال • ${message.deliveryState.name}"
+                } else {
+                    "دریافت"
+                },
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
+private fun shortKey(value: String): String =
+    if (value.length <= 12) value else value.take(12) + "…"

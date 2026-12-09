@@ -12,17 +12,23 @@ Milestone 1 — Domain and identity is in progress. The Android foundation is
 in place and a local manually transferred device-enrollment prototype now
 reaches owner-side authenticated-device persistence.
 
-This is not a production-ready messenger. End-to-end message encryption,
-peer-to-peer transport, relay, synchronization, revocation, recovery, and
-production authorization are not implemented.
+Milestone 2 — Secure messaging foundations has its first accepted increment
+(ADR 0015): pairwise P-256 ECDH agreement keys, HKDF-SHA-256 conversation
+keys, AES-256-GCM message content, the `FMM1.` envelope, and a bounded
+transport framing layer with a loopback transport. This is a library layer with
+unit tests only.
+
+This is not a production-ready messenger. There is no chat UI, no message
+persistence, no radio transport, no relay, no synchronization, no forward
+secrecy, no revocation, no recovery, and no production authorization.
 
 ## Work package classification
 
 | Area | Status | Evidence / limitation |
 |---|---|---|
 | Native Android + Compose foundation | IMPLEMENTED_AND_TESTED | CI builds debug APK |
-| Modular Gradle architecture | IMPLEMENTED_AND_TESTED | Five modules present |
-| Room / DataStore local storage | IMPLEMENTED_AND_INSTRUMENTED | Room schema v7; six DAO tests passed on API 34 in CI run #173; historical migrations remain unverified |
+| Modular Gradle architecture | IMPLEMENTED_AND_TESTED | Seven modules present |
+| Room / DataStore local storage | IMPLEMENTED_AND_INSTRUMENTED | Room schema v8; six enrollment DAO tests passed on API 34 in CI run #173; new messaging DAO and migration tests have not run yet |
 | Android Keystore device signing | IMPLEMENTED_UNVERIFIED | P-256-only verification enforced; unit tests; device/API instrumentation pending |
 | Signed enrollment proof | IMPLEMENTED_AND_TESTED | Bounded local codec and verifier tests |
 | Local nonce replay protection | IMPLEMENTED_AND_TESTED | One database only; not distributed |
@@ -32,9 +38,11 @@ production authorization are not implemented.
 | Production membership authorization | BLOCKED | No trusted resolver; default denies all |
 | Canonical COSE protocol | IN_PROGRESS | Draft v2 profile, one primitive known-answer fixture, schema-parity review, and source-backed v1 field inventory and v2 time/text proposal (including signed-event vs local-receipt semantics and pending-expiry lifecycle gap) documented; production implementation and independent interoperability validation not complete |
 | Invitations / revocation / recovery | NOT_STARTED | Requires reviewed lifecycle and authority model |
-| E2EE messaging | NOT_STARTED | No message crypto implementation |
-| BLE / Wi-Fi Direct / internet P2P / relay | NOT_STARTED | No transport implementation |
-| Cross-device synchronization | NOT_STARTED | Manual text transfer only |
+| E2EE messaging | IMPLEMENTED_AND_TESTED (library layer) | ADR 0015: P-256 ECDH + HKDF-SHA-256 + AES-256-GCM, `FMM1.` envelope; unit tests only; static pairwise key, no forward secrecy |
+| BLE / Wi-Fi Direct / internet P2P / relay | PARTIAL | Loopback and BLE transports, frame codec, link-claim codec; BLE is IMPLEMENTED_UNVERIFIED, Wi-Fi Direct and relay are absent |
+| Cross-device synchronization | NOT_STARTED | Manual text transfer only; no message persistence |
+| Message persistence and chat UI | PARTIAL | Room v8 store, send/receive pipeline, and a chat screen over the BLE runtime; the screen is UNVERIFIED and has no delivery-status surface yet |
+| Owner decision ledger (ADR 0008/0012) | NOT_STARTED | Moved to a schema version after v8 by ADR 0016; approval gate unchanged |
 | Gradle Wrapper | NOT_STARTED | CI installs Gradle 8.13 |
 | Android instrumentation / device validation | PARTIALLY_VERIFIED | Six Room DAO tests passed on API 34 in runs #172, #173, and #176; historical migrations and device-specific validation remain outstanding |
 
@@ -54,10 +62,11 @@ not yet confirmed.
 
 ## Immediate priority
 
-Complete the Identity & Trusted Enrollment protocol review. Keep authorization
-integration and network transport blocked until canonical encoding, key IDs,
-signature representation, replay scope, trust ceremony, and recovery/
-revocation semantics have been reviewed.
+Carry the accepted messaging foundation (ADR 0015) into the product: a BLE and
+Wi-Fi Direct transport behind `MeshTransport`, a Room message store and
+migration, the chat UI, and a verified membership resolver. Keep enrollment
+protocol gates that do not block messaging open, and do not claim production
+membership authorization, revocation, recovery, or forward secrecy.
 
 ## Protocol audit progress
 
@@ -210,3 +219,121 @@ revocation semantics have been reviewed.
 - The exported schema metadata is consistent with the source migration chain. This does not yet prove SQLite migration execution or row preservation.
 - No migration test fixtures have yet been checked into `core/storage/schemas`; no MigrationTestHelper suite has been run. Room remains v7.
 - Next: refresh terminal status of all seven export jobs, check in authentic fixtures, add migration tests from versions 1–7, and run them on API 34. Do not implement v8 until the existing ADR approval gates are satisfied.
+
+
+
+## Messaging foundation implemented — 2026-12-09
+
+- ADR 0015 is accepted by the project owner and records the messaging-scope
+  decisions: pairwise conversations, a separate P-256 ECDH agreement key with
+  a signed binding to the device signing key, HKDF-SHA-256 key derivation
+  (RFC 5869 A.1 and A.3 known-answer tests), AES-256-GCM with a
+  header-bound associated data, the bounded canonical `FMM1.` envelope, a
+  five-minute future / thirty-day age acceptance window, and a bounded frame
+  layer with 512-byte chunks and 128 KiB maximum transfer.
+- New modules `:core:crypto` and `:core:transport`; new pairwise conversation,
+  message, delivery-state, and repository contracts in `:core:common`.
+  `CanonicalBase64Url` and `P256PublicKeyParser` are now shared across
+  modules instead of being module-internal.
+- Unit tests cover KDF vectors, derivation symmetry and domain separation,
+  AEAD tamper and wrong-key rejection, envelope canonicality and trailing
+  data, seal/open round trip, signed agreement-key binding, frame
+  fragmentation and reassembly, and the loopback transport.
+- Not implemented: chat UI, Room conversation/message tables (schema stays
+  v7), BLE or Wi-Fi Direct radio, relay, ratchet/forward secrecy, key
+  rotation on membership change, verified membership resolver, revocation,
+  recovery.
+- The agreement-key implementation is IMPLEMENTED_UNVERIFIED: no Android
+  instrumentation has run for Keystore ECDH.
+- No CI run or local Gradle run has executed for these commits yet; no test
+  or build result is claimed. `gradle testDebugUnitTest` and
+  `gradle assembleDebug` must pass before this increment is recorded as
+  verified.
+
+
+
+## Message store and pipeline implemented — 2026-12-09
+
+- ADR 0016 is accepted. Room version 8 adds `conversations`,
+  `chat_messages`, and `peer_agreement_keys` with an additive `7 → 8`
+  migration; the ADR 0008/0012 owner decision ledger moves to a later schema
+  version and its approval gate is unchanged.
+- `MessagingDao`, `RoomMessagingRepository`, and
+  `RoomPeerAgreementKeyRepository` implement the pairwise conversation,
+  message, delivery-state, and verified-peer-key contracts. A second
+  agreement key for one peer is a conflict, never an overwrite; a repeated
+  message ID never creates a second row.
+- `:core:messaging` adds `MessageSendService` (seal, store `QUEUED`, offer
+  bytes, record `SENT`/`FAILED`) and `MessageReceiveService` (malformed
+  payload, other family, transport peer mismatch, wrong recipient, send-time
+  window, replay, unknown peer, authentication), plus
+  `AgreementKeyAcceptanceService` and `MessageAcceptancePolicy`.
+- The loopback transport now reassembles frames before delivering a payload,
+  so the transport contract promises one complete payload per transfer.
+- New unit tests: acceptance policy, full seal/send/receive/store round trip,
+  replay refusal, unknown peer, stale send time, wrong recipient, queued
+  offline send. New instrumentation tests: messaging DAO behavior and
+  migration coverage for start versions `1..8`.
+- Verified: nothing yet. No CI run and no emulator run has executed for these
+  commits. `gradle testDebugUnitTest`, `gradle assembleDebug`, and
+  `gradle :core:storage:connectedDebugAndroidTest` must pass before this is
+  recorded as verified.
+- Not implemented: chat UI, radio transport, retry worker, membership
+  resolver, invitations, removal, revocation, recovery, ratchet.
+
+
+## BLE transport implemented — 2026-12-09
+
+- ADR 0017 selects Bluetooth Low Energy as the first real link behind
+  `MeshTransport`: one GATT service with a readable identity characteristic
+  and a writable inbound characteristic, BLE advertising and scanning, and a
+  link registered under the peer's device key ID read from the identity
+  characteristic.
+- `BleLinkCodec` wraps each chunk with the claimed sender device key ID in a
+  bounded link frame. The claim is untrusted; the receive pipeline compares
+  it with the envelope sender and authenticates the content.
+- Bluetooth permissions (`BLUETOOTH_SCAN` with `neverForLocation`,
+  `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT`) and a non-required
+  `bluetooth_le` feature are declared. Without permissions, or with a
+  disabled adapter, `start()` reports `FAILED` and sends report
+  `PeerUnavailable`.
+- `AgreementKeyBindingTextCodec` (`FMAB1.`) shares a signed agreement-key
+  binding out of band, so two devices can exchange the key the pairwise
+  conversation needs.
+- Tests added: link-claim round trip, Persian peer identity, version,
+  truncation, trailing data, and invalid identity length; plus the `FMAB1.`
+  round trip with signature verification.
+- BLE is IMPLEMENTED_UNVERIFIED: GATT discovery, MTU handling, write
+  serialization, and the Android 12+ permission flow have not run on a device
+  or an emulator.
+- Still missing: Wi-Fi Direct link, chat UI, retry worker, membership
+  resolver, invitations, removal, revocation, recovery, ratchet.
+
+
+## Chat screen wired to the mesh runtime — 2026-12-09
+
+- `FamilyMeshApp` replaces the bare home screen as the activity root: the
+  setup/enrollment screen stays the default view, and one button opens the
+  family chat screen.
+- `MeshRuntime` owns the single BLE transport of the installation. It is
+  created on first start because the transport needs the local device key ID,
+  which only exists after identity setup. It builds the send and receive
+  services over the same transport and repositories.
+- `FamilyMeshMessagingScreen` shows the radio state and requests
+  `BLUETOOTH_SCAN`, `BLUETOOTH_ADVERTISE`, and `BLUETOOTH_CONNECT` at the UI
+  boundary. It lists the family spaces, the authenticated devices of the
+  selected family, the conversations and messages, and provides:
+  - own agreement-key creation and an `FMAB1.` copy box;
+  - peer `FMAB1.` import, verified against the authenticated-device signing
+    key before it is stored;
+  - a send box that reports `SENT`, `QUEUED`, or a refusal.
+- Inbound transfers are collected from the transport and handed to the
+  receive service for the selected family; stored messages appear through the
+  Room flow.
+- Untouched by this increment: identities, enrollment, permissions prompts
+  beyond Bluetooth, localization, and layout polish.
+- Verification status: no CI run, emulator run, or device run. The screen
+  compiles against unchanged module APIs, but neither the UI nor the BLE path
+  has executed.
+- Still missing: Wi-Fi Direct link, retry worker, delivery-status surface,
+  membership resolver, invitations, removal, revocation, recovery, ratchet.

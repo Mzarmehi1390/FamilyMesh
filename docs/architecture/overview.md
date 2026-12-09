@@ -19,6 +19,11 @@ persistence, and UI can evolve independently.
 - **core:identity** — Android Keystore device signing, public identity,
   enrollment proof/decision/acceptance codecs and verifiers, and local
   finalization services.
+- **core:crypto** — P-256 ECDH agreement keys and bindings, HKDF-SHA-256,
+  pairwise conversation-key derivation, AES-256-GCM content encryption, and
+  the `FMM1.` sealed-message envelope.
+- **core:transport** — bounded frame codec, fragmentation and reassembly, the
+  `MeshTransport` contract, and a loopback transport used by tests.
 
 ## Dependency direction
 
@@ -40,11 +45,15 @@ introduced only when a concrete use case needs them.
 - The current signed payloads use fixed-order, length-prefixed application
   encodings and manual text envelopes. The proposed COSE ESP256 profile has
   not yet been implemented as a canonical COSE wire format.
-- No end-to-end message encryption, peer discovery, BLE, Wi-Fi Direct,
-  internet P2P, relay, cross-device synchronization, production membership
-  resolver, revocation, or recovery protocol is implemented.
+- ADR 0015 selects pairwise P-256 ECDH, HKDF-SHA-256, and AES-256-GCM for
+  message content, and a bounded frame layer for transports. The pairwise key
+  is static, so there is no forward secrecy yet.
+- No peer discovery, BLE, Wi-Fi Direct, internet P2P, relay, cross-device
+  synchronization, production membership resolver, revocation, or recovery
+  protocol is implemented.
 - The current Room records are local to one installation. An authenticated
-  device record is not yet a distributed or globally current membership proof.
+  device record is not yet a distributed or globally current membership proof,
+  and no conversation or message table exists yet.
 
 ## Persistence
 

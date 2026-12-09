@@ -1,0 +1,94 @@
+package com.familymesh.core.common.domain.messaging
+
+import kotlinx.coroutines.flow.Flow
+
+/**
+ * One pairwise device conversation inside one family space.
+ *
+ * A conversation exists between two device identities, not between two people:
+ * one family member with two devices has two pairwise conversations with a
+ * peer. Display names are never part of the conversation identity.
+ */
+data class Conversation(
+    val id: String,
+    val familySpaceId: String,
+    val peerDeviceKeyId: String,
+    val createdAtEpochMillis: Long,
+) {
+    init {
+        require(id.isNotBlank()) { "Conversation ID must not be blank." }
+        require(familySpaceId.isNotBlank()) { "Family space ID must not be blank." }
+        require(peerDeviceKeyId.isNotBlank()) { "Peer device key ID must not be blank." }
+        require(createdAtEpochMillis >= 0L) { "Creation time must not be negative." }
+    }
+}
+
+/** Local delivery state of one message; it is not a read receipt. */
+enum class MessageDeliveryState {
+    QUEUED,
+    SENT,
+    DELIVERED,
+    FAILED,
+}
+
+/**
+ * A decrypted message kept on this device only.
+ *
+ * The body is local plaintext: it must never be written to a transport, a log,
+ * or a remote service. Only the sealed envelope crosses the network.
+ */
+data class ChatMessage(
+    val id: String,
+    val conversationId: String,
+    val familySpaceId: String,
+    val senderDeviceKeyId: String,
+    val recipientDeviceKeyId: String,
+    val body: String,
+    val sentAtEpochMillis: Long,
+    val deliveryState: MessageDeliveryState,
+    val outgoing: Boolean,
+) {
+    init {
+        require(id.isNotBlank()) { "Message ID must not be blank." }
+        require(conversationId.isNotBlank()) { "Conversation ID must not be blank." }
+        require(familySpaceId.isNotBlank()) { "Family space ID must not be blank." }
+        require(senderDeviceKeyId.isNotBlank()) { "Sender device key ID must not be blank." }
+        require(recipientDeviceKeyId.isNotBlank()) { "Recipient device key ID must not be blank." }
+        require(body.isNotBlank() && body.length <= MAX_BODY_CHARACTERS) {
+            "Message body must contain 1..$MAX_BODY_CHARACTERS characters."
+        }
+        require(sentAtEpochMillis >= 0L) { "Send time must not be negative." }
+    }
+
+    companion object {
+        const val MAX_BODY_CHARACTERS = 2000
+    }
+}
+
+/**
+ * Local message persistence boundary.
+ *
+ * Implementing it does not create membership, authorization, delivery
+ * confirmation, or cross-device synchronization. A message ID must be unique
+ * per device so a replayed envelope cannot create a second message.
+ */
+interface MessagingRepository {
+    fun observeConversations(familySpaceId: String): Flow<List<Conversation>>
+
+    fun observeMessages(conversationId: String): Flow<List<ChatMessage>>
+
+    /** Returns the existing conversation when the peer is already known. */
+    suspend fun ensureConversation(
+        familySpaceId: String,
+        peerDeviceKeyId: String,
+        createdAtEpochMillis: Long,
+    ): Conversation
+
+    suspend fun findMessage(messageId: String): ChatMessage?
+
+    /** Returns false when a message with this ID already exists. */
+    suspend fun insertMessage(message: ChatMessage): Boolean
+
+    /** Returns false when the message is unknown. */
+    suspend fun updateDeliveryState(messageId: String, state: MessageDeliveryState): Boolean
+}

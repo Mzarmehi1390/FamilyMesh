@@ -1,0 +1,151 @@
+package com.familymesh.core.messaging
+
+import com.familymesh.core.common.domain.messaging.ChatMessage
+import com.familymesh.core.common.domain.messaging.MessageDeliveryState
+import com.familymesh.core.common.domain.messaging.MessagingRepository
+import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
+import com.familymesh.core.crypto.MessageCipherSuite
+import com.familymesh.core.crypto.MessageContentException
+import com.familymesh.core.crypto.SealedMessageTextCodec
+import com.familymesh.core.identity.DeviceKeyManager
+import com.familymesh.core.transport.MeshInboundPayload
+import java.nio.ByteBuffer
+import java.nio.charset.CodingErrorAction
+
+/**
+ * Decodes, checks, decrypts, and stores one inbound transfer payload.
+ *
+ * The payload is untrusted: a wrong envelope, a message for another device,
+ * a stale or future send time, an unknown peer, a replayed message ID, or a
+ * failed authentication is refused with a typed result. Only a successfully
+ * authenticated message is decrypted into local plaintext.
+ */
+class MessageReceiveService(
+    private val cipherSuite: MessageCipherSuite,
+    private val repository: MessagingRepository,
+    private val agreementKeys: PeerAgreementKeyRepository,
+    private val deviceKeyManager: DeviceKeyManager,
+) {
+    suspend fun receive(
+        familySpaceId: String,
+        inbound: MeshInboundPayload,
+        nowEpochMillis: Long,
+    ): IncomingMessageResult {
+        val identity = try {
+            deviceKeyManager.getPublicIdentity()
+        } catch (_: Exception) {
+            null
+        } ?: return IncomingMessageResult.NoDeviceIdentity
+
+        val text = decodeText(inbound.payload) ?: return IncomingMessageResult.InvalidPayload
+        val sealed = try {
+            SealedMessageTextCodec.decode(text)
+        } catch (_: Exception) {
+            return IncomingMessageResult.InvalidPayload
+        }
+
+        if (sealed.familySpaceId != familySpaceId) {
+            return IncomingMessageResult.OtherFamily
+        }
+        if (sealed.senderDeviceKeyId != inbound.peerDeviceKeyId) {
+            return IncomingMessageResult.InvalidPayload
+        }
+        if (sealed.recipientDeviceKeyId != identity.keyId) {
+            return IncomingMessageResult.NotAddressedToThisDevice
+        }
+        if (!MessageAcceptancePolicy.isAcceptable(sealed.sentAtEpochMillis, nowEpochMillis)) {
+            return IncomingMessageResult.RejectedByPolicy
+        }
+        if (repository.findMessage(sealed.messageId) != null) {
+            return IncomingMessageResult.Duplicate
+        }
+
+        val peerAgreementKey = agreementKeys.findAgreementKey(
+            familySpaceId = familySpaceId,
+            deviceKeyId = sealed.senderDeviceKeyId,
+        ) ?: return IncomingMessageResult.UnknownPeer
+
+        val plaintext = try {
+            cipherSuite.open(
+                message = sealed,
+                peerAgreementPublicKeyBytes = peerAgreementKey,
+                localDeviceKeyId = identity.keyId,
+            )
+        } catch (_: MessageContentException.AuthenticationFailed) {
+            return IncomingMessageResult.AuthenticationFailed
+        } catch (_: IllegalArgumentException) {
+            return IncomingMessageResult.InvalidPayload
+        } catch (_: Exception) {
+            return IncomingMessageResult.KeyUnavailable
+        }
+
+        val body = decodeText(plaintext) ?: return IncomingMessageResult.InvalidPayload
+        val conversation = try {
+            repository.ensureConversation(
+                familySpaceId = familySpaceId,
+                peerDeviceKeyId = sealed.senderDeviceKeyId,
+                createdAtEpochMillis = sealed.sentAtEpochMillis,
+            )
+        } catch (_: Exception) {
+            return IncomingMessageResult.InvalidPayload
+        }
+        val message = try {
+            ChatMessage(
+                id = sealed.messageId,
+                conversationId = conversation.id,
+                familySpaceId = familySpaceId,
+                senderDeviceKeyId = sealed.senderDeviceKeyId,
+                recipientDeviceKeyId = sealed.recipientDeviceKeyId,
+                body = body,
+                sentAtEpochMillis = sealed.sentAtEpochMillis,
+                deliveryState = MessageDeliveryState.DELIVERED,
+                outgoing = false,
+            )
+        } catch (_: IllegalArgumentException) {
+            return IncomingMessageResult.InvalidPayload
+        }
+        if (!repository.insertMessage(message)) return IncomingMessageResult.Duplicate
+        return IncomingMessageResult.Stored(message)
+    }
+
+    private fun decodeText(bytes: ByteArray): String? = try {
+        Charsets.UTF_8.newDecoder()
+            .onMalformedInput(CodingErrorAction.REPORT)
+            .onUnmappableCharacter(CodingErrorAction.REPORT)
+            .decode(ByteBuffer.wrap(bytes))
+            .toString()
+    } catch (_: Exception) {
+        null
+    }
+}
+
+sealed interface IncomingMessageResult {
+    /** The message was authenticated, decrypted, and stored. */
+    data class Stored(val message: ChatMessage) : IncomingMessageResult
+
+    /** This message ID is already stored; the envelope is a replay. */
+    data object Duplicate : IncomingMessageResult
+
+    /** No verified agreement key is stored for the sender device. */
+    data object UnknownPeer : IncomingMessageResult
+
+    /** The envelope is addressed to another device key. */
+    data object NotAddressedToThisDevice : IncomingMessageResult
+
+    /** The envelope belongs to another family space. */
+    data object OtherFamily : IncomingMessageResult
+
+    /** The signed send time is too old or too far in the future. */
+    data object RejectedByPolicy : IncomingMessageResult
+
+    /** The envelope, the sender binding, or the plaintext is malformed. */
+    data object InvalidPayload : IncomingMessageResult
+
+    /** The content did not authenticate under the derived conversation key. */
+    data object AuthenticationFailed : IncomingMessageResult
+
+    data object NoDeviceIdentity : IncomingMessageResult
+
+    /** The local agreement key is unavailable. */
+    data object KeyUnavailable : IncomingMessageResult
+}

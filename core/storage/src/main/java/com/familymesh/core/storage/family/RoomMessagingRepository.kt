@@ -1,0 +1,127 @@
+package com.familymesh.core.storage.family
+
+import com.familymesh.core.common.domain.messaging.ChatMessage
+import com.familymesh.core.common.domain.messaging.Conversation
+import com.familymesh.core.common.domain.messaging.MessageDeliveryState
+import com.familymesh.core.common.domain.messaging.MessagingRepository
+import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
+import java.util.Base64
+import java.util.UUID
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+/** Room-backed pairwise conversation and message store. */
+class RoomMessagingRepository(
+    private val dao: MessagingDao,
+) : MessagingRepository {
+
+    override fun observeConversations(familySpaceId: String): Flow<List<Conversation>> =
+        dao.observeConversations(familySpaceId).map { entities ->
+            entities.map(ConversationEntity::toDomain)
+        }
+
+    override fun observeMessages(conversationId: String): Flow<List<ChatMessage>> =
+        dao.observeMessages(conversationId).map { entities ->
+            entities.map(ChatMessageEntity::toDomain)
+        }
+
+    override suspend fun ensureConversation(
+        familySpaceId: String,
+        peerDeviceKeyId: String,
+        createdAtEpochMillis: Long,
+    ): Conversation {
+        val entity = dao.ensureConversation(
+            ConversationEntity(
+                conversationId = UUID.randomUUID().toString(),
+                familySpaceId = familySpaceId.trim(),
+                peerDeviceKeyId = peerDeviceKeyId.trim(),
+                createdAtEpochMillis = createdAtEpochMillis,
+            )
+        )
+        return entity.toDomain()
+    }
+
+    override suspend fun findMessage(messageId: String): ChatMessage? =
+        dao.getMessage(messageId)?.toDomain()
+
+    override suspend fun insertMessage(message: ChatMessage): Boolean =
+        dao.insertMessage(
+            ChatMessageEntity(
+                id = message.id,
+                conversationId = message.conversationId,
+                familySpaceId = message.familySpaceId,
+                senderDeviceKeyId = message.senderDeviceKeyId,
+                recipientDeviceKeyId = message.recipientDeviceKeyId,
+                body = message.body,
+                sentAtEpochMillis = message.sentAtEpochMillis,
+                deliveryState = message.deliveryState.name,
+                outgoing = message.outgoing,
+            )
+        ) != -1L
+
+    override suspend fun updateDeliveryState(
+        messageId: String,
+        state: MessageDeliveryState,
+    ): Boolean = dao.updateDeliveryState(messageId, state.name) == 1
+}
+
+/** Room-backed store for verified peer agreement keys. */
+class RoomPeerAgreementKeyRepository(
+    private val dao: MessagingDao,
+) : PeerAgreementKeyRepository {
+
+    override suspend fun storeVerifiedAgreementKey(
+        familySpaceId: String,
+        deviceKeyId: String,
+        agreementKeyId: String,
+        agreementPublicKeyBytes: ByteArray,
+        verifiedAtEpochMillis: Long,
+    ): Boolean {
+        require(agreementPublicKeyBytes.isNotEmpty()) { "Agreement key must not be empty." }
+        val encoded = Base64.getEncoder().encodeToString(agreementPublicKeyBytes)
+        val existing = dao.getPeerAgreementKey(familySpaceId, deviceKeyId)
+        if (existing != null) {
+            return existing.agreementKeyId == agreementKeyId &&
+                existing.publicKeyBase64 == encoded
+        }
+        return dao.insertPeerAgreementKey(
+            PeerAgreementKeyEntity(
+                familySpaceId = familySpaceId,
+                deviceKeyId = deviceKeyId,
+                agreementKeyId = agreementKeyId,
+                publicKeyBase64 = encoded,
+                verifiedAtEpochMillis = verifiedAtEpochMillis,
+            )
+        ) != -1L
+    }
+
+    override suspend fun findAgreementKey(
+        familySpaceId: String,
+        deviceKeyId: String,
+    ): ByteArray? = dao.getPeerAgreementKey(familySpaceId, deviceKeyId)?.let { entity ->
+        try {
+            Base64.getDecoder().decode(entity.publicKeyBase64)
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
+}
+
+private fun ConversationEntity.toDomain() = Conversation(
+    id = conversationId,
+    familySpaceId = familySpaceId,
+    peerDeviceKeyId = peerDeviceKeyId,
+    createdAtEpochMillis = createdAtEpochMillis,
+)
+
+private fun ChatMessageEntity.toDomain() = ChatMessage(
+    id = id,
+    conversationId = conversationId,
+    familySpaceId = familySpaceId,
+    senderDeviceKeyId = senderDeviceKeyId,
+    recipientDeviceKeyId = recipientDeviceKeyId,
+    body = body,
+    sentAtEpochMillis = sentAtEpochMillis,
+    deliveryState = MessageDeliveryState.valueOf(deliveryState),
+    outgoing = outgoing,
+)

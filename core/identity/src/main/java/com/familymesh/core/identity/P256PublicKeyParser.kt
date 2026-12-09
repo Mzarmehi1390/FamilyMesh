@@ -15,7 +15,7 @@ import java.security.spec.X509EncodedKeySpec
  * The current protocol profile is P-256 ECDSA/SHA-256. Accepting arbitrary EC
  * curves at verification boundaries would silently broaden that profile.
  */
-internal object P256PublicKeyParser {
+object P256PublicKeyParser {
     fun decode(encoded: ByteArray): ECPublicKey? {
         return try {
             val key = KeyFactory.getInstance("EC")

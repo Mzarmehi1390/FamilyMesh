@@ -1,0 +1,327 @@
+package com.familymesh.core.messaging
+
+import com.familymesh.core.common.domain.messaging.ChatMessage
+import com.familymesh.core.common.domain.messaging.Conversation
+import com.familymesh.core.common.domain.messaging.MessageDeliveryState
+import com.familymesh.core.common.domain.messaging.MessagingRepository
+import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
+import com.familymesh.core.crypto.DeviceAgreementKeyManager
+import com.familymesh.core.crypto.MessageCipherSuite
+import com.familymesh.core.identity.DeviceKeyManager
+import com.familymesh.core.identity.DevicePublicIdentity
+import com.familymesh.core.transport.LoopbackMeshTransport
+import java.util.UUID
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class MessagePipelineTest {
+
+    private val now = 1_760_000_000_000L
+    private val sharedSecret = ByteArray(32) { index -> (index * 11).toByte() }
+    private val agreementKeyBytes = ByteArray(65) { index ->
+        if (index == 0) 0x04.toByte() else 0x21.toByte()
+    }
+
+    @Test
+    fun roundTripsASealedMessageBetweenTwoDevices() = runBlocking {
+        val (senderTransport, receiverTransport) =
+            LoopbackMeshTransport.createPair("device-a", "device-b")
+        senderTransport.start()
+        receiverTransport.start()
+
+        val senderRepository = InMemoryMessagingRepository()
+        val receiverRepository = InMemoryMessagingRepository()
+        val receiverAgreementKeys = InMemoryAgreementKeyRepository().apply {
+            storeVerifiedAgreementKey(
+                familySpaceId = "family-1",
+                deviceKeyId = "device-a",
+                agreementKeyId = "agreement-a",
+                agreementPublicKeyBytes = agreementKeyBytes,
+                verifiedAtEpochMillis = now,
+            )
+        }
+
+        val sender = MessageSendService(
+            transport = senderTransport,
+            cipherSuite = cipherSuite(),
+            repository = senderRepository,
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-a")),
+        )
+        val receiver = MessageReceiveService(
+            cipherSuite = cipherSuite(),
+            repository = receiverRepository,
+            agreementKeys = receiverAgreementKeys,
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-b")),
+        )
+
+        val outgoing = sender.send(
+            familySpaceId = "family-1",
+            peerDeviceKeyId = "device-b",
+            peerAgreementPublicKeyBytes = agreementKeyBytes,
+            body = "شام ساعت هفت آماده است",
+            sentAtEpochMillis = now,
+        )
+        assertTrue(outgoing.toString(), outgoing is OutgoingMessageResult.Sent)
+
+        val inbound = withTimeout(5_000) { receiverTransport.observeInbound().first() }
+        val incoming = receiver.receive("family-1", inbound, nowEpochMillis = now)
+
+        assertTrue(incoming.toString(), incoming is IncomingMessageResult.Stored)
+        val stored = (incoming as IncomingMessageResult.Stored).message
+        assertEquals("شام ساعت هفت آماده است", stored.body)
+        assertEquals("device-a", stored.senderDeviceKeyId)
+        assertEquals(MessageDeliveryState.DELIVERED, stored.deliveryState)
+        assertNotNull(receiverRepository.findMessage(stored.id))
+    }
+
+    @Test
+    fun aReplayedEnvelopeIsRefusedAfterTheFirstStore() = runBlocking {
+        val (senderTransport, receiverTransport) =
+            LoopbackMeshTransport.createPair("device-a", "device-b")
+        senderTransport.start()
+        receiverTransport.start()
+        val receiverAgreementKeys = InMemoryAgreementKeyRepository().apply {
+            storeVerifiedAgreementKey(
+                "family-1", "device-a", "agreement-a", agreementKeyBytes, now,
+            )
+        }
+        val receiver = MessageReceiveService(
+            cipherSuite = cipherSuite(),
+            repository = InMemoryMessagingRepository(),
+            agreementKeys = receiverAgreementKeys,
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-b")),
+        )
+        val sender = MessageSendService(
+            transport = senderTransport,
+            cipherSuite = cipherSuite(),
+            repository = InMemoryMessagingRepository(),
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-a")),
+        )
+        sender.send("family-1", "device-b", agreementKeyBytes, "پیام", now)
+        val inbound = withTimeout(5_000) { receiverTransport.observeInbound().first() }
+
+        assertTrue(receiver.receive("family-1", inbound, now) is IncomingMessageResult.Stored)
+        assertEquals(
+            IncomingMessageResult.Duplicate,
+            receiver.receive("family-1", inbound, now),
+        )
+    }
+
+    @Test
+    fun anUnknownPeerCannotBeDecrypted() = runBlocking {
+        val (senderTransport, receiverTransport) =
+            LoopbackMeshTransport.createPair("device-a", "device-b")
+        senderTransport.start()
+        receiverTransport.start()
+        val receiver = MessageReceiveService(
+            cipherSuite = cipherSuite(),
+            repository = InMemoryMessagingRepository(),
+            agreementKeys = InMemoryAgreementKeyRepository(),
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-b")),
+        )
+        val sender = MessageSendService(
+            transport = senderTransport,
+            cipherSuite = cipherSuite(),
+            repository = InMemoryMessagingRepository(),
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-a")),
+        )
+        sender.send("family-1", "device-b", agreementKeyBytes, "پیام", now)
+        val inbound = withTimeout(5_000) { receiverTransport.observeInbound().first() }
+
+        assertEquals(
+            IncomingMessageResult.UnknownPeer,
+            receiver.receive("family-1", inbound, now),
+        )
+    }
+
+    @Test
+    fun aStaleSendTimeIsRefusedBeforeDecryption() = runBlocking {
+        val (senderTransport, receiverTransport) =
+            LoopbackMeshTransport.createPair("device-a", "device-b")
+        senderTransport.start()
+        receiverTransport.start()
+        val receiverAgreementKeys = InMemoryAgreementKeyRepository().apply {
+            storeVerifiedAgreementKey(
+                "family-1", "device-a", "agreement-a", agreementKeyBytes, now,
+            )
+        }
+        val receiver = MessageReceiveService(
+            cipherSuite = cipherSuite(),
+            repository = InMemoryMessagingRepository(),
+            agreementKeys = receiverAgreementKeys,
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-b")),
+        )
+        val sender = MessageSendService(
+            transport = senderTransport,
+            cipherSuite = cipherSuite(),
+            repository = InMemoryMessagingRepository(),
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-a")),
+        )
+        sender.send("family-1", "device-b", agreementKeyBytes, "پیام", now)
+        val inbound = withTimeout(5_000) { receiverTransport.observeInbound().first() }
+
+        assertEquals(
+            IncomingMessageResult.RejectedByPolicy,
+            receiver.receive(
+                "family-1",
+                inbound,
+                nowEpochMillis = now + MessageAcceptancePolicy.MAX_AGE_MILLIS + 1,
+            ),
+        )
+    }
+
+    @Test
+    fun anEnvelopeForAnotherDeviceIsRefused() = runBlocking {
+        val (senderTransport, receiverTransport) =
+            LoopbackMeshTransport.createPair("device-a", "device-b")
+        senderTransport.start()
+        receiverTransport.start()
+        val receiver = MessageReceiveService(
+            cipherSuite = cipherSuite(),
+            repository = InMemoryMessagingRepository(),
+            agreementKeys = InMemoryAgreementKeyRepository(),
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-c")),
+        )
+        val sender = MessageSendService(
+            transport = senderTransport,
+            cipherSuite = cipherSuite(),
+            repository = InMemoryMessagingRepository(),
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-a")),
+        )
+        sender.send("family-1", "device-b", agreementKeyBytes, "پیام", now)
+        val inbound = withTimeout(5_000) { receiverTransport.observeInbound().first() }
+
+        assertEquals(
+            IncomingMessageResult.NotAddressedToThisDevice,
+            receiver.receive("family-1", inbound, now),
+        )
+    }
+
+    @Test
+    fun anUnreachablePeerLeavesTheMessageQueued() = runBlocking {
+        val (senderTransport, _) = LoopbackMeshTransport.createPair("device-a", "device-b")
+        val repository = InMemoryMessagingRepository()
+        val sender = MessageSendService(
+            transport = senderTransport,
+            cipherSuite = cipherSuite(),
+            repository = repository,
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-a")),
+        )
+
+        val result = sender.send("family-1", "device-b", agreementKeyBytes, "پیام", now)
+
+        assertTrue(result.toString(), result is OutgoingMessageResult.Queued)
+        val queued = (result as OutgoingMessageResult.Queued).message
+        assertEquals(MessageDeliveryState.QUEUED, queued.deliveryState)
+        assertEquals(MessageDeliveryState.QUEUED, repository.findMessage(queued.id)?.deliveryState)
+    }
+
+    private fun cipherSuite() = MessageCipherSuite(FakeAgreementKeyManager(sharedSecret))
+
+    private fun identity(keyId: String) = DevicePublicIdentity(
+        keyId = keyId,
+        publicKeyBytes = ByteArray(65) { index ->
+            if (index == 0) 0x04.toByte() else 0x11.toByte()
+        },
+        createdAtEpochMillis = 0L,
+    )
+
+    private class FakeDeviceKeyManager(
+        private val identity: DevicePublicIdentity,
+    ) : DeviceKeyManager {
+        override suspend fun getPublicIdentity(): DevicePublicIdentity = identity
+
+        override suspend fun createPublicIdentity(): DevicePublicIdentity = identity
+    }
+
+    private class FakeAgreementKeyManager(
+        private val sharedSecret: ByteArray,
+    ) : DeviceAgreementKeyManager {
+        override suspend fun getAgreementPublicKey(): com.familymesh.core.crypto.DeviceAgreementPublicKey =
+            throw UnsupportedOperationException("Not used by this test.")
+
+        override suspend fun createAgreementKey(): com.familymesh.core.crypto.DeviceAgreementPublicKey =
+            throw UnsupportedOperationException("Not used by this test.")
+
+        override suspend fun agreeWith(remoteAgreementPublicKeyBytes: ByteArray): ByteArray {
+            require(remoteAgreementPublicKeyBytes.isNotEmpty()) { "Remote key is empty." }
+            return sharedSecret
+        }
+    }
+
+    private class InMemoryMessagingRepository : MessagingRepository {
+        private val conversations = mutableListOf<Conversation>()
+        private val messages = mutableMapOf<String, ChatMessage>()
+
+        override fun observeConversations(familySpaceId: String): Flow<List<Conversation>> =
+            flowOf(conversations.filter { it.familySpaceId == familySpaceId })
+
+        override fun observeMessages(conversationId: String): Flow<List<ChatMessage>> =
+            flowOf(messages.values.filter { it.conversationId == conversationId })
+
+        override suspend fun ensureConversation(
+            familySpaceId: String,
+            peerDeviceKeyId: String,
+            createdAtEpochMillis: Long,
+        ): Conversation {
+            conversations.firstOrNull {
+                it.familySpaceId == familySpaceId && it.peerDeviceKeyId == peerDeviceKeyId
+            }?.let { return it }
+            val conversation = Conversation(
+                id = UUID.randomUUID().toString(),
+                familySpaceId = familySpaceId,
+                peerDeviceKeyId = peerDeviceKeyId,
+                createdAtEpochMillis = createdAtEpochMillis,
+            )
+            conversations += conversation
+            return conversation
+        }
+
+        override suspend fun findMessage(messageId: String): ChatMessage? = messages[messageId]
+
+        override suspend fun insertMessage(message: ChatMessage): Boolean {
+            if (messages.containsKey(message.id)) return false
+            messages[message.id] = message
+            return true
+        }
+
+        override suspend fun updateDeliveryState(
+            messageId: String,
+            state: MessageDeliveryState,
+        ): Boolean {
+            val existing = messages[messageId] ?: return false
+            messages[messageId] = existing.copy(deliveryState = state)
+            return true
+        }
+    }
+
+    private class InMemoryAgreementKeyRepository : PeerAgreementKeyRepository {
+        private val keys = mutableMapOf<String, ByteArray>()
+
+        override suspend fun storeVerifiedAgreementKey(
+            familySpaceId: String,
+            deviceKeyId: String,
+            agreementKeyId: String,
+            agreementPublicKeyBytes: ByteArray,
+            verifiedAtEpochMillis: Long,
+        ): Boolean {
+            val key = "$familySpaceId|$deviceKeyId"
+            val existing = keys[key]
+            if (existing != null) return existing.contentEquals(agreementPublicKeyBytes)
+            keys[key] = agreementPublicKeyBytes.copyOf()
+            return true
+        }
+
+        override suspend fun findAgreementKey(
+            familySpaceId: String,
+            deviceKeyId: String,
+        ): ByteArray? = keys["$familySpaceId|$deviceKeyId"]?.copyOf()
+    }
+}

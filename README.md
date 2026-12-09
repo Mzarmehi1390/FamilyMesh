@@ -11,10 +11,24 @@ prototype: device-key-signed requests, locally pinned initial-owner trust,
 signed owner decisions, applicant-signed acceptance, and owner-side local
 membership finalization.
 
-This is **not** a production-ready messaging system. There is no end-to-end
-message encryption, peer-to-peer transport, relay, cross-device membership
-synchronization, production authorization resolver, device revocation, or
-recovery protocol yet. See the [project status](PROJECT_STATUS.md),
+Milestone 2 (secure messaging foundations) has its first implemented
+increment under ADR 0015: a separate P-256 ECDH agreement key, HKDF-SHA-256
+conversation-key derivation, AES-256-GCM pairwise content encryption, a
+bounded `FMM1.` message envelope, and a bounded transport framing layer with
+a loopback transport for tests.
+
+ADR 0016 adds the local message store (Room v8: conversations, messages,
+verified peer agreement keys) and the send/receive pipeline, so a sealed
+message can be stored, offered to a transport, received, authenticated, and
+shown to the message domain. The whole path is tested in-process between two
+device identities.
+
+This is **not** a production-ready messaging system. The BLE link and the chat
+screen exist as code paths but have not been verified on a device or emulator,
+there is no Wi-Fi Direct link, no relay, no retry worker, no cross-device
+membership synchronization, no production authorization resolver, no device
+revocation, no recovery, and no forward secrecy (the pairwise conversation
+key is static). See the [project status](PROJECT_STATUS.md),
 [handover](HANDOVER.md), and [roadmap](docs/roadmap.md).
 
 ## Platform and stack
@@ -23,10 +37,12 @@ recovery protocol yet. See the [project status](PROJECT_STATUS.md),
 - Kotlin + Jetpack Compose
 - Gradle Kotlin DSL and Version Catalog
 - Modular structure: `app`, `core:common`, `core:storage`,
-  `core:designsystem`, `core:identity`
+  `core:designsystem`, `core:identity`, `core:crypto`, `core:transport`,
+  `core:messaging`
 - Koin for dependency injection
 - Preferences DataStore for small settings
-- Room for local family, trust, enrollment, and authenticated-device records
+- Room for local family, trust, enrollment, authenticated-device,
+  conversation, message, and peer agreement-key records
 - JDK 17 toolchain
 
 ## Build
@@ -56,10 +72,18 @@ unapproved COSE v2 proposal is recorded in
 [ADR 0003](docs/architecture/decisions/0003-cose-v2-enrollment-profile-draft.md).
 
 All enrollment state described here is local to an individual installation.
-It must not be interpreted as cross-device authorization. No end-to-end
-messaging encryption or network transport is implemented.
+It must not be interpreted as cross-device authorization.
+
+Message content is encrypted pairwise with a P-256 ECDH agreement key,
+HKDF-SHA-256, and AES-256-GCM as recorded in [ADR
+0015](docs/architecture/decisions/0015-messaging-crypto-and-transport-decisions.md).
+The pairwise key is static, so forward secrecy is not implemented. A local
+message store and a send/receive pipeline exist, and a BLE link implements the
+transport contract, but the BLE path has not run between two devices yet, and
+no message has been exchanged over a radio link.
 
 See [Architecture](docs/architecture/overview.md),
 [Device identity and trust](docs/architecture/device-identity-and-trust.md),
-[Membership](docs/architecture/membership-and-invitations.md), and
+[Membership](docs/architecture/membership-and-invitations.md),
+[Messaging](docs/architecture/messaging.md), and
 [Roadmap](docs/roadmap.md).

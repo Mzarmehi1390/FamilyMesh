@@ -24,8 +24,8 @@ class FamilyMeshMigrationInstrumentedTest {
     )
 
     @Test
-    fun everySupportedStartVersion_migratesToV7AndPreservesRowsAndConstraints() {
-        for (startVersion in 1..7) {
+    fun everySupportedStartVersion_migratesToV8AndPreservesRowsAndConstraints() {
+        for (startVersion in 1..8) {
             val databaseName = "familymesh-migration-v$startVersion.db"
             context.deleteDatabase(databaseName)
 
@@ -35,7 +35,7 @@ class FamilyMeshMigrationInstrumentedTest {
 
             val migrated = helper.runMigrationsAndValidate(
                 databaseName,
-                7,
+                8,
                 true,
                 *FamilyMeshDatabase.migrationsForTesting(),
             )
@@ -49,6 +49,9 @@ class FamilyMeshMigrationInstrumentedTest {
                 assertEquals(if (startVersion >= 5) 1 else 0, count(migrated, "trusted_initial_owners"))
                 assertEquals(if (startVersion >= 6) 1 else 0, count(migrated, "enrollment_decisions"))
                 assertEquals(if (startVersion >= 7) 1 else 0, count(migrated, "authenticated_family_devices"))
+                assertEquals(0, count(migrated, "conversations"))
+                assertEquals(0, count(migrated, "chat_messages"))
+                assertEquals(0, count(migrated, "peer_agreement_keys"))
                 assertFinalConstraints(migrated, startVersion)
             } finally {
                 migrated.close()
@@ -114,6 +117,10 @@ class FamilyMeshMigrationInstrumentedTest {
             "index_enrollment_decisions_ownerDeviceKeyId",
             "index_enrollment_decisions_recordedAtEpochMillis",
             "index_authenticated_family_devices_familySpaceId_deviceKeyId",
+            "index_conversations_conversationId",
+            "index_chat_messages_conversationId_sentAtEpochMillis",
+            "index_chat_messages_senderDeviceKeyId",
+            "index_peer_agreement_keys_agreementKeyId",
         )
         expectedIndices.forEach { indexName ->
             assertEquals(1, scalarLong(database, "SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name = '$indexName'"))
@@ -153,6 +160,9 @@ class FamilyMeshMigrationInstrumentedTest {
             "initial_owner_trust",
             "enrollment_decisions",
             "authenticated_family_devices",
+            "conversations",
+            "chat_messages",
+            "peer_agreement_keys",
         ).forEach { table -> assertEquals(0, count(database, table)) }
         // Historical v5 intentionally has no FK, so this row survives family deletion.
         assertEquals(if (startVersion >= 5) 1 else 0, count(database, "trusted_initial_owners"))

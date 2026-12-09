@@ -6,6 +6,8 @@ import com.familymesh.core.common.domain.EnrollmentDecisionRepository
 import com.familymesh.core.common.domain.EnrollmentFinalizationRepository
 import com.familymesh.core.common.domain.InitialOwnerTrustRepository
 import com.familymesh.core.common.domain.InitialOwnerPinRepository
+import com.familymesh.core.common.domain.messaging.MessagingRepository
+import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
 import com.familymesh.core.storage.FamilyMeshPreferences
 import com.familymesh.core.storage.LocalProfileRepository
 import com.familymesh.core.storage.family.FamilyMeshDatabase
@@ -15,6 +17,12 @@ import com.familymesh.core.storage.family.RoomEnrollmentDecisionRepository
 import com.familymesh.core.storage.family.RoomEnrollmentFinalizationRepository
 import com.familymesh.core.storage.family.RoomInitialOwnerTrustRepository
 import com.familymesh.core.storage.family.RoomInitialOwnerPinRepository
+import com.familymesh.core.storage.family.RoomMessagingRepository
+import com.familymesh.core.storage.family.RoomPeerAgreementKeyRepository
+import com.familymesh.core.crypto.AndroidKeystoreAgreementKeyManager
+import com.familymesh.core.crypto.AgreementKeyBindingIssuer
+import com.familymesh.core.crypto.DeviceAgreementKeyManager
+import com.familymesh.core.crypto.MessageCipherSuite
 import com.familymesh.core.identity.DeviceEnrollmentProofAcceptanceService
 import com.familymesh.core.identity.EnrollmentDecisionAcceptanceService
 import com.familymesh.core.identity.EnrollmentFinalizationService
@@ -23,6 +31,7 @@ import com.familymesh.core.identity.DeviceKeyManager
 import com.familymesh.core.identity.DeviceKeySecurityInfoProvider
 import com.familymesh.core.identity.DeviceMessageSigner
 import com.familymesh.core.identity.InitialOwnerTrustBundleService
+import com.familymesh.core.messaging.AgreementKeyAcceptanceService
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
@@ -45,5 +54,26 @@ val appModule = module {
     single { InitialOwnerTrustBundleService(get(), get(), get()) }
     single<FamilySpaceRepository> {
         RoomFamilySpaceRepository(get<FamilyMeshDatabase>().familySpaceDao())
+    }
+    single { AndroidKeystoreAgreementKeyManager(androidContext()) }
+    single<DeviceAgreementKeyManager> { get<AndroidKeystoreAgreementKeyManager>() }
+    single { AgreementKeyBindingIssuer(get<DeviceMessageSigner>()) }
+    single { MessageCipherSuite(get<DeviceAgreementKeyManager>()) }
+    single<MessagingRepository> {
+        RoomMessagingRepository(get<FamilyMeshDatabase>().messagingDao())
+    }
+    single<PeerAgreementKeyRepository> {
+        RoomPeerAgreementKeyRepository(get<FamilyMeshDatabase>().messagingDao())
+    }
+    single { AgreementKeyAcceptanceService(get<PeerAgreementKeyRepository>()) }
+    single {
+        MeshRuntime(
+            context = androidContext(),
+            deviceKeyManager = get(),
+            cipherSuite = get(),
+            repository = get(),
+            agreementKeys = get(),
+            agreementKeyAcceptanceService = get(),
+        )
     }
 }

@@ -1,0 +1,60 @@
+package com.familymesh.app.mesh
+
+import android.content.Context
+import com.familymesh.core.common.domain.messaging.MessagingRepository
+import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
+import com.familymesh.core.crypto.MessageCipherSuite
+import com.familymesh.core.identity.DeviceKeyManager
+import com.familymesh.core.messaging.AgreementKeyAcceptanceService
+import com.familymesh.core.messaging.MessageReceiveService
+import com.familymesh.core.messaging.MessageSendService
+import com.familymesh.core.transport.BleMeshTransport
+import com.familymesh.core.transport.MeshTransport
+
+/**
+ * Owns the one radio transport of this installation and the services that run
+ * over it.
+ *
+ * The transport needs the local device key ID, which only exists after the
+ * setup flow has provisioned the identity, so it is created on first start
+ * rather than in the dependency graph.
+ */
+class MeshRuntime(
+    private val context: Context,
+    private val deviceKeyManager: DeviceKeyManager,
+    private val cipherSuite: MessageCipherSuite,
+    private val repository: MessagingRepository,
+    private val agreementKeys: PeerAgreementKeyRepository,
+    private val agreementKeyAcceptanceService: AgreementKeyAcceptanceService,
+) {
+    private var transport: MeshTransport? = null
+    private var sendService: MessageSendService? = null
+    private var receiveService: MessageReceiveService? = null
+
+    val acceptanceService: AgreementKeyAcceptanceService
+        get() = agreementKeyAcceptanceService
+
+    /** Returns null when this installation has no device identity yet. */
+    suspend fun start(): MeshTransport? {
+        val identity = deviceKeyManager.getPublicIdentity() ?: return null
+        val current = transport
+            ?: BleMeshTransport(context, identity.keyId).also { transport = it }
+        sendService = MessageSendService(current, cipherSuite, repository, deviceKeyManager)
+        receiveService = MessageReceiveService(
+            cipherSuite = cipherSuite,
+            repository = repository,
+            agreementKeys = agreementKeys,
+            deviceKeyManager = deviceKeyManager,
+        )
+        current.start()
+        return current
+    }
+
+    suspend fun stop() {
+        transport?.stop()
+    }
+
+    fun sendService(): MessageSendService? = sendService
+
+    fun receiveService(): MessageReceiveService? = receiveService
+}
