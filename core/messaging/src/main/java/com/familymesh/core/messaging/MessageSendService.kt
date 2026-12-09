@@ -4,6 +4,7 @@ import com.familymesh.core.common.domain.messaging.ChatMessage
 import com.familymesh.core.common.domain.messaging.MessageDeliveryState
 import com.familymesh.core.common.domain.messaging.MessagingRepository
 import com.familymesh.core.crypto.MessageCipherSuite
+import com.familymesh.core.crypto.SealedMessage
 import com.familymesh.core.crypto.SealedMessageTextCodec
 import com.familymesh.core.identity.DeviceKeyManager
 import com.familymesh.core.transport.MeshSendResult
@@ -23,6 +24,7 @@ class MessageSendService(
     private val cipherSuite: MessageCipherSuite,
     private val repository: MessagingRepository,
     private val deviceKeyManager: DeviceKeyManager,
+    private val ratchet: ConversationRatchetService? = null,
     private val messageIds: () -> String = { UUID.randomUUID().toString() },
 ) {
     suspend fun send(
@@ -44,7 +46,7 @@ class MessageSendService(
         } ?: return OutgoingMessageResult.NoDeviceIdentity
 
         val sealed = try {
-            cipherSuite.seal(
+            sealMessage(
                 familySpaceId = familySpaceId,
                 senderDeviceKeyId = identity.keyId,
                 recipientDeviceKeyId = peerDeviceKeyId,
@@ -55,6 +57,8 @@ class MessageSendService(
             )
         } catch (_: IllegalArgumentException) {
             return OutgoingMessageResult.InvalidRequest
+        } catch (_: RatchetException) {
+            return OutgoingMessageResult.KeyUnavailable
         } catch (_: Exception) {
             return OutgoingMessageResult.KeyUnavailable
         }
@@ -119,7 +123,7 @@ class MessageSendService(
         } ?: return OutgoingMessageResult.NoDeviceIdentity
 
         val sealed = try {
-            cipherSuite.seal(
+            sealMessage(
                 familySpaceId = familySpaceId,
                 senderDeviceKeyId = identity.keyId,
                 recipientDeviceKeyId = peerDeviceKeyId,
@@ -130,6 +134,8 @@ class MessageSendService(
             )
         } catch (_: IllegalArgumentException) {
             return OutgoingMessageResult.InvalidRequest
+        } catch (_: RatchetException) {
+            return OutgoingMessageResult.KeyUnavailable
         } catch (_: Exception) {
             return OutgoingMessageResult.KeyUnavailable
         }
@@ -147,9 +153,46 @@ class MessageSendService(
             }
         }
     }
+    /**
+     * Seals with the ratchet chains when they are wired, and with the static
+     * conversation key otherwise.
+     */
+    private suspend fun sealMessage(
+        familySpaceId: String,
+        senderDeviceKeyId: String,
+        recipientDeviceKeyId: String,
+        peerAgreementPublicKeyBytes: ByteArray,
+        messageId: String,
+        sentAtEpochMillis: Long,
+        plaintext: ByteArray,
+    ): SealedMessage {
+        val currentRatchet = ratchet
+        return if (currentRatchet != null) {
+            currentRatchet.seal(
+                familySpaceId = familySpaceId,
+                senderDeviceKeyId = senderDeviceKeyId,
+                recipientDeviceKeyId = recipientDeviceKeyId,
+                peerAgreementPublicKeyBytes = peerAgreementPublicKeyBytes,
+                messageId = messageId,
+                sentAtEpochMillis = sentAtEpochMillis,
+                plaintext = plaintext,
+            )
+        } else {
+            cipherSuite.seal(
+                familySpaceId = familySpaceId,
+                senderDeviceKeyId = senderDeviceKeyId,
+                recipientDeviceKeyId = recipientDeviceKeyId,
+                peerAgreementPublicKeyBytes = peerAgreementPublicKeyBytes,
+                messageId = messageId,
+                sentAtEpochMillis = sentAtEpochMillis,
+                plaintext = plaintext,
+            )
+        }
+    }
 }
 
-sealed interface OutgoingMessageResult {    /** The transport accepted the bytes; the peer has not confirmed receipt. */
+sealed interface OutgoingMessageResult {
+    /** The transport accepted the bytes; the peer has not confirmed receipt. */
     data class Sent(val message: ChatMessage) : OutgoingMessageResult
 
     /** The peer is not reachable; the message stays queued locally. */

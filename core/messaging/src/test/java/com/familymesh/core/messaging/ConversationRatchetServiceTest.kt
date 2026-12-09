@@ -66,21 +66,23 @@ class ConversationRatchetServiceTest {
     }
 
     @Test
-    fun aMessageBehindTheChainIsRefused() = runBlocking {
-        val sender = ratchet()
-        val receiver = ratchet()
-        val first = sender.seal(
-            "family-1", "device-a", "device-b", agreementKeyBytes, "message-1", 1_000L,
-            "اول".toByteArray(Charsets.UTF_8),
-        )
-        val second = sender.seal(
-            "family-1", "device-a", "device-b", agreementKeyBytes, "message-2", 2_000L,
-            "دوم".toByteArray(Charsets.UTF_8),
-        )
-        receiver.open(second, agreementKeyBytes, "device-b")
+    fun aMessageBehindTheChainIsRefused() {
+        runBlocking {
+            val sender = ratchet()
+            val receiver = ratchet()
+            val first = sender.seal(
+                "family-1", "device-a", "device-b", agreementKeyBytes, "message-1", 1_000L,
+                "اول".toByteArray(Charsets.UTF_8),
+            )
+            val second = sender.seal(
+                "family-1", "device-a", "device-b", agreementKeyBytes, "message-2", 2_000L,
+                "دوم".toByteArray(Charsets.UTF_8),
+            )
+            receiver.open(second, agreementKeyBytes, "device-b")
 
-        assertThrows(RatchetException.MessageKeyDiscarded::class.java) {
-            runBlocking { receiver.open(first, agreementKeyBytes, "device-b") }
+            assertThrows(RatchetException.MessageKeyDiscarded::class.java) {
+                runBlocking { receiver.open(first, agreementKeyBytes, "device-b") }
+            }
         }
     }
 

@@ -6,6 +6,7 @@ import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
 import com.familymesh.core.crypto.MessageCipherSuite
 import com.familymesh.core.identity.DeviceKeyManager
 import com.familymesh.core.messaging.AgreementKeyAcceptanceService
+import com.familymesh.core.messaging.ConversationRatchetService
 import com.familymesh.core.messaging.MessageDeliveryService
 import com.familymesh.core.messaging.MessageReceiveService
 import com.familymesh.core.messaging.MessageReceiptService
@@ -35,6 +36,7 @@ class MeshRuntime(
     private val repository: MessagingRepository,
     private val agreementKeys: PeerAgreementKeyRepository,
     private val agreementKeyAcceptanceService: AgreementKeyAcceptanceService,
+    private val ratchet: ConversationRatchetService,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var retryJob: Job? = null
@@ -52,16 +54,28 @@ class MeshRuntime(
         val identity = deviceKeyManager.getPublicIdentity() ?: return null
         val current = transport
             ?: BleMeshTransport(context, identity.keyId).also { transport = it }
-        val sender = MessageSendService(current, cipherSuite, repository, deviceKeyManager)
+        val sender = MessageSendService(
+            transport = current,
+            cipherSuite = cipherSuite,
+            repository = repository,
+            deviceKeyManager = deviceKeyManager,
+            ratchet = ratchet,
+        )
         sendService = sender
         receiveService = MessageReceiveService(
             cipherSuite = cipherSuite,
             repository = repository,
             agreementKeys = agreementKeys,
             deviceKeyManager = deviceKeyManager,
+            ratchet = ratchet,
         )
         deliveryService = MessageDeliveryService(repository, agreementKeys, sender)
-        receiptService = MessageReceiptService(current, cipherSuite, deviceKeyManager)
+        receiptService = MessageReceiptService(
+            transport = current,
+            cipherSuite = cipherSuite,
+            deviceKeyManager = deviceKeyManager,
+            ratchet = ratchet,
+        )
         current.start()
         if (retryJob == null) {
             retryJob = scope.launch {

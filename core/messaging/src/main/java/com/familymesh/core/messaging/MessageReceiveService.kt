@@ -8,6 +8,8 @@ import com.familymesh.core.crypto.MessageCipherSuite
 import com.familymesh.core.crypto.MessageContentException
 import com.familymesh.core.crypto.MessageContentType
 import com.familymesh.core.crypto.MessageReceipt
+import com.familymesh.core.crypto.OpenedMessage
+import com.familymesh.core.crypto.SealedMessage
 import com.familymesh.core.crypto.SealedMessageTextCodec
 import com.familymesh.core.identity.DeviceKeyManager
 import com.familymesh.core.transport.MeshInboundPayload
@@ -27,6 +29,7 @@ class MessageReceiveService(
     private val repository: MessagingRepository,
     private val agreementKeys: PeerAgreementKeyRepository,
     private val deviceKeyManager: DeviceKeyManager,
+    private val ratchet: ConversationRatchetService? = null,
 ) {
     suspend fun receive(
         familySpaceId: String,
@@ -68,13 +71,13 @@ class MessageReceiveService(
         ) ?: return IncomingMessageResult.UnknownPeer
 
         val plaintext = try {
-            cipherSuite.openContent(
-                message = sealed,
-                peerAgreementPublicKeyBytes = peerAgreementKey,
-                localDeviceKeyId = identity.keyId,
-            )
+            openMessage(sealed, peerAgreementKey, identity.keyId)
         } catch (_: MessageContentException.AuthenticationFailed) {
             return IncomingMessageResult.AuthenticationFailed
+        } catch (discarded: RatchetException.MessageKeyDiscarded) {
+            return IncomingMessageResult.MessageKeyDiscarded(discarded.counter)
+        } catch (_: RatchetException) {
+            return IncomingMessageResult.KeyUnavailable
         } catch (_: IllegalArgumentException) {
             return IncomingMessageResult.InvalidPayload
         } catch (_: Exception) {
@@ -127,6 +130,28 @@ class MessageReceiveService(
         return IncomingMessageResult.Stored(message)
     }
 
+    /** Opens through the ratchet chains when they are wired, and with the static key otherwise. */
+    private suspend fun openMessage(
+        sealed: SealedMessage,
+        peerAgreementKey: ByteArray,
+        localDeviceKeyId: String,
+    ): OpenedMessage {
+        val currentRatchet = ratchet
+        return if (currentRatchet != null) {
+            currentRatchet.open(
+                message = sealed,
+                peerAgreementPublicKeyBytes = peerAgreementKey,
+                localDeviceKeyId = localDeviceKeyId,
+            )
+        } else {
+            cipherSuite.openContent(
+                message = sealed,
+                peerAgreementPublicKeyBytes = peerAgreementKey,
+                localDeviceKeyId = localDeviceKeyId,
+            )
+        }
+    }
+
     private fun decodeText(bytes: ByteArray): String? = try {
         Charsets.UTF_8.newDecoder()
             .onMalformedInput(CodingErrorAction.REPORT)
@@ -168,6 +193,9 @@ sealed interface IncomingMessageResult {
 
     /** The content did not authenticate under the derived conversation key. */
     data object AuthenticationFailed : IncomingMessageResult
+
+    /** The ratchet already passed this counter, so its message key is gone. */
+    data class MessageKeyDiscarded(val counter: Int) : IncomingMessageResult
 
     data object NoDeviceIdentity : IncomingMessageResult
 

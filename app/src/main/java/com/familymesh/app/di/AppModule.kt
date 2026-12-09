@@ -118,6 +118,7 @@ val appModule = module {
             repository = get(),
             agreementKeys = get(),
             agreementKeyAcceptanceService = get(),
+            ratchet = get(),
         )
     }
 }

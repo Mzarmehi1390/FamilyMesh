@@ -21,6 +21,7 @@ class MessageReceiptService(
     private val transport: MeshTransport,
     private val cipherSuite: MessageCipherSuite,
     private val deviceKeyManager: DeviceKeyManager,
+    private val ratchet: ConversationRatchetService? = null,
     private val receiptIds: () -> String = { UUID.randomUUID().toString() },
 ) {
     suspend fun sendReceipt(
@@ -50,18 +51,34 @@ class MessageReceiptService(
         }
 
         val sealed = try {
-            cipherSuite.seal(
-                familySpaceId = familySpaceId,
-                senderDeviceKeyId = identity.keyId,
-                recipientDeviceKeyId = peerDeviceKeyId,
-                peerAgreementPublicKeyBytes = peerAgreementPublicKeyBytes,
-                messageId = receiptIds(),
-                sentAtEpochMillis = receivedAtEpochMillis,
-                plaintext = receipt.encode(),
-                contentType = MessageContentType.RECEIPT,
-            )
+            val currentRatchet = ratchet
+            if (currentRatchet != null) {
+                currentRatchet.seal(
+                    familySpaceId = familySpaceId,
+                    senderDeviceKeyId = identity.keyId,
+                    recipientDeviceKeyId = peerDeviceKeyId,
+                    peerAgreementPublicKeyBytes = peerAgreementPublicKeyBytes,
+                    messageId = receiptIds(),
+                    sentAtEpochMillis = receivedAtEpochMillis,
+                    plaintext = receipt.encode(),
+                    contentType = MessageContentType.RECEIPT,
+                )
+            } else {
+                cipherSuite.seal(
+                    familySpaceId = familySpaceId,
+                    senderDeviceKeyId = identity.keyId,
+                    recipientDeviceKeyId = peerDeviceKeyId,
+                    peerAgreementPublicKeyBytes = peerAgreementPublicKeyBytes,
+                    messageId = receiptIds(),
+                    sentAtEpochMillis = receivedAtEpochMillis,
+                    plaintext = receipt.encode(),
+                    contentType = MessageContentType.RECEIPT,
+                )
+            }
         } catch (_: IllegalArgumentException) {
             return ReceiptSendResult.InvalidRequest
+        } catch (_: RatchetException) {
+            return ReceiptSendResult.KeyUnavailable
         } catch (_: Exception) {
             return ReceiptSendResult.KeyUnavailable
         }
