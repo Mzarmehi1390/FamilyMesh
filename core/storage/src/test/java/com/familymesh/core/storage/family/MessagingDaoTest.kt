@@ -65,8 +65,8 @@ class MessagingDaoTest {
         val conversation = dao.ensureConversation(conversation("device-b"))
         val message = message(conversationId = conversation.conversationId)
 
-        assertTrue(dao.insertMessage(message))
-        assertFalse(dao.insertMessage(message.copy(body = "changed")))
+        assertTrue(dao.insertMessage(message) != -1L)
+        assertTrue(dao.insertMessage(message.copy(body = "changed")) == -1L)
         assertEquals("متن", dao.getMessage(message.id)?.body)
     }
 
