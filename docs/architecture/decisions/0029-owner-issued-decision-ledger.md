@@ -100,3 +100,23 @@ the decision under test and adds the two fail-closed cases.
 Still unaccepted: the derived inbox states and the expiry policy. The
 `AlreadyFinalized` replay path does not consult the ledger, because it only
 confirms a record that was already created through this check.
+
+
+
+## Follow-up — the inbox state is derived, not stored
+
+`OwnerInboxService` derives one state per pending request from the ledger:
+
+- no record: `PENDING_REVIEW`;
+- an approval recorded: `APPROVED_WAITING_ACCEPTANCE`;
+- a rejection recorded: `REJECTED`, which is terminal for the request.
+
+Nothing is materialized, so the ledger stays the only source of truth for
+"what this device issued", and the request list stays the only source for
+"what is still pending". A finalized request leaves the pending list, so
+`FINALIZED` is not a state of this view, and `EXPIRED` is not derived because
+ADR 0006 leaves the policy open.
+
+The home screen derives these states once per request list and disables the
+decision actions for a terminal request. `OwnerInboxServiceTest` covers the
+three states and an unreadable ledger.

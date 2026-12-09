@@ -41,6 +41,7 @@ import com.familymesh.core.crypto.DeviceAgreementKeyManager
 import com.familymesh.core.crypto.MessageCipherSuite
 import com.familymesh.core.storage.family.RoomOwnerDecisionLedgerRepository
 import com.familymesh.core.identity.OwnerDecisionIssuanceService
+import com.familymesh.core.identity.OwnerInboxService
 import com.familymesh.core.identity.EnrollmentDecisionSigner
 import com.familymesh.core.identity.DeviceEnrollmentProofAcceptanceService
 import com.familymesh.core.identity.EnrollmentDecisionAcceptanceService
@@ -128,6 +129,7 @@ val appModule = module {
         RoomOwnerDecisionLedgerRepository(get<FamilyMeshDatabase>().ownerDecisionDao())
     }
     single { OwnerDecisionIssuanceService(EnrollmentDecisionSigner(get(), get(), get()), get()) }
+    single { OwnerInboxService(get()) }
     single { FamilyLeaveService(get(), get(), get()) }
     single { DeviceRemovalNoticeSigner(get<DeviceMessageSigner>()) }
     single { RemovalNoticeAcceptanceService(get(), get(), get()) }

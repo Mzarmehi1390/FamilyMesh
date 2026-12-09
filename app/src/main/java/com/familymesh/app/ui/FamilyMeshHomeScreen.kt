@@ -57,6 +57,9 @@ import com.familymesh.core.identity.EnrollmentFinalizationService
 import com.familymesh.core.identity.EnrollmentFinalizationOutcome
 import com.familymesh.core.identity.OwnerDecisionIssuanceResult
 import com.familymesh.core.identity.OwnerDecisionIssuanceService
+import com.familymesh.core.identity.OwnerInboxEntry
+import com.familymesh.core.identity.OwnerInboxResult
+import com.familymesh.core.identity.OwnerInboxService
 import com.familymesh.core.identity.InitialOwnerTrustBundleCodec
 import com.familymesh.core.identity.InitialOwnerTrustBundle
 import java.util.UUID
@@ -94,12 +97,21 @@ fun FamilyMeshHomeScreen() {
     val enrollmentFinalizationRepository: EnrollmentFinalizationRepository = koinInject()
     val claimAcceptanceService: InvitationClaimAcceptanceService = koinInject()
     val ownerDecisionIssuanceService: OwnerDecisionIssuanceService = koinInject()
+    val ownerInboxService: OwnerInboxService = koinInject()
+    var inboxEntries by remember { mutableStateOf<Map<String, OwnerInboxEntry>>(emptyMap()) }
     val clipboardManager = LocalClipboardManager.current
     val profile by profileRepository.profile.collectAsState(initial = null)
     val familySpaces by familySpaceRepository.observeFamilySpaces().collectAsState(initial = emptyList())
     val pendingEnrollmentRequests by proofAcceptanceService.observePendingRequests().collectAsState(initial = emptyList())
     val initialOwners by initialOwnerTrustRepository.observeInitialOwners().collectAsState(initial = emptyList())
     val trustedOwners by initialOwnerPinRepository.observeTrustedOwners().collectAsState(initial = emptyList())
+
+    LaunchedEffect(pendingEnrollmentRequests) {
+        inboxEntries = when (val result = ownerInboxService.entries(pendingEnrollmentRequests)) {
+            is OwnerInboxResult.Available -> result.entries.associateBy { it.request.requestId }
+            OwnerInboxResult.Unavailable -> emptyMap()
+        }
+    }
     var displayName by remember(profile?.displayName) { mutableStateOf(profile?.displayName.orEmpty()) }
     var familyName by remember { mutableStateOf("") }
     var deviceIdentity by remember { mutableStateOf<DevicePublicIdentity?>(null) }
@@ -525,14 +537,18 @@ fun FamilyMeshHomeScreen() {
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     pendingEnrollmentRequests.forEach { request ->
                         val ownerAnchor = initialOwners.firstOrNull { it.familySpaceId == request.familySpaceId }
+                        val inboxEntry = inboxEntries[request.requestId]
                         val canDecide = deviceIdentity?.keyId != null &&
                             deviceIdentity?.keyId == ownerAnchor?.ownerDeviceKeyId &&
-                            System.currentTimeMillis() < request.expiresAtEpochMillis
+                            System.currentTimeMillis() < request.expiresAtEpochMillis &&
+                            inboxEntry?.isTerminal != true
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("Request ${request.requestId.take(12)}… · ${request.deviceKeyId.take(16)}…",
                                 style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                             Text("Family: ${familySpaces.firstOrNull { it.id == request.familySpaceId }?.name ?: request.familySpaceId.take(12)}",
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("State: ${inboxEntry?.state?.name ?: "UNAVAILABLE"}",
+                                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Button(enabled = canDecide && !isProcessingDecision, onClick = {
                                     isProcessingDecision = true

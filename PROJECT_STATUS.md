@@ -786,3 +786,18 @@ membership authorization, revocation, recovery, or forward secrecy.
 - Not implemented: derived inbox states and the expiry policy (ADR 0006).
 - Verification status: the `db89701` run failed on two inverted assertions in
   `FamilyLeaveServiceTest`, which are fixed here; this increment is pending.
+
+
+
+## Owner inbox states derived from the ledger — 2026-12-10
+
+- `OwnerInboxService` derives `PENDING_REVIEW`,
+  `APPROVED_WAITING_ACCEPTANCE`, or `REJECTED` for each pending request from
+  the owner ledger, and returns the recorded artifact so it can be re-sent.
+- The state is derived, never stored: the ledger remains the only record of
+  what this device issued, and a finalized request leaves the pending list, so
+  `FINALIZED` is not a state of this view. `EXPIRED` stays undecided (ADR 0006).
+- The home screen shows each request's state and disables the decision actions
+  for a rejected request.
+- `OwnerInboxServiceTest` covers the three states and an unreadable ledger.
+- Verification status: pending, together with the finalization ledger check.

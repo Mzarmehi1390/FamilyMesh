@@ -1343,3 +1343,27 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   reference in the decision.
 - Next exact action: read this run, then derive the inbox states from the
   request, ledger, and membership records.
+
+
+
+## 2026-12-10 — Owner inbox states
+
+### Work completed
+
+- `OwnerInboxService` derives `PENDING_REVIEW`, `APPROVED_WAITING_ACCEPTANCE`,
+  or `REJECTED` per pending request from the owner ledger, returning the
+  recorded artifact so it can be re-sent instead of signed again.
+- The home screen derives the states from the observed request list, shows each
+  state, and disables the decision actions for a terminal request.
+- `OwnerInboxServiceTest` covers the three states and an unreadable ledger.
+
+### Verification
+
+- Pending with the finalization check.
+
+### Limitations and next exact action
+
+- `FINALIZED` is not part of this view because a finalized request leaves the
+  pending list; `EXPIRED` remains blocked on the expiry policy.
+- Next exact action: read the run, then decide the expiry policy, since it is
+  the last open enrollment decision that a local implementation can settle.
