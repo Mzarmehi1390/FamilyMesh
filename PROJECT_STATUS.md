@@ -38,7 +38,7 @@ secrecy, no revocation, no recovery, and no production authorization.
 | Production membership authorization | PARTIAL | `LocalAuthenticatedMembershipResolver` resolves the pinned owner and finalized devices from this database; device-local view only, not globally current membership |
 | Canonical COSE protocol | IN_PROGRESS | Draft v2 profile, one primitive known-answer fixture, schema-parity review, and source-backed v1 field inventory and v2 time/text proposal (including signed-event vs local-receipt semantics and pending-expiry lifecycle gap) documented; production implementation and independent interoperability validation not complete |
 | Invitations / revocation / recovery | PARTIAL | Lifecycle, Room v10 issuing and received stores, signed `FMIV1.` text, issuing screen, fingerprint-confirmed received invitations, and authorized local device removal; no enrollment hand-off, distributed revocation, key rotation, or recovery |
-| E2EE messaging | IMPLEMENTED_AND_TESTED | ADR 0015/0024: P-256 ECDH + HKDF-SHA-256 + AES-256-GCM, `FMM1.` envelope with message and receipt content types, sealed delivery receipts; static pairwise key, no forward secrecy or read state |
+| E2EE messaging | IMPLEMENTED_AND_TESTED | ADR 0015/0024: P-256 ECDH + HKDF-SHA-256 + AES-256-GCM, `FMM1.` envelope with message and receipt content types, sealed delivery receipts; ADR 0025 adds the ratchet core but it is not wired, so the pairwise key is still static |
 | BLE / Wi-Fi Direct / internet P2P / relay | PARTIAL | Loopback and BLE transports, frame codec, link-claim codec; BLE is IMPLEMENTED_UNVERIFIED, Wi-Fi Direct and relay are absent |
 | Cross-device synchronization | NOT_STARTED | Manual text transfer only; no message persistence |
 | Message persistence and chat UI | PARTIAL | Room v8 store, send/receive pipeline, and a chat screen over the BLE runtime; the screen is UNVERIFIED and has no delivery-status surface yet |
@@ -554,3 +554,19 @@ membership authorization, revocation, recovery, or forward secrecy.
 - Tests added: the retry pass leaves a message queued while the peer is
   unreachable and sends it once both transports are running.
 - `verify` passed on `48bed61`, the delivery-receipt increment.
+
+
+## Forward-secret message key core — 2026-12-09
+
+- ADR 0025 accepts a symmetric ratchet: one chain per direction seeded from
+  the pairwise key, a message key used once, and a chain step that makes the
+  old key unrecoverable.
+- `SymmetricRatchet` implements direction chains, message keys, chain steps,
+  the 256-counter skip bound, and defensive copies. Skipped message keys are
+  discarded, so an out-of-order message beyond the skip is refused instead of
+  rewinding the chain.
+- Not wired yet: the envelope does not carry a counter, the chain state is not
+  persisted, and the services still use the static conversation key. This ADR
+  claims no runtime forward secrecy.
+- Still absent: a Diffie-Hellman ratchet (post-compromise recovery), key
+  rotation on device removal, and chain persistence (Room v11).

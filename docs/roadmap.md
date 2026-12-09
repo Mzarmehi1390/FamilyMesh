@@ -82,6 +82,8 @@ Select and document reviewed cryptographic building blocks, key lifecycle, and m
 - [x] Persist conversations, messages, and verified peer agreement keys in Room v8 (ADR 0016)
 - [x] Add send/receive pipeline with time-window, replay, and unknown-peer refusals
 - [ ] Add a symmetric ratchet with persisted counters and a durable replay record
+- [x] Implement the symmetric ratchet core with per-direction chains (ADR 0025)
+- [ ] Carry the ratchet counter in the envelope and persist chain state (Room v11)
 - [ ] Rotate the pairwise key on membership change
 - [ ] Add Android instrumentation coverage for Keystore ECDH
 - [ ] Threat-model the complete message path before claiming production security
