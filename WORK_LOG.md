@@ -1447,3 +1447,26 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   ownership transfer still has no approved protocol.
 - Next exact action: the remaining product work is Persian/English localization
   with right-to-left review, which needs neither the protocol nor a device.
+
+
+
+## 2026-12-10 — Explicit offline and queued indicator
+
+### Work completed
+
+- The chat screen now observes the transport's peer list, so it can say whether
+  the selected device is online, or offline with its queued count.
+- Every outgoing message already showed its delivery state; together with this
+  indicator the chat screen no longer leaves "sent", "queued", and "offline"
+  to be guessed from the queue button.
+
+### Verification
+
+- Pending: this run only has to compile the screen.
+
+### Limitations and next exact action
+
+- The peer list is the transport's last-seen view, so a peer that just went away
+  can still appear for a moment.
+- Next exact action: Persian and English resources with an RTL review, which is the
+  last product item and needs no device.

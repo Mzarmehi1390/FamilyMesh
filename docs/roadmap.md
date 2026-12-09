@@ -119,7 +119,7 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Add agreement-key sharing and peer-key acceptance to the chat flow
 - [x] Add a queued-message flush that re-seals and retries when the peer is reachable
 - [x] Retry queued messages in a background pass while the mesh runtime runs
-- [ ] Show delivery states and an explicit offline/queued indicator
+- [x] Show delivery states and an explicit offline/queued indicator
 - [ ] Add Persian and English localization with right-to-left layout support
 
 ## Milestone 5 — Hardening and release

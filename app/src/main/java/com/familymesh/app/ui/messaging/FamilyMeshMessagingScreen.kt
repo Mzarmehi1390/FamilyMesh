@@ -104,6 +104,14 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
     var sendStatus by remember { mutableStateOf<String?>(null) }
     var receivedCount by remember { mutableStateOf(0) }
     var leaveName by remember { mutableStateOf("") }
+    var onlinePeers by remember { mutableStateOf<Set<String>>(emptySet()) }
+
+    LaunchedEffect(transport) {
+        val current = transport ?: return@LaunchedEffect
+        current.observePeers().collect { peers ->
+            onlinePeers = peers.map { it.deviceKeyId }.toSet()
+        }
+    }
 
     LaunchedEffect(families) {
         if (familySpaceId.isBlank() && families.isNotEmpty()) {
@@ -352,6 +360,20 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
             keyStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 
             Text("دستگاه‌های تأییدشده", fontWeight = FontWeight.SemiBold)
+            if (peerDeviceKeyId.isNotEmpty()) {
+                val peerOnline = peerDeviceKeyId in onlinePeers
+                val queuedForPeer = messages.count {
+                    it.outgoing && it.deliveryState == MessageDeliveryState.QUEUED
+                }
+                Text(
+                    text = when {
+                        peerOnline -> "همتا آنلاین است."
+                        queuedForPeer > 0 -> "همتا آفلاین است؛ $queuedForPeer پیام در صف می‌ماند."
+                        else -> "همتا آفلاین است؛ پیام‌های تازه در صف می‌مانند."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
             if (devices.isEmpty()) {
                 Text("برای این خانواده دستگاه تأییدشده‌ای ثبت نشده است.")
             }
