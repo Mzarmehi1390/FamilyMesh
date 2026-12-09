@@ -58,7 +58,9 @@
 - [ ] Implement invitation lifecycle only after protocol review
 - [x] Implement the invitation domain model and pure lifecycle policy (ADR 0019)
 - [x] Persist invitations and encode invitation text
-- [ ] Add an invitation screen that creates, shares, redeems, and revokes
+- [x] Add an invitation screen that creates, shares, redeems, and revokes
+- [x] Verify a received invitation text against the inviter's trusted key
+- [ ] Add a redemption screen that stores a verified invitation locally
 - [ ] Connect a redeemed invitation to an enrollment request through the resolver
 - [ ] Threat-model identity and enrollment before implementing network behavior
 
