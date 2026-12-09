@@ -422,3 +422,19 @@ membership authorization, revocation, recovery, or forward secrecy.
   `BleLinkCodecTest.rejectsTruncatedOrTrailingBytes`, which expected an
   `IllegalArgumentException` for a truncated frame that surfaces as an
   `EOFException`. The test is fixed; no green result is claimed yet.
+
+
+## Received-invitation acceptance — 2026-12-09
+
+- `InvitationAcceptanceService` decodes an `FMIV1.` text, verifies the
+  inviter signature against a trusted signing key, requires the expected
+  family space, and refuses an expired or revoked offer with a typed result.
+- It proves that the inviting device signed this offer inside this window. It
+  does not prove current membership, does not prove authority to invite, and
+  does not enroll a device.
+- Tests added: acceptance, another family, expiry, another signing key, and
+  text that is not an invitation.
+- CI status at this point: `core:common`, `core:identity`, `core:crypto`,
+  `core:transport`, and `core:messaging` compile and their unit tests pass.
+  `:app:compileDebugKotlin` failed on a missing `MeshRuntime` import in the
+  Koin module; that import is added and the next run is pending.
