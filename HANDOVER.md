@@ -374,3 +374,22 @@ revocation, and recovery are also resolved.
 - Verification status: CI still has not passed `:core:transport`; the earlier
   failure was `startAdvertising` returning nothing, and the transport now
   listens to `AdvertiseCallback.onStartFailure`. The latest run is pending.
+
+
+## 2026-12-09 — Signed invitation text and screen handover
+
+- ADR 0020 adds `SignedFamilyInvitation`, its signer, verifier, and the
+  `FMIV1.` text codec. The inviting device signs the family, role, window,
+  and its own device key ID.
+- Verify against a signing key from a trusted record only (pinned owner or a
+  finalized authenticated device). A verified signature is not authority:
+  check `CREATE_INVITATION` through `FamilyAuthorizationService`.
+- `FamilyMeshInvitationsScreen` creates and signs a local invitation, copies
+  the text, lists invitations with their effective state, and revokes a
+  pending one. It states that the text is unencrypted and is a bearer offer.
+- Redemption on another device, and the hand-off from a redeemed invitation
+  to an enrollment request, are not implemented. Do not claim that redeeming
+  an invitation enrolls a device.
+- Verification status: the verify job failed on two tests that expected an
+  `IllegalArgumentException` where truncation surfaces as an `EOFException`;
+  both are fixed. No green result is claimed yet.

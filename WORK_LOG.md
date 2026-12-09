@@ -934,3 +934,35 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 - No device removal, revocation propagation, ownership transfer, or recovery.
 - Next exact action: read the latest verify and instrumentation results, fix
   what they report, then add invitation text and the redemption screen.
+
+
+## 2026-12-09 — Signed invitation text, invitation screen, and two test fixes
+
+### CI evidence
+
+- Push `62d8bc0` compiled `:core:transport` successfully. Its `verify` job
+  then failed only on `BleLinkCodecTest.rejectsTruncatedOrTrailingBytes`: a
+  truncated frame surfaces as `EOFException`, not `IllegalArgumentException`.
+- The same expectation error existed for a truncated `FMIV1.` text and is
+  fixed before it reached CI.
+
+### Work completed
+
+- `SignedFamilyInvitation`, `FamilyInvitationSigner`,
+  `FamilyInvitationVerifier`, and `SignedFamilyInvitationTextCodec` with ADR
+  0020: the inviting device signs the family, role, window, and its own key.
+- `FamilyMeshInvitationsScreen`: family and role selection, a bounded
+  lifetime, creation and signing, copy, a state list, and revocation. The
+  screen states that the text is unencrypted and is a bearer offer.
+- `FamilyMeshApp` now hosts three screens (setup, chat, invitations) with one
+  entry point each; `FamilyInvitationSigner` is registered in Koin.
+
+### Limitations and next exact action
+
+- No redemption flow, no enrollment hand-off, no device removal, no
+  revocation propagation, no recovery.
+- BLE, the chat screen, and the invitation screen still have not run on a
+  device or emulator.
+- Next exact action: read the verify and emulator results, fix what they
+  report, then implement the invitation redemption flow that hands a verified
+  invitation to an enrollment request.
