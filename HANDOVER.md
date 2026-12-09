@@ -488,3 +488,22 @@ revocation, and recovery are also resolved.
   conversation key. Runtime forward secrecy is not claimed.
 - Verification status: the ratchet increment is pushed and its run is
   pending; `verify` passed on `0c0ccaa`'s predecessor checks.
+
+
+## 2026-12-09 — Ratchet wired into the services
+
+- `MessageSendService`, `MessageReceiveService`, and `MessageReceiptService`
+  take an optional `ConversationRatchetService`. With one, they seal and open
+  through the chains; without one, they use the static conversation key, so
+  the older unit tests still describe the static path.
+- `MeshRuntime` passes the ratchet to all three, so the app runs on chains.
+  Do not add a fallback that silently drops to the static key on a ratchet
+  error: a discarded key is a typed result and a state error is
+  `KeyUnavailable`.
+- A receipt travels on the receiver's send chain back to the sender, because
+  each direction has its own chain.
+- Still absent: post-compromise recovery (no Diffie-Hellman ratchet), chain
+  rotation on device removal, and recovery.
+- Verification status: the first ratchet run failed on two crypto tests whose
+  expectation assumed a message key comes from the counter-zero chain; they
+  now advance the chain. The current run is pending.

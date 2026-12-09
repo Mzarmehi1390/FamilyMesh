@@ -590,3 +590,21 @@ membership authorization, revocation, recovery, or forward secrecy.
 - Not wired: `MessageSendService`, `MessageReceiveService`, and
   `MessageReceiptService` still use the static conversation key, so runtime
   forward secrecy is not claimed yet.
+
+
+## Send and receive through the ratchet — 2026-12-09
+
+- The send, receive, and receipt services accept an optional ratchet service
+  and use it when the runtime provides one; a caller without it keeps the
+  static path, which is what the older unit tests exercise.
+- `MeshRuntime` builds the three services with the ratchet, and Koin provides
+  the chain repository and the ratchet service. The app therefore seals and
+  opens through the per-direction chains.
+- A message behind the chain is a typed receive result (`MessageKeyDiscarded`)
+  and any ratchet failure maps to `KeyUnavailable`; there is no silent
+  fallback to the static key.
+- Still not claimed: post-compromise recovery, key rotation after a device
+  removal, and any recovery flow.
+- Verification status: the ratchet tests failed twice on my own expectation
+  that a message key comes from the counter-zero chain; the tests now advance
+  the chain to the counter. This run is pending.

@@ -1137,3 +1137,30 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 - Next exact action: wire the three services to the ratchet chains, with a
   pipeline test that proves a sealed message carries a counter and the
   receiver advances, then read the run.
+
+
+## 2026-12-09 — Ratchet wired into send, receive, and receipts
+
+### Work completed
+
+- The three services take an optional `ConversationRatchetService`; the
+  runtime always passes it, so the app seals and opens through the chains.
+- A discarded message key returns `IncomingMessageResult.MessageKeyDiscarded`,
+  and a chain-state failure returns `KeyUnavailable`; neither falls back to
+  the static key.
+- Koin provides `ConversationChainRepository` and `ConversationRatchetService`.
+- The two failing crypto tests now advance the chain instead of assuming a
+  message key comes from the counter-zero chain.
+
+### CI evidence
+
+- The first ratchet run failed on two crypto tests and on a messaging test
+  whose `runBlocking` expression body returned the assertion value, which
+  JUnit rejects; all three are fixed.
+- The current run is pending.
+
+### Limitations and next exact action
+
+- No Diffie-Hellman ratchet, no chain rotation on removal, no recovery.
+- Next exact action: read the run, then add the group rotation and the
+  invitation reference in the enrollment decision.

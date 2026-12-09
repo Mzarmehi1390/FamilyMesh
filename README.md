@@ -27,7 +27,7 @@ This is **not** a production-ready messaging system. The BLE link and the chat
 screen exist as code paths but have not been verified on a device or emulator,
 there is no Wi-Fi Direct link, no relay, no
 cross-device membership synchronization, no distributed revocation, no
-recovery, and no forward secrecy (the pairwise conversation key is static).
+recovery, and no post-compromise recovery (there is no Diffie-Hellman ratchet).
 Invitations can be created, signed, shared, and revoked on the issuing device;
 another device can verify an invitation, confirm the inviter fingerprint out
 of band, and store it locally. The owner or an admin can remove an
@@ -85,14 +85,16 @@ visible here.
 Message content is encrypted pairwise with a P-256 ECDH agreement key,
 HKDF-SHA-256, and AES-256-GCM as recorded in [ADR
 0015](docs/architecture/decisions/0015-messaging-crypto-and-transport-decisions.md).
-The pairwise key encrypts every message, so forward secrecy is not active at
-runtime: a symmetric ratchet with persisted per-direction chains is
-implemented, but the send and receive services still use the static key. A
-local message store, a send/receive pipeline, sealed delivery receipts, and a
-background retry pass for queued messages exist, so `DELIVERED` means the peer
-stored the message. A BLE link implements the transport contract, but the BLE
-path has not run between two devices yet, and no message has been exchanged
-over a radio link.
+The app seals and opens messages through a symmetric ratchet with persisted
+per-direction chains, so a used message key cannot be recomputed: forward
+secrecy holds for sent messages once the chain state is deleted. There is no
+Diffie-Hellman ratchet yet, so a compromised device stays compromised until
+new keys are established, and removing a device does not rotate the chains of
+the remaining peers. A local message store, a send/receive pipeline, sealed
+delivery receipts, and a background retry pass for queued messages exist, so
+`DELIVERED` means the peer stored the message. A BLE link implements the
+transport contract, but the BLE path has not run between two devices yet, and
+no message has been exchanged over a radio link.
 
 See [Architecture](docs/architecture/overview.md),
 [Device identity and trust](docs/architecture/device-identity-and-trust.md),

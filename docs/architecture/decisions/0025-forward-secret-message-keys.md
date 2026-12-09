@@ -75,6 +75,13 @@ downgrade would remove the guarantee.
   missing instead of falling back to the static key. Tests cover two devices
   through their chains, a message behind the chain, the skip bound, and
   independent directions.
-- Not wired: the send, receive, and receipt services still use the static
-  conversation key. Until they call the ratchet service, the runtime keeps
-  the static key path and this ADR claims no runtime forward secrecy.
+- Wired: `MessageSendService`, `MessageReceiveService`, and
+  `MessageReceiptService` take an optional ratchet service, `MeshRuntime`
+  builds them with it, and a discarded message key is a typed receive result
+  instead of a silent failure. Callers without a ratchet keep the static
+  path, which is what the older unit tests exercise.
+- The app therefore opens and seals through the chains. A device that loses
+  its chain state refuses to send or open on that conversation rather than
+  falling back to the static key.
+- Still not claimed: post-compromise recovery (no Diffie-Hellman ratchet),
+  key rotation after a device removal, and any recovery flow.
