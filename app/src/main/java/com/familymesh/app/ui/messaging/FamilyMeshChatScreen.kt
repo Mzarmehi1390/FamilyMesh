@@ -107,7 +107,7 @@ import org.koin.compose.koinInject
  * still shown there.
  */
 @Composable
-fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
+fun FamilyMeshChatScreen(onBack: () -> Unit) {
     val snackbarHostState = remember { SnackbarHostState() }
     val clipboardManager = LocalClipboardManager.current
     val context = LocalContext.current
