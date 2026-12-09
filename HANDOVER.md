@@ -429,3 +429,21 @@ revocation, and recovery are also resolved.
 - Verification status: the `google_apis` emulator never booted, so the job
   now uses an `aosp_atd` image; the first run with it is pending. No green
   result is claimed for this increment.
+
+
+## 2026-12-09 — Room tests now run on the JVM (ADR 0023)
+
+- The five storage tests live in `core/storage/src/test` and use
+  `RobolectricTestRunner` at API 34. The emulator job is gone from
+  `android-ci.yml`; a device run happens only when someone asks for one.
+- `MigrationTestHelper` reads the exported schema directory from the test
+  assets. Do not disable `unitTests.isIncludeAndroidResources`; Robolectric
+  needs it, and the schema fixtures disappear without the asset directory.
+- A passing `verify` now means the migrations from versions `1..9`, the DAO
+  constraints, cascades, transactions, and the invitation expiry rules
+  actually executed. It does not mean anything ran on a phone.
+- Still device-only: Keystore signing and ECDH, BLE between two phones, the
+  UI, and the Compose permission flow.
+- Next exact action: read the first Robolectric result, then add the
+  received-invitation table (schema v10) with its migration test and the
+  redemption screen.

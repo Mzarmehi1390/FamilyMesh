@@ -1033,3 +1033,35 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 - Next exact action: read the ATD instrumentation result, then add the
   received-invitation table and the redemption screen that stores a
   confirmed invitation.
+
+
+## 2026-12-09 — Room tests moved to the JVM (ADR 0023)
+
+### CI evidence
+
+- `verify` passed again on `5ae227f`, so the removal and onboarding code
+  compiles and its unit tests pass.
+- `storage-instrumentation` failed on `5ae227f` after 16m23s: the emulator
+  device never appeared (`device 'emulator-5554' not found`, then
+  `could not connect to TCP port 5554`). This happened on `google_apis` and
+  on `aosp_atd`, and before Gradle in every recent attempt. Since run #176 no
+  storage test has executed.
+
+### Work completed
+
+- Moved `EnrollmentNonceDaoTest`, `MessagingDaoTest`, `InvitationDaoTest`,
+  `LocalMembershipResolverTest`, and `FamilyMeshMigrationTest` to
+  `core/storage/src/test` and switched them to Robolectric at API 34.
+- Added Robolectric and `androidx.test:core` as test-only dependencies,
+  enabled `unitTests.isIncludeAndroidResources`, and put the exported schema
+  directory on the test classpath.
+- Removed the emulator job from `android-ci.yml`, so `verify` is the only
+  job and the storage tests run on every push.
+- Recorded ADR 0023 with what the JVM run proves and what it does not.
+
+### Limitations and next exact action
+
+- Robolectric does not prove device behaviour, Keystore, BLE, or performance.
+- Next exact action: read the first Robolectric run, fix any migration or
+  DAO failure it reports, then add the received-invitation table (schema v10)
+  with its migration test and the redemption screen.

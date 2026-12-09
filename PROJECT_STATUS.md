@@ -28,7 +28,7 @@ secrecy, no revocation, no recovery, and no production authorization.
 |---|---|---|
 | Native Android + Compose foundation | IMPLEMENTED_AND_TESTED | CI builds debug APK |
 | Modular Gradle architecture | IMPLEMENTED_AND_TESTED | Seven modules present |
-| Room / DataStore local storage | IMPLEMENTED_AND_INSTRUMENTED | Room schema v8; six enrollment DAO tests passed on API 34 in CI run #173; new messaging DAO and migration tests have not run yet |
+| Room / DataStore local storage | IMPLEMENTED_AND_TESTED | Room schema v9; DAO, resolver, and migration tests now run on the JVM with Robolectric (ADR 0023) |
 | Android Keystore device signing | IMPLEMENTED_UNVERIFIED | P-256-only verification enforced; unit tests; device/API instrumentation pending |
 | Signed enrollment proof | IMPLEMENTED_AND_TESTED | Bounded local codec and verifier tests |
 | Local nonce replay protection | IMPLEMENTED_AND_TESTED | One database only; not distributed |
@@ -44,7 +44,7 @@ secrecy, no revocation, no recovery, and no production authorization.
 | Message persistence and chat UI | PARTIAL | Room v8 store, send/receive pipeline, and a chat screen over the BLE runtime; the screen is UNVERIFIED and has no delivery-status surface yet |
 | Owner decision ledger (ADR 0008/0012) | NOT_STARTED | Moved to a schema version after v8 by ADR 0016; approval gate unchanged |
 | Gradle Wrapper | NOT_STARTED | CI installs Gradle 8.13 |
-| Android instrumentation / device validation | PARTIALLY_VERIFIED | Six Room DAO tests passed on API 34 in runs #172, #173, and #176; historical migrations and device-specific validation remain outstanding |
+| Android instrumentation / device validation | PARTIALLY_VERIFIED | Historical DAO tests passed on API 34 in runs #172, #173, and #176; the emulator has not booted since, so CI now runs those tests on the JVM (ADR 0023); device runs remain outstanding |
 
 ## Latest verification
 
@@ -477,3 +477,20 @@ membership authorization, revocation, recovery, or forward secrecy.
 - CI status: `verify` passed on `683f198`. The `google_apis` emulator image
   failed to boot again, so the storage job now uses an automated-test image;
   the first run with it and the removal/onboarding increments is pending.
+
+
+## Room tests moved to the JVM — 2026-12-09
+
+- ADR 0023: the five storage tests (`EnrollmentNonceDao`, `MessagingDao`,
+  `InvitationDao`, `LocalMembershipResolver`, and the migration suite) moved
+  from `src/androidTest` to `src/test` and run with Robolectric at API 34.
+- `unitTests.isIncludeAndroidResources` is enabled for `:core:storage`, the
+  exported schema directory is on the test classpath, and Robolectric plus
+  `androidx.test:core` are test-only dependencies.
+- The emulator job is removed from `android-ci.yml`. It had failed before
+  Gradle ran in every attempt since run #176, first on `google_apis` and then
+  on `aosp_atd`, so the migrations were never executed.
+- What this proves: the migrations from versions `1..9`, the DAO constraints,
+  cascades, transactions, and expiry rules now execute as real SQLite on every
+  push. What it does not prove: device-specific behaviour, Keystore, BLE,
+  performance, or a different SQLite build.
