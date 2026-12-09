@@ -33,7 +33,18 @@ jobs:
         with:
           gradle-version: "8.13"
       - name: Run unit tests
-        run: gradle testDebugUnitTest
+        run: |
+          set -o pipefail
+          gradle testDebugUnitTest 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+      # A failed run can only be read by someone signed in to GitHub, so the
+      # compiler and test lines are echoed as annotations, which the checks
+      # view shows without a log.
+      - name: Annotate failures
+        if: failure()
+        run: |
+          grep -hE "^(e: |.*error:|.*FAILED$|.*Exception)" "$RUNNER_TEMP/gradle.log" 2>/dev/null \
+            | head -20 \
+            | while IFS= read -r line; do echo "::error::$line"; done
       - name: Assemble debug APK
         run: gradle assembleDebug
       - name: Generate Room schema snapshot
