@@ -2,7 +2,9 @@ package com.familymesh.core.crypto
 
 import com.familymesh.core.common.domain.FamilyRole
 import com.familymesh.core.common.domain.invitation.FamilyInvitation
+import com.familymesh.core.identity.DeviceKeyFingerprint
 import com.familymesh.core.identity.DeviceMessageSigner
+import com.familymesh.core.identity.DevicePublicIdentity
 import java.security.KeyPair
 import java.security.KeyPairGenerator
 import java.security.PrivateKey
@@ -26,31 +28,55 @@ class SignedFamilyInvitationTest {
     )
 
     @Test
-    fun verifiesAnInvitationSignedByTheInvitingDevice() = runBlocking {
+    fun carriesTheInviterKeyAndVerifiesWithoutAnyFamilyRecord() = runBlocking {
         val keyPair = generateP256KeyPair()
         val signed = FamilyInvitationSigner(TestSigner(keyPair.private))
-            .sign(invitation, "device-owner")
+            .sign(invitation, identity(keyPair))
 
+        assertTrue(FamilyInvitationVerifier.verifySelfConsistent(signed))
+        assertEquals(identity(keyPair).keyId, signed.inviterDeviceKeyId)
+        assertEquals(
+            DeviceKeyFingerprint.fromEncodedPublicKey(keyPair.public.encoded),
+            signed.inviterKeyFingerprint(),
+        )
         assertTrue(FamilyInvitationVerifier.verify(signed, keyPair.public.encoded))
-        assertEquals("device-owner", signed.inviterDeviceKeyId)
-        assertEquals(invitation.id, signed.toInvitation().id)
     }
 
     @Test
-    fun rejectsAnInvitationFromAnotherSigningKey() = runBlocking {
-        val signer = generateP256KeyPair()
+    fun rejectsATrustedKeyThatDiffersFromTheEmbeddedKey() = runBlocking {
+        val keyPair = generateP256KeyPair()
         val other = generateP256KeyPair()
-        val signed = FamilyInvitationSigner(TestSigner(signer.private))
-            .sign(invitation, "device-owner")
+        val signed = FamilyInvitationSigner(TestSigner(keyPair.private))
+            .sign(invitation, identity(keyPair))
 
         assertFalse(FamilyInvitationVerifier.verify(signed, other.public.encoded))
+    }
+
+    @Test
+    fun rejectsAKeyThatDoesNotMatchItsDeviceKeyId() = runBlocking {
+        val keyPair = generateP256KeyPair()
+        val other = generateP256KeyPair()
+        val signed = FamilyInvitationSigner(TestSigner(keyPair.private))
+            .sign(invitation, identity(keyPair))
+        val swapped = SignedFamilyInvitation(
+            invitationId = signed.invitationId,
+            familySpaceId = signed.familySpaceId,
+            role = signed.role,
+            createdAtEpochMillis = signed.createdAtEpochMillis,
+            expiresAtEpochMillis = signed.expiresAtEpochMillis,
+            inviterDeviceKeyId = signed.inviterDeviceKeyId,
+            inviterSigningPublicKeyBytes = other.public.encoded,
+            signature = signed.signature,
+        )
+
+        assertFalse(FamilyInvitationVerifier.verifySelfConsistent(swapped))
     }
 
     @Test
     fun rejectsAChangedValidityWindow() = runBlocking {
         val keyPair = generateP256KeyPair()
         val signed = FamilyInvitationSigner(TestSigner(keyPair.private))
-            .sign(invitation, "device-owner")
+            .sign(invitation, identity(keyPair))
         val changed = SignedFamilyInvitation(
             invitationId = signed.invitationId,
             familySpaceId = signed.familySpaceId,
@@ -58,26 +84,37 @@ class SignedFamilyInvitationTest {
             createdAtEpochMillis = signed.createdAtEpochMillis,
             expiresAtEpochMillis = signed.expiresAtEpochMillis + 60_000L,
             inviterDeviceKeyId = signed.inviterDeviceKeyId,
+            inviterSigningPublicKeyBytes = signed.inviterSigningPublicKeyBytes,
             signature = signed.signature,
         )
 
-        assertFalse(FamilyInvitationVerifier.verify(changed, keyPair.public.encoded))
+        assertFalse(FamilyInvitationVerifier.verifySelfConsistent(changed))
     }
 
     @Test
-    fun rejectsAMalformedSigningKey() = runBlocking {
+    fun rejectsAMalformedEmbeddedKey() = runBlocking {
         val keyPair = generateP256KeyPair()
         val signed = FamilyInvitationSigner(TestSigner(keyPair.private))
-            .sign(invitation, "device-owner")
+            .sign(invitation, identity(keyPair))
+        val malformed = SignedFamilyInvitation(
+            invitationId = signed.invitationId,
+            familySpaceId = signed.familySpaceId,
+            role = signed.role,
+            createdAtEpochMillis = signed.createdAtEpochMillis,
+            expiresAtEpochMillis = signed.expiresAtEpochMillis,
+            inviterDeviceKeyId = signed.inviterDeviceKeyId,
+            inviterSigningPublicKeyBytes = ByteArray(8),
+            signature = signed.signature,
+        )
 
-        assertFalse(FamilyInvitationVerifier.verify(signed, ByteArray(8)))
+        assertFalse(FamilyInvitationVerifier.verifySelfConsistent(malformed))
     }
 
     @Test
     fun roundTripsTheInvitationTextAndKeepsTheSignatureValid() = runBlocking {
         val keyPair = generateP256KeyPair()
         val signed = FamilyInvitationSigner(TestSigner(keyPair.private))
-            .sign(invitation, "device-owner")
+            .sign(invitation, identity(keyPair))
 
         val text = SignedFamilyInvitationTextCodec.encode(signed)
         val decoded = SignedFamilyInvitationTextCodec.decode(text)
@@ -88,7 +125,11 @@ class SignedFamilyInvitationTest {
         assertEquals(signed.role, decoded.role)
         assertEquals(signed.expiresAtEpochMillis, decoded.expiresAtEpochMillis)
         assertEquals(signed.inviterDeviceKeyId, decoded.inviterDeviceKeyId)
-        assertTrue(FamilyInvitationVerifier.verify(decoded, keyPair.public.encoded))
+        assertTrue(
+            signed.inviterSigningPublicKeyBytes
+                .contentEquals(decoded.inviterSigningPublicKeyBytes)
+        )
+        assertTrue(FamilyInvitationVerifier.verifySelfConsistent(decoded))
     }
 
     @Test
@@ -96,7 +137,7 @@ class SignedFamilyInvitationTest {
         runBlocking {
             val keyPair = generateP256KeyPair()
             val signed = FamilyInvitationSigner(TestSigner(keyPair.private))
-                .sign(invitation, "device-owner")
+                .sign(invitation, identity(keyPair))
             val text = SignedFamilyInvitationTextCodec.encode(signed)
 
             assertThrows(IllegalArgumentException::class.java) {
@@ -111,6 +152,12 @@ class SignedFamilyInvitationTest {
             }
         }
     }
+
+    private fun identity(keyPair: KeyPair) = DevicePublicIdentity(
+        keyId = DeviceKeyFingerprint.fromEncodedPublicKey(keyPair.public.encoded),
+        publicKeyBytes = keyPair.public.encoded,
+        createdAtEpochMillis = 0L,
+    )
 
     private fun generateP256KeyPair(): KeyPair =
         KeyPairGenerator.getInstance("EC").run {

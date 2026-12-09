@@ -18,6 +18,7 @@ import com.familymesh.core.storage.FamilyMeshPreferences
 import com.familymesh.core.storage.LocalProfileRepository
 import com.familymesh.core.storage.family.FamilyMeshDatabase
 import com.familymesh.core.storage.family.LocalAuthenticatedMembershipResolver
+import com.familymesh.core.storage.family.RoomDeviceMembershipRepository
 import com.familymesh.core.storage.family.RoomFamilySpaceRepository
 import com.familymesh.core.storage.family.RoomEnrollmentNonceStore
 import com.familymesh.core.storage.family.RoomEnrollmentDecisionRepository

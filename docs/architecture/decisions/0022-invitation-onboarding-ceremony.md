@@ -1,6 +1,6 @@
 # ADR 0022 — Invitation onboarding ceremony
 
-- Status: **Proposed** (owner decision pending; no runtime change yet)
+- Status: **Accepted by the project owner** (2026-12-09)
 - Related: ADR 0019 (invitation lifecycle), ADR 0020 (signed invitation
   text), ADR 0018 (device-local resolution), ADR 0005/0003 (enrollment
   protocol).
@@ -60,12 +60,27 @@ refuses a request whose invitation came from a device without authority.
 
 ## Consequences if accepted
 
-- `FMIV1.` gains one field (inviter public key) and a fingerprint check; the
-  codec, tests, and the invitation screen change together.
-- Room gains a received-invitation table (schema v10) with a confirmation
-  flag, its migration, and an instrumentation test.
-- The enrollment request and owner decision gain an invitation reference,
-  which touches the reviewed enrollment protocol and must not be invented
-  locally.
+Implemented:
+
+- `FMIV1.` carries the inviter's signing public key; the codec, the signer,
+  and the tests changed together.
+- `FamilyInvitationVerifier.verifySelfConsistent` checks that the embedded
+  key matches the claimed device key ID and that the signature holds, using
+  only the text. `FamilyInvitationVerifier.verify` additionally requires the
+  embedded key to equal a key the caller already trusts.
+- `InvitationAcceptanceService` accepts a text without a trusted key only
+  when it reports `requiresFingerprintConfirmation`, and it exposes the
+  fingerprint for the out-of-band comparison.
+- The invitation screen shows the inviter's key fingerprint when it creates
+  an invitation.
+
+Still missing:
+
+- A received-invitation table (schema v10) with a confirmation flag, its
+  migration, and an instrumentation test.
+- A redemption screen that stores a confirmed invitation.
+- The invitation reference in the enrollment request and in the owner
+  decision. That part touches the reviewed enrollment protocol and must not
+  be invented locally.
 - No distributed revocation, key rotation, ownership transfer, or recovery is
   implied.

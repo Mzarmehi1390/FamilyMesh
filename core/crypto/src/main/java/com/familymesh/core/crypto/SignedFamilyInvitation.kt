@@ -2,7 +2,9 @@ package com.familymesh.core.crypto
 
 import com.familymesh.core.common.domain.FamilyRole
 import com.familymesh.core.common.domain.invitation.FamilyInvitation
+import com.familymesh.core.identity.DeviceKeyFingerprint
 import com.familymesh.core.identity.DeviceMessageSigner
+import com.familymesh.core.identity.DevicePublicIdentity
 import com.familymesh.core.identity.P256PublicKeyParser
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -14,14 +16,14 @@ import java.security.Signature
 import java.util.Base64
 
 /**
- * One invitation signed by the inviting device.
+ * One invitation signed by the inviting device, carrying the inviter's signing
+ * public key.
  *
- * A bearer invitation text has no value without an attributable issuer: the
- * signature binds the family, the proposed role, the validity window, and the
- * invitation ID to one device key. The receiver must verify it against the
- * signing public key of that device's trusted record before it shows or stores
- * anything. The signature proves who offered the invitation; it does not prove
- * current membership or authority to invite.
+ * The key travels with the offer because a device that wants to join a family
+ * has none of that family's records yet. The key is bound to the claimed
+ * device key ID by its fingerprint, and the signature covers both, so the pair
+ * cannot be swapped. The pair is still untrusted until the receiver confirms
+ * the fingerprint out of band (ADR 0022).
  */
 class SignedFamilyInvitation(
     val invitationId: String,
@@ -30,10 +32,13 @@ class SignedFamilyInvitation(
     val createdAtEpochMillis: Long,
     val expiresAtEpochMillis: Long,
     val inviterDeviceKeyId: String,
+    inviterSigningPublicKeyBytes: ByteArray,
     signature: ByteArray,
 ) {
+    private val publicKeyValue = inviterSigningPublicKeyBytes.copyOf()
     private val signatureValue = signature.copyOf()
 
+    val inviterSigningPublicKeyBytes: ByteArray get() = publicKeyValue.copyOf()
     val signature: ByteArray get() = signatureValue.copyOf()
 
     init {
@@ -50,6 +55,9 @@ class SignedFamilyInvitation(
         require(inviterDeviceKeyId.isNotBlank() &&
             inviterDeviceKeyId.length <= MAX_IDENTIFIER_LENGTH
         ) { "Inviter device key ID is empty or too long." }
+        require(publicKeyValue.isNotEmpty() && publicKeyValue.size <= MAX_PUBLIC_KEY_BYTES) {
+            "Inviter public key is empty or too large."
+        }
         require(signatureValue.isNotEmpty() && signatureValue.size <= MAX_SIGNATURE_BYTES) {
             "Invitation signature is empty or too large."
         }
@@ -64,6 +72,10 @@ class SignedFamilyInvitation(
         expiresAtEpochMillis = expiresAtEpochMillis,
     )
 
+    /** Fingerprint of the embedded inviter key, for out-of-band confirmation. */
+    fun inviterKeyFingerprint(): String =
+        DeviceKeyFingerprint.fromEncodedPublicKey(publicKeyValue)
+
     internal fun signingBytes(): ByteArray {
         val output = ByteArrayOutputStream()
         DataOutputStream(output).use { data ->
@@ -75,6 +87,7 @@ class SignedFamilyInvitation(
             data.writeLong(createdAtEpochMillis)
             data.writeLong(expiresAtEpochMillis)
             data.writeField(inviterDeviceKeyId.toByteArray(Charsets.UTF_8), MAX_IDENTIFIER_LENGTH)
+            data.writeField(publicKeyValue, MAX_PUBLIC_KEY_BYTES)
         }
         return output.toByteArray()
     }
@@ -82,26 +95,31 @@ class SignedFamilyInvitation(
     companion object {
         const val MAX_IDENTIFIER_LENGTH = 128
         const val MAX_ROLE_NAME_BYTES = 16
+        const val MAX_PUBLIC_KEY_BYTES = 512
         const val MAX_SIGNATURE_BYTES = 256
         internal const val VERSION = 1
         internal val DOMAIN = "FamilyMesh:invitation:v1\u0000".toByteArray(Charsets.UTF_8)
     }
 }
 
-/** Signs a locally created invitation with the inviting device key. */
+/** Signs a locally created invitation with the inviting device identity. */
 class FamilyInvitationSigner(private val messageSigner: DeviceMessageSigner) {
     suspend fun sign(
         invitation: FamilyInvitation,
-        inviterDeviceKeyId: String,
+        inviterIdentity: DevicePublicIdentity,
     ): SignedFamilyInvitation {
-        require(inviterDeviceKeyId.isNotBlank()) { "Inviter device key ID must not be blank." }
+        require(
+            DeviceKeyFingerprint.fromEncodedPublicKey(inviterIdentity.publicKeyBytes) ==
+                inviterIdentity.keyId
+        ) { "Inviter public-key fingerprint is invalid." }
         val unsigned = SignedFamilyInvitation(
             invitationId = invitation.id,
             familySpaceId = invitation.familySpaceId,
             role = invitation.role,
             createdAtEpochMillis = invitation.createdAtEpochMillis,
             expiresAtEpochMillis = invitation.expiresAtEpochMillis,
-            inviterDeviceKeyId = inviterDeviceKeyId,
+            inviterDeviceKeyId = inviterIdentity.keyId,
+            inviterSigningPublicKeyBytes = inviterIdentity.publicKeyBytes,
             signature = byteArrayOf(1),
         )
         return SignedFamilyInvitation(
@@ -111,25 +129,49 @@ class FamilyInvitationSigner(private val messageSigner: DeviceMessageSigner) {
             createdAtEpochMillis = unsigned.createdAtEpochMillis,
             expiresAtEpochMillis = unsigned.expiresAtEpochMillis,
             inviterDeviceKeyId = unsigned.inviterDeviceKeyId,
+            inviterSigningPublicKeyBytes = unsigned.inviterSigningPublicKeyBytes,
             signature = messageSigner.sign(unsigned.signingBytes()),
         )
     }
 }
 
-/** Verifies the issuer signature against the inviter's signing public key. */
+/**
+ * Verification of an invitation.
+ *
+ * [verifySelfConsistent] is what a device without any family record can check:
+ * the embedded key matches the claimed device key ID and the signature holds.
+ * [verify] additionally requires the embedded key to equal a key the caller
+ * already trusts. Neither proves current membership or authority to invite.
+ */
 object FamilyInvitationVerifier {
-    fun verify(
-        invitation: SignedFamilyInvitation,
-        inviterSigningPublicKeyBytes: ByteArray,
-    ): Boolean {
+    fun verifySelfConsistent(invitation: SignedFamilyInvitation): Boolean {
         return try {
-            val publicKey = P256PublicKeyParser.decode(inviterSigningPublicKeyBytes)
-                ?: return false
+            if (invitation.inviterKeyFingerprint() != invitation.inviterDeviceKeyId) {
+                return false
+            }
+            val publicKey = P256PublicKeyParser.decode(
+                invitation.inviterSigningPublicKeyBytes
+            ) ?: return false
             Signature.getInstance("SHA256withECDSA").run {
                 initVerify(publicKey)
                 update(invitation.signingBytes())
                 verify(invitation.signature)
             }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun verify(
+        invitation: SignedFamilyInvitation,
+        trustedInviterSigningPublicKeyBytes: ByteArray,
+    ): Boolean {
+        return try {
+            if (!verifySelfConsistent(invitation)) return false
+            val trustedFingerprint = DeviceKeyFingerprint.fromEncodedPublicKey(
+                trustedInviterSigningPublicKeyBytes
+            )
+            trustedFingerprint == invitation.inviterKeyFingerprint()
         } catch (_: Exception) {
             false
         }
@@ -141,12 +183,12 @@ object FamilyInvitationVerifier {
  *
  * The text is not encrypted and is a bearer offer: anyone who obtains it can
  * attempt redemption while it is valid, which the UI must state. The receiver
- * must still verify the issuer signature and the inviter's authority.
+ * must confirm the embedded key fingerprint out of band before relying on it.
  */
 object SignedFamilyInvitationTextCodec {
     private const val PREFIX = "FMIV1."
     private const val MAX_TEXT_LENGTH = 4000
-    private const val MAX_PAYLOAD_BYTES = 2048
+    private const val MAX_PAYLOAD_BYTES = 3072
 
     fun encode(invitation: SignedFamilyInvitation): String {
         val bytes = ByteArrayOutputStream()
@@ -169,6 +211,10 @@ object SignedFamilyInvitationTextCodec {
             output.writeField(
                 invitation.inviterDeviceKeyId.toByteArray(Charsets.UTF_8),
                 SignedFamilyInvitation.MAX_IDENTIFIER_LENGTH,
+            )
+            output.writeField(
+                invitation.inviterSigningPublicKeyBytes,
+                SignedFamilyInvitation.MAX_PUBLIC_KEY_BYTES,
             )
             output.writeField(
                 invitation.signature,
@@ -209,6 +255,7 @@ object SignedFamilyInvitationTextCodec {
         val createdAt = input.readLong()
         val expiresAt = input.readLong()
         val inviterDeviceKeyId = input.readTextField(SignedFamilyInvitation.MAX_IDENTIFIER_LENGTH)
+        val publicKey = input.readField(SignedFamilyInvitation.MAX_PUBLIC_KEY_BYTES)
         val signature = input.readField(SignedFamilyInvitation.MAX_SIGNATURE_BYTES)
         require(input.available() == 0) { "Invitation contains trailing data." }
 
@@ -219,6 +266,7 @@ object SignedFamilyInvitationTextCodec {
             createdAtEpochMillis = createdAt,
             expiresAtEpochMillis = expiresAt,
             inviterDeviceKeyId = inviterDeviceKeyId,
+            inviterSigningPublicKeyBytes = publicKey,
             signature = signature,
         )
     }

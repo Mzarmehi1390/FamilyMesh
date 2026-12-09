@@ -4,7 +4,9 @@ import com.familymesh.core.common.domain.FamilyRole
 import com.familymesh.core.common.domain.invitation.FamilyInvitation
 import com.familymesh.core.crypto.FamilyInvitationSigner
 import com.familymesh.core.crypto.SignedFamilyInvitationTextCodec
+import com.familymesh.core.identity.DeviceKeyFingerprint
 import com.familymesh.core.identity.DeviceMessageSigner
+import com.familymesh.core.identity.DevicePublicIdentity
 import java.security.KeyPair
 import java.security.KeyPairGenerator
 import java.security.PrivateKey
@@ -21,16 +23,33 @@ class InvitationAcceptanceServiceTest {
     private val now = 1_000L
 
     @Test
-    fun acceptsAnAuthenticInvitationForThisFamily() = runBlocking {
+    fun acceptsAnAuthenticInvitationWithATrustedInviterKey() = runBlocking {
         val keyPair = generateP256KeyPair()
         val text = invitationText(keyPair, expiresAtEpochMillis = 61_000L)
 
         val result = service.accept(text, "family-1", keyPair.public.encoded, now)
 
         assertTrue(result.toString(), result is InvitationAcceptanceResult.Accepted)
-        val invitation = (result as InvitationAcceptanceResult.Accepted).invitation
-        assertEquals("family-1", invitation.familySpaceId)
-        assertEquals(FamilyRole.MEMBER, invitation.role)
+        val accepted = result as InvitationAcceptanceResult.Accepted
+        assertEquals("family-1", accepted.invitation.familySpaceId)
+        assertEquals(FamilyRole.MEMBER, accepted.invitation.role)
+        assertEquals(false, accepted.requiresFingerprintConfirmation)
+    }
+
+    @Test
+    fun acceptsWithoutATrustedKeyButAsksForFingerprintConfirmation() = runBlocking {
+        val keyPair = generateP256KeyPair()
+        val text = invitationText(keyPair, expiresAtEpochMillis = 61_000L)
+
+        val result = service.accept(text, "family-1", null, now)
+
+        assertTrue(result.toString(), result is InvitationAcceptanceResult.Accepted)
+        val accepted = result as InvitationAcceptanceResult.Accepted
+        assertTrue(accepted.requiresFingerprintConfirmation)
+        assertEquals(
+            DeviceKeyFingerprint.fromEncodedPublicKey(keyPair.public.encoded),
+            accepted.inviterKeyFingerprint,
+        )
     }
 
     @Test
@@ -56,7 +75,7 @@ class InvitationAcceptanceServiceTest {
     }
 
     @Test
-    fun refusesAnotherSigningKey() = runBlocking {
+    fun refusesAnotherTrustedKey() = runBlocking {
         val keyPair = generateP256KeyPair()
         val other = generateP256KeyPair()
         val text = invitationText(keyPair, expiresAtEpochMillis = 61_000L)
@@ -93,9 +112,15 @@ class InvitationAcceptanceServiceTest {
             expiresAtEpochMillis = expiresAtEpochMillis,
         )
         val signed = FamilyInvitationSigner(TestSigner(keyPair.private))
-            .sign(invitation, "device-owner")
+            .sign(invitation, identity(keyPair))
         return SignedFamilyInvitationTextCodec.encode(signed)
     }
+
+    private fun identity(keyPair: KeyPair) = DevicePublicIdentity(
+        keyId = DeviceKeyFingerprint.fromEncodedPublicKey(keyPair.public.encoded),
+        publicKeyBytes = keyPair.public.encoded,
+        createdAtEpochMillis = 0L,
+    )
 
     private fun generateP256KeyPair(): KeyPair =
         KeyPairGenerator.getInstance("EC").run {

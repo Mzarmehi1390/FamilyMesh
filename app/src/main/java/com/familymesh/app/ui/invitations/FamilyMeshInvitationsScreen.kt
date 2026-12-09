@@ -134,9 +134,10 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                                 createdAtEpochMillis = createdAt,
                                 expiresAtEpochMillis = createdAt + lifetimeHours * 60L * 60L * 1000L,
                             )
-                            val signed = invitationSigner.sign(invitation, identity.keyId)
+                            val signed = invitationSigner.sign(invitation, identity)
                             lastText = SignedFamilyInvitationTextCodec.encode(signed)
-                            status = "دعوت‌نامه ساخته شد."
+                            status = "دعوت‌نامه ساخته شد. اثر انگشت کلید شما: " +
+                                signed.inviterKeyFingerprint().take(16) + "…"
                         } catch (_: Exception) {
                             status = "ساخت دعوت‌نامه ناموفق بود."
                         }

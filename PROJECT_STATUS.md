@@ -456,11 +456,24 @@ membership authorization, revocation, recovery, or forward secrecy.
 - Tests added: owner removal with cleanup, a regular member refused,
   unverified actor refused, protected owner, self-removal, missing target, and
   another family.
-- ADR 0022 proposes the invitation-onboarding ceremony that is still
-  missing: the text must carry the inviter's signing public key, the invitee
-  must confirm its fingerprint out of band, and the owner must verify the
-  invitation at decision time. It is a proposal only.
-- CI status: `verify` passed on commit `683f198` (unit tests, debug APK, and
-  Room schema snapshot). The emulator job for the same commit was still
-  running at this update, so the v8 and v9 migrations are not yet confirmed
-  on a device.
+
+
+## Invitation onboarding ceremony — 2026-12-09
+
+- ADR 0022 is accepted. `FMIV1.` now carries the inviter's signing public
+  key, and `FamilyInvitationVerifier.verifySelfConsistent` checks that the key
+  matches the claimed device key ID and that the signature holds, using only
+  the text.
+- `FamilyInvitationVerifier.verify` requires the embedded key to equal a key
+  the caller already trusts. `InvitationAcceptanceService` accepts a text
+  without a trusted key only with `requiresFingerprintConfirmation`, and it
+  returns the fingerprint for the out-of-band comparison.
+- The invitation screen shows the inviter's fingerprint when it creates an
+  invitation.
+- Not implemented: the received-invitation table (schema v10) with its
+  confirmation flag, the redemption screen, and the invitation reference in
+  the enrollment request and owner decision. That last part touches the
+  reviewed enrollment protocol.
+- CI status: `verify` passed on `683f198`. The `google_apis` emulator image
+  failed to boot again, so the storage job now uses an automated-test image;
+  the first run with it and the removal/onboarding increments is pending.
