@@ -1285,3 +1285,33 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   removes the device and propagates that removal.
 - Next exact action: read this run, then implement the owner decision ledger
   from ADR 0008 (schema v13) with the exact-FMJA1 replay digest.
+
+
+
+## 2026-12-10 — Owner-issued decision ledger
+
+### Work completed
+
+- ADR 0029 accepts the ledger step of ADR 0008 and leaves the inbox states,
+  the finalization match, and the expiry policy unaccepted.
+- Room v13 adds `owner_issued_decisions` with the exact `FMOD1` text, its two
+  indices, and a cascade from the family, plus `MIGRATION_12_13`.
+- `OwnerDecisionLedgerRepository` and `RoomOwnerDecisionLedgerRepository` expose
+  the ledger; the DAO records the first artifact in one transaction and never
+  overwrites it.
+- `OwnerDecisionIssuanceService` signs, records, and returns the exact artifact,
+  and returns an existing artifact instead of signing a second statement.
+- The home screen issues through the service for both outcomes.
+- Tests: `OwnerDecisionDaoTest`, `OwnerDecisionIssuanceServiceTest`, and the
+  migration test covering versions `1..13`.
+
+### Verification
+
+- This increment is pending.
+
+### Limitations and next exact action
+
+- Still missing: derived inbox states, the ledger match at finalization, the
+  expiry policy, and the invitation reference in the decision.
+- Next exact action: read the run, then require the owner ledger match inside
+  `EnrollmentFinalizationService` and add its failing-closed tests.

@@ -46,6 +46,8 @@
 - [x] Add explicit recipient-side fingerprint confirmation and immutable local owner-key pinning
 - [x] Add signed, bounded owner decision artifacts bound to the exact family, request, applicant key, and pinned owner key (portable statement only; no membership grant)
 - [x] Persist verified owner decisions atomically and close the matching pending inbox request (no member creation)
+- [x] Record the exact owner-issued decision in a separate ledger (ADR 0029)
+- [ ] Require the owner ledger match at finalization and derive the inbox states
 - [x] Add applicant-signed acceptance bound to the exact approved owner decision
 - [x] Verify owner and applicant signatures on the owner device before finalization
 - [x] Atomically persist an authenticated family-device record and consume the pending request

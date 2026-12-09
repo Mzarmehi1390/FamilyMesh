@@ -740,3 +740,32 @@ membership authorization, revocation, recovery, or forward secrecy.
   the only path that reaches other devices.
 - Verification status: `d715a38` passed `verify` (unit tests, debug APK, Room
   schema snapshot); this increment is pending.
+
+
+
+## Owner-issued decision ledger — 2026-12-10
+
+- ADR 0029 accepts the ledger part of ADR 0008 and ADR 0013: the owner device
+  now records the exact `FMOD1` it signed instead of showing it from transient
+  UI state.
+- Room v13 adds `owner_issued_decisions`, keyed by family and request, with the
+  exact decision text, the outcome, the applicant and owner device key IDs, the
+  decision time, and the local recording time, cascading from the family. The
+  applicant-side `enrollment_decisions` table is unchanged.
+- `OwnerDecisionDao.recordIssuedDecision` is one transaction: the same artifact
+  is `ALREADY_RECORDED`, a different artifact on the same request is
+  `CONFLICT`, and a conflict never overwrites the first row.
+- `OwnerDecisionIssuanceService` returns an existing artifact as
+  `AlreadyIssued` instead of signing a second statement, so a recorded
+  rejection is never replaced by an approval; a storage failure is
+  `Unavailable`, never a success.
+- The home screen's Approve and Reject actions issue through the service, so
+  every code it shows was recorded first.
+- Tests: the ledger DAO (first artifact, idempotent repeat, conflict, cascade,
+  unknown request), the issuance service (issued, replay, non-owner, window,
+  blank time, storage failure), and the migration test now covers versions
+  `1..13` with the new table and its indices.
+- Not implemented: the inbox states derived from these records, the ledger
+  match at `FMJA1` finalization, the open expiry policy (ADR 0006), and an
+  invitation reference inside the decision.
+- Verification status: pending.
