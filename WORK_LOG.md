@@ -875,3 +875,30 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 - Next exact action: read the rerun and emulator results, fix what they
   report, then implement Wi-Fi Direct and the invitation lifecycle on top of
   the resolver.
+
+
+## 2026-12-09 — Invitation lifecycle domain (ADR 0019)
+
+### Work completed
+
+- Added `FamilyInvitation`, `InvitationState`, `InvitationLifecyclePolicy`,
+  typed invitation exceptions, and the `InvitationRepository` contract.
+- Expiry is computed from the caller's clock at use time, so no background
+  job is needed; a skewed clock can only refuse earlier.
+- Redemption is single use and terminal, and it records the redeeming device
+  key ID and time; an inconsistent record is rejected at construction.
+- Added ADR 0019 and updated the roadmap, project status, and handover.
+
+### Tests added
+
+- Redeemable window, single redemption, second-redemption refusal, expiry,
+  revocation, refusal to revoke an expired or redeemed invitation, a negative
+  clock, and inconsistent records.
+
+### Limitations and next exact action
+
+- No persistence, text encoding, redemption UI, or enrollment hand-off yet.
+- No device removal, revocation propagation, ownership transfer, or recovery.
+- Next exact action: add Room v9 invitation persistence with an atomic
+  redemption and migration tests, then encode invitation text and connect a
+  redemption to an enrollment request.

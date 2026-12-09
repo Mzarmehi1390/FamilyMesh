@@ -37,7 +37,7 @@ secrecy, no revocation, no recovery, and no production authorization.
 | Applicant acceptance + owner finalization | IMPLEMENTED_AND_TESTED | Both signatures verified; local Room v7 record |
 | Production membership authorization | PARTIAL | `LocalAuthenticatedMembershipResolver` resolves the pinned owner and finalized devices from this database; device-local view only, not globally current membership |
 | Canonical COSE protocol | IN_PROGRESS | Draft v2 profile, one primitive known-answer fixture, schema-parity review, and source-backed v1 field inventory and v2 time/text proposal (including signed-event vs local-receipt semantics and pending-expiry lifecycle gap) documented; production implementation and independent interoperability validation not complete |
-| Invitations / revocation / recovery | NOT_STARTED | Requires reviewed lifecycle and authority model |
+| Invitations / revocation / recovery | PARTIAL | Invitation model, pure lifecycle policy, and repository contract with tests; no persistence, encoding, or UI, and no device removal or recovery |
 | E2EE messaging | IMPLEMENTED_AND_TESTED (library layer) | ADR 0015: P-256 ECDH + HKDF-SHA-256 + AES-256-GCM, `FMM1.` envelope; unit tests only; static pairwise key, no forward secrecy |
 | BLE / Wi-Fi Direct / internet P2P / relay | PARTIAL | Loopback and BLE transports, frame codec, link-claim codec; BLE is IMPLEMENTED_UNVERIFIED, Wi-Fi Direct and relay are absent |
 | Cross-device synchronization | NOT_STARTED | Manual text transfer only; no message persistence |
@@ -358,6 +358,22 @@ membership authorization, revocation, recovery, or forward secrecy.
 - Verification status: CI run for the messaging foundation failed at
   `:core:transport:compileDebugKotlin` on a wrong BLE import; that import is
   fixed. No result is claimed for the current commit.
+
+
+## Invitation lifecycle domain implemented — 2026-12-09
+
+- ADR 0019 accepts the invitation domain: a bearer offer bound to one family
+  and one proposed role, with a creation time, an expiry of at most seven
+  days, and a terminal state.
+- `InvitationLifecyclePolicy` computes expiry from the caller's clock at use
+  time, allows exactly one redemption, refuses an expired or revoked
+  invitation, and rejects an inconsistent record at construction.
+- The inviter's authority must still be checked through
+  `FamilyAuthorizationService`; redemption persistence is not authorization.
+- Not implemented: Room persistence (schema v9), invitation text encoding,
+  redemption UI, and the transition from a redeemed invitation to an
+  enrollment request.
+- No device removal, revocation propagation, ownership transfer, or recovery.
 - Verification status: no CI run, emulator run, or device run. The screen
   compiles against unchanged module APIs, but neither the UI nor the BLE path
   has executed.

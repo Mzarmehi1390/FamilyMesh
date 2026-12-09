@@ -336,3 +336,22 @@ revocation, and recovery are also resolved.
 - Next exact action: read the rerun result, fix anything it reports, then add
   the Wi-Fi Direct link and the invitation/removal flows that use the
   resolver.
+
+
+## 2026-12-09 — Invitation lifecycle handover
+
+- ADR 0019 accepts the invitation domain. `FamilyInvitation` is a bearer
+  offer bound to one family and one proposed role; it is never membership and
+  never a role grant.
+- `InvitationLifecyclePolicy` computes expiry from the caller's clock at use
+  time (no timers), allows exactly one redemption, refuses expired or revoked
+  invitations with typed exceptions, and rejects an inconsistent record at
+  construction.
+- `InvitationRepository` is a persistence contract only. Before redeeming on
+  an inviter's behalf, resolve the inviter through
+  `FamilyAuthorizationService`; redemption is not authorization.
+- Not implemented: Room persistence (schema v9), invitation text encoding,
+  redemption UI, and the link from a redeemed invitation to an enrollment
+  request.
+- Still absent: device removal, revocation propagation, ownership transfer,
+  recovery.

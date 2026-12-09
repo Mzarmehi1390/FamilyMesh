@@ -56,6 +56,9 @@
 - [ ] Define trusted initial-owner ceremony and ownership transfer
 - [ ] Define trusted device enrollment, revocation, and recovery
 - [ ] Implement invitation lifecycle only after protocol review
+- [x] Implement the invitation domain model and pure lifecycle policy (ADR 0019)
+- [ ] Persist invitations and encode invitation text
+- [ ] Connect a redeemed invitation to an enrollment request through the resolver
 - [ ] Threat-model identity and enrollment before implementing network behavior
 
 ## Milestone 2 — Secure messaging foundations
