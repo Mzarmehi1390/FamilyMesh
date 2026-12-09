@@ -1,6 +1,6 @@
-## 2026-12-09 — Additional COSE v2 type-mismatch self-checks (false simple values)
+## 2026-12-09 — Additional COSE v2 type-mismatch self-checks (false simple values for identifiers and nested types)
 
-- Added pure-Kotlin review fixtures for nested-x-as-false, nested-y-as-false, algorithm-as-false, content-type-as-false, outcome-as-false, and version-as-false.
+- Added pure-Kotlin review fixtures for key-id-as-false, nonce-as-false, request-id-as-false, nested-kty-as-false, nested-crv-as-false, and family-id-as-false.
 - Previous fixtures remain. Storage-instrumentation remains green.
 - No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
 
