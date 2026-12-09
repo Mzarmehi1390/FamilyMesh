@@ -86,6 +86,9 @@ interface MessagingRepository {
 
     suspend fun findMessage(messageId: String): ChatMessage?
 
+    /** Outgoing messages still waiting for a reachable peer, oldest first. */
+    suspend fun findQueuedMessages(conversationId: String): List<ChatMessage>
+
     /** Returns false when a message with this ID already exists. */
     suspend fun insertMessage(message: ChatMessage): Boolean
 

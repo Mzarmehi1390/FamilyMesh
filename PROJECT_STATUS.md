@@ -35,7 +35,7 @@ secrecy, no revocation, no recovery, and no production authorization.
 | Initial-owner trust bootstrap/pinning | IMPLEMENTED_AND_TESTED | Manual out-of-band fingerprint comparison |
 | Signed owner decision | IMPLEMENTED_AND_TESTED | Service resolves the pin itself; tests reject missing, mismatched, and ambiguous pins |
 | Applicant acceptance + owner finalization | IMPLEMENTED_AND_TESTED | Both signatures verified; local Room v7 record |
-| Production membership authorization | BLOCKED | No trusted resolver; default denies all |
+| Production membership authorization | PARTIAL | `LocalAuthenticatedMembershipResolver` resolves the pinned owner and finalized devices from this database; device-local view only, not globally current membership |
 | Canonical COSE protocol | IN_PROGRESS | Draft v2 profile, one primitive known-answer fixture, schema-parity review, and source-backed v1 field inventory and v2 time/text proposal (including signed-event vs local-receipt semantics and pending-expiry lifecycle gap) documented; production implementation and independent interoperability validation not complete |
 | Invitations / revocation / recovery | NOT_STARTED | Requires reviewed lifecycle and authority model |
 | E2EE messaging | IMPLEMENTED_AND_TESTED (library layer) | ADR 0015: P-256 ECDH + HKDF-SHA-256 + AES-256-GCM, `FMM1.` envelope; unit tests only; static pairwise key, no forward secrecy |
@@ -332,6 +332,32 @@ membership authorization, revocation, recovery, or forward secrecy.
   Room flow.
 - Untouched by this increment: identities, enrollment, permissions prompts
   beyond Bluetooth, localization, and layout polish.
+- A queued outgoing message can be re-offered with its existing message ID
+  once the peer is reachable (`MessageDeliveryService`); the receiver's
+  dedupe still matches, and the stored send time is unchanged.
+- Delivery is still not confirmed by the peer: `SENT` means the transport
+  accepted the bytes, and there is no acknowledgement envelope yet.
+
+
+## Queued-message flush and device-local membership resolution — 2026-12-09
+
+- `MessageDeliveryService.flush` re-offers queued outgoing messages with
+  their existing message ID, keeps the stored send time, stops at the first
+  message the transport cannot accept, and reports how many were sent, failed,
+  and remain. The chat screen shows the queued count and a retry button.
+- ADR 0018 accepts `LocalAuthenticatedMembershipResolver`: the pinned initial
+  owner resolves as `OWNER`, a finalized authenticated device resolves to its
+  recorded role, and anything else returns `null`. Blank identifiers, an
+  unknown device, another family, and an unparseable role all fail closed.
+- This resolver is a device-local view. It does not know about a removal,
+  ownership transfer, or role change made on another installation, and it is
+  not used by the message layer.
+- Tests added: pipeline flush after the peer becomes reachable, flush refusal
+  without a peer key, and instrumentation coverage for the owner, member,
+  unknown-device, and other-family cases.
+- Verification status: CI run for the messaging foundation failed at
+  `:core:transport:compileDebugKotlin` on a wrong BLE import; that import is
+  fixed. No result is claimed for the current commit.
 - Verification status: no CI run, emulator run, or device run. The screen
   compiles against unchanged module APIs, but neither the UI nor the BLE path
   has executed.

@@ -312,3 +312,27 @@ revocation, and recovery are also resolved.
   between two devices before adding Wi-Fi Direct.
 - Still missing: Wi-Fi Direct link, retry worker, delivery-status surface,
   membership resolver, invitations, removal, revocation, recovery, ratchet.
+
+
+## 2026-12-09 — Queued flush and device-local resolver handover
+
+- `MessageDeliveryService.flush` re-seals each queued message with its
+  existing message ID, so the receiver's dedupe still matches, and keeps the
+  original send time. It stops at the first message the transport cannot
+  accept. Trigger it from the chat screen; there is no background worker.
+- `LocalAuthenticatedMembershipResolver` (ADR 0018) resolves the pinned owner
+  as `OWNER` and a finalized authenticated device to its recorded role.
+  Everything else returns `null`. It is registered with the authorization
+  service, but no UI action authorizes through it yet.
+- This resolver is a device-local view. Never present it as globally current
+  membership, and do not use it to claim removal, revocation, or recovery.
+  A corrupt role string, a blank identifier, and another family all fail
+  closed.
+- Verification status: the first CI run for the messaging foundation failed
+  at `:core:transport:compileDebugKotlin` because the BLE scanner and
+  advertiser imports pointed at `android.bluetooth` instead of
+  `android.bluetooth.le`. That is fixed. The rerun and the instrumentation
+  job results are still pending.
+- Next exact action: read the rerun result, fix anything it reports, then add
+  the Wi-Fi Direct link and the invitation/removal flows that use the
+  resolver.

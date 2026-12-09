@@ -837,3 +837,41 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 - Next exact action: add a queued-message retry worker and a delivery-status
   surface, then verify the whole path on CI, on an emulator, and between two
   devices.
+
+
+## 2026-12-09 — First CI run, queued flush, and device-local resolver
+
+### CI evidence
+
+- Pushed the messaging foundation as `86d4e26`. The `verify` job failed at
+  `:core:transport:compileDebugKotlin` with unresolved `BluetoothLeScanner`
+  and `BluetoothLeAdvertiser`; both types live in `android.bluetooth.le`, not
+  `android.bluetooth`. Fixed in `52852b8`. The rerun and the emulator job are
+  still in flight.
+
+### Work completed
+
+- `MessageSendService.resend` re-seals one stored message with its existing
+  message ID and time, so a retry cannot create a duplicate on the receiver.
+- `MessageDeliveryService.flush` re-offers queued messages in order, stops at
+  the first message the transport cannot accept, and reports sent, failed,
+  and remaining counts. The chat screen shows the queued count and a retry
+  button.
+- `LocalAuthenticatedMembershipResolver` and ADR 0018: resolves the pinned
+  owner and finalized authenticated devices from this database only, fails
+  closed on unknown input, and is wired to `FamilyAuthorizationService`.
+- Added `MessagingDao` lookup by family and device key, and a
+  `findQueuedMessages` contract and query.
+- Added instrumentation coverage for the resolver and unit coverage for the
+  flush path.
+
+### Limitations and next exact action
+
+- BLE, the chat screen, and the resolver have not run on a device; the
+  emulator job result is pending.
+- The resolver is a device-local view and no UI action enforces it yet.
+- No Wi-Fi Direct link, acknowledgement envelope, background retry worker,
+  invitations, removal, revocation, recovery, or ratchet.
+- Next exact action: read the rerun and emulator results, fix what they
+  report, then implement Wi-Fi Direct and the invitation lifecycle on top of
+  the resolver.

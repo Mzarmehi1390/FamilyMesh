@@ -170,6 +170,15 @@ interface EnrollmentNonceDao {
     @Query("SELECT * FROM authenticated_family_devices WHERE familySpaceId = :familySpaceId AND requestId = :requestId LIMIT 1")
     suspend fun getAuthenticatedDevice(familySpaceId: String, requestId: String): AuthenticatedFamilyDeviceEntity?
 
+    @Query(
+        "SELECT * FROM authenticated_family_devices " +
+            "WHERE familySpaceId = :familySpaceId AND deviceKeyId = :deviceKeyId LIMIT 1"
+    )
+    suspend fun getAuthenticatedDeviceByDeviceKeyId(
+        familySpaceId: String,
+        deviceKeyId: String,
+    ): AuthenticatedFamilyDeviceEntity?
+
     @Query("SELECT * FROM authenticated_family_devices WHERE familySpaceId = :familySpaceId ORDER BY joinedAtEpochMillis ASC, requestId ASC")
     fun observeAuthenticatedDevices(familySpaceId: String): Flow<List<AuthenticatedFamilyDeviceEntity>>
 
@@ -269,6 +278,13 @@ interface MessagingDao {
 
     @Query("SELECT * FROM chat_messages WHERE id = :id LIMIT 1")
     suspend fun getMessage(id: String): ChatMessageEntity?
+
+    @Query(
+        "SELECT * FROM chat_messages " +
+            "WHERE conversationId = :conversationId AND deliveryState = 'QUEUED' AND outgoing = 1 " +
+            "ORDER BY sentAtEpochMillis ASC, id ASC"
+    )
+    suspend fun getQueuedMessages(conversationId: String): List<ChatMessageEntity>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertMessage(entity: ChatMessageEntity): Long

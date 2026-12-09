@@ -31,6 +31,8 @@
 - [x] Add explicit domain authorization decisions and typed policy-denial result
 - [x] Define authorization-service boundary that resolves membership by device identity (contract and tests only)
 - [x] Add fail-closed default membership resolver and tests
+- [x] Add a device-local resolver from the pinned owner and finalized devices (ADR 0018)
+- [ ] Propagate membership changes across devices before treating the resolver as authoritative
 - [x] Make authorization fail closed on resolver errors and preserve coroutine cancellation
 - [x] Record proposed device-authentication signature profile (P-256 ECDSA/SHA-256 with COSE ESP256); implementation review gates remain open
 - [x] Add signed device-enrollment request envelope with nonce and expiry binding
@@ -90,6 +92,7 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 
 - [x] Add the conversation list and chat screen over the implemented message store
 - [x] Add agreement-key sharing and peer-key acceptance to the chat flow
+- [x] Add a queued-message flush that re-seals and retries when the peer is reachable
 - [ ] Show delivery states and an explicit offline/queued indicator
 - [ ] Add Persian and English localization with right-to-left layout support
 

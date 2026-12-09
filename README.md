@@ -72,7 +72,10 @@ unapproved COSE v2 proposal is recorded in
 [ADR 0003](docs/architecture/decisions/0003-cose-v2-enrollment-profile-draft.md).
 
 All enrollment state described here is local to an individual installation.
-It must not be interpreted as cross-device authorization.
+It must not be interpreted as cross-device authorization. Authorization now
+resolves from this installation's pinned owner and finalized devices only, so
+it is a device-local view: a removal or role change made elsewhere is not
+visible here.
 
 Message content is encrypted pairwise with a P-256 ECDH agreement key,
 HKDF-SHA-256, and AES-256-GCM as recorded in [ADR

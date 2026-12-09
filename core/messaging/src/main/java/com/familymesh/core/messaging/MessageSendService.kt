@@ -99,10 +99,57 @@ class MessageSendService(
             }
         }
     }
+    /**
+     * Re-seals and resends one queued message with its existing message ID, so
+     * the receiver's dedupe record still matches and the stored timestamp is
+     * unchanged. A resend is a new envelope over the same message identity.
+     */
+    suspend fun resend(
+        familySpaceId: String,
+        peerDeviceKeyId: String,
+        peerAgreementPublicKeyBytes: ByteArray,
+        message: ChatMessage,
+    ): OutgoingMessageResult {
+        if (!message.outgoing) return OutgoingMessageResult.InvalidRequest
+
+        val identity = try {
+            deviceKeyManager.getPublicIdentity()
+        } catch (_: Exception) {
+            null
+        } ?: return OutgoingMessageResult.NoDeviceIdentity
+
+        val sealed = try {
+            cipherSuite.seal(
+                familySpaceId = familySpaceId,
+                senderDeviceKeyId = identity.keyId,
+                recipientDeviceKeyId = peerDeviceKeyId,
+                peerAgreementPublicKeyBytes = peerAgreementPublicKeyBytes,
+                messageId = message.id,
+                sentAtEpochMillis = message.sentAtEpochMillis,
+                plaintext = message.body.toByteArray(Charsets.UTF_8),
+            )
+        } catch (_: IllegalArgumentException) {
+            return OutgoingMessageResult.InvalidRequest
+        } catch (_: Exception) {
+            return OutgoingMessageResult.KeyUnavailable
+        }
+
+        val payload = SealedMessageTextCodec.encode(sealed).toByteArray(Charsets.UTF_8)
+        return when (transport.send(peerDeviceKeyId, payload)) {
+            MeshSendResult.Sent -> {
+                repository.updateDeliveryState(message.id, MessageDeliveryState.SENT)
+                OutgoingMessageResult.Sent(message.copy(deliveryState = MessageDeliveryState.SENT))
+            }
+            MeshSendResult.PeerUnavailable -> OutgoingMessageResult.Queued(message)
+            MeshSendResult.PayloadRejected -> {
+                repository.updateDeliveryState(message.id, MessageDeliveryState.FAILED)
+                OutgoingMessageResult.Failed(message.copy(deliveryState = MessageDeliveryState.FAILED))
+            }
+        }
+    }
 }
 
-sealed interface OutgoingMessageResult {
-    /** The transport accepted the bytes; the peer has not confirmed receipt. */
+sealed interface OutgoingMessageResult {    /** The transport accepted the bytes; the peer has not confirmed receipt. */
     data class Sent(val message: ChatMessage) : OutgoingMessageResult
 
     /** The peer is not reachable; the message stays queued locally. */

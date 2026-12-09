@@ -36,6 +36,7 @@ import com.familymesh.app.mesh.MeshRuntime
 import com.familymesh.core.common.domain.EnrollmentFinalizationRepository
 import com.familymesh.core.common.domain.FamilySpaceRepository
 import com.familymesh.core.common.domain.messaging.ChatMessage
+import com.familymesh.core.common.domain.messaging.MessageDeliveryState
 import com.familymesh.core.common.domain.messaging.MessagingRepository
 import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
 import com.familymesh.core.crypto.AgreementKeyBindingIssuer
@@ -44,6 +45,7 @@ import com.familymesh.core.crypto.DeviceAgreementKeyManager
 import com.familymesh.core.identity.DeviceKeyManager
 import com.familymesh.core.messaging.AgreementKeyAcceptanceResult
 import com.familymesh.core.messaging.IncomingMessageResult
+import com.familymesh.core.messaging.MessageDeliveryResult
 import com.familymesh.core.messaging.OutgoingMessageResult
 import com.familymesh.core.transport.MeshTransport
 import java.util.Base64
@@ -282,6 +284,43 @@ fun FamilyMeshMessagingScreen(onBack: () -> Unit) {
                 Text("هنوز پیامی نیست.")
             }
             messages.forEach { message -> MessageRow(message) }
+
+            val queuedCount = messages.count {
+                it.outgoing && it.deliveryState == MessageDeliveryState.QUEUED
+            }
+            if (queuedCount > 0) {
+                Text(
+                    text = "$queuedCount پیام در صف ارسال است.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                OutlinedButton(
+                    onClick = {
+                        if (familySpaceId.isBlank() || peerDeviceKeyId.isBlank()) {
+                            sendStatus = "خانواده و دستگاه همتا را انتخاب کن."
+                        } else {
+                            scope.launch {
+                                val delivery = runtime.deliveryService()
+                                if (delivery == null) {
+                                    sendStatus = "مسیر ارسال آماده نیست."
+                                    return@launch
+                                }
+                                sendStatus = when (
+                                    val result = delivery.flush(
+                                        familySpaceId = familySpaceId,
+                                        peerDeviceKeyId = peerDeviceKeyId,
+                                        nowEpochMillis = System.currentTimeMillis(),
+                                    )
+                                ) {
+                                    is MessageDeliveryResult.Flushed ->
+                                        "${result.sent} پیام ارسال شد؛ ${result.remaining} در صف ماند."
+                                    MessageDeliveryResult.MissingPeerKey ->
+                                        "کلید توافق همتا ذخیره نشده است."
+                                }
+                            }
+                        }
+                    }
+                ) { Text("تلاش دوباره برای ارسال") }
+            }
 
             OutlinedTextField(
                 value = body,

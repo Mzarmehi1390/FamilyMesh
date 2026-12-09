@@ -223,6 +223,70 @@ class MessagePipelineTest {
         assertEquals(MessageDeliveryState.QUEUED, repository.findMessage(queued.id)?.deliveryState)
     }
 
+    @Test
+    fun aQueuedMessageIsFlushedOnceThePeerIsReachable() = runBlocking {
+        val (senderTransport, receiverTransport) =
+            LoopbackMeshTransport.createPair("device-a", "device-b")
+        val senderRepository = InMemoryMessagingRepository()
+        val agreementKeyStore = InMemoryAgreementKeyRepository().apply {
+            storeVerifiedAgreementKey(
+                "family-1", "device-b", "agreement-b", agreementKeyBytes, now,
+            )
+        }
+        val sender = MessageSendService(
+            transport = senderTransport,
+            cipherSuite = cipherSuite(),
+            repository = senderRepository,
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-a")),
+            messageIds = { "message-queued" },
+        )
+
+        val offline = sender.send("family-1", "device-b", agreementKeyBytes, "پیام", now)
+        assertTrue(offline.toString(), offline is OutgoingMessageResult.Queued)
+
+        senderTransport.start()
+        receiverTransport.start()
+        val delivery = MessageDeliveryService(
+            repository = senderRepository,
+            agreementKeys = agreementKeyStore,
+            sendService = sender,
+        )
+
+        val flushed = delivery.flush("family-1", "device-b", nowEpochMillis = now)
+
+        assertTrue(flushed.toString(), flushed is MessageDeliveryResult.Flushed)
+        assertEquals(1, (flushed as MessageDeliveryResult.Flushed).sent)
+        assertEquals(0, flushed.remaining)
+        assertEquals(
+            MessageDeliveryState.SENT,
+            senderRepository.findMessage("message-queued")?.deliveryState,
+        )
+
+        val inbound = withTimeout(5_000) { receiverTransport.observeInbound().first() }
+        assertEquals("device-a", inbound.peerDeviceKeyId)
+    }
+
+    @Test
+    fun flushingWithoutAPeerKeyIsRefused() = runBlocking {
+        val (senderTransport, _) = LoopbackMeshTransport.createPair("device-a", "device-b")
+        val sender = MessageSendService(
+            transport = senderTransport,
+            cipherSuite = cipherSuite(),
+            repository = InMemoryMessagingRepository(),
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-a")),
+        )
+        val delivery = MessageDeliveryService(
+            repository = InMemoryMessagingRepository(),
+            agreementKeys = InMemoryAgreementKeyRepository(),
+            sendService = sender,
+        )
+
+        assertEquals(
+            MessageDeliveryResult.MissingPeerKey,
+            delivery.flush("family-1", "device-b", nowEpochMillis = now),
+        )
+    }
+
     private fun cipherSuite() = MessageCipherSuite(FakeAgreementKeyManager(sharedSecret))
 
     private fun identity(keyId: String) = DevicePublicIdentity(
@@ -285,6 +349,15 @@ class MessagePipelineTest {
         }
 
         override suspend fun findMessage(messageId: String): ChatMessage? = messages[messageId]
+
+        override suspend fun findQueuedMessages(conversationId: String): List<ChatMessage> =
+            messages.values
+                .filter {
+                    it.conversationId == conversationId &&
+                        it.deliveryState == MessageDeliveryState.QUEUED &&
+                        it.outgoing
+                }
+                .sortedBy { it.sentAtEpochMillis }
 
         override suspend fun insertMessage(message: ChatMessage): Boolean {
             if (messages.containsKey(message.id)) return false

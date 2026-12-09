@@ -6,11 +6,14 @@ import com.familymesh.core.common.domain.EnrollmentDecisionRepository
 import com.familymesh.core.common.domain.EnrollmentFinalizationRepository
 import com.familymesh.core.common.domain.InitialOwnerTrustRepository
 import com.familymesh.core.common.domain.InitialOwnerPinRepository
+import com.familymesh.core.common.domain.FamilyAuthorizationService
+import com.familymesh.core.common.domain.TrustedFamilyMembershipResolver
 import com.familymesh.core.common.domain.messaging.MessagingRepository
 import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
 import com.familymesh.core.storage.FamilyMeshPreferences
 import com.familymesh.core.storage.LocalProfileRepository
 import com.familymesh.core.storage.family.FamilyMeshDatabase
+import com.familymesh.core.storage.family.LocalAuthenticatedMembershipResolver
 import com.familymesh.core.storage.family.RoomFamilySpaceRepository
 import com.familymesh.core.storage.family.RoomEnrollmentNonceStore
 import com.familymesh.core.storage.family.RoomEnrollmentDecisionRepository
@@ -66,6 +69,13 @@ val appModule = module {
         RoomPeerAgreementKeyRepository(get<FamilyMeshDatabase>().messagingDao())
     }
     single { AgreementKeyAcceptanceService(get<PeerAgreementKeyRepository>()) }
+    single<TrustedFamilyMembershipResolver> {
+        LocalAuthenticatedMembershipResolver(
+            familySpaceDao = get<FamilyMeshDatabase>().familySpaceDao(),
+            enrollmentNonceDao = get<FamilyMeshDatabase>().enrollmentNonceDao(),
+        )
+    }
+    single { FamilyAuthorizationService(get<TrustedFamilyMembershipResolver>()) }
     single {
         MeshRuntime(
             context = androidContext(),

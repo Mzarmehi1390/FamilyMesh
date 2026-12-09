@@ -6,6 +6,7 @@ import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
 import com.familymesh.core.crypto.MessageCipherSuite
 import com.familymesh.core.identity.DeviceKeyManager
 import com.familymesh.core.messaging.AgreementKeyAcceptanceService
+import com.familymesh.core.messaging.MessageDeliveryService
 import com.familymesh.core.messaging.MessageReceiveService
 import com.familymesh.core.messaging.MessageSendService
 import com.familymesh.core.transport.BleMeshTransport
@@ -30,6 +31,7 @@ class MeshRuntime(
     private var transport: MeshTransport? = null
     private var sendService: MessageSendService? = null
     private var receiveService: MessageReceiveService? = null
+    private var deliveryService: MessageDeliveryService? = null
 
     val acceptanceService: AgreementKeyAcceptanceService
         get() = agreementKeyAcceptanceService
@@ -39,13 +41,15 @@ class MeshRuntime(
         val identity = deviceKeyManager.getPublicIdentity() ?: return null
         val current = transport
             ?: BleMeshTransport(context, identity.keyId).also { transport = it }
-        sendService = MessageSendService(current, cipherSuite, repository, deviceKeyManager)
+        val sender = MessageSendService(current, cipherSuite, repository, deviceKeyManager)
+        sendService = sender
         receiveService = MessageReceiveService(
             cipherSuite = cipherSuite,
             repository = repository,
             agreementKeys = agreementKeys,
             deviceKeyManager = deviceKeyManager,
         )
+        deliveryService = MessageDeliveryService(repository, agreementKeys, sender)
         current.start()
         return current
     }
@@ -57,4 +61,6 @@ class MeshRuntime(
     fun sendService(): MessageSendService? = sendService
 
     fun receiveService(): MessageReceiveService? = receiveService
+
+    fun deliveryService(): MessageDeliveryService? = deliveryService
 }

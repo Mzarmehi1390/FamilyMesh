@@ -86,6 +86,16 @@ signed send time, or the message ID does not check out. It then requires a
 stored verified agreement key for the sender, authenticates the content, and
 only after that writes the message as `DELIVERED`.
 
+## Retry of queued messages
+
+`MessageDeliveryService.flush` re-offers the queued outgoing messages of one
+conversation to the peer. Each message is re-sealed with its existing message
+ID, so the receiver's dedupe still matches and the stored timestamp is
+unchanged. Flushing stops at the first message the transport cannot accept, so
+ordering is preserved and nothing is marked `SENT` without being handed to the
+transport. There is no automatic worker yet: the chat screen triggers the
+flush, and there is still no acknowledgement envelope.
+
 ## Still missing
 
 - Chat UI and delivery-status surface.
