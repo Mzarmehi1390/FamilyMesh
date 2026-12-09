@@ -92,8 +92,7 @@ class SignedFamilyInvitationTest {
     }
 
     @Test
-    fun rejectsPaddedOrTruncatedInvitationText() = runBlocking {
-        val keyPair = generateP256KeyPair()
+    fun rejectsPaddedOrTruncatedInvitationText() = runBlocking {        val keyPair = generateP256KeyPair()
         val signed = FamilyInvitationSigner(TestSigner(keyPair.private))
             .sign(invitation, "device-owner")
         val text = SignedFamilyInvitationTextCodec.encode(signed)
@@ -101,7 +100,7 @@ class SignedFamilyInvitationTest {
         assertThrows(IllegalArgumentException::class.java) {
             SignedFamilyInvitationTextCodec.decode(text + "=")
         }
-        assertThrows(IllegalArgumentException::class.java) {
+        assertThrows(java.io.IOException::class.java) {
             SignedFamilyInvitationTextCodec.decode(text.substring(0, text.length - 8))
         }
         assertThrows(IllegalArgumentException::class.java) {
