@@ -1,3 +1,21 @@
+## 2026-12-09 — Additional COSE v2 type-mismatch self-checks (key-id-as-false, nonce-as-false, request-id-as-false, nested-kty-as-false, nested-crv-as-false, family-id-as-false)
+
+### Observation / Action
+
+- Added two pure-Kotlin self-check classes documenting that closed schemas must reject key identifiers encoded as the false simple value, nonces encoded as the false simple value, request identifiers encoded as the false simple value, nested key types encoded as the false simple value, nested curves encoded as the false simple value, and family identifiers encoded as the false simple value.
+- Previous fixtures remain. No other changes.
+- No runtime, schema, protocol, or authorization change. Room remains v7. ADR 0006/0008/0012 gates unchanged.
+
+### Impact
+
+- Protocol-review fixtures strengthened with additional schema-rejection cases. Unit tests expected to pass. Next Android CI verify job expected green.
+
+### Next
+
+- Continue protocol-review support (additional schema-rejection cases, high-S policy fixtures) and any remaining ADR 0009/0014 storage instrumentation gaps without unapproved v8.
+
+---
+
 ## 2026-12-09 — Additional COSE v2 type-mismatch self-checks (nested-x-as-false, nested-y-as-false, algorithm-as-false, content-type-as-false, outcome-as-false, version-as-false)
 
 ### Observation / Action
