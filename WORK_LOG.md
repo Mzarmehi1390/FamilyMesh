@@ -1703,3 +1703,24 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   list rows, and the English layouts have never been looked at.
 - Next exact action: read the run, then review the English (left-to-right)
   layout of all four screens.
+
+
+
+## 2026-12-10 — Searching the chat list
+
+### Work completed
+
+- The chat list has a rounded search field under the app bar; it filters the
+  rows of the chosen family by the peer's device key or the last message text and
+  says so when nothing matches, so the list no longer only scrolls.
+
+### Verification
+
+- The previous commit on this branch passed the `verify` job; this one is the run
+  in flight. Neither was seen on a device.
+
+### Limitations and next exact action
+
+- The search covers one family at a time and has no message history behind it:
+  it filters the rows already loaded.
+- Next exact action: read the run, then redraw the setup steps as list rows.

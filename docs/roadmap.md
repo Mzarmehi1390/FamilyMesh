@@ -119,6 +119,7 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Redraw the chat as Telegram-style bubbles with day chips, delivery marks, and a composer
 - [x] Adopt the Vazirmatn typeface and a Telegram-like light and dark theme
 - [x] Make the device list the home screen, Telegram-style, with the last message of each peer
+- [x] Search the chat list by peer key or last message
 - [x] Give the setup and invitation screens the same app bar as the chat list
 - [x] Add agreement-key sharing and peer-key acceptance to the chat flow
 - [x] Add a queued-message flush that re-seals and retries when the peer is reachable
