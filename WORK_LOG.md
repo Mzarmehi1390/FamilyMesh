@@ -1666,3 +1666,40 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   key, because the identity model has no person record.
 - Next exact action: read the run, then give the setup and invitation screens
   the same shell.
+
+
+
+## 2026-12-10 — One app bar and a localized setup screen
+
+### Work completed
+
+- `ui/components/MeshTopBar.kt` is the bar every screen now shares: a title, an
+  optional back action on the leading edge, and an optional settings control on
+  the trailing edge, each carrying a TalkBack description. The chat list lost its
+  own copy of that bar, and the invitations screen replaced its headline and back
+  button with the shared bar inside a `Scaffold`.
+- `FamilyMeshHomeScreen` is wrapped in the same `Scaffold` with the shared bar,
+  and every Persian literal on it moved to `values/strings.xml` and
+  `values-en/strings.xml` under `setup_*` keys, so no screen holds text inline
+  any more. Handlers that run in a coroutine read the resolved text through
+  `context.getString`; layout text reads it through `stringResource`.
+- Three statements on the setup screen were out of date and now match the
+  implemented transports and crypto: the network row names one radio at a time
+  and both ADRs, the encryption row says content is encrypted pairwise with a
+  peer key that is compared and stored by hand, and the footer no longer calls
+  itself a preview.
+
+### Verification
+
+- No local run: `testDebugUnitTest` and `assembleDebug` are the CI job on this
+  push.
+- Nothing was seen on a device or emulator; the bar and the moved strings are
+  compiled, not reviewed.
+
+### Limitations and next exact action
+
+- The glyphs (‹ ⚙ ✉ ✚) are still text characters; no icon dependency was added.
+- The setup screen still shows its steps as cards, not as Telegram's settings
+  list rows, and the English layouts have never been looked at.
+- Next exact action: read the run, then review the English (left-to-right)
+  layout of all four screens.

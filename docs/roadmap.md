@@ -119,7 +119,7 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Redraw the chat as Telegram-style bubbles with day chips, delivery marks, and a composer
 - [x] Adopt the Vazirmatn typeface and a Telegram-like light and dark theme
 - [x] Make the device list the home screen, Telegram-style, with the last message of each peer
-- [ ] Give the setup and invitation screens the same shell, with an app bar and list rows
+- [x] Give the setup and invitation screens the same app bar as the chat list
 - [x] Add agreement-key sharing and peer-key acceptance to the chat flow
 - [x] Add a queued-message flush that re-seals and retries when the peer is reachable
 - [x] Retry queued messages in a background pass while the mesh runtime runs
@@ -129,7 +129,8 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Move the invitation screen's text into `values/` and `values-en/` resources
 - [x] Move the chat screen's text into the same resources
 - [x] Show each message's time and let it be copied
-- [ ] Move the setup screen's text into the same resources
+- [x] Move the setup screen's text into the same resources
+- [ ] Redraw the setup steps as Telegram-style settings list rows, not cards
 
 ## Milestone 5 — Hardening and release
 

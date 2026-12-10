@@ -72,10 +72,19 @@ Successful runs publish the `familymesh-debug-apk` artifact for seven days.
 
 ## Localization
 
-The invitations and chat screens read their text from
-`app/src/main/res/values/strings.xml` (Persian, the default) and
-`app/src/main/res/values-en/strings.xml` (English). The setup screen still
-holds its Persian text inline and is the last screen to move.
+Every screen reads its text from `app/src/main/res/values/strings.xml` (Persian,
+the default) and `app/src/main/res/values-en/strings.xml` (English), so no screen
+holds its text inline. The Persian strings are the default for every locale the
+app has not translated, and no screen has been reviewed in an English
+(left-to-right) layout yet.
+
+## Screens
+
+The chat list, a chat, invitations, and setup share one app bar,
+`ui/components/MeshTopBar.kt`: a title, an optional back action, and an optional
+settings control. The app opens on the chat list of the chosen family, a chat
+keeps the conversation in view, and every technical action stays behind the
+chat's header menu.
 
 ## Security notes
 
