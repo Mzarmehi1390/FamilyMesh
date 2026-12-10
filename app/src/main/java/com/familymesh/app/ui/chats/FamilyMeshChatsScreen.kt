@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -89,10 +90,24 @@ fun FamilyMeshChatsScreen(
         ?: stringResource(R.string.chat_family)
     val newChatText = stringResource(R.string.chats_new_chat)
     val youText = stringResource(R.string.chats_you)
+    val searchHint = stringResource(R.string.chats_search_hint)
+    val noMatchText = stringResource(R.string.chats_no_match)
+    var query by remember { mutableStateOf("") }
     val rows = remember(devices, chats) {
         devices.map { device ->
             device to chats.firstOrNull { it.peerDeviceKeyId == device.deviceKeyId }
         }.sortedByDescending { it.second?.lastSentAtEpochMillis ?: 0L }
+    }
+    val visibleRows = remember(rows, query) {
+        val needle = query.trim()
+        if (needle.isEmpty()) {
+            rows
+        } else {
+            rows.filter { (device, chat) ->
+                device.deviceKeyId.contains(needle, ignoreCase = true) ||
+                    chat?.lastBody?.contains(needle, ignoreCase = true) == true
+            }
+        }
     }
 
     Scaffold(
@@ -123,6 +138,13 @@ fun FamilyMeshChatsScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(vertical = 6.dp),
                 ) {
+                    item(key = "search") {
+                        ChatsSearchField(
+                            query = query,
+                            hint = searchHint,
+                            onQueryChange = { query = it },
+                        )
+                    }
                     if (families.size > 1) {
                         item(key = "families") {
                             FamilyChips(
@@ -132,10 +154,12 @@ fun FamilyMeshChatsScreen(
                             )
                         }
                     }
-                    if (rows.isEmpty()) {
-                        item(key = "empty") { EmptyChats() }
+                    if (visibleRows.isEmpty()) {
+                        item(key = "empty") {
+                            if (query.isBlank()) EmptyChats() else NoMatch(noMatchText)
+                        }
                     }
-                    items(rows, key = { it.first.deviceKeyId }) { (device, chat) ->
+                    items(visibleRows, key = { it.first.deviceKeyId }) { (device, chat) ->
                         val lastBody = chat?.lastBody
                         ChatListRow(
                             title = familyName,
@@ -152,6 +176,39 @@ fun FamilyMeshChatsScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ChatsSearchField(query: String, hint: String, onQueryChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        placeholder = { Text(hint, style = MaterialTheme.typography.bodyMedium) },
+        leadingIcon = {
+            Text("⌕", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        },
+        singleLine = true,
+        shape = CircleShape,
+    )
+}
+
+@Composable
+private fun NoMatch(text: String) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 32.dp, vertical = 40.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
