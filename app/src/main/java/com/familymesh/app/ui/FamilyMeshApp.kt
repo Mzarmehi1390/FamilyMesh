@@ -30,6 +30,7 @@ import com.familymesh.app.R
 import com.familymesh.app.ui.chats.FamilyMeshChatsScreen
 import com.familymesh.app.ui.invitations.FamilyMeshInvitationsScreen
 import com.familymesh.app.ui.messaging.FamilyMeshChatScreen
+import com.familymesh.app.ui.setup.SetupSettingsScreen
 
 /** The app: the chat list, one chat, invitations, and setup. */
 @Composable
@@ -67,7 +68,7 @@ fun FamilyMeshApp() {
                 )
                 Screen.INVITATIONS ->
                     FamilyMeshInvitationsScreen(onBack = { screen = Screen.CHATS })
-                Screen.SETUP -> FamilyMeshHomeScreen()
+                Screen.SETUP -> SetupSettingsScreen()
             }
         }
     }

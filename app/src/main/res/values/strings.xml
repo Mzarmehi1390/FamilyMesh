@@ -338,4 +338,19 @@
     <string name="setup_privacy_crypto_value">محتوای پیام‌ها به‌صورت جفتی رمز می‌شود؛ کلید توافق هر همتا دستی بررسی و ذخیره می‌شود</string>
     <string name="setup_footer">بدون کارساز · همه‌چیز روی همین دستگاه · نسخه‌ی پشتیبان وجود ندارد</string>
     <string name="setup_local_id_row">شناسه‌ی محلی: %1$s…</string>
+    <string name="setup_root_family_section">خانواده</string>
+    <string name="setup_root_device_section">این دستگاه</string>
+    <string name="setup_row_families">خانواده‌ها</string>
+    <string name="setup_row_families_sub">ساخت خانواده · مالک اول · دستگاه‌های تأییدشده</string>
+    <string name="setup_row_enrollment">ثبت دستگاه</string>
+    <string name="setup_row_enrollment_sub">ساخت و بررسی درخواست · ادعای دعوت</string>
+    <string name="setup_row_owner">مالک و اعتماد</string>
+    <string name="setup_row_owner_sub">تصمیم مالک · پین کردن اثر انگشت</string>
+    <string name="setup_row_finalize">تکمیل عضویت</string>
+    <string name="setup_row_finalize_sub">امضای پذیرش · نهایی‌سازی</string>
+    <string name="setup_row_device">نمایه و هویت</string>
+    <string name="setup_row_device_sub">نام نمایشی · کلید امضای دستگاه</string>
+    <string name="setup_row_privacy">حریم خصوصی</string>
+    <string name="setup_row_privacy_sub">ذخیره‌سازی، شبکه و رمزنگاری</string>
+    <string name="setup_select_family">انتخاب این خانواده</string>
 </resources>
