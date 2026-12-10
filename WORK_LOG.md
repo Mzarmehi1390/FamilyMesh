@@ -1724,3 +1724,38 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 - The search covers one family at a time and has no message history behind it:
   it filters the rows already loaded.
 - Next exact action: read the run, then redraw the setup steps as list rows.
+
+
+
+## 2026-12-10 — Setup as a settings list
+
+### Work completed
+
+- `ui/setup/SetupSettingsScreen.kt` replaces the single long setup page: two
+  grouped sections (family, this device) with a row per task, and the shared
+  composables `SetupScreen`, `SetupSection`, `SetupNavigationRow`,
+  `SetupRowContent`, `SetupInfoRow` and `SetupColumn` that give every setup
+  screen one bar and a settings-list body.
+- Six screens now hold what the old page stacked as cards:
+  `SetupFamiliesScreen` (families, the initial owner, the authenticated devices,
+  creating a family), `SetupEnrollmentScreen` (the signed request both ways, the
+  pending requests, the invitation claim), `SetupOwnerScreen` (owner decisions
+  and the owner trust pin), `SetupFinalizeScreen` (the acceptance and the
+  finalization), `SetupDeviceScreen` (display name and signing identity), and
+  `SetupPrivacyScreen` (the privacy statements).
+- Every handler moved with its logic unchanged; each screen injects only the
+  services it uses, and `FamilyMeshHomeScreen.kt` is deleted. The app shell
+  opens `SetupSettingsScreen` on the setup tab.
+- The setup root uses a `when` over a nullable route, so a screen is a state
+  value rather than a navigation dependency.
+
+### Verification
+
+- No local run: the `verify` job builds this commit. Nothing was seen on a
+  device; the six screens are compiled, not reviewed.
+
+### Limitations and next exact action
+
+- A row opens a screen, but the root list has no per-row state summary yet (it
+  does not say whether an identity exists or an owner is pinned).
+- Next exact action: read the run, then show the state on the root rows.

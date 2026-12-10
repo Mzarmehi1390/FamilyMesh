@@ -86,6 +86,13 @@ settings control. The app opens on the chat list of the chosen family, a chat
 keeps the conversation in view, and every technical action stays behind the
 chat's header menu.
 
+Setup is a settings list (`ui/setup/SetupSettingsScreen.kt`), not one long page:
+a row per task opens its own screen — families and authenticated devices, device
+enrollment and the invitation claim, owner decisions and the owner pin, the
+acceptance and the finalization, this device's profile and identity, and the
+privacy statements. The chat list can also be searched by peer key or last
+message.
+
 ## Security notes
 
 Cleartext traffic and Android automatic backup are disabled by default.

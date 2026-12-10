@@ -131,7 +131,7 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Move the chat screen's text into the same resources
 - [x] Show each message's time and let it be copied
 - [x] Move the setup screen's text into the same resources
-- [ ] Redraw the setup steps as Telegram-style settings list rows, not cards
+- [x] Redraw the setup steps as Telegram-style settings list rows, not cards
 
 ## Milestone 5 — Hardening and release
 
