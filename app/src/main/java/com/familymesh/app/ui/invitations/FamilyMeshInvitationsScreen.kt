@@ -12,6 +12,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +30,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.familymesh.app.R
+import com.familymesh.app.ui.components.MeshTopBar
 import com.familymesh.core.common.domain.FamilyRole
 import com.familymesh.core.common.domain.FamilySpaceRepository
 import com.familymesh.core.common.domain.invitation.FamilyInvitation
@@ -101,297 +103,301 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
     val invitations by invitationsFlow.collectAsState(initial = emptyList())
     val now = remember(invitations) { System.currentTimeMillis() }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(
-            text = stringResource(R.string.invitations_title),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-        )
-        OutlinedButton(onClick = onBack) { Text(stringResource(R.string.back)) }
-
-        Text(stringResource(R.string.family), fontWeight = FontWeight.SemiBold)
-        if (families.isEmpty()) {
-            Text(stringResource(R.string.create_family_first))
-        }
-        families.forEach { family ->
-            OutlinedButton(onClick = { familySpaceId = family.id }) {
-                Text(if (family.id == familySpaceId) "✓ ${family.name}" else family.name)
-            }
-        }
-
-        Text(stringResource(R.string.proposed_role), fontWeight = FontWeight.SemiBold)
-        FamilyRole.entries.forEach { candidate ->
-            OutlinedButton(onClick = { role = candidate }) {
-                Text(if (candidate == role) "✓ ${candidate.name}" else candidate.name)
-            }
-        }
-
-        Text(stringResource(R.string.lifetime), fontWeight = FontWeight.SemiBold)
-        listOf(1, 24, 168).forEach { hours ->
-            OutlinedButton(onClick = { lifetimeHours = hours }) {
-                Text(
-                    if (hours == lifetimeHours) {
-                        "✓ " + stringResource(R.string.lifetime_hours, hours)
-                    } else {
-                        stringResource(R.string.lifetime_hours, hours)
-                    }
-                )
-            }
-        }
-
-        Button(
-            onClick = {
-                if (familySpaceId.isBlank()) {
-                    status = context.getString(R.string.choose_family_first)
-                } else {
-                    scope.launch {
-                        try {
-                            val identity = deviceKeyManager.getPublicIdentity()
-                            if (identity == null) {
-                                status = context.getString(R.string.no_device_identity)
-                                return@launch
-                            }
-                            val createdAt = System.currentTimeMillis()
-                            val invitation = invitationRepository.createInvitation(
-                                familySpaceId = familySpaceId,
-                                role = role,
-                                createdAtEpochMillis = createdAt,
-                                expiresAtEpochMillis = createdAt + lifetimeHours * 60L * 60L * 1000L,
-                            )
-                            val signed = invitationSigner.sign(invitation, identity)
-                            lastText = SignedFamilyInvitationTextCodec.encode(signed)
-                            status = context.getString(
-                                R.string.invitation_created,
-                                signed.inviterKeyFingerprint().take(16),
-                            )
-                        } catch (_: Exception) {
-                            status = context.getString(R.string.invitation_create_failed)
-                        }
-                    }
-                }
-            }
-        ) { Text(stringResource(R.string.create_invitation)) }
-        status?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-
-        if (lastText.isNotEmpty()) {
-            Text(lastText, style = MaterialTheme.typography.bodySmall)
-            OutlinedButton(
-                onClick = {
-                    clipboardManager.setText(AnnotatedString(lastText))
-                    status = context.getString(R.string.invitation_copied)
-                }
-            ) { Text(stringResource(R.string.copy_invitation)) }
-            Text(
-                text = stringResource(R.string.invitation_is_bearer),
-                style = MaterialTheme.typography.bodySmall,
+    Scaffold(
+        topBar = {
+            MeshTopBar(
+                title = stringResource(R.string.invitations_title),
+                onBack = onBack,
             )
-        }
+        },
+        containerColor = MaterialTheme.colorScheme.background,
+    ) { contentPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(contentPadding)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(stringResource(R.string.family), fontWeight = FontWeight.SemiBold)
+            if (families.isEmpty()) {
+                Text(stringResource(R.string.create_family_first))
+            }
+            families.forEach { family ->
+                OutlinedButton(onClick = { familySpaceId = family.id }) {
+                    Text(if (family.id == familySpaceId) "✓ ${family.name}" else family.name)
+                }
+            }
 
-        Text(stringResource(R.string.family_invitations), fontWeight = FontWeight.SemiBold)
-        if (invitations.isEmpty()) {
-            Text(stringResource(R.string.no_invitations))
-        }
-        invitations.forEach { invitation ->
-            InvitationRow(
-                invitation = invitation,
-                nowEpochMillis = now,
-                onRevoke = {
-                    scope.launch {
-                        val revoked = invitationRepository.revokeInvitation(
-                            invitationId = invitation.id,
-                            nowEpochMillis = System.currentTimeMillis(),
-                        )
-                        status = if (revoked) {
-                            context.getString(R.string.invitation_revoked)
+            Text(stringResource(R.string.proposed_role), fontWeight = FontWeight.SemiBold)
+            FamilyRole.entries.forEach { candidate ->
+                OutlinedButton(onClick = { role = candidate }) {
+                    Text(if (candidate == role) "✓ ${candidate.name}" else candidate.name)
+                }
+            }
+
+            Text(stringResource(R.string.lifetime), fontWeight = FontWeight.SemiBold)
+            listOf(1, 24, 168).forEach { hours ->
+                OutlinedButton(onClick = { lifetimeHours = hours }) {
+                    Text(
+                        if (hours == lifetimeHours) {
+                            "✓ " + stringResource(R.string.lifetime_hours, hours)
                         } else {
-                            context.getString(R.string.invitation_not_revocable)
+                            stringResource(R.string.lifetime_hours, hours)
                         }
-                    }
-                },
-            )
-        }
-
-        Text(stringResource(R.string.receive_invitation), fontWeight = FontWeight.SemiBold)
-        OutlinedTextField(
-            value = importedInvitationText,
-            onValueChange = {
-                importedInvitationText = it
-                inspectedInvitation = null
-            },
-            label = { Text(stringResource(R.string.invitation_text_label)) },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedButton(
-            onClick = {
-                inspectedInvitation = onboardingService.inspect(
-                    text = importedInvitationText,
-                    nowEpochMillis = System.currentTimeMillis(),
-                )
+                    )
+                }
             }
-        ) { Text(stringResource(R.string.inspect_invitation)) }
 
-        val inspected = inspectedInvitation
-        if (inspected is InvitationAcceptanceResult.Accepted) {
-            Text(stringResource(R.string.inspected_family, shortId(inspected.invitation.familySpaceId)))
-            Text(stringResource(R.string.inspected_role, inspected.invitation.role.name))
-            Text(stringResource(R.string.inviter_fingerprint))
-            Text(inspected.inviterKeyFingerprint, style = MaterialTheme.typography.bodySmall)
-            Text(
-                text = stringResource(R.string.compare_fingerprint),
-                style = MaterialTheme.typography.bodySmall,
-            )
-            OutlinedTextField(
-                value = confirmedFingerprint,
-                onValueChange = { confirmedFingerprint = it },
-                label = { Text(stringResource(R.string.confirmed_fingerprint)) },
-                modifier = Modifier.fillMaxWidth(),
-            )
             Button(
                 onClick = {
-                    scope.launch {
-                        val result = onboardingService.confirmAndStore(
-                            text = importedInvitationText,
-                            confirmedFingerprint = confirmedFingerprint,
-                            nowEpochMillis = System.currentTimeMillis(),
-                        )
-                        receivedStatus = when (result) {
-                            is InvitationOnboardingResult.Stored ->
-                                context.getString(R.string.invitation_stored)
-                            InvitationOnboardingResult.FingerprintMismatch ->
-                                context.getString(R.string.fingerprint_mismatch)
-                            InvitationOnboardingResult.Conflict ->
-                                context.getString(R.string.invitation_record_conflict)
-                            is InvitationOnboardingResult.Refused ->
-                                context.getString(R.string.invitation_refused, result.result.toString())
-                        }
-                        if (result is InvitationOnboardingResult.Stored) {
-                            importedInvitationText = ""
-                            confirmedFingerprint = ""
-                            inspectedInvitation = null
+                    if (familySpaceId.isBlank()) {
+                        status = context.getString(R.string.choose_family_first)
+                    } else {
+                        scope.launch {
+                            try {
+                                val identity = deviceKeyManager.getPublicIdentity()
+                                if (identity == null) {
+                                    status = context.getString(R.string.no_device_identity)
+                                    return@launch
+                                }
+                                val createdAt = System.currentTimeMillis()
+                                val invitation = invitationRepository.createInvitation(
+                                    familySpaceId = familySpaceId,
+                                    role = role,
+                                    createdAtEpochMillis = createdAt,
+                                    expiresAtEpochMillis = createdAt + lifetimeHours * 60L * 60L * 1000L,
+                                )
+                                val signed = invitationSigner.sign(invitation, identity)
+                                lastText = SignedFamilyInvitationTextCodec.encode(signed)
+                                status = context.getString(
+                                    R.string.invitation_created,
+                                    signed.inviterKeyFingerprint().take(16),
+                                )
+                            } catch (_: Exception) {
+                                status = context.getString(R.string.invitation_create_failed)
+                            }
                         }
                     }
                 }
-            ) { Text(stringResource(R.string.confirm_and_store)) }
-        } else if (inspected != null) {
-            Text(stringResource(R.string.inspection_result, inspected.toString()), style = MaterialTheme.typography.bodySmall)
-        }
-        receivedStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            ) { Text(stringResource(R.string.create_invitation)) }
+            status?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 
-        Text(stringResource(R.string.claim_section), fontWeight = FontWeight.SemiBold)
-        OutlinedTextField(
-            value = enrollmentRequestCode,
-            onValueChange = {
-                enrollmentRequestCode = it
-                claimText = ""
-                claimStatus = null
-            },
-            label = { Text(stringResource(R.string.enrollment_request_code)) },
-            modifier = Modifier.fillMaxWidth(),
-            minLines = 3,
-        )
-        Text(
-            text = stringResource(R.string.claim_explanation),
-            style = MaterialTheme.typography.bodySmall,
-        )
+            if (lastText.isNotEmpty()) {
+                Text(lastText, style = MaterialTheme.typography.bodySmall)
+                OutlinedButton(
+                    onClick = {
+                        clipboardManager.setText(AnnotatedString(lastText))
+                        status = context.getString(R.string.invitation_copied)
+                    }
+                ) { Text(stringResource(R.string.copy_invitation)) }
+                Text(
+                    text = stringResource(R.string.invitation_is_bearer),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
 
-        Text(stringResource(R.string.received_invitations), fontWeight = FontWeight.SemiBold)
-        if (received.isEmpty()) {
-            Text(stringResource(R.string.no_received_invitation))
-        }
-        received.forEach { invitation ->
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text("${invitation.role.name} • ${shortId(invitation.familySpaceId)}")
-                    Text(
-                        text = stringResource(
-                            R.string.fingerprint_short,
-                            invitation.inviterKeyFingerprint.take(16),
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    OutlinedButton(
-                        onClick = {
-                            scope.launch {
-                                try {
-                                    val decoded = EnrollmentProofTextCodec.decode(
-                                        enrollmentRequestCode.trim()
-                                    )
-                                    val identity = deviceKeyManager.getPublicIdentity()
-                                    if (identity == null || decoded.identity.keyId != identity.keyId) {
-                                        claimStatus = context.getString(R.string.claim_not_this_device)
-                                        return@launch
-                                    }
-                                    claimStatus = when (
-                                        val issued = claimIssuanceService.issue(
-                                            familySpaceId = invitation.familySpaceId,
-                                            invitationId = invitation.invitationId,
-                                            requestId = decoded.proof.requestId,
-                                            applicantIdentity = identity,
-                                            nowEpochMillis = System.currentTimeMillis(),
-                                        )
-                                    ) {
-                                        is InvitationClaimIssuanceResult.Issued -> {
-                                            claimText = issued.claimText
-                                            context.getString(R.string.claim_created)
-                                        }
-                                        InvitationClaimIssuanceResult.RequestNotSpecified ->
-                                            context.getString(R.string.claim_request_missing)
-                                        InvitationClaimIssuanceResult.InvitationNotConfirmed ->
-                                            context.getString(R.string.claim_invitation_not_confirmed)
-                                        InvitationClaimIssuanceResult.InvitationTextMissing ->
-                                            context.getString(R.string.claim_invitation_text_missing)
-                                        InvitationClaimIssuanceResult.MalformedInvitation ->
-                                            context.getString(R.string.claim_malformed)
-                                        InvitationClaimIssuanceResult.ConfirmedInvitationMismatch ->
-                                            context.getString(R.string.claim_mismatch)
-                                        InvitationClaimIssuanceResult.InvitationExpired ->
-                                            context.getString(R.string.claim_expired)
-                                        InvitationClaimIssuanceResult.Unavailable ->
-                                            context.getString(R.string.claim_unavailable)
-                                    }
-                                } catch (_: Exception) {
-                                    claimStatus = context.getString(R.string.claim_code_unreadable)
-                                }
-                            }
-                        },
-                        enabled = enrollmentRequestCode.isNotBlank(),
-                    ) { Text(stringResource(R.string.create_claim)) }
-                    OutlinedButton(
-                        onClick = {
-                            scope.launch {
-                                val deleted = receivedInvitations.deleteReceivedInvitation(
-                                    familySpaceId = invitation.familySpaceId,
-                                    invitationId = invitation.invitationId,
-                                )
-                                receivedStatus = if (deleted) {
-                                    context.getString(R.string.received_deleted)
-                                } else {
-                                    context.getString(R.string.delete_failed)
-                                }
+            Text(stringResource(R.string.family_invitations), fontWeight = FontWeight.SemiBold)
+            if (invitations.isEmpty()) {
+                Text(stringResource(R.string.no_invitations))
+            }
+            invitations.forEach { invitation ->
+                InvitationRow(
+                    invitation = invitation,
+                    nowEpochMillis = now,
+                    onRevoke = {
+                        scope.launch {
+                            val revoked = invitationRepository.revokeInvitation(
+                                invitationId = invitation.id,
+                                nowEpochMillis = System.currentTimeMillis(),
+                            )
+                            status = if (revoked) {
+                                context.getString(R.string.invitation_revoked)
+                            } else {
+                                context.getString(R.string.invitation_not_revocable)
                             }
                         }
-                    ) { Text(stringResource(R.string.delete)) }
-                }
+                    },
+                )
             }
-        }
-        claimStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-        if (claimText.isNotEmpty()) {
-            Text(claimText, style = MaterialTheme.typography.bodySmall)
+
+            Text(stringResource(R.string.receive_invitation), fontWeight = FontWeight.SemiBold)
+            OutlinedTextField(
+                value = importedInvitationText,
+                onValueChange = {
+                    importedInvitationText = it
+                    inspectedInvitation = null
+                },
+                label = { Text(stringResource(R.string.invitation_text_label)) },
+                modifier = Modifier.fillMaxWidth(),
+            )
             OutlinedButton(
                 onClick = {
-                    clipboardManager.setText(AnnotatedString(claimText))
-                    claimStatus = context.getString(R.string.claim_copied)
+                    inspectedInvitation = onboardingService.inspect(
+                        text = importedInvitationText,
+                        nowEpochMillis = System.currentTimeMillis(),
+                    )
                 }
-            ) { Text(stringResource(R.string.copy_claim)) }
+            ) { Text(stringResource(R.string.inspect_invitation)) }
+
+            val inspected = inspectedInvitation
+            if (inspected is InvitationAcceptanceResult.Accepted) {
+                Text(stringResource(R.string.inspected_family, shortId(inspected.invitation.familySpaceId)))
+                Text(stringResource(R.string.inspected_role, inspected.invitation.role.name))
+                Text(stringResource(R.string.inviter_fingerprint))
+                Text(inspected.inviterKeyFingerprint, style = MaterialTheme.typography.bodySmall)
+                Text(
+                    text = stringResource(R.string.compare_fingerprint),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                OutlinedTextField(
+                    value = confirmedFingerprint,
+                    onValueChange = { confirmedFingerprint = it },
+                    label = { Text(stringResource(R.string.confirmed_fingerprint)) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Button(
+                    onClick = {
+                        scope.launch {
+                            val result = onboardingService.confirmAndStore(
+                                text = importedInvitationText,
+                                confirmedFingerprint = confirmedFingerprint,
+                                nowEpochMillis = System.currentTimeMillis(),
+                            )
+                            receivedStatus = when (result) {
+                                is InvitationOnboardingResult.Stored ->
+                                    context.getString(R.string.invitation_stored)
+                                InvitationOnboardingResult.FingerprintMismatch ->
+                                    context.getString(R.string.fingerprint_mismatch)
+                                InvitationOnboardingResult.Conflict ->
+                                    context.getString(R.string.invitation_record_conflict)
+                                is InvitationOnboardingResult.Refused ->
+                                    context.getString(R.string.invitation_refused, result.result.toString())
+                            }
+                            if (result is InvitationOnboardingResult.Stored) {
+                                importedInvitationText = ""
+                                confirmedFingerprint = ""
+                                inspectedInvitation = null
+                            }
+                        }
+                    }
+                ) { Text(stringResource(R.string.confirm_and_store)) }
+            } else if (inspected != null) {
+                Text(stringResource(R.string.inspection_result, inspected.toString()), style = MaterialTheme.typography.bodySmall)
+            }
+            receivedStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+
+            Text(stringResource(R.string.claim_section), fontWeight = FontWeight.SemiBold)
+            OutlinedTextField(
+                value = enrollmentRequestCode,
+                onValueChange = {
+                    enrollmentRequestCode = it
+                    claimText = ""
+                    claimStatus = null
+                },
+                label = { Text(stringResource(R.string.enrollment_request_code)) },
+                modifier = Modifier.fillMaxWidth(),
+                minLines = 3,
+            )
+            Text(
+                text = stringResource(R.string.claim_explanation),
+                style = MaterialTheme.typography.bodySmall,
+            )
+
+            Text(stringResource(R.string.received_invitations), fontWeight = FontWeight.SemiBold)
+            if (received.isEmpty()) {
+                Text(stringResource(R.string.no_received_invitation))
+            }
+            received.forEach { invitation ->
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text("${invitation.role.name} • ${shortId(invitation.familySpaceId)}")
+                        Text(
+                            text = stringResource(
+                                R.string.fingerprint_short,
+                                invitation.inviterKeyFingerprint.take(16),
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        OutlinedButton(
+                            onClick = {
+                                scope.launch {
+                                    try {
+                                        val decoded = EnrollmentProofTextCodec.decode(
+                                            enrollmentRequestCode.trim()
+                                        )
+                                        val identity = deviceKeyManager.getPublicIdentity()
+                                        if (identity == null || decoded.identity.keyId != identity.keyId) {
+                                            claimStatus = context.getString(R.string.claim_not_this_device)
+                                            return@launch
+                                        }
+                                        claimStatus = when (
+                                            val issued = claimIssuanceService.issue(
+                                                familySpaceId = invitation.familySpaceId,
+                                                invitationId = invitation.invitationId,
+                                                requestId = decoded.proof.requestId,
+                                                applicantIdentity = identity,
+                                                nowEpochMillis = System.currentTimeMillis(),
+                                            )
+                                        ) {
+                                            is InvitationClaimIssuanceResult.Issued -> {
+                                                claimText = issued.claimText
+                                                context.getString(R.string.claim_created)
+                                            }
+                                            InvitationClaimIssuanceResult.RequestNotSpecified ->
+                                                context.getString(R.string.claim_request_missing)
+                                            InvitationClaimIssuanceResult.InvitationNotConfirmed ->
+                                                context.getString(R.string.claim_invitation_not_confirmed)
+                                            InvitationClaimIssuanceResult.InvitationTextMissing ->
+                                                context.getString(R.string.claim_invitation_text_missing)
+                                            InvitationClaimIssuanceResult.MalformedInvitation ->
+                                                context.getString(R.string.claim_malformed)
+                                            InvitationClaimIssuanceResult.ConfirmedInvitationMismatch ->
+                                                context.getString(R.string.claim_mismatch)
+                                            InvitationClaimIssuanceResult.InvitationExpired ->
+                                                context.getString(R.string.claim_expired)
+                                            InvitationClaimIssuanceResult.Unavailable ->
+                                                context.getString(R.string.claim_unavailable)
+                                        }
+                                    } catch (_: Exception) {
+                                        claimStatus = context.getString(R.string.claim_code_unreadable)
+                                    }
+                                }
+                            },
+                            enabled = enrollmentRequestCode.isNotBlank(),
+                        ) { Text(stringResource(R.string.create_claim)) }
+                        OutlinedButton(
+                            onClick = {
+                                scope.launch {
+                                    val deleted = receivedInvitations.deleteReceivedInvitation(
+                                        familySpaceId = invitation.familySpaceId,
+                                        invitationId = invitation.invitationId,
+                                    )
+                                    receivedStatus = if (deleted) {
+                                        context.getString(R.string.received_deleted)
+                                    } else {
+                                        context.getString(R.string.delete_failed)
+                                    }
+                                }
+                            }
+                        ) { Text(stringResource(R.string.delete)) }
+                    }
+                }
+            }
+            claimStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            if (claimText.isNotEmpty()) {
+                Text(claimText, style = MaterialTheme.typography.bodySmall)
+                OutlinedButton(
+                    onClick = {
+                        clipboardManager.setText(AnnotatedString(claimText))
+                        claimStatus = context.getString(R.string.claim_copied)
+                    }
+                ) { Text(stringResource(R.string.copy_claim)) }
+            }
         }
     }
 }

@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.familymesh.app.R
+import com.familymesh.app.ui.components.MeshTopBar
 import com.familymesh.core.common.domain.EnrollmentFinalizationRepository
 import com.familymesh.core.common.domain.FamilySpaceRepository
 import com.familymesh.core.common.domain.messaging.ChatSummary
@@ -96,7 +97,7 @@ fun FamilyMeshChatsScreen(
 
     Scaffold(
         topBar = {
-            ChatsTopBar(familyName = familyName, onOpenSetup = onOpenSetup)
+            MeshTopBar(title = familyName, onOpenSetup = onOpenSetup)
         },
         floatingActionButton = {
             FloatingActionButton(
@@ -149,39 +150,6 @@ fun FamilyMeshChatsScreen(
                         )
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ChatsTopBar(familyName: String, onOpenSetup: () -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = familyName,
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.weight(1f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .clickable(onClick = onOpenSetup),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = "⚙",
-                    fontSize = 20.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
         }
     }
