@@ -1819,8 +1819,14 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 
 ### Limitations and next exact action
 
-- The name itself is not implemented: no domain field, no codec version 2, no
-  Room v14 column, and no row shows a name yet.
-- Next exact action: add `displayName` to the request and the signed request,
-  write it in the codec as version 2, and read it back in the acceptance
-  service, before the schema and the UI change.
+- The name now travels and is signed: `DeviceEnrollmentRequest` and
+  `SignedDeviceEnrollmentRequest` carry it, the signing payload is version 2
+  (domain `FamilyMesh:device-enrollment-request:v2`), `FMER1.` is version 2, and
+  a zero-length name is written as such. The applicant's local display name is
+  what the setup screen sends.
+- It is still dropped after acceptance: the pending request holds it in the
+  domain model, but the Room mapping and the table have no column yet, and
+  finalization does not copy it, so no screen can show a peer name.
+- Next exact action: add `display_name` to the pending and authenticated tables
+  (Room v14 and its migration), read it back in the nonce store, copy it at
+  finalization, and show it on the conversation row and the chat header.
