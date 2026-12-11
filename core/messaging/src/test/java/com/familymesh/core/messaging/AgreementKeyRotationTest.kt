@@ -17,9 +17,9 @@ import com.familymesh.core.identity.DevicePublicIdentity
 import com.familymesh.core.transport.LoopbackMeshTransport
 import java.security.KeyPair
 import java.security.KeyPairGenerator
-import java.security.PrivateKey
 import java.security.Signature
 import java.security.spec.ECGenParameterSpec
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
