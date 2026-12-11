@@ -78,13 +78,33 @@ holds its text inline. The Persian strings are the default for every locale the
 app has not translated, and no screen has been reviewed in an English
 (left-to-right) layout yet.
 
+## Fonts
+
+- **Vazirmatn** for every text style (SIL Open Font License), in
+  `core/designsystem/src/main/res/font/`.
+- **Font Awesome 6 Free Solid** for every icon, shipped as a font so an icon is
+  one glyph instead of an extra dependency (CC BY 4.0,
+  <https://fontawesome.com/license/free>). `MeshIcons` in the design system
+  names the code points the app draws, and `FontAwesomeSolid` is the family they
+  are rendered in.
+
+## Theme
+
+The app follows Telegram's palette in both directions: a white list and blue
+accents in light mode, and a blue-grey dark mode (background `#1A2533`, list and
+bar `#22303E`, incoming bubble `#26343F`, outgoing bubble `#2B5278`) instead of
+a black one. `FamilyMeshTheme` carries both schemes and the chat-only colors
+(bubbles, composer, date chip, delivered check, online state) that Material does
+not have.
+
 ## Screens
 
 The chat list, a chat, invitations, and setup share one app bar,
 `ui/components/MeshTopBar.kt`: a title, an optional back action, and an optional
 settings control. The app opens on the chat list of the chosen family, a chat
 keeps the conversation in view, and every technical action stays behind the
-chat's header menu.
+chat's header menu. The setup list carries a back action that returns to the
+chat list, so the gear on the chat list is not a one-way door.
 
 Setup is a settings list (`ui/setup/SetupSettingsScreen.kt`), not one long page:
 a row per task opens its own screen — families and authenticated devices, device

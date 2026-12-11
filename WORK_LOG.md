@@ -1980,3 +1980,41 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   and the key follows the Robolectric version in the version catalog.
 - Next exact action: read the run, then the foreground re-lock and the
   biometric dependency with the owner.
+
+
+
+## 2026-12-10 — Font Awesome icons, a lighter dark theme, and a way back
+
+### Work completed
+
+- Font Awesome 6 Free Solid is shipped as a font
+  (`core/designsystem/src/main/res/font/fa_solid_900.ttf`, CC BY 4.0) instead of
+  adding an icon dependency. `FontAwesomeSolid` is the family and `MeshIcons`
+  names the code points: back, chevron, close, settings, menu, search, plus,
+  send, chats, invitations, check, checks, clock, fail, lock, user, users,
+  shield, key, copy, info, radio.
+- Every drawn icon now comes from that font: the app bar's back and settings,
+  the bottom tabs, the chat list's plus, search, empty state and delivery marks,
+  the chat's back, menu, send and delivery marks, the settings rows' chevron and
+  the choice rows' check.
+- The dark scheme is now Telegram's blue-grey rather than a near-black one:
+  background `#1A2533`, bar and list `#22303E`, incoming bubble `#26343F`,
+  outgoing `#2B5278`, with the composer, date chip and wallpaper moved with it.
+- The setup list has a back action to the chat list, so the gear on the chat
+  list is not a one-way door any more.
+
+### Verification
+
+- The `verify` job for this push is the check; nothing was seen on a device, so
+  the new palette and the icon font are compiled, not reviewed.
+
+### Limitations and next exact action
+
+- Font Awesome needs its attribution (CC BY 4.0); the README's Fonts section
+  states it, and a licence file is the next thing to add next to the font.
+- Still missing from the app: a real radio run between two devices, the
+  Diffie-Hellman ratchet, cross-device membership sync, media and voice notes,
+  message notifications and a foreground service, biometric unlock, and release
+  signing. None of these is a one-file change, so they follow one at a time.
+- Next exact action: read the run, then add the Font Awesome licence file and
+  the message notification path.

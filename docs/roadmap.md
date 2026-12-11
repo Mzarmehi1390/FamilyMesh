@@ -137,6 +137,9 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Open the fingerprint verification sheet from the chat header
 - [x] Add a PIN app lock with a salted PBKDF2 hash (ADR 0033)
 - [ ] Add biometric unlock, which needs the `androidx.biometric` dependency
+- [x] Draw every icon from Font Awesome 6 Free Solid instead of text glyphs
+- [x] Lighten the dark scheme to Telegram's blue-grey palette
+- [x] Add a back action from the setup list to the chat list
 
 ## Milestone 5 — Hardening and release
 
