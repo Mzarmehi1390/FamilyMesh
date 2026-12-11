@@ -94,11 +94,11 @@ interface DeviceAgreementKeyManager {
         throw UnsupportedOperationException("This agreement key provider cannot prepare a key.")
 
     /** Switches the active key to the prepared one. */
-    suspend fun commitAgreementKey() =
+    suspend fun commitAgreementKey(): Unit =
         throw UnsupportedOperationException("This agreement key provider cannot commit a key.")
 
     /** Drops the prepared key and keeps the active one unchanged. */
-    suspend fun discardPreparedAgreementKey() =
+    suspend fun discardPreparedAgreementKey(): Unit =
         throw UnsupportedOperationException("This agreement key provider cannot discard a key.")
 
     /** Derives the raw ECDH shared secret with one already-trusted peer key. */
