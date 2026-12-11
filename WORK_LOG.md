@@ -1890,3 +1890,29 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 - A device enrolled before v14 has no stored name and is found by its key only.
 - Next exact action: read the run, then open the verification sheet from the
   chat header instead of a settings screen.
+
+
+
+## 2026-12-10 — The verification sheet
+
+### Work completed
+
+- Tapping the peer's name in the chat header opens a modal bottom sheet
+  (zemzeme's verification sheet): the peer's name, its short device key, the
+  statement that neither is verified, this device's agreement-key text when it
+  has one, and a button that opens the settings where the peer key is pasted,
+  checked, and stored.
+- The header row keeps its back and menu actions; only the name area is
+  clickable, and a chat with no selected peer does not open the sheet.
+
+### Verification
+
+- The `verify` job for this push is the check; the previous run passed.
+- Nothing was seen on a device; the sheet is compiled, not opened.
+
+### Limitations and next exact action
+
+- The sheet does not paste, check, or pin a peer key itself; it routes to the
+  settings card that does.
+- Next exact action: the last item of `docs/ux.md`, an app lock with a PIN and
+  biometrics.

@@ -134,7 +134,7 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Move the setup screen's text into the same resources
 - [x] Redraw the setup steps as Telegram-style settings list rows, not cards
 - [x] Show a peer's display name on its conversation row and in the chat header (ADR 0032: a wire field and Room v14)
-- [ ] Open the fingerprint verification sheet from the chat header
+- [x] Open the fingerprint verification sheet from the chat header
 - [ ] Add an app lock with a PIN and biometrics
 
 ## Milestone 5 — Hardening and release

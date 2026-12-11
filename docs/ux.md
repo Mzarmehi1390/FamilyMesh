@@ -50,8 +50,10 @@ nothing is trusted before a fingerprint has been compared.
    short device key stays under it, and rows recorded before Room v14 fall back
    to the family name. The name is unverified text, so it is shown with the key,
    not instead of it.
-2. A verification sheet from the chat header: the fingerprint, the codes to copy,
-   and the peer's agreement key, instead of the settings screen.
+2. Tapping the chat header opens a verification sheet with the peer's name,
+   its device key, and this device's agreement-key text; the sheet states that
+   both are unverified and hands over to the settings, where the peer key is
+   pasted, checked, and stored. It does not pin anything itself yet.
 3. An app lock, which needs `androidx.biometric` and an encrypted preference
    for the PIN hash.
 4. Voice notes and media, which need file selection, chunking over the link
