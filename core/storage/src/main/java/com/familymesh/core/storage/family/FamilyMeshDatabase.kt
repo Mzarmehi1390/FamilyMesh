@@ -5,6 +5,7 @@ import com.familymesh.core.common.domain.invitation.InvitationException
 import com.familymesh.core.common.domain.invitation.InvitationLifecyclePolicy
 import com.familymesh.core.common.domain.invitation.InvitationState
 import androidx.room.Dao
+import androidx.room.ColumnInfo
 import androidx.room.Database
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -70,6 +71,8 @@ data class PendingEnrollmentRequestEntity(
     val createdAtEpochMillis: Long,
     val expiresAtEpochMillis: Long,
     val receivedAtEpochMillis: Long,
+    @ColumnInfo(defaultValue = "''")
+    val displayName: String = "",
 )
 
 @Entity(
@@ -103,6 +106,8 @@ data class AuthenticatedFamilyDeviceEntity(
     val role: String,
     val joinedAtEpochMillis: Long,
     val acceptanceSignatureBase64: String,
+    @ColumnInfo(defaultValue = "''")
+    val displayName: String = "",
 )
 
 @Entity(
@@ -659,7 +664,7 @@ interface FamilySpaceDao {
 
 @Database(
     entities = [FamilySpaceEntity::class, FamilyMemberEntity::class, ConsumedEnrollmentNonceEntity::class, PendingEnrollmentRequestEntity::class, InitialOwnerTrustEntity::class, TrustedInitialOwnerEntity::class, EnrollmentDecisionEntity::class, AuthenticatedFamilyDeviceEntity::class, ConversationEntity::class, ChatMessageEntity::class, PeerAgreementKeyEntity::class, FamilyInvitationEntity::class, ReceivedInvitationEntity::class, ConversationChainEntity::class, OwnerIssuedDecisionEntity::class],
-    version = 13,
+    version = 14,
     exportSchema = true
 )
 abstract class FamilyMeshDatabase : RoomDatabase() {
@@ -875,10 +880,26 @@ abstract class FamilyMeshDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                // A name is absent on purpose for rows written before v14: the
+                // enrollment request of that version carried none.
+                database.execSQL(
+                    "ALTER TABLE pending_enrollment_requests " +
+                        "ADD COLUMN displayName TEXT NOT NULL DEFAULT ''"
+                )
+                database.execSQL(
+                    "ALTER TABLE authenticated_family_devices " +
+                        "ADD COLUMN displayName TEXT NOT NULL DEFAULT ''"
+                )
+            }
+        }
+
         internal fun migrationsForTesting(): Array<Migration> = arrayOf(
             MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4,
             MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
             MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13,
+            MIGRATION_13_14,
         )
 
         fun create(context: Context): FamilyMeshDatabase =
@@ -890,6 +911,7 @@ abstract class FamilyMeshDatabase : RoomDatabase() {
                 MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4,
                 MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
                 MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13,
+                MIGRATION_13_14,
             ).build()
     }
 }

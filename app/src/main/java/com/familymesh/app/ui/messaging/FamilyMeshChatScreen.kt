@@ -275,6 +275,10 @@ fun FamilyMeshChatScreen(
     val peerOnline = peerDeviceKeyId in onlinePeers
     val familyName = families.firstOrNull { it.id == familySpaceId }?.name
         ?: context.getString(R.string.chat_family)
+    val peerName = devices.firstOrNull { it.deviceKeyId == peerDeviceKeyId }
+        ?.displayName
+        .orEmpty()
+        .ifBlank { familyName }
     val chatItems = remember(messages, context) { buildChatItems(context, messages) }
 
     LaunchedEffect(chatItems.size) {
@@ -375,7 +379,7 @@ fun FamilyMeshChatScreen(
     Scaffold(
         topBar = {
             ChatTopBar(
-                title = familyName,
+                title = peerName,
                 subtitle = when {
                     peerDeviceKeyId.isBlank() -> context.getString(R.string.chat_choose_peer_hint)
                     peerOnline -> context.getString(R.string.chat_peer_online)

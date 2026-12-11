@@ -31,6 +31,7 @@ class RoomEnrollmentNonceStore(
                 createdAtEpochMillis = request.createdAtEpochMillis,
                 expiresAtEpochMillis = request.expiresAtEpochMillis,
                 receivedAtEpochMillis = request.receivedAtEpochMillis,
+                displayName = request.displayName,
             ),
             nowEpochMillis = request.receivedAtEpochMillis,
         )
@@ -45,4 +46,5 @@ private fun PendingEnrollmentRequestEntity.toDomain() = PendingEnrollmentRequest
     createdAtEpochMillis = createdAtEpochMillis,
     expiresAtEpochMillis = expiresAtEpochMillis,
     receivedAtEpochMillis = receivedAtEpochMillis,
+    displayName = displayName,
 )

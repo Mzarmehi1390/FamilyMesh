@@ -132,6 +132,13 @@ fun SetupOwnerScreen(onBack: () -> Unit) {
                         System.currentTimeMillis() < request.expiresAtEpochMillis &&
                         inboxEntry?.isTerminal != true
                     SetupRowContent {
+                        if (request.displayName.isNotBlank()) {
+                            Text(
+                                request.displayName,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Medium,
+                            )
+                        }
                         Text(
                             stringResource(
                                 R.string.setup_owner_request_row,

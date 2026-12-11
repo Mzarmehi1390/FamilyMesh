@@ -271,8 +271,10 @@ fun SetupEnrollmentScreen(onBack: () -> Unit) {
                     pendingRequests.forEach { request ->
                         SetupRowContent {
                             Text(
-                                families.firstOrNull { it.id == request.familySpaceId }?.name
-                                    ?: stringResource(R.string.setup_unknown_family),
+                                request.displayName.ifBlank {
+                                    families.firstOrNull { it.id == request.familySpaceId }?.name
+                                        ?: stringResource(R.string.setup_unknown_family)
+                                },
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium,
                             )

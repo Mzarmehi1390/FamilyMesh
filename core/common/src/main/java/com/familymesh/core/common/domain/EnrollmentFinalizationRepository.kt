@@ -11,6 +11,8 @@ data class AuthenticatedFamilyDevice(
     val role: FamilyRole,
     val joinedAtEpochMillis: Long,
     val acceptanceSignatureBase64: String,
+    /** The name the owner approved with the request (ADR 0032); it may be empty. */
+    val displayName: String = "",
 ) {
     init {
         require(familySpaceId.isNotBlank() && requestId.isNotBlank() && deviceKeyId.isNotBlank())

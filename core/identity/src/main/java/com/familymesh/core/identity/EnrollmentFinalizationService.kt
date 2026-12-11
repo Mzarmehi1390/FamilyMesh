@@ -91,6 +91,7 @@ class EnrollmentFinalizationService(
                     role = request.requestedRole,
                     joinedAtEpochMillis = acceptance.acceptedAtEpochMillis,
                     acceptanceSignatureBase64 = signatureBase64,
+                    displayName = request.displayName,
                 )
             ))
         } catch (cancelled: CancellationException) {

@@ -164,7 +164,7 @@ fun FamilyMeshChatsScreen(
                     items(visibleRows, key = { it.first.deviceKeyId }) { (device, chat) ->
                         val lastBody = chat?.lastBody
                         ChatListRow(
-                            title = familyName,
+                            title = device.displayName.ifBlank { familyName },
                             subtitle = if (lastBody == null) {
                                 newChatText
                             } else {

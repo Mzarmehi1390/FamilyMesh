@@ -21,6 +21,7 @@ class RoomEnrollmentFinalizationRepository(
                     role = FamilyRole.valueOf(entity.role),
                     joinedAtEpochMillis = entity.joinedAtEpochMillis,
                     acceptanceSignatureBase64 = entity.acceptanceSignatureBase64,
+                    displayName = entity.displayName,
                 )
             }
         }
@@ -65,6 +66,7 @@ class RoomEnrollmentFinalizationRepository(
                 role = device.role.name,
                 joinedAtEpochMillis = device.joinedAtEpochMillis,
                 acceptanceSignatureBase64 = device.acceptanceSignatureBase64,
+                displayName = device.displayName,
             )
         )) {
             "FINALIZED" -> EnrollmentFinalizationResult.FINALIZED
