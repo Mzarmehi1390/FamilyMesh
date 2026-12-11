@@ -135,7 +135,8 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Redraw the setup steps as Telegram-style settings list rows, not cards
 - [x] Show a peer's display name on its conversation row and in the chat header (ADR 0032: a wire field and Room v14)
 - [x] Open the fingerprint verification sheet from the chat header
-- [ ] Add an app lock with a PIN and biometrics
+- [x] Add a PIN app lock with a salted PBKDF2 hash (ADR 0033)
+- [ ] Add biometric unlock, which needs the `androidx.biometric` dependency
 
 ## Milestone 5 — Hardening and release
 

@@ -54,7 +54,10 @@ nothing is trusted before a fingerprint has been compared.
    its device key, and this device's agreement-key text; the sheet states that
    both are unverified and hands over to the settings, where the peer key is
    pasted, checked, and stored. It does not pin anything itself yet.
-3. An app lock, which needs `androidx.biometric` and an encrypted preference
-   for the PIN hash.
+3. An app lock ([ADR 0033](architecture/decisions/0033-device-local-app-lock.md)):
+   a 6 to 12 digit PIN, stretched with PBKDF2-HMAC-SHA256 over a random salt,
+   of which only the hash is stored; the gate is shown when the process starts,
+   there is no recovery, and biometric unlock is open because it needs the
+   `androidx.biometric` dependency.
 4. Voice notes and media, which need file selection, chunking over the link
    frame, and a store for the chunks.

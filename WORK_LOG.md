@@ -1916,3 +1916,39 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   settings card that does.
 - Next exact action: the last item of `docs/ux.md`, an app lock with a PIN and
   biometrics.
+
+
+
+## 2026-12-10 — The PIN app lock
+
+### Work completed
+
+- ADR 0033 decides the last item of the zemzeme flow that needed a decision:
+  the lock is a device-local 6–12 digit PIN stretched with
+  PBKDF2-HMAC-SHA256 (120 000 iterations, 16-byte salt, 32-byte hash), of
+  which only the salt, the count, and the hash are stored; the PIN never is. It
+  gates the screens and encrypts nothing by itself, there is no recovery, and
+  biometric unlock is open because it would need a new dependency.
+- `AppLockPinPolicy` holds the rules, the derivation, and a constant-time
+  comparison; `AppLockPinPolicyTest` covers a correct PIN, a wrong one, a short
+  or non-numeric one, two salts, a changed iteration count, a bad salt length,
+  and reproducibility.
+- `PreferencesAppLockRepository` writes the salt, hash, and iteration count to
+  the existing small settings store, so there is no Room change and no
+  migration. It is registered in the app module.
+- `AppLockScreen` is the gate; `FamilyMeshApp` shows it and stops before the
+  tabs while the lock is on, and unlocks until the process ends. The setup list
+  gained an `App lock` row that turns the lock on with two typed PINs or off
+  again, and says that a forgotten PIN cannot be recovered.
+
+### Verification
+
+- No local run: the `verify` job for this push compiles the modules and runs
+  the new JVM test. Nothing was seen on a device.
+
+### Limitations and next exact action
+
+- The gate is per process, not per foreground return; and the PIN protects the
+  screens, not the database file, which stays inside the app sandbox.
+- Next exact action: read the run, then decide the foreground re-lock and the
+  biometric dependency with the owner.
