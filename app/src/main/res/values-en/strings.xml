@@ -370,4 +370,10 @@
     <string name="lock_set_done">The app lock is on.</string>
     <string name="lock_remove">Turn the lock off</string>
     <string name="lock_removed">The app lock is off.</string>
+    <string name="notification_channel_service">Mesh status</string>
+    <string name="notification_channel_messages">Messages</string>
+    <string name="notification_service_title">FamilyMesh</string>
+    <string name="notification_service_text">Ready; the radio is started from a chat screen.</string>
+    <string name="notification_message_text">A new message arrived.</string>
+    <string name="notification_message_unknown">A family device</string>
 </resources>

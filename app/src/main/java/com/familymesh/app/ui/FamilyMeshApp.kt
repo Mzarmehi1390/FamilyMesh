@@ -1,5 +1,11 @@
 package com.familymesh.app.ui
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -15,6 +21,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -33,6 +41,8 @@ import com.familymesh.app.ui.invitations.FamilyMeshInvitationsScreen
 import com.familymesh.app.ui.lock.AppLockScreen
 import com.familymesh.app.ui.messaging.FamilyMeshChatScreen
 import com.familymesh.app.ui.setup.SetupSettingsScreen
+import com.familymesh.app.mesh.MeshNotifications
+import com.familymesh.app.mesh.MeshService
 import com.familymesh.core.common.domain.AppLockRepository
 import com.familymesh.core.designsystem.FontAwesomeSolid
 import com.familymesh.core.designsystem.MeshIcons
@@ -44,6 +54,20 @@ fun FamilyMeshApp() {
     var screen by remember { mutableStateOf(Screen.CHATS) }
     var chatFamilySpaceId by remember { mutableStateOf("") }
     var chatPeerDeviceKeyId by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val notificationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { }
+    LaunchedEffect(Unit) {
+        MeshNotifications.ensureChannels(context)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        context.startForegroundService(Intent(context, MeshService::class.java))
+    }
     val appLockRepository: AppLockRepository = koinInject()
     val lockEnabled by appLockRepository.observeEnabled().collectAsState(initial = false)
     var unlocked by remember { mutableStateOf(false) }

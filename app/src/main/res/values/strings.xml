@@ -370,4 +370,10 @@
     <string name="lock_set_done">قفل برنامه فعال شد.</string>
     <string name="lock_remove">خاموش کردن قفل</string>
     <string name="lock_removed">قفل برنامه خاموش شد.</string>
+    <string name="notification_channel_service">وضعیت مش</string>
+    <string name="notification_channel_messages">پیام‌ها</string>
+    <string name="notification_service_title">FamilyMesh</string>
+    <string name="notification_service_text">آماده است؛ رادیو از صفحه‌ی گفت‌وگو روشن می‌شود.</string>
+    <string name="notification_message_text">پیام تازه رسید.</string>
+    <string name="notification_message_unknown">دستگاه خانواده</string>
 </resources>

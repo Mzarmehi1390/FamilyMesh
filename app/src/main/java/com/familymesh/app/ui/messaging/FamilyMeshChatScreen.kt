@@ -86,6 +86,7 @@ import com.familymesh.core.designsystem.FontAwesomeSolid
 import com.familymesh.core.designsystem.MeshIcons
 import com.familymesh.core.designsystem.chatColors
 import com.familymesh.core.identity.DeviceKeyManager
+import com.familymesh.app.mesh.MeshNotifications
 import com.familymesh.core.messaging.AgreementKeyAcceptanceResult
 import com.familymesh.core.messaging.IncomingMessageResult
 import com.familymesh.core.messaging.MessageDeliveryResult
@@ -208,6 +209,16 @@ fun FamilyMeshChatScreen(
             when (result) {
                 is IncomingMessageResult.Stored -> {
                     receivedCount += 1
+                    if (result.message.senderDeviceKeyId != peerDeviceKeyId) {
+                        MeshNotifications.notifyMessage(
+                            context = context,
+                            peerName = devices.firstOrNull {
+                                it.deviceKeyId == result.message.senderDeviceKeyId
+                            }?.displayName?.ifBlank { null }
+                                ?: context.getString(R.string.notification_message_unknown),
+                            body = context.getString(R.string.notification_message_text),
+                        )
+                    }
                     val peerKey = agreementKeys.findAgreementKey(
                         familySpaceId = familySpaceId,
                         deviceKeyId = result.message.senderDeviceKeyId,
