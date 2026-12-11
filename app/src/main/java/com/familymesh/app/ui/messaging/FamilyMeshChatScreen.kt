@@ -381,6 +381,11 @@ fun FamilyMeshChatScreen(
                     peerOnline -> context.getString(R.string.chat_peer_online)
                     else -> context.getString(R.string.chat_peer_offline)
                 },
+                peerKey = if (peerDeviceKeyId.isBlank()) {
+                    ""
+                } else {
+                    context.getString(R.string.setup_device_key_row, peerDeviceKeyId.take(16))
+                },
                 online = peerDeviceKeyId.isNotBlank() && peerOnline,
                 settingsOpen = showSettings,
                 onBack = { if (showSettings) showSettings = false else onBack() },
@@ -682,6 +687,7 @@ private const val DAY_MILLIS = 24L * 60L * 60L * 1000L
 private fun ChatTopBar(
     title: String,
     subtitle: String,
+    peerKey: String,
     online: Boolean,
     settingsOpen: Boolean,
     onBack: () -> Unit,
@@ -718,6 +724,14 @@ private fun ChatTopBar(
                     color = if (online) chatColors.online else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )
+                if (peerKey.isNotEmpty()) {
+                    Text(
+                        text = peerKey,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
             }
             Box(
                 modifier = Modifier
