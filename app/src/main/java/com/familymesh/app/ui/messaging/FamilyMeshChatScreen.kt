@@ -212,10 +212,7 @@ fun FamilyMeshChatScreen(
                     if (result.message.senderDeviceKeyId != peerDeviceKeyId) {
                         MeshNotifications.notifyMessage(
                             context = context,
-                            peerName = devices.firstOrNull {
-                                it.deviceKeyId == result.message.senderDeviceKeyId
-                            }?.displayName?.ifBlank { null }
-                                ?: context.getString(R.string.notification_message_unknown),
+                            peerName = result.message.senderDeviceKeyId.take(12) + "…",
                             body = context.getString(R.string.notification_message_text),
                         )
                     }
