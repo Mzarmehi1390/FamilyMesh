@@ -108,6 +108,7 @@
     <string name="chat_key_invalid">The key text is not valid.</string>
     <string name="chat_peer_signing_key_invalid">The peer\'s signing key is not valid.</string>
     <string name="chat_peer_key_stored">The peer agreement key was stored.</string>
+    <string name="chat_peer_key_current">This key is already stored.</string>
     <string name="chat_peer_key_conflict">A different key is already stored for this device.</string>
     <string name="chat_peer_key_auth_failed">The key signature did not verify.</string>
     <string name="chat_peer_key_rejected">The agreement key was refused.</string>

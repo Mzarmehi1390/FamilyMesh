@@ -8,8 +8,8 @@ import android.media.MediaPlayer
 import android.media.MediaRecorder
 import android.net.Uri
 import android.os.Build
-import androidx.activity.compose.PickVisualMediaRequest
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -339,17 +339,6 @@ fun FamilyMeshChatScreen(
         if (chatItems.isNotEmpty()) listState.animateScrollToItem(0)
     }
 
-    LaunchedEffect(isRecording) {
-        while (isRecording) {
-            delay(1_000)
-            recordSeconds += 1
-            if (recordSeconds >= MAX_VOICE_SECONDS) {
-                stopVoiceRecording(send = true)
-                break
-            }
-        }
-    }
-
     fun startBluetooth() {
         permissionLauncher.launch(
             arrayOf(
@@ -367,39 +356,6 @@ fun FamilyMeshChatScreen(
             arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
         }
         wifiDirectLauncher.launch(permissions)
-    }
-
-    fun sendAttachment(uri: Uri, kind: MessageAttachmentKind) {
-        if (transport == null) {
-            sendStatus = context.getString(R.string.chat_radio_bt_off)
-            return
-        }
-        if (familySpaceId.isBlank() || peerDeviceKeyId.isBlank()) {
-            sendStatus = context.getString(R.string.chat_choose_family_and_peer)
-            return
-        }
-        scope.launch {
-            val bytes = when (val read = readAttachment(context, uri, kind)) {
-                is AttachmentRead.Content -> read.bytes
-                AttachmentRead.TooLarge -> {
-                    sendStatus = tooLargeText
-                    return@launch
-                }
-                AttachmentRead.Unavailable -> {
-                    sendStatus = readFailedText
-                    return@launch
-                }
-            }
-            val name = if (kind == MessageAttachmentKind.IMAGE) {
-                "photo-" + System.currentTimeMillis() + ".jpg"
-            } else {
-                val raw = uri.lastPathSegment?.substringAfterLast('/').orEmpty()
-                    .take(MessageAttachment.MAX_NAME_CHARS)
-                    .trim()
-                if (raw.isBlank()) "file" else raw
-            }
-            sendAttachmentBytes(kind, name, bytes)
-        }
     }
 
     fun sendAttachmentBytes(kind: MessageAttachmentKind, name: String, bytes: ByteArray) {
@@ -435,6 +391,39 @@ fun FamilyMeshChatScreen(
                 OutgoingMessageResult.KeyUnavailable ->
                     context.getString(R.string.chat_key_unavailable)
             }
+        }
+    }
+
+    fun sendAttachment(uri: Uri, kind: MessageAttachmentKind) {
+        if (transport == null) {
+            sendStatus = context.getString(R.string.chat_radio_bt_off)
+            return
+        }
+        if (familySpaceId.isBlank() || peerDeviceKeyId.isBlank()) {
+            sendStatus = context.getString(R.string.chat_choose_family_and_peer)
+            return
+        }
+        scope.launch {
+            val bytes = when (val read = readAttachment(context, uri, kind)) {
+                is AttachmentRead.Content -> read.bytes
+                AttachmentRead.TooLarge -> {
+                    sendStatus = tooLargeText
+                    return@launch
+                }
+                AttachmentRead.Unavailable -> {
+                    sendStatus = readFailedText
+                    return@launch
+                }
+            }
+            val name = if (kind == MessageAttachmentKind.IMAGE) {
+                "photo-" + System.currentTimeMillis() + ".jpg"
+            } else {
+                val raw = uri.lastPathSegment?.substringAfterLast('/').orEmpty()
+                    .take(MessageAttachment.MAX_NAME_CHARS)
+                    .trim()
+                if (raw.isBlank()) "file" else raw
+            }
+            sendAttachmentBytes(kind, name, bytes)
         }
     }
 
@@ -492,6 +481,17 @@ fun FamilyMeshChatScreen(
         contract = ActivityResultContracts.RequestPermission(),
     ) { granted ->
         if (granted) startVoiceRecording() else sendStatus = readFailedText
+    }
+
+    LaunchedEffect(isRecording) {
+        while (isRecording) {
+            delay(1_000)
+            recordSeconds += 1
+            if (recordSeconds >= MAX_VOICE_SECONDS) {
+                stopVoiceRecording(send = true)
+                break
+            }
+        }
     }
 
     val photoPicker = rememberLauncherForActivityResult(
@@ -840,6 +840,8 @@ fun FamilyMeshChatScreen(
                             keyStatus = when (result) {
                                 AgreementKeyAcceptanceResult.Stored ->
                                     context.getString(R.string.chat_peer_key_stored)
+                                AgreementKeyAcceptanceResult.AlreadyCurrent ->
+                                    context.getString(R.string.chat_peer_key_current)
                                 AgreementKeyAcceptanceResult.Conflict ->
                                     context.getString(R.string.chat_peer_key_conflict)
                                 AgreementKeyAcceptanceResult.AuthenticationFailed ->
@@ -1795,51 +1797,56 @@ private fun readAttachment(context: Context, uri: Uri, kind: MessageAttachmentKi
     when (kind) {
         MessageAttachmentKind.IMAGE -> readScaledImageBytes(context, uri)
         MessageAttachmentKind.FILE -> readUriBytes(context, uri)
+        MessageAttachmentKind.VOICE -> AttachmentRead.Unavailable
     }
 
 /** Reads any file, refusing anything above the attachment bound early. */
-private fun readUriBytes(context: Context, uri: Uri): AttachmentRead = try {
-    context.contentResolver.openInputStream(uri)?.use { input ->
-        val buffer = ByteArrayOutputStream()
-        val chunk = ByteArray(8192)
-        var read: Int
-        while (input.read(chunk).also { read = it } != -1) {
-            buffer.write(chunk, 0, read)
-            if (buffer.size() > AttachmentCodec.MAX_CONTENT_BYTES) {
-                return AttachmentRead.TooLarge
+private fun readUriBytes(context: Context, uri: Uri): AttachmentRead {
+    return try {
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            val buffer = ByteArrayOutputStream()
+            val chunk = ByteArray(8192)
+            var read: Int
+            while (input.read(chunk).also { read = it } != -1) {
+                buffer.write(chunk, 0, read)
+                if (buffer.size() > AttachmentCodec.MAX_CONTENT_BYTES) {
+                    return AttachmentRead.TooLarge
+                }
             }
-        }
-        AttachmentRead.Content(buffer.toByteArray())
-    } ?: AttachmentRead.Unavailable
-} catch (_: Exception) {
-    AttachmentRead.Unavailable
+            AttachmentRead.Content(buffer.toByteArray())
+        } ?: AttachmentRead.Unavailable
+    } catch (_: Exception) {
+        AttachmentRead.Unavailable
+    }
 }
 
 /**
  * Reads one image small enough to ride the envelope: a long edge at most
  * [MAX_IMAGE_EDGE] and a JPEG whose bytes fit the attachment bound.
  */
-private fun readScaledImageBytes(context: Context, uri: Uri): AttachmentRead = try {
-    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    context.contentResolver.openInputStream(uri)?.use { input ->
-        BitmapFactory.decodeStream(input, null, bounds)
-    } ?: return AttachmentRead.Unavailable
-    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return AttachmentRead.Unavailable
-    var sample = 1
-    while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_IMAGE_EDGE) sample *= 2
-    val options = BitmapFactory.Options().apply { inSampleSize = sample }
-    val bitmap = context.contentResolver.openInputStream(uri)?.use { input ->
-        BitmapFactory.decodeStream(input, null, options)
-    } ?: return AttachmentRead.Unavailable
-    var quality = 80
-    while (quality >= 30) {
-        val bytes = ByteArrayOutputStream().also { buffer ->
-            bitmap.compress(Bitmap.CompressFormat.JPEG, quality, buffer)
-        }.toByteArray()
-        if (bytes.size <= AttachmentCodec.MAX_CONTENT_BYTES) return AttachmentRead.Content(bytes)
-        quality -= 15
+private fun readScaledImageBytes(context: Context, uri: Uri): AttachmentRead {
+    return try {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            BitmapFactory.decodeStream(input, null, bounds)
+        } ?: return AttachmentRead.Unavailable
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return AttachmentRead.Unavailable
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_IMAGE_EDGE) sample *= 2
+        val options = BitmapFactory.Options().apply { inSampleSize = sample }
+        val bitmap = context.contentResolver.openInputStream(uri)?.use { input ->
+            BitmapFactory.decodeStream(input, null, options)
+        } ?: return AttachmentRead.Unavailable
+        var quality = 80
+        while (quality >= 30) {
+            val bytes = ByteArrayOutputStream().also { buffer ->
+                bitmap.compress(Bitmap.CompressFormat.JPEG, quality, buffer)
+            }.toByteArray()
+            if (bytes.size <= AttachmentCodec.MAX_CONTENT_BYTES) return AttachmentRead.Content(bytes)
+            quality -= 15
+        }
+        AttachmentRead.TooLarge
+    } catch (_: Exception) {
+        AttachmentRead.Unavailable
     }
-    AttachmentRead.TooLarge
-} catch (_: Exception) {
-    AttachmentRead.Unavailable
 }

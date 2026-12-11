@@ -255,7 +255,8 @@ class AgreementKeyRotationTest {
             return DeviceAgreementPublicKey(
                 keyId = AgreementKeyFingerprint.fromEncodedAgreementKey(pair.public.encoded),
                 agreementPublicKeyBytes = pair.public.encoded,
-                createdAtEpochMillis = System.currentTimeMillis(),
+                // A fixed past instant: the test clock must sit after key creation.
+                createdAtEpochMillis = 1_000L,
             )
         }
     }

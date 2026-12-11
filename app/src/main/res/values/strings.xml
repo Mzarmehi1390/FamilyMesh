@@ -108,6 +108,7 @@
     <string name="chat_key_invalid">متن کلید معتبر نیست.</string>
     <string name="chat_peer_signing_key_invalid">کلید امضای همتا معتبر نیست.</string>
     <string name="chat_peer_key_stored">کلید توافق همتا ذخیره شد.</string>
+    <string name="chat_peer_key_current">همین کلید از قبل ذخیره است.</string>
     <string name="chat_peer_key_conflict">کلید دیگری برای این دستگاه ذخیره شده است.</string>
     <string name="chat_peer_key_auth_failed">امضای کلید تأیید نشد.</string>
     <string name="chat_peer_key_rejected">کلید توافق پذیرفته نشد.</string>
