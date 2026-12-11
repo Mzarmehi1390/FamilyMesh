@@ -154,6 +154,7 @@
     <string name="chat_notice_expired">اعلان حذف منقضی شده است.</string>
     <string name="chat_notice_refused">حذف دستگاه پذیرفته نشد.</string>
     <string name="chat_notice_unavailable">اعمال اعلان حذف ناموفق بود.</string>
+    <string name="chat_verify_sheet_note">این نام و کلید تأییدنشده‌اند؛ اثر انگشت را از یک کانال دیگر با همتا مقایسه کن و بعد در تنظیمات پین کن.</string>
     <string name="chat_claim_note">امضای معتبر فقط کنترل کلید دستگاه را اثبات می‌کند؛ این نسخه فرستنده را احراز نمی‌کند، عضویت نمی‌دهد و محافظت تکرار را بین دستگاه‌ها همگام نمی‌کند.</string>
     <string name="nav_chats">گفت‌وگوها</string>
     <string name="chats_new_chat">گفت‌وگوی تازه</string>

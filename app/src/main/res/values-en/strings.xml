@@ -154,6 +154,7 @@
     <string name="chat_notice_expired">The removal notice expired.</string>
     <string name="chat_notice_refused">The device removal was refused.</string>
     <string name="chat_notice_unavailable">The removal notice could not be applied.</string>
+    <string name="chat_verify_sheet_note">This name and key are unverified: compare the fingerprint with the peer through another channel, then pin it in the settings.</string>
     <string name="chat_claim_note">A valid signature proves control of the device key only; this build does not authenticate the sender, approve membership, or synchronize replay protection between devices.</string>
     <string name="nav_chats">Chats</string>
     <string name="chats_new_chat">New chat</string>

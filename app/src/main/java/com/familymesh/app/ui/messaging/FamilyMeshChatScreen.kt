@@ -29,7 +29,9 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -136,6 +138,7 @@ fun FamilyMeshChatScreen(
     var peerDeviceKeyId by remember(initialPeerDeviceKeyId) { mutableStateOf(initialPeerDeviceKeyId) }
     var transport by remember { mutableStateOf<MeshTransport?>(null) }
     var showSettings by remember { mutableStateOf(false) }
+    var showVerification by remember { mutableStateOf(false) }
     val bluetoothOffText = stringResource(R.string.chat_radio_bt_off)
     var radioStatus by remember { mutableStateOf(bluetoothOffText) }
     var ownBindingText by remember { mutableStateOf("") }
@@ -376,6 +379,19 @@ fun FamilyMeshChatScreen(
         }
     }
 
+    if (showVerification) {
+        PeerVerificationSheet(
+            name = peerName,
+            deviceKey = peerDeviceKeyId,
+            myKeyText = ownBindingText,
+            onDismiss = { showVerification = false },
+            onOpenSettings = {
+                showVerification = false
+                showSettings = true
+            },
+        )
+    }
+
     Scaffold(
         topBar = {
             ChatTopBar(
@@ -394,6 +410,7 @@ fun FamilyMeshChatScreen(
                 settingsOpen = showSettings,
                 onBack = { if (showSettings) showSettings = false else onBack() },
                 onToggleSettings = { showSettings = !showSettings },
+                onOpenVerification = { if (peerDeviceKeyId.isNotBlank()) showVerification = true },
             )
         },
         bottomBar = {
@@ -696,6 +713,7 @@ private fun ChatTopBar(
     settingsOpen: Boolean,
     onBack: () -> Unit,
     onToggleSettings: () -> Unit,
+    onOpenVerification: () -> Unit,
 ) {
     Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
         Row(
@@ -715,7 +733,11 @@ private fun ChatTopBar(
             }
             Avatar(text = title.take(1))
             Spacer(modifier = Modifier.width(10.dp))
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable(onClick = onOpenVerification),
+            ) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
@@ -749,6 +771,52 @@ private fun ChatTopBar(
                     fontSize = if (settingsOpen) 26.sp else 22.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PeerVerificationSheet(
+    name: String,
+    deviceKey: String,
+    myKeyText: String,
+    onDismiss: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(
+                stringResource(R.string.setup_device_key_row, deviceKey.take(16)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                stringResource(R.string.chat_verify_sheet_note),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (myKeyText.isNotBlank()) {
+                Text(
+                    stringResource(R.string.chat_my_key_section),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                Text(
+                    myKeyText.take(32) + "…",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Button(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.chat_settings_title))
             }
         }
     }
