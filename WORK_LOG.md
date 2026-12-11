@@ -1952,3 +1952,31 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   screens, not the database file, which stays inside the app sandbox.
 - Next exact action: read the run, then decide the foreground re-lock and the
   biometric dependency with the owner.
+
+
+
+## 2026-12-10 — The Robolectric fetch, not the code
+
+### Work completed
+
+- The run after the app lock failed with all 36 Room tests reporting
+  `java.io.IOException at HttpURLConnection` under
+  `MavenArtifactFetcher`: Robolectric fetches its Android runtime jar from
+  Maven Central at test time, and that fetch failed on the runner. The app
+  module compiled in the same run, so the lock's own code was not the cause.
+  The missing `lock_remove` label found earlier is fixed and compiled.
+- CI now caches `~/.m2/repository/org/robolectric` across runs and retries the
+  unit-test task up to three times, only when the log shows that fetch failing;
+  any other failure still stops the run on the first attempt.
+
+### Verification
+
+- The `verify` job for this push is the check; the previous run proved the app
+  and the new test compile and that only the runtime fetch failed.
+
+### Limitations and next exact action
+
+- The first run after the cache key changes still has to download the jar once,
+  and the key follows the Robolectric version in the version catalog.
+- Next exact action: read the run, then the foreground re-lock and the
+  biometric dependency with the owner.
