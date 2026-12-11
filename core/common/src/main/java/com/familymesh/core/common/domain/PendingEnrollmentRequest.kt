@@ -9,6 +9,8 @@ data class PendingEnrollmentRequest(
     val createdAtEpochMillis: Long,
     val expiresAtEpochMillis: Long,
     val receivedAtEpochMillis: Long,
+    /** The name the applicant signed with the request (ADR 0032); it may be empty. */
+    val displayName: String = "",
 ) {
     init {
         require(requestId.isNotBlank())
@@ -17,5 +19,6 @@ data class PendingEnrollmentRequest(
         require(createdAtEpochMillis >= 0L)
         require(expiresAtEpochMillis > createdAtEpochMillis)
         require(receivedAtEpochMillis >= 0L)
+        require(displayName.length <= DeviceEnrollmentRequest.MAX_DISPLAY_NAME_LENGTH)
     }
 }

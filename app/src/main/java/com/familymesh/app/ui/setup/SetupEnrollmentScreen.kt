@@ -38,6 +38,7 @@ import com.familymesh.core.identity.EnrollmentProofAcceptanceResult
 import com.familymesh.core.identity.EnrollmentProofTextCodec
 import com.familymesh.core.messaging.InvitationClaimAcceptanceResult
 import com.familymesh.core.messaging.InvitationClaimAcceptanceService
+import com.familymesh.core.storage.LocalProfileRepository
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -61,8 +62,10 @@ fun SetupEnrollmentScreen(onBack: () -> Unit) {
     val claimAcceptanceService: InvitationClaimAcceptanceService = koinInject()
     val deviceKeyManager: DeviceKeyManager = koinInject()
     val messageSigner: DeviceMessageSigner = koinInject()
+    val profileRepository: LocalProfileRepository = koinInject()
 
     val families by familySpaceRepository.observeFamilySpaces().collectAsState(initial = emptyList())
+    val profile by profileRepository.profile.collectAsState(initial = null)
     val pendingRequests by proofAcceptanceService.observePendingRequests()
         .collectAsState(initial = emptyList())
     var deviceIdentity by remember { mutableStateOf<DevicePublicIdentity?>(null) }
@@ -137,6 +140,7 @@ fun SetupEnrollmentScreen(onBack: () -> Unit) {
                                                 requestedRole = FamilyRole.MEMBER,
                                                 createdAtEpochMillis = now,
                                                 expiresAtEpochMillis = now + 15L * 60L * 1000L,
+                                                displayName = profile?.displayName.orEmpty().take(40),
                                             )
                                             val proof = DeviceEnrollmentProofSigner(messageSigner)
                                                 .sign(request, identity)

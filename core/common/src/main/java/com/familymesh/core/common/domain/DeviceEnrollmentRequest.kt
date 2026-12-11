@@ -29,6 +29,11 @@ data class DeviceEnrollmentRequest(
     val createdAtEpochMillis: Long,
     val expiresAtEpochMillis: Long,
     val status: EnrollmentRequestStatus = EnrollmentRequestStatus.PENDING,
+    /**
+     * A self-declared name that the applicant chose to send (ADR 0032). It is
+     * covered by the request signature and proves nothing about a person.
+     */
+    val displayName: String = "",
 ) {
     init {
         require(id.isNotBlank()) { "Enrollment request ID must not be blank." }
@@ -37,6 +42,9 @@ data class DeviceEnrollmentRequest(
         require(createdAtEpochMillis >= 0L) { "Creation time must not be negative." }
         require(expiresAtEpochMillis > createdAtEpochMillis) {
             "Expiry time must be later than creation time."
+        }
+        require(displayName.length <= MAX_DISPLAY_NAME_LENGTH) {
+            "Display name must be at most $MAX_DISPLAY_NAME_LENGTH characters."
         }
     }
 
@@ -73,5 +81,9 @@ data class DeviceEnrollmentRequest(
             }
         }
         return copy(status = nextStatus)
+    }
+
+    companion object {
+        const val MAX_DISPLAY_NAME_LENGTH = 40
     }
 }

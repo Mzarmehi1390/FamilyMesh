@@ -41,6 +41,7 @@ class DeviceEnrollmentProofAcceptanceService(
                 createdAtEpochMillis = proof.createdAtEpochMillis,
                 expiresAtEpochMillis = proof.expiresAtEpochMillis,
                 receivedAtEpochMillis = nowEpochMillis,
+                displayName = proof.displayName,
             )
             if (nonceStore.consume(digest, pending)) EnrollmentProofAcceptanceResult.Accepted
             else EnrollmentProofAcceptanceResult.ReplayDetected

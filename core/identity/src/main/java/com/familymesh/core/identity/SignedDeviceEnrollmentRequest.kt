@@ -23,6 +23,8 @@ class SignedDeviceEnrollmentRequest(
     val expiresAtEpochMillis: Long,
     nonce: ByteArray,
     signature: ByteArray,
+    /** Self-declared, signed with the rest of the request (ADR 0032). */
+    val displayName: String = "",
 ) {
     private val nonceValue = nonce.copyOf()
     private val signatureValue = signature.copyOf()
@@ -41,6 +43,7 @@ class SignedDeviceEnrollmentRequest(
         require(expiresAtEpochMillis > createdAtEpochMillis)
         require(nonceValue.size == NONCE_LENGTH)
         require(signatureValue.isNotEmpty() && signatureValue.size <= MAX_SIGNATURE_LENGTH)
+        require(displayName.length <= DeviceEnrollmentRequest.MAX_DISPLAY_NAME_LENGTH)
     }
 
     /** True only while the signed request is inside its declared validity window. */
@@ -52,6 +55,7 @@ class SignedDeviceEnrollmentRequest(
         familySpaceId = familySpaceId,
         deviceKeyId = deviceKeyId,
         requestedRole = requestedRole,
+        displayName = displayName,
         createdAtEpochMillis = createdAtEpochMillis,
         expiresAtEpochMillis = expiresAtEpochMillis,
         nonce = nonceValue,
@@ -94,6 +98,7 @@ class DeviceEnrollmentProofSigner(
             expiresAtEpochMillis = request.expiresAtEpochMillis,
             nonce = nonce,
             signature = byteArrayOf(1), // Replaced immediately after signing.
+            displayName = request.displayName,
         )
         val signature = messageSigner.sign(unsigned.signingBytes())
         return SignedDeviceEnrollmentRequest(
@@ -105,6 +110,7 @@ class DeviceEnrollmentProofSigner(
             expiresAtEpochMillis = request.expiresAtEpochMillis,
             nonce = nonce,
             signature = signature,
+            displayName = request.displayName,
         )
     }
 }
@@ -145,11 +151,11 @@ object DeviceEnrollmentProofVerifier {
 }
 
 /**
- * Fixed-order, length-prefixed binary payload. This is a local v1 signing
+ * Fixed-order, length-prefixed binary payload. This is a local v2 signing
  * envelope, not CBOR/COSE serialization and not a general-purpose codec.
  */
 private object EnrollmentRequestSigningPayload {
-    private val domain = "FamilyMesh:device-enrollment-request:v1\u0000"
+    private val domain = "FamilyMesh:device-enrollment-request:v2\u0000"
         .toByteArray(Charsets.UTF_8)
 
     fun encode(
@@ -157,6 +163,7 @@ private object EnrollmentRequestSigningPayload {
         familySpaceId: String,
         deviceKeyId: String,
         requestedRole: FamilyRole,
+        displayName: String,
         createdAtEpochMillis: Long,
         expiresAtEpochMillis: Long,
         nonce: ByteArray,
@@ -169,6 +176,7 @@ private object EnrollmentRequestSigningPayload {
             output.writeUtf8(familySpaceId)
             output.writeUtf8(deviceKeyId)
             output.writeUtf8(requestedRole.name)
+            output.writeOptionalUtf8(displayName)
             output.writeLong(createdAtEpochMillis)
             output.writeLong(expiresAtEpochMillis)
             output.writeInt(nonce.size)
@@ -184,5 +192,13 @@ private object EnrollmentRequestSigningPayload {
         write(encoded)
     }
 
-    private const val PROTOCOL_VERSION = 1
+    /** A display name may be absent, so its length is allowed to be zero. */
+    private fun DataOutputStream.writeOptionalUtf8(value: String) {
+        val encoded = value.toByteArray(Charsets.UTF_8)
+        require(encoded.size <= DeviceEnrollmentRequest.MAX_DISPLAY_NAME_LENGTH * 4)
+        writeInt(encoded.size)
+        if (encoded.isNotEmpty()) write(encoded)
+    }
+
+    private const val PROTOCOL_VERSION = 2
 }

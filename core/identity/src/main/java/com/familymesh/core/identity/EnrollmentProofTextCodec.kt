@@ -18,9 +18,10 @@ import java.util.Base64
  */
 object EnrollmentProofTextCodec {
     private const val PREFIX = "FMER1."
-    private const val VERSION = 1
+    private const val VERSION = 2
     private const val MAX_ENVELOPE_BYTES = 4096
     private const val MAX_PUBLIC_KEY_BYTES = 1024
+    private const val MAX_DISPLAY_NAME_BYTES = 160
     private const val MAX_TEXT_LENGTH = 6000
 
     fun encode(
@@ -41,6 +42,7 @@ object EnrollmentProofTextCodec {
             output.writeUtf8(proof.familySpaceId, SignedDeviceEnrollmentRequest.MAX_IDENTIFIER_LENGTH)
             output.writeUtf8(proof.deviceKeyId, DevicePublicIdentity.MAX_KEY_ID_LENGTH)
             output.writeUtf8(proof.requestedRole.name, 16)
+            output.writeOptionalUtf8(proof.displayName, MAX_DISPLAY_NAME_BYTES)
             output.writeLong(proof.createdAtEpochMillis)
             output.writeLong(proof.expiresAtEpochMillis)
             output.writeBoundedBytes(proof.nonce, SignedDeviceEnrollmentRequest.NONCE_LENGTH)
@@ -78,6 +80,7 @@ object EnrollmentProofTextCodec {
         } catch (_: IllegalArgumentException) {
             throw IllegalArgumentException("Unknown requested family role.")
         }
+        val displayName = input.readOptionalUtf8(MAX_DISPLAY_NAME_BYTES)
         val createdAt = input.readLong()
         val expiresAt = input.readLong()
         val nonce = input.readBoundedBytes(SignedDeviceEnrollmentRequest.NONCE_LENGTH)
@@ -98,6 +101,7 @@ object EnrollmentProofTextCodec {
             expiresAtEpochMillis = expiresAt,
             nonce = nonce,
             signature = signature,
+            displayName = displayName,
         )
         return DecodedEnrollmentProof(proof, identity)
     }
@@ -107,6 +111,14 @@ object EnrollmentProofTextCodec {
         require(bytes.isNotEmpty() && bytes.size <= maxBytes) { "Text field is empty or too large." }
         writeInt(bytes.size)
         write(bytes)
+    }
+
+    /** A display name may be absent, so a zero length is written as such. */
+    private fun DataOutputStream.writeOptionalUtf8(value: String, maxBytes: Int) {
+        val bytes = value.toByteArray(Charsets.UTF_8)
+        require(bytes.size <= maxBytes) { "Text field is too large." }
+        writeInt(bytes.size)
+        if (bytes.isNotEmpty()) write(bytes)
     }
 
     private fun DataOutputStream.writeBoundedBytes(value: ByteArray, maxBytes: Int) {
@@ -123,6 +135,19 @@ object EnrollmentProofTextCodec {
             .decode(ByteBuffer.wrap(bytes))
             .toString()
             .also { require(it.isNotBlank()) { "Text field must not be blank." } }
+    }
+
+    private fun DataInputStream.readOptionalUtf8(maxBytes: Int): String {
+        val length = readInt()
+        require(length in 0..maxBytes) { "Invalid field length." }
+        if (length == 0) return ""
+        val bytes = ByteArray(length)
+        readFully(bytes)
+        return Charsets.UTF_8.newDecoder()
+            .onMalformedInput(CodingErrorAction.REPORT)
+            .onUnmappableCharacter(CodingErrorAction.REPORT)
+            .decode(ByteBuffer.wrap(bytes))
+            .toString()
     }
 
     private fun DataInputStream.readBoundedBytes(maxBytes: Int): ByteArray {
