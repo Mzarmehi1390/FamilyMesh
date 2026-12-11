@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -68,6 +69,7 @@ fun FamilyMeshChatsScreen(
     val familySpaceRepository: FamilySpaceRepository = koinInject()
     val finalizationRepository: EnrollmentFinalizationRepository = koinInject()
     val messagingRepository: MessagingRepository = koinInject()
+    val context = LocalContext.current
     val colors = chatColors
 
     val families by familySpaceRepository.observeFamilySpaces().collectAsState(initial = emptyList())
@@ -168,6 +170,7 @@ fun FamilyMeshChatsScreen(
                             } else {
                                 (if (chat?.lastOutgoing == true) youText else "") + lastBody
                             },
+                            time = timeLabel(context, chat?.lastSentAtEpochMillis),
                             deviceKeyId = device.deviceKeyId,
                             chat = chat,
                             onClick = { onOpenChat(familySpaceId, device.deviceKeyId) },
@@ -256,6 +259,7 @@ private fun FamilyChips(
 private fun ChatListRow(
     title: String,
     subtitle: String,
+    time: String,
     deviceKeyId: String,
     chat: ChatSummary?,
     onClick: () -> Unit,
@@ -293,7 +297,7 @@ private fun ChatListRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = shortKey(deviceKeyId),
+                    text = if (time.isEmpty()) shortKey(deviceKeyId) else shortKey(deviceKeyId) + " · " + time,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -383,3 +387,30 @@ private fun EmptyChats() {
 
 private fun shortKey(value: String): String =
     if (value.length <= 12) value else value.take(12) + "…"
+
+/** The row's stamp: a time today, the word for yesterday, a date before that. */
+private fun timeLabel(context: android.content.Context, epochMillis: Long?): String {
+    if (epochMillis == null || epochMillis <= 0L) return ""
+    val todayStart = startOfDay(System.currentTimeMillis())
+    return when {
+        epochMillis >= todayStart ->
+            java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+                .format(java.util.Date(epochMillis))
+        epochMillis >= todayStart - DAY_MILLIS ->
+            context.getString(R.string.chat_yesterday)
+        else -> java.text.DateFormat.getDateInstance(java.text.DateFormat.SHORT)
+            .format(java.util.Date(epochMillis))
+    }
+}
+
+private fun startOfDay(epochMillis: Long): Long =
+    java.util.Calendar.getInstance().run {
+        timeInMillis = epochMillis
+        set(java.util.Calendar.HOUR_OF_DAY, 0)
+        set(java.util.Calendar.MINUTE, 0)
+        set(java.util.Calendar.SECOND, 0)
+        set(java.util.Calendar.MILLISECOND, 0)
+        timeInMillis
+    }
+
+private const val DAY_MILLIS = 24L * 60L * 60L * 1000L
