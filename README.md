@@ -91,7 +91,14 @@ a row per task opens its own screen — families and authenticated devices, devi
 enrollment and the invitation claim, owner decisions and the owner pin, the
 acceptance and the finalization, this device's profile and identity, and the
 privacy statements. The chat list can also be searched by peer key or last
-message.
+message, and each row carries the time of its last message.
+
+The look follows Telegram and the flow follows
+[zemzeme](https://github.com/whisperbit-labs/zemzeme-android), which solves the
+same problem: the home screen is the conversation list, one tap opens a chat, one
+button starts a new one, and nothing is trusted before a fingerprint has been
+compared. The mapping, and what is still missing for it, is in
+[docs/ux.md](docs/ux.md).
 
 ## Security notes
 

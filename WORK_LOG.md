@@ -1759,3 +1759,34 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 - A row opens a screen, but the root list has no per-row state summary yet (it
   does not say whether an identity exists or an owner is pinned).
 - Next exact action: read the run, then show the state on the root rows.
+
+
+
+## 2026-12-10 — The zemzeme flow, and a time on every row
+
+### Work completed
+
+- The user supplied the reference: `whisperbit-labs/zemzeme-android` (MIT, a
+  bitchat fork). Its README was read and its flow — nickname first, the local
+  mesh as the home list, one `+` to start a chat, verification before trust,
+  read receipts — is now written down in `docs/ux.md` as a table that maps each
+  part onto what this app has, has rejected (geohash channels), or still lacks.
+- `SetupOwnerScreen` imported `InitialOwnerTrustBundle` from the wrong module;
+  the type lives in `core:identity`, so the run failed and the import is fixed.
+- Each conversation row now carries the time of its last message: a clock time
+  for today, the word for yesterday, a short date before that, and nothing when
+  the row has never exchanged a message. It uses the strings the chat screen
+  already has, so no new resource was added.
+
+### Verification
+
+- The run for the setup split failed on that import before these changes; the
+  fixed import and the row stamp are in the run for this push.
+- Nothing was seen on a device or emulator.
+
+### Limitations and next exact action
+
+- The rows still repeat the family name, because no peer name exists in the
+  request or in the authenticated-device record.
+- Next exact action: read the run, then carry a display name through the
+  enrollment request, the approval, the acceptance, and a Room v14 column.

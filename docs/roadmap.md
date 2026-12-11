@@ -130,8 +130,12 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Move the invitation screen's text into `values/` and `values-en/` resources
 - [x] Move the chat screen's text into the same resources
 - [x] Show each message's time and let it be copied
+- [x] Stamp each conversation row with the time of its last message
 - [x] Move the setup screen's text into the same resources
 - [x] Redraw the setup steps as Telegram-style settings list rows, not cards
+- [ ] Show a peer's display name on its conversation row and in the chat header (needs a wire field and Room v14)
+- [ ] Open the fingerprint verification sheet from the chat header
+- [ ] Add an app lock with a PIN and biometrics
 
 ## Milestone 5 — Hardening and release
 
