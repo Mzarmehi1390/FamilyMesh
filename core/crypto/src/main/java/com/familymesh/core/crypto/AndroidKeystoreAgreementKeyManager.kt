@@ -25,9 +25,13 @@ import kotlinx.coroutines.withContext
  * ADR 0015.
  *
  * The private key is created with the agreement purpose only, is never
- * returned, and is never reused for signing. Device-level ECDH behaviour on
- * API 31+ still requires instrumentation coverage; this class fails closed
- * with typed errors when the provider refuses the operation.
+ * returned, and is never reused for signing. Rotation (ADR 0035) is
+ * two-phase: a prepared key lives under its own alias until
+ * [commitAgreementKey] switches the active alias, so an announcement sealed
+ * with the old pair stays decryptable while the new key already exists.
+ * Device-level ECDH behaviour on API 31+ still requires instrumentation
+ * coverage; this class fails closed with typed errors when the provider
+ * refuses the operation.
  */
 class AndroidKeystoreAgreementKeyManager(
     context: Context,
@@ -44,48 +48,94 @@ class AndroidKeystoreAgreementKeyManager(
     override suspend fun createAgreementKey(): DeviceAgreementPublicKey =
         withContext(Dispatchers.IO) {
             val keyStore = loadKeyStore()
-            if (keyStore.containsAlias(KEY_ALIAS) ||
+            if (keyStore.containsAlias(activeAlias()) ||
                 preferences.getString(PREFERENCE_KEY_ID, null) != null
             ) {
                 throw DeviceAgreementKeyException.AgreementKeyAlreadyExists()
             }
             try {
-                val now = System.currentTimeMillis().coerceAtLeast(1L)
-                val generator = KeyPairGenerator.getInstance(
-                    KeyProperties.KEY_ALGORITHM_EC,
-                    ANDROID_KEYSTORE,
-                )
-                generator.initialize(
-                    KeyGenParameterSpec.Builder(KEY_ALIAS, KeyProperties.PURPOSE_AGREE_KEY)
-                        .setAlgorithmParameterSpec(ECGenParameterSpec(CURVE))
-                        .setCertificateSubject(X500Principal(CERTIFICATE_SUBJECT))
-                        .setCertificateSerialNumber(BigInteger.valueOf(now))
-                        .setCertificateNotBefore(Date(now))
-                        .setCertificateNotAfter(Date(CERTIFICATE_NOT_AFTER))
-                        .build()
-                )
-                generator.generateKeyPair()
-
+                generateInto(keyStore, ACTIVE_ALIAS_DEFAULT)
+                preferences.edit()
+                    .putString(PREFERENCE_ACTIVE_ALIAS, ACTIVE_ALIAS_DEFAULT)
+                    .commit()
                 val publicKey = readPublicKey(keyStore)
                     ?: throw DeviceAgreementKeyException.KeyMaterialMissing()
                 val saved = preferences.edit()
                     .putString(PREFERENCE_KEY_ID, publicKey.keyId)
                     .commit()
                 if (!saved) {
-                    runCatching { keyStore.deleteEntry(KEY_ALIAS) }
+                    runCatching { keyStore.deleteEntry(ACTIVE_ALIAS_DEFAULT) }
                     throw DeviceAgreementKeyException.KeyStoreUnavailable()
                 }
                 publicKey
             } catch (failure: DeviceAgreementKeyException) {
                 throw failure
             } catch (failure: GeneralSecurityException) {
-                runCatching { keyStore.deleteEntry(KEY_ALIAS) }
+                runCatching { keyStore.deleteEntry(ACTIVE_ALIAS_DEFAULT) }
                 throw DeviceAgreementKeyException.UnsupportedKeyConfiguration(failure)
             } catch (failure: Exception) {
-                runCatching { keyStore.deleteEntry(KEY_ALIAS) }
+                runCatching { keyStore.deleteEntry(ACTIVE_ALIAS_DEFAULT) }
                 throw DeviceAgreementKeyException.KeyStoreUnavailable(failure)
             }
         }
+
+    override suspend fun prepareAgreementKey(): DeviceAgreementPublicKey =
+        withContext(Dispatchers.IO) {
+            val keyStore = loadKeyStore()
+            // A leftover prepared key from an abandoned rotation is replaced.
+            runCatching { keyStore.deleteEntry(PENDING_ALIAS) }
+            preferences.edit().remove(PREFERENCE_PENDING_KEY_ID).commit()
+            try {
+                generateInto(keyStore, PENDING_ALIAS)
+                val pending = readPublicKeyFor(keyStore, PENDING_ALIAS)
+                    ?: throw DeviceAgreementKeyException.KeyMaterialMissing()
+                val saved = preferences.edit()
+                    .putString(PREFERENCE_PENDING_KEY_ID, pending.keyId)
+                    .commit()
+                if (!saved) {
+                    runCatching { keyStore.deleteEntry(PENDING_ALIAS) }
+                    throw DeviceAgreementKeyException.KeyStoreUnavailable()
+                }
+                pending
+            } catch (failure: DeviceAgreementKeyException) {
+                throw failure
+            } catch (failure: GeneralSecurityException) {
+                runCatching { keyStore.deleteEntry(PENDING_ALIAS) }
+                throw DeviceAgreementKeyException.UnsupportedKeyConfiguration(failure)
+            } catch (failure: Exception) {
+                runCatching { keyStore.deleteEntry(PENDING_ALIAS) }
+                throw DeviceAgreementKeyException.KeyStoreUnavailable(failure)
+            }
+        }
+
+    override suspend fun commitAgreementKey() = withContext(Dispatchers.IO) {
+        val keyStore = loadKeyStore()
+        val pendingKeyId = preferences.getString(PREFERENCE_PENDING_KEY_ID, null)
+            ?: throw DeviceAgreementKeyException.KeyMaterialMissing()
+        val pending = readPublicKeyFor(keyStore, PENDING_ALIAS) ?: run {
+            preferences.edit().remove(PREFERENCE_PENDING_KEY_ID).commit()
+            throw DeviceAgreementKeyException.KeyMaterialMissing()
+        }
+        if (pending.keyId != pendingKeyId) {
+            throw DeviceAgreementKeyException.CorruptKeyMaterial()
+        }
+        val previousAlias = activeAlias()
+        preferences.edit()
+            .putString(PREFERENCE_ACTIVE_ALIAS, PENDING_ALIAS)
+            .putString(PREFERENCE_KEY_ID, pending.keyId)
+            .remove(PREFERENCE_PENDING_KEY_ID)
+            .commit()
+        if (previousAlias != PENDING_ALIAS) {
+            runCatching { keyStore.deleteEntry(previousAlias) }
+        }
+        Unit
+    }
+
+    override suspend fun discardPreparedAgreementKey() = withContext(Dispatchers.IO) {
+        runCatching { loadKeyStore().deleteEntry(PENDING_ALIAS) }
+        preferences.edit().remove(PREFERENCE_PENDING_KEY_ID).commit()
+        Unit
+    }
 
     override suspend fun agreeWith(
         remoteAgreementPublicKeyBytes: ByteArray,
@@ -94,10 +144,11 @@ class AndroidKeystoreAgreementKeyManager(
             "Remote agreement key must not be empty."
         }
         val keyStore = loadKeyStore()
-        readPublicKey(keyStore) ?: throw DeviceAgreementKeyException.KeyMaterialMissing()
+        val alias = activeAlias()
+        readPublicKeyFor(keyStore, alias) ?: throw DeviceAgreementKeyException.KeyMaterialMissing()
         val remotePublicKey = P256PublicKeyParser.decode(remoteAgreementPublicKeyBytes)
             ?: throw DeviceAgreementKeyException.InvalidRemoteAgreementKey()
-        val privateKey = getPrivateKey(keyStore)
+        val privateKey = getPrivateKey(keyStore, alias)
         try {
             KeyAgreement.getInstance(KEY_AGREEMENT_ALGORITHM).run {
                 init(privateKey)
@@ -109,16 +160,43 @@ class AndroidKeystoreAgreementKeyManager(
         }
     }
 
-    private fun readPublicKey(keyStore: KeyStore): DeviceAgreementPublicKey? {
+    private fun generateInto(keyStore: KeyStore, alias: String) {
+        val now = System.currentTimeMillis().coerceAtLeast(1L)
+        val generator = KeyPairGenerator.getInstance(
+            KeyProperties.KEY_ALGORITHM_EC,
+            ANDROID_KEYSTORE,
+        )
+        generator.initialize(
+            KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_AGREE_KEY)
+                .setAlgorithmParameterSpec(ECGenParameterSpec(CURVE))
+                .setCertificateSubject(X500Principal(CERTIFICATE_SUBJECT))
+                .setCertificateSerialNumber(BigInteger.valueOf(now))
+                .setCertificateNotBefore(Date(now))
+                .setCertificateNotAfter(Date(CERTIFICATE_NOT_AFTER))
+                .build()
+        )
+        generator.generateKeyPair()
+    }
+
+    private fun activeAlias(): String =
+        preferences.getString(PREFERENCE_ACTIVE_ALIAS, null) ?: ACTIVE_ALIAS_DEFAULT
+
+    private fun readPublicKey(keyStore: KeyStore): DeviceAgreementPublicKey? =
+        readPublicKeyFor(keyStore, activeAlias())
+
+    private fun readPublicKeyFor(keyStore: KeyStore, alias: String): DeviceAgreementPublicKey? {
         val marker = preferences.getString(PREFERENCE_KEY_ID, null)
-        val aliasExists = keyStore.containsAlias(KEY_ALIAS)
+        val aliasExists = keyStore.containsAlias(alias)
+        val isPending = alias == PENDING_ALIAS
 
         if (!aliasExists) {
-            if (marker != null) throw DeviceAgreementKeyException.KeyMaterialMissing()
+            if (marker != null && !isPending) {
+                throw DeviceAgreementKeyException.KeyMaterialMissing()
+            }
             return null
         }
 
-        val certificate = keyStore.getCertificate(KEY_ALIAS) as? X509Certificate
+        val certificate = keyStore.getCertificate(alias) as? X509Certificate
             ?: throw DeviceAgreementKeyException.KeyMaterialMissing()
         val publicKey = certificate.publicKey
         if (!publicKey.algorithm.equals(KeyProperties.KEY_ALGORITHM_EC, ignoreCase = true)) {
@@ -126,11 +204,11 @@ class AndroidKeystoreAgreementKeyManager(
         }
 
         val keyId = AgreementKeyFingerprint.fromEncodedAgreementKey(publicKey.encoded)
-        if (marker != null && marker != keyId) {
+        if (marker != null && marker != keyId && !isPending) {
             throw DeviceAgreementKeyException.CorruptKeyMaterial()
         }
 
-        val privateKey = getPrivateKey(keyStore)
+        val privateKey = getPrivateKey(keyStore, alias)
         try {
             val keyInfo = KeyFactory.getInstance(privateKey.algorithm, ANDROID_KEYSTORE)
                 .getKeySpec(privateKey, KeyInfo::class.java)
@@ -152,9 +230,9 @@ class AndroidKeystoreAgreementKeyManager(
         )
     }
 
-    private fun getPrivateKey(keyStore: KeyStore): PrivateKey {
+    private fun getPrivateKey(keyStore: KeyStore, alias: String): PrivateKey {
         return try {
-            keyStore.getKey(KEY_ALIAS, null) as? PrivateKey
+            keyStore.getKey(alias, null) as? PrivateKey
                 ?: throw DeviceAgreementKeyException.KeyMaterialMissing()
         } catch (failure: UnrecoverableKeyException) {
             throw DeviceAgreementKeyException.KeyMaterialMissing(failure)
@@ -173,9 +251,12 @@ class AndroidKeystoreAgreementKeyManager(
 
     private companion object {
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
-        const val KEY_ALIAS = "familymesh.device.agreement.v1"
+        const val ACTIVE_ALIAS_DEFAULT = "familymesh.device.agreement.v1"
+        const val PENDING_ALIAS = "familymesh.device.agreement.pending"
         const val PREFERENCES_NAME = "familymesh_device_agreement"
         const val PREFERENCE_KEY_ID = "agreement_key_id_v1"
+        const val PREFERENCE_ACTIVE_ALIAS = "agreement_active_alias"
+        const val PREFERENCE_PENDING_KEY_ID = "agreement_pending_key_id"
         const val CURVE = "secp256r1"
         const val KEY_AGREEMENT_ALGORITHM = "ECDH"
         const val KEY_SIZE_BITS = 256

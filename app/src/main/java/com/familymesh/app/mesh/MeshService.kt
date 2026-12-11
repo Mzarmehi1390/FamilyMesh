@@ -75,26 +75,36 @@ class MeshService : Service() {
                 inbound = inbound,
                 nowEpochMillis = receivedAt,
             )
-            if (result !is IncomingMessageResult.Stored) return@collect
-            val sender = result.message.senderDeviceKeyId
-            val peerKey = agreementKeys.findAgreementKey(
-                familySpaceId = familySpaceId,
-                deviceKeyId = sender,
-            )
-            if (peerKey != null && receipts != null) {
-                receipts.sendReceipt(
+            when (result) {
+                is IncomingMessageResult.Stored -> {
+                    val sender = result.message.senderDeviceKeyId
+                    val peerKey = agreementKeys.findAgreementKey(
+                        familySpaceId = familySpaceId,
+                        deviceKeyId = sender,
+                    )
+                    if (peerKey != null && receipts != null) {
+                        receipts.sendReceipt(
+                            familySpaceId = familySpaceId,
+                            peerDeviceKeyId = sender,
+                            peerAgreementPublicKeyBytes = peerKey,
+                            messageId = result.message.id,
+                            receivedAtEpochMillis = receivedAt,
+                        )
+                    }
+                    MeshNotifications.notifyMessage(
+                        context = this,
+                        peerName = sender.take(12) + "…",
+                        body = getString(R.string.notification_message_text),
+                    )
+                }
+                is IncomingMessageResult.RekeyReceived -> runtime.applyRekey(
                     familySpaceId = familySpaceId,
-                    peerDeviceKeyId = sender,
-                    peerAgreementPublicKeyBytes = peerKey,
-                    messageId = result.message.id,
-                    receivedAtEpochMillis = receivedAt,
+                    senderDeviceKeyId = inbound.peerDeviceKeyId,
+                    bindingText = result.bindingText,
+                    nowEpochMillis = receivedAt,
                 )
+                else -> Unit
             }
-            MeshNotifications.notifyMessage(
-                context = this,
-                peerName = sender.take(12) + "…",
-                body = getString(R.string.notification_message_text),
-            )
         }
     }
 

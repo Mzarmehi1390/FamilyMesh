@@ -246,6 +246,20 @@ fun FamilyMeshChatScreen(
                     }
                 }
                 is IncomingMessageResult.ReceiptApplied -> receivedCount += 1
+                is IncomingMessageResult.RekeyReceived -> {
+                    keyStatus = if (
+                        runtime.applyRekey(
+                            familySpaceId = familySpaceId,
+                            senderDeviceKeyId = inbound.peerDeviceKeyId,
+                            bindingText = result.bindingText,
+                            nowEpochMillis = System.currentTimeMillis(),
+                        )
+                    ) {
+                        context.getString(R.string.chat_rekey_applied)
+                    } else {
+                        context.getString(R.string.chat_rekey_invalid)
+                    }
+                }
                 is IncomingMessageResult.RemovalNoticeReceived -> {
                     val notice = try {
                         SignedDeviceRemovalNoticeTextCodec.decode(result.noticeText)
@@ -261,8 +275,11 @@ fun FamilyMeshChatScreen(
                                 nowEpochMillis = System.currentTimeMillis(),
                             )
                         ) {
-                            is RemovalNoticeAcceptanceResult.Removed ->
+                            is RemovalNoticeAcceptanceResult.Removed -> {
+                                // The device is gone here too; rekey the remaining pairs.
+                                runtime.rotateAndBroadcast(familySpaceId, System.currentTimeMillis())
                                 context.getString(R.string.chat_notice_removed)
+                            }
                             is RemovalNoticeAcceptanceResult.AlreadyRemoved ->
                                 context.getString(R.string.chat_notice_already_removed)
                             RemovalNoticeAcceptanceResult.UnknownFamily ->
@@ -614,6 +631,8 @@ fun FamilyMeshChatScreen(
                                 )
                             ) {
                                 DeviceRemovalResult.Removed -> {
+                                    // The device is gone; announce this installation's new key.
+                                    runtime.rotateAndBroadcast(familySpaceId, System.currentTimeMillis())
                                     val radio = transport
                                     if (radio == null) {
                                         context.getString(R.string.chat_removed)

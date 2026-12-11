@@ -386,4 +386,6 @@
     <string name="chat_image_unreadable">The image could not be shown.</string>
     <string name="chat_attachment_too_large">The attachment exceeds the 48 KiB limit.</string>
     <string name="chat_attachment_read_failed">The attachment could not be read.</string>
+    <string name="chat_rekey_applied">The peer rotated its key and the new one was accepted.</string>
+    <string name="chat_rekey_invalid">The key rotation announcement was not valid.</string>
 </resources>

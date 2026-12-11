@@ -1,24 +1,32 @@
 package com.familymesh.app.mesh
 
 import android.content.Context
+import com.familymesh.core.common.domain.EnrollmentFinalizationRepository
 import com.familymesh.core.common.domain.messaging.MessagingRepository
 import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
+import com.familymesh.core.crypto.AgreementKeyBindingTextCodec
 import com.familymesh.core.crypto.MessageCipherSuite
 import com.familymesh.core.identity.DeviceKeyManager
+import com.familymesh.core.messaging.AgreementKeyAcceptanceResult
 import com.familymesh.core.messaging.AgreementKeyAcceptanceService
+import com.familymesh.core.messaging.AgreementKeyRotationResult
+import com.familymesh.core.messaging.AgreementKeyRotationService
 import com.familymesh.core.messaging.ConversationRatchetService
 import com.familymesh.core.messaging.MessageDeliveryService
 import com.familymesh.core.messaging.MessageReceiveService
 import com.familymesh.core.messaging.MessageReceiptService
 import com.familymesh.core.messaging.MessageSendService
+import com.familymesh.core.messaging.RekeySendResult
 import com.familymesh.core.transport.BleMeshTransport
 import com.familymesh.core.transport.MeshTransport
 import com.familymesh.core.transport.WifiDirectMeshTransport
+import java.util.Base64
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -40,6 +48,8 @@ class MeshRuntime(
     private val agreementKeys: PeerAgreementKeyRepository,
     private val agreementKeyAcceptanceService: AgreementKeyAcceptanceService,
     private val ratchet: ConversationRatchetService,
+    private val rotationService: AgreementKeyRotationService,
+    private val finalization: EnrollmentFinalizationRepository,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var retryJob: Job? = null
@@ -126,6 +136,80 @@ class MeshRuntime(
     fun deliveryService(): MessageDeliveryService? = deliveryService
 
     fun receiptService(): MessageReceiptService? = receiptService
+
+    /**
+     * Applies one rotated binding from a `REKEY` message (ADR 0035): verifies
+     * it against the sender's trusted device signing key, replaces the stored
+     * key, and drops the pair's chains.
+     */
+    suspend fun applyRekey(
+        familySpaceId: String,
+        senderDeviceKeyId: String,
+        bindingText: String,
+        nowEpochMillis: Long,
+    ): Boolean {
+        val device = runCatching {
+            finalization.observeAuthenticatedDevices(familySpaceId)
+                .first()
+                .firstOrNull { it.deviceKeyId == senderDeviceKeyId }
+        }.getOrNull() ?: return false
+        val signingKey = runCatching {
+            Base64.getDecoder().decode(device.publicKeyBase64)
+        }.getOrNull() ?: return false
+        val binding = runCatching {
+            AgreementKeyBindingTextCodec.decode(bindingText.trim())
+        }.getOrNull() ?: return false
+        return agreementKeyAcceptanceService.acceptRekey(
+            familySpaceId = familySpaceId,
+            deviceKeyId = senderDeviceKeyId,
+            deviceSigningPublicKeyBytes = signingKey,
+            binding = binding,
+            nowEpochMillis = nowEpochMillis,
+        ) is AgreementKeyAcceptanceResult.Stored
+    }
+
+    /**
+     * Runs one two-phase rotation and announces it to the remaining devices
+     * (ADR 0035). The key is committed only when at least one peer received
+     * the binding; with nobody reachable the prepared key is dropped and the
+     * old key stays active.
+     */
+    suspend fun rotateAndBroadcast(familySpaceId: String, nowEpochMillis: Long): Int {
+        val prepared = rotationService.prepare(familySpaceId, nowEpochMillis)
+        val bindingText = (prepared as? AgreementKeyRotationResult.Prepared)?.bindingText
+            ?: return -1
+        val sender = sendService()
+        if (sender == null) {
+            rotationService.discard()
+            return -1
+        }
+        val ownKeyId = deviceKeyManager.getPublicIdentity()?.keyId
+        var delivered = 0
+        val peers = runCatching {
+            finalization.observeAuthenticatedDevices(familySpaceId).first()
+        }.getOrDefault(emptyList())
+        for (peer in peers) {
+            if (peer.deviceKeyId == ownKeyId) continue
+            val peerKey = agreementKeys.findAgreementKey(familySpaceId, peer.deviceKeyId)
+                ?: continue
+            if (sender.sendRekey(
+                    familySpaceId = familySpaceId,
+                    peerDeviceKeyId = peer.deviceKeyId,
+                    peerAgreementPublicKeyBytes = peerKey,
+                    bindingText = bindingText,
+                    sentAtEpochMillis = nowEpochMillis,
+                ) == RekeySendResult.Delivered
+            ) {
+                delivered += 1
+            }
+        }
+        if (delivered > 0) {
+            rotationService.commit(familySpaceId)
+        } else {
+            rotationService.discard()
+        }
+        return delivered
+    }
 
     private fun createTransport(radio: MeshRadio, localDeviceKeyId: String): MeshTransport =
         when (radio) {

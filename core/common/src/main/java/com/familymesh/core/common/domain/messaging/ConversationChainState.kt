@@ -50,4 +50,11 @@ interface ConversationChainRepository {
     suspend fun updateChain(state: ConversationChainState): Boolean
 
     suspend fun deleteChains(familySpaceId: String, peerDeviceKeyId: String): Boolean
+
+    /**
+     * Drops both chains of every peer in one family (ADR 0035): a rotation of
+     * the local agreement key invalidates every chain seeded from the old key.
+     */
+    suspend fun deleteChainsForFamily(familySpaceId: String): Boolean =
+        throw UnsupportedOperationException("This store cannot clear a family's chains.")
 }

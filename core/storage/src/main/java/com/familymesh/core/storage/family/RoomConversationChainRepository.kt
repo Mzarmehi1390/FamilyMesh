@@ -55,4 +55,7 @@ class RoomConversationChainRepository(
         familySpaceId: String,
         peerDeviceKeyId: String,
     ): Boolean = dao.deleteChains(familySpaceId, peerDeviceKeyId) > 0
+
+    override suspend fun deleteChainsForFamily(familySpaceId: String): Boolean =
+        dao.deleteChainsForFamily(familySpaceId) > 0
 }

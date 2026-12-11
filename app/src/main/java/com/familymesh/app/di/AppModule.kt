@@ -54,6 +54,7 @@ import com.familymesh.core.identity.DeviceKeySecurityInfoProvider
 import com.familymesh.core.identity.DeviceMessageSigner
 import com.familymesh.core.identity.InitialOwnerTrustBundleService
 import com.familymesh.core.messaging.AgreementKeyAcceptanceService
+import com.familymesh.core.messaging.AgreementKeyRotationService
 import com.familymesh.core.messaging.InvitationAcceptanceService
 import com.familymesh.core.crypto.DeviceRemovalNoticeSigner
 import com.familymesh.core.messaging.RemovalNoticeAcceptanceService
@@ -97,7 +98,8 @@ val appModule = module {
     single<PeerAgreementKeyRepository> {
         RoomPeerAgreementKeyRepository(get<FamilyMeshDatabase>().messagingDao())
     }
-    single { AgreementKeyAcceptanceService(get<PeerAgreementKeyRepository>()) }
+    single { AgreementKeyAcceptanceService(get<PeerAgreementKeyRepository>(), get<ConversationChainRepository>()) }
+    single { AgreementKeyRotationService(get<DeviceKeyManager>(), get<DeviceAgreementKeyManager>(), AgreementKeyBindingIssuer(get<DeviceMessageSigner>()), get<ConversationChainRepository>()) }
     single<TrustedFamilyMembershipResolver> {
         LocalAuthenticatedMembershipResolver(
             familySpaceDao = get<FamilyMeshDatabase>().familySpaceDao(),
@@ -146,6 +148,8 @@ val appModule = module {
             agreementKeys = get(),
             agreementKeyAcceptanceService = get(),
             ratchet = get(),
+            rotationService = get(),
+            finalization = get(),
         )
     }
 }

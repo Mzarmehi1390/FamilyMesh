@@ -1,5 +1,31 @@
 # FamilyMesh Work Log
 
+## 2026-02-24 — Two-phase pairwise key rotation (ADR 0035)
+
+- Recorded why a naive rotation is impossible (the announcement would be
+  sealed with the key it replaces) and the two-phase design in ADR 0035.
+- `DeviceAgreementKeyManager` gains `prepareAgreementKey`,
+  `commitAgreementKey`, and `discardPreparedAgreementKey`; the Keystore
+  implementation keeps a prepared key under its own alias and switches the
+  active alias on commit.
+- New `REKEY` content type whose plaintext is a `FMAB1.` binding;
+  `MessageSendService.sendRekey` seals it with the current pair (static
+  derivation, no ratchet, not stored as a chat message) and
+  `MessageReceiveService` opens it statically and reports
+  `RekeyReceived`.
+- `AgreementKeyRotationService` prepares, commits (clearing the family's
+  chains), and discards; `AgreementKeyAcceptanceService.acceptRekey`
+  verifies the binding, refuses a downgrade by the stored verified time,
+  replaces the key, and drops the pair's chains. The peer-key repository
+  gains `verifiedAtEpochMillis` and `replaceVerifiedAgreementKey`; the chain
+  repository gains `deleteChainsForFamily`.
+- `MeshRuntime` wires `applyRekey` and `rotateAndBroadcast` (commit only
+  when at least one peer acknowledged); the service and the chat loop apply
+  a received `REKEY` and rotate after a removal, and the chat screen shows
+  the outcome.
+- Tests: prepare/commit/discard with real ECDSA bindings, a rekey
+  round-trip between two devices, and downgrade/already-current refusals.
+
 ## 2026-02-24 — Attachments over the sealed text envelope (ADR 0034)
 
 - Added `FMAK1.` attachment records: an attachment rides the message body as

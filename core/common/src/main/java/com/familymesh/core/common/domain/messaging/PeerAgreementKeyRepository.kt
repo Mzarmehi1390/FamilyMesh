@@ -30,6 +30,22 @@ interface PeerAgreementKeyRepository {
         deviceKeyId: String,
     ): ByteArray?
 
+    /** When the stored key was verified, or null when none is stored. */
+    suspend fun verifiedAtEpochMillis(familySpaceId: String, deviceKeyId: String): Long? =
+        throw UnsupportedOperationException("This store cannot report the verified time.")
+
+    /**
+     * Replaces the stored key with a newer verified one (ADR 0035); a caller
+     * must have checked that the new binding is signed and strictly newer.
+     */
+    suspend fun replaceVerifiedAgreementKey(
+        familySpaceId: String,
+        deviceKeyId: String,
+        agreementKeyId: String,
+        agreementPublicKeyBytes: ByteArray,
+        verifiedAtEpochMillis: Long,
+    ): Boolean = throw UnsupportedOperationException("This store cannot replace a key.")
+
     /** Drops the stored key for one peer; used when its device is removed. */
     suspend fun deleteAgreementKey(familySpaceId: String, deviceKeyId: String): Boolean
 }

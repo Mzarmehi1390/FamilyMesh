@@ -160,8 +160,12 @@ The app seals and opens messages through a symmetric ratchet with persisted
 per-direction chains, so a used message key cannot be recomputed: forward
 secrecy holds for sent messages once the chain state is deleted. There is no
 Diffie-Hellman ratchet yet, so a compromised device stays compromised until
-new keys are established, and removing a device does not rotate the chains of
-the remaining peers. A local message store, a send/receive pipeline, sealed
+new keys are established. A removal does rotate the pairwise keys now (ADR
+0035): the remaining devices run a two-phase rotation — prepare a new
+agreement key, announce its signed binding in a `REKEY` message sealed with
+the pair it replaces, then commit and reset every ratchet chain — and a peer
+that misses the announcement falls out of sync until its pair is
+re-established out of band. A local message store, a send/receive pipeline, sealed
 delivery receipts, and a background retry pass for queued messages exist, so
 `DELIVERED` means the peer stored the message. Bluetooth LE and Wi-Fi Direct
 links implement the transport contract over the same bounded link frame, but

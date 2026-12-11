@@ -22,6 +22,14 @@ enum class MessageContentType {
      * ordinal, so the existing content types keep their numbers.
      */
     REMOVAL,
+
+    /**
+     * A signed agreement-key binding announcing a rotated pairwise key
+     * (ADR 0035). The plaintext is a `FMAB1.` binding text; the receiving
+     * device verifies it against the sender's trusted signing key and resets
+     * the pair's ratchet chains. Appended last for the same ordinal reason.
+     */
+    REKEY,
 }
 
 /**

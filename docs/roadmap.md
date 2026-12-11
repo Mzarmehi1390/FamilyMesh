@@ -62,7 +62,7 @@
 - [x] Add authorized local device removal with message and key cleanup (ADR 0021)
 - [x] Propagate a removal notice from the pinned owner to the remaining devices (ADR 0027)
 - [ ] Verify a removal notice between two devices over BLE
-- [ ] Rotate the pairwise key and chains after a removal
+- [x] Rotate the pairwise key and chains after a removal (ADR 0035: two-phase prepare/commit with `REKEY` announcements; not verified on hardware)
 - [x] Add a local self-leave flow that drops the family, its pin, and its accepted invitations (ADR 0028)
 - [ ] Tell the other devices when this device leaves
 - [ ] Implement invitation lifecycle only after protocol review
@@ -96,7 +96,7 @@ Select and document reviewed cryptographic building blocks, key lifecycle, and m
 - [ ] Switch the send, receive, and receipt services to the ratchet chains
 - [x] Switch the send, receive, and receipt services to the ratchet when the runtime provides it
 - [ ] Add a Diffie-Hellman ratchet and rotate the chains on device removal
-- [ ] Rotate the pairwise key on membership change
+- [x] Rotate the pairwise key on membership change (ADR 0035)
 - [ ] Add Android instrumentation coverage for Keystore ECDH
 - [ ] Threat-model the complete message path before claiming production security
 

@@ -5,6 +5,7 @@ import com.familymesh.core.common.domain.messaging.ChatMessage
 import com.familymesh.core.common.domain.messaging.MessageDeliveryState
 import com.familymesh.core.common.domain.messaging.MessagingRepository
 import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
+import com.familymesh.core.crypto.AgreementKeyBindingTextCodec
 import com.familymesh.core.crypto.MessageCipherSuite
 import com.familymesh.core.crypto.MessageContentException
 import com.familymesh.core.crypto.MessageContentType
@@ -71,18 +72,32 @@ class MessageReceiveService(
             deviceKeyId = sealed.senderDeviceKeyId,
         ) ?: return IncomingMessageResult.UnknownPeer
 
-        val plaintext = try {
-            openMessage(sealed, peerAgreementKey, identity.keyId)
-        } catch (_: MessageContentException.AuthenticationFailed) {
-            return IncomingMessageResult.AuthenticationFailed
-        } catch (discarded: RatchetException.MessageKeyDiscarded) {
-            return IncomingMessageResult.MessageKeyDiscarded(discarded.counter)
-        } catch (_: RatchetException) {
-            return IncomingMessageResult.KeyUnavailable
-        } catch (_: IllegalArgumentException) {
-            return IncomingMessageResult.InvalidPayload
-        } catch (_: Exception) {
-            return IncomingMessageResult.KeyUnavailable
+        val plaintext = if (sealed.contentType == MessageContentType.REKEY) {
+            // A rekey announcement is sealed with the key pair it replaces, so
+            // it must open with the static derivation, never the ratchet.
+            try {
+                cipherSuite.openContent(sealed, peerAgreementKey, identity.keyId)
+            } catch (_: MessageContentException.AuthenticationFailed) {
+                return IncomingMessageResult.AuthenticationFailed
+            } catch (_: IllegalArgumentException) {
+                return IncomingMessageResult.InvalidPayload
+            } catch (_: Exception) {
+                return IncomingMessageResult.KeyUnavailable
+            }
+        } else {
+            try {
+                openMessage(sealed, peerAgreementKey, identity.keyId)
+            } catch (_: MessageContentException.AuthenticationFailed) {
+                return IncomingMessageResult.AuthenticationFailed
+            } catch (discarded: RatchetException.MessageKeyDiscarded) {
+                return IncomingMessageResult.MessageKeyDiscarded(discarded.counter)
+            } catch (_: RatchetException) {
+                return IncomingMessageResult.KeyUnavailable
+            } catch (_: IllegalArgumentException) {
+                return IncomingMessageResult.InvalidPayload
+            } catch (_: Exception) {
+                return IncomingMessageResult.KeyUnavailable
+            }
         }
 
         if (plaintext.contentType == MessageContentType.RECEIPT) {
@@ -106,6 +121,20 @@ class MessageReceiveService(
             val noticeText = decodeText(plaintext.plaintext)
                 ?: return IncomingMessageResult.InvalidPayload
             return IncomingMessageResult.RemovalNoticeReceived(noticeText)
+        }
+
+        if (plaintext.contentType == MessageContentType.REKEY) {
+            val bindingText = decodeText(plaintext.plaintext)
+                ?: return IncomingMessageResult.InvalidPayload
+            val binding = try {
+                AgreementKeyBindingTextCodec.decode(bindingText)
+            } catch (_: Exception) {
+                return IncomingMessageResult.InvalidPayload
+            }
+            if (binding.deviceKeyId != sealed.senderDeviceKeyId) {
+                return IncomingMessageResult.InvalidPayload
+            }
+            return IncomingMessageResult.RekeyReceived(bindingText)
         }
 
         val body = decodeText(plaintext.plaintext) ?: return IncomingMessageResult.InvalidPayload
@@ -198,6 +227,15 @@ sealed interface IncomingMessageResult {
      * owner and removes the device.
      */
     data class RemovalNoticeReceived(val noticeText: String) : IncomingMessageResult
+
+    /**
+     * A rotated agreement-key binding arrived (ADR 0035).
+     *
+     * It is authenticated and decrypted but not applied here: the caller
+     * verifies the binding against the sender's trusted signing key and
+     * applies it through `AgreementKeyAcceptanceService.acceptRekey`.
+     */
+    data class RekeyReceived(val bindingText: String) : IncomingMessageResult
 
     /** This message ID is already stored; the envelope is a replay. */
     data object Duplicate : IncomingMessageResult

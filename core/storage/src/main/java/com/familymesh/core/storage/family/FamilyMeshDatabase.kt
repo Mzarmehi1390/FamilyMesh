@@ -265,6 +265,9 @@ interface ConversationChainDao {
 
     @Query("DELETE FROM conversation_chains WHERE familySpaceId = :familySpaceId AND peerDeviceKeyId = :peerDeviceKeyId")
     suspend fun deleteChains(familySpaceId: String, peerDeviceKeyId: String): Int
+
+    @Query("DELETE FROM conversation_chains WHERE familySpaceId = :familySpaceId")
+    suspend fun deleteChainsForFamily(familySpaceId: String): Int
 }
 
 @Dao
@@ -457,6 +460,9 @@ interface MessagingDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertPeerAgreementKey(entity: PeerAgreementKeyEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun replacePeerAgreementKey(entity: PeerAgreementKeyEntity): Long
 
     @Query("DELETE FROM peer_agreement_keys WHERE familySpaceId = :familySpaceId AND deviceKeyId = :deviceKeyId")
     suspend fun deletePeerAgreementKey(familySpaceId: String, deviceKeyId: String): Int

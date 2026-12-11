@@ -6,6 +6,7 @@ import com.familymesh.core.common.domain.messaging.MessageDeliveryState
 import com.familymesh.core.common.domain.messaging.MessagingRepository
 import com.familymesh.core.common.domain.messaging.OutgoingAttachment
 import com.familymesh.core.crypto.MessageCipherSuite
+import com.familymesh.core.crypto.MessageContentType
 import com.familymesh.core.crypto.SealedMessage
 import com.familymesh.core.crypto.SealedMessageTextCodec
 import com.familymesh.core.identity.DeviceKeyManager
@@ -175,6 +176,55 @@ class MessageSendService(
         }
     }
     /**
+     * Sends one rotated agreement-key binding to one peer (ADR 0035).
+     *
+     * The binding is sealed with the static conversation key of the current
+     * key pair and is deliberately not routed through the ratchet: the
+     * receiver has not reset its chains yet, so a ratcheted envelope would
+     * not open. It is also not stored as a chat message.
+     */
+    suspend fun sendRekey(
+        familySpaceId: String,
+        peerDeviceKeyId: String,
+        peerAgreementPublicKeyBytes: ByteArray,
+        bindingText: String,
+        sentAtEpochMillis: Long,
+    ): RekeySendResult {
+        if (bindingText.isBlank()) return RekeySendResult.InvalidRequest
+        if (sentAtEpochMillis < 0L) return RekeySendResult.InvalidRequest
+
+        val identity = try {
+            deviceKeyManager.getPublicIdentity()
+        } catch (_: Exception) {
+            null
+        } ?: return RekeySendResult.NoDeviceIdentity
+
+        val sealed = try {
+            cipherSuite.seal(
+                familySpaceId = familySpaceId,
+                senderDeviceKeyId = identity.keyId,
+                recipientDeviceKeyId = peerDeviceKeyId,
+                peerAgreementPublicKeyBytes = peerAgreementPublicKeyBytes,
+                messageId = messageIds(),
+                sentAtEpochMillis = sentAtEpochMillis,
+                plaintext = bindingText.toByteArray(Charsets.UTF_8),
+                contentType = MessageContentType.REKEY,
+            )
+        } catch (_: IllegalArgumentException) {
+            return RekeySendResult.InvalidRequest
+        } catch (_: Exception) {
+            return RekeySendResult.KeyUnavailable
+        }
+
+        val payload = SealedMessageTextCodec.encode(sealed).toByteArray(Charsets.UTF_8)
+        return when (transport.send(peerDeviceKeyId, payload)) {
+            MeshSendResult.Sent -> RekeySendResult.Delivered
+            MeshSendResult.PeerUnavailable -> RekeySendResult.PeerUnavailable
+            MeshSendResult.PayloadRejected -> RekeySendResult.InvalidRequest
+        }
+    }
+
+    /**
      * Seals with the ratchet chains when they are wired, and with the static
      * conversation key otherwise.
      */
@@ -186,9 +236,10 @@ class MessageSendService(
         messageId: String,
         sentAtEpochMillis: Long,
         plaintext: ByteArray,
+        contentType: MessageContentType = MessageContentType.MESSAGE,
     ): SealedMessage {
         val currentRatchet = ratchet
-        return if (currentRatchet != null) {
+        return if (currentRatchet != null && contentType == MessageContentType.MESSAGE) {
             currentRatchet.seal(
                 familySpaceId = familySpaceId,
                 senderDeviceKeyId = senderDeviceKeyId,
@@ -207,9 +258,27 @@ class MessageSendService(
                 messageId = messageId,
                 sentAtEpochMillis = sentAtEpochMillis,
                 plaintext = plaintext,
+                contentType = contentType,
             )
         }
     }
+}
+
+/**
+ * Result of sending one `REKEY` message; it is never stored as a chat message.
+ */
+sealed interface RekeySendResult {
+    /** The transport accepted the sealed binding. */
+    data object Delivered : RekeySendResult
+
+    /** The peer is not reachable right now. */
+    data object PeerUnavailable : RekeySendResult
+
+    data object InvalidRequest : RekeySendResult
+
+    data object NoDeviceIdentity : RekeySendResult
+
+    data object KeyUnavailable : RekeySendResult
 }
 
 /** The body a message is stored with: plain text or an encoded attachment. */

@@ -128,6 +128,31 @@ class RoomPeerAgreementKeyRepository(
         }
     }
 
+    override suspend fun verifiedAtEpochMillis(
+        familySpaceId: String,
+        deviceKeyId: String,
+    ): Long? = dao.getPeerAgreementKey(familySpaceId, deviceKeyId)?.verifiedAtEpochMillis
+
+    override suspend fun replaceVerifiedAgreementKey(
+        familySpaceId: String,
+        deviceKeyId: String,
+        agreementKeyId: String,
+        agreementPublicKeyBytes: ByteArray,
+        verifiedAtEpochMillis: Long,
+    ): Boolean {
+        require(agreementPublicKeyBytes.isNotEmpty()) { "Agreement key must not be empty." }
+        val encoded = Base64.getEncoder().encodeToString(agreementPublicKeyBytes)
+        return dao.replacePeerAgreementKey(
+            PeerAgreementKeyEntity(
+                familySpaceId = familySpaceId,
+                deviceKeyId = deviceKeyId,
+                agreementKeyId = agreementKeyId,
+                publicKeyBase64 = encoded,
+                verifiedAtEpochMillis = verifiedAtEpochMillis,
+            )
+        ) != -1L
+    }
+
     override suspend fun deleteAgreementKey(
         familySpaceId: String,
         deviceKeyId: String,

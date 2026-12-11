@@ -81,6 +81,26 @@ interface DeviceAgreementKeyManager {
     /** Provisions the one agreement key of this installation; never overwrites one. */
     suspend fun createAgreementKey(): DeviceAgreementPublicKey
 
+    /**
+     * Generates a new agreement key without switching to it (ADR 0035).
+     *
+     * A key announced while it is already active could not be announced at
+     * all: the announcement is sealed with the old key pair, so the new key
+     * must stay inactive until every peer has acknowledged it. Providers that
+     * cannot prepare a key may inherit this refusal; the Keystore
+     * implementation prepares a real one.
+     */
+    suspend fun prepareAgreementKey(): DeviceAgreementPublicKey =
+        throw UnsupportedOperationException("This agreement key provider cannot prepare a key.")
+
+    /** Switches the active key to the prepared one. */
+    suspend fun commitAgreementKey() =
+        throw UnsupportedOperationException("This agreement key provider cannot commit a key.")
+
+    /** Drops the prepared key and keeps the active one unchanged. */
+    suspend fun discardPreparedAgreementKey() =
+        throw UnsupportedOperationException("This agreement key provider cannot discard a key.")
+
     /** Derives the raw ECDH shared secret with one already-trusted peer key. */
     suspend fun agreeWith(remoteAgreementPublicKeyBytes: ByteArray): ByteArray
 }
