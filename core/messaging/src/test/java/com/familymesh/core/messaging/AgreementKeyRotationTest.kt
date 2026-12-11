@@ -159,7 +159,7 @@ class AgreementKeyRotationTest {
             receiverKeys.findAgreementKey("family-1", "device-a")!!
                 .contentEquals(keys.prepared!!.agreementPublicKeyBytes),
         )
-        assertEquals(listOf("family-1"), receiverChains.clearedPeers.map { it.second })
+        assertEquals(listOf("device-a"), receiverChains.clearedPeers.map { it.second })
     }
 
     @Test
@@ -182,21 +182,18 @@ class AgreementKeyRotationTest {
     @Test
     fun theCurrentKeyIsReportedAsAlreadyCurrent() = runBlocking {
         keys.activateFirst()
-        rotation.prepare("family-1", now)
-        val prepared = keys.prepared!!
+        val prepared = rotation.prepare("family-1", now) as AgreementKeyRotationResult.Prepared
+        val binding = AgreementKeyBindingTextCodec.decode(prepared.bindingText)
         val peers = InMemoryPeerKeys().apply {
             storeVerifiedAgreementKey(
-                "family-1", "device-a", "current", prepared.agreementPublicKeyBytes, now,
+                "family-1", "device-a", "current", binding.agreementPublicKeyBytes, now,
             )
         }
         val acceptance = AgreementKeyAcceptanceService(peers, FakeChains())
-        val binding = AgreementKeyBindingTextCodec.decode(
-            (rotation.prepare("family-1", now + 1_000) as AgreementKeyRotationResult.Prepared).bindingText,
-        )
 
         assertEquals(
             AgreementKeyAcceptanceResult.AlreadyCurrent,
-            acceptance.acceptRekey("family-1", "device-a", signingPair.public.encoded, binding, now + 1_000),
+            acceptance.acceptRekey("family-1", "device-a", signingPair.public.encoded, binding, now),
         )
     }
 
