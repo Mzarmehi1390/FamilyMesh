@@ -1,5 +1,11 @@
 # FamilyMesh Work Log
 
+## 2026-02-24 — App lock re-arms on leaving the app
+
+- The lock gate had asked for the PIN only on the first composition; a
+  lifecycle observer now clears the unlocked flag on `ON_STOP`, so every
+  return to the app asks again while the process stays alive.
+
 ## 2026-02-24 — Two-device verification checklist
 
 - Added `docs/verification.md`: the phase-by-phase checklist for the first
