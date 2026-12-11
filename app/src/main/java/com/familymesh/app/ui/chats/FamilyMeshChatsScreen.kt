@@ -106,7 +106,8 @@ fun FamilyMeshChatsScreen(
             rows
         } else {
             rows.filter { (device, chat) ->
-                device.deviceKeyId.contains(needle, ignoreCase = true) ||
+                device.displayName.contains(needle, ignoreCase = true) ||
+                    device.deviceKeyId.contains(needle, ignoreCase = true) ||
                     chat?.lastBody?.contains(needle, ignoreCase = true) == true
             }
         }
