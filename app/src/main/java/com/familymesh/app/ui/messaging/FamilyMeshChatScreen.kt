@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.media.MediaPlayer
+import android.media.MediaRecorder
 import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.PickVisualMediaRequest
@@ -109,7 +111,10 @@ import com.familymesh.core.messaging.RemovalPropagationService
 import com.familymesh.core.transport.MeshSendResult
 import com.familymesh.core.transport.MeshTransport
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.util.Base64
+import java.util.UUID
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -167,6 +172,10 @@ fun FamilyMeshChatScreen(
     var showAttachMenu by remember { mutableStateOf(false) }
     val tooLargeText = stringResource(R.string.chat_attachment_too_large)
     val readFailedText = stringResource(R.string.chat_attachment_read_failed)
+    var recorder by remember { mutableStateOf<MediaRecorder?>(null) }
+    var recordFile by remember { mutableStateOf<File?>(null) }
+    var recordSeconds by remember { mutableStateOf(0) }
+    val isRecording = recorder != null
 
     LaunchedEffect(transport) {
         val current = transport ?: return@LaunchedEffect
@@ -330,6 +339,17 @@ fun FamilyMeshChatScreen(
         if (chatItems.isNotEmpty()) listState.animateScrollToItem(0)
     }
 
+    LaunchedEffect(isRecording) {
+        while (isRecording) {
+            delay(1_000)
+            recordSeconds += 1
+            if (recordSeconds >= MAX_VOICE_SECONDS) {
+                stopVoiceRecording(send = true)
+                break
+            }
+        }
+    }
+
     fun startBluetooth() {
         permissionLauncher.launch(
             arrayOf(
@@ -378,6 +398,12 @@ fun FamilyMeshChatScreen(
                     .trim()
                 if (raw.isBlank()) "file" else raw
             }
+            sendAttachmentBytes(kind, name, bytes)
+        }
+    }
+
+    fun sendAttachmentBytes(kind: MessageAttachmentKind, name: String, bytes: ByteArray) {
+        scope.launch {
             val peerAgreementKey = agreementKeys.findAgreementKey(familySpaceId, peerDeviceKeyId)
             if (peerAgreementKey == null) {
                 sendStatus = context.getString(R.string.chat_peer_key_missing)
@@ -410,6 +436,62 @@ fun FamilyMeshChatScreen(
                     context.getString(R.string.chat_key_unavailable)
             }
         }
+    }
+
+    fun startVoiceRecording() {
+        val file = File(context.cacheDir, "voice-" + System.currentTimeMillis() + ".amr")
+        try {
+            recorder = startRecorder(context, file)
+            recordFile = file
+            recordSeconds = 0
+        } catch (_: Exception) {
+            runCatching { file.delete() }
+            recorder = null
+            recordFile = null
+            sendStatus = context.getString(R.string.chat_voice_failed)
+        }
+    }
+
+    fun stopVoiceRecording(send: Boolean) {
+        val current = recorder
+        val file = recordFile
+        recorder = null
+        recordFile = null
+        val captured = try {
+            current?.stop()
+            true
+        } catch (_: Exception) {
+            false
+        } finally {
+            runCatching { current?.release() }
+        }
+        recordSeconds = 0
+        if (!send || !captured || file == null) {
+            runCatching { file?.delete() }
+            if (send) sendStatus = context.getString(R.string.chat_voice_failed)
+            return
+        }
+        val bytes = runCatching { file.readBytes() }.getOrNull()
+        runCatching { file.delete() }
+        if (bytes == null) {
+            sendStatus = readFailedText
+            return
+        }
+        if (bytes.size > AttachmentCodec.MAX_CONTENT_BYTES) {
+            sendStatus = tooLargeText
+            return
+        }
+        sendAttachmentBytes(
+            MessageAttachmentKind.VOICE,
+            "voice-" + System.currentTimeMillis() + ".amr",
+            bytes,
+        )
+    }
+
+    val micPermission = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) startVoiceRecording() else sendStatus = readFailedText
     }
 
     val photoPicker = rememberLauncherForActivityResult(
@@ -532,6 +614,14 @@ fun FamilyMeshChatScreen(
                     ) {
                         Text(stringResource(R.string.chat_attach_file))
                     }
+                    TextButton(
+                        onClick = {
+                            showAttachMenu = false
+                            micPermission.launch(Manifest.permission.RECORD_AUDIO)
+                        },
+                    ) {
+                        Text(stringResource(R.string.chat_attach_voice))
+                    }
                 }
             },
         )
@@ -560,15 +650,23 @@ fun FamilyMeshChatScreen(
         },
         bottomBar = {
             if (!showSettings) {
-                ChatComposer(
-                    body = body,
-                    onBodyChange = { body = it },
-                    queuedCount = queuedCount,
-                    status = sendStatus,
-                    onSend = { sendMessage() },
-                    onRetry = { retryQueued() },
-                    onAttach = { showAttachMenu = true },
-                )
+                Column {
+                    if (isRecording) {
+                        RecordingBar(
+                            seconds = recordSeconds,
+                            onStop = { send -> stopVoiceRecording(send) },
+                        )
+                    }
+                    ChatComposer(
+                        body = body,
+                        onBodyChange = { body = it },
+                        queuedCount = queuedCount,
+                        status = sendStatus,
+                        onSend = { sendMessage() },
+                        onRetry = { retryQueued() },
+                        onAttach = { showAttachMenu = true },
+                    )
+                }
             }
         },
         containerColor = MaterialTheme.colorScheme.background,
@@ -1076,7 +1174,7 @@ private fun ChatBubble(message: ChatMessage, onCopy: () -> Unit) {
     }
 }
 
-/** Renders one attachment inside its bubble: an image or a named file row. */
+/** Renders one attachment inside its bubble: an image, a named file, or a voice note. */
 @Composable
 private fun AttachmentContent(attachment: MessageAttachment, body: String) {
     when (attachment.kind) {
@@ -1122,6 +1220,129 @@ private fun AttachmentContent(attachment: MessageAttachment, body: String) {
                     )
                 }
             }
+        }
+        MessageAttachmentKind.VOICE -> VoiceRow(body)
+    }
+}
+
+/** Plays a received voice note from its sealed body through a temp file. */
+@Composable
+private fun VoiceRow(body: String) {
+    val context = LocalContext.current
+    var playing by remember { mutableStateOf(false) }
+    var player by remember { mutableStateOf<MediaPlayer?>(null) }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose {
+            player?.release()
+            player = null
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .clickable {
+                    val current = player
+                    if (current != null) {
+                        runCatching { current.stop() }
+                        current.release()
+                        player = null
+                        playing = false
+                    } else {
+                        val bytes = AttachmentCodec.decode(body)?.content
+                        if (bytes == null) {
+                            playing = false
+                        } else {
+                            val file = File(context.cacheDir, "voice-${UUID.randomUUID()}.amr")
+                            try {
+                                file.writeBytes(bytes)
+                                val media = MediaPlayer()
+                                media.setDataSource(file.path)
+                                media.setOnCompletionListener {
+                                    it.release()
+                                    runCatching { file.delete() }
+                                    player = null
+                                    playing = false
+                                }
+                                media.prepare()
+                                media.start()
+                                player = media
+                                playing = true
+                            } catch (_: Exception) {
+                                runCatching { file.delete() }
+                                playing = false
+                            }
+                        }
+                    }
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = if (playing) MeshIcons.Pause else MeshIcons.Play,
+                fontFamily = FontAwesomeSolid,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = stringResource(R.string.chat_voice),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+/** The bar shown while a voice note is being recorded. */
+@Composable
+private fun RecordingBar(seconds: Int, onStop: (send: Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(10.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.error),
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(
+            text = stringResource(R.string.chat_recording) + " " + seconds / 60 + ":" +
+                (seconds % 60).toString().padStart(2, '0'),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .clickable { onStop(false) },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = MeshIcons.Close,
+                fontFamily = FontAwesomeSolid,
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .clickable { onStop(true) },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = MeshIcons.Send,
+                fontFamily = FontAwesomeSolid,
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }
@@ -1554,6 +1775,21 @@ private sealed interface AttachmentRead {
 }
 
 private const val MAX_IMAGE_EDGE = 1024
+
+/** AMR-NB at 12.2 kbps is about 1.5 KiB/s, so this keeps a note under the cap. */
+private const val MAX_VOICE_SECONDS = 30
+
+private fun startRecorder(context: Context, file: File): MediaRecorder =
+    MediaRecorder().apply {
+        setAudioSource(MediaRecorder.AudioSource.MIC)
+        setOutputFormat(MediaRecorder.OutputFormat.AMR_NB)
+        setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB)
+        setAudioEncodingBitRate(12200)
+        setAudioSamplingRate(8000)
+        setOutputFile(file.absolutePath)
+        prepare()
+        start()
+    }
 
 private fun readAttachment(context: Context, uri: Uri, kind: MessageAttachmentKind): AttachmentRead =
     when (kind) {

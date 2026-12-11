@@ -1,5 +1,17 @@
 # FamilyMesh Work Log
 
+## 2026-02-24 — Voice notes as attachments
+
+- Added the `VOICE` attachment kind (appended to the enum, so existing
+  records keep their ordinal): MediaRecorder captures AMR-NB into the cache,
+  the note is capped at 30 seconds so its bytes stay under the 48 KiB
+  attachment cap, and stopping sends it through the same sealed path as
+  photos and files.
+- The composer's attach dialog gains a voice option behind the
+  `RECORD_AUDIO` permission (added to the manifest), a red recording bar
+  with elapsed time, discard, and send, and the bubble renders a
+  play/pause row that plays the note from a temp file.
+
 ## 2026-02-24 — Two-phase pairwise key rotation (ADR 0035)
 
 - Recorded why a naive rotation is impossible (the announcement would be

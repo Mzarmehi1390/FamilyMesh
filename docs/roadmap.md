@@ -144,6 +144,7 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Notify a stored message that came from a peer other than the open chat
 - [x] Receive in the service itself, so a message arrives with no chat screen open
 - [x] Send and receive photos and files as `FMAK1.` records inside the sealed body (ADR 0034; 48 KiB cap, images downscaled)
+- [x] Record and play voice notes as `FMAK1.` records (AMR-NB, capped at 30 seconds)
 
 ## Milestone 5 — Hardening and release
 

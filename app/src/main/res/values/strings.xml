@@ -388,4 +388,10 @@
     <string name="chat_attachment_read_failed">خواندن پیوست ممکن نشد.</string>
     <string name="chat_rekey_applied">کلید همتا چرخید و کلید تازه‌اش پذیرفته شد.</string>
     <string name="chat_rekey_invalid">اعلام کلید تازه معتبر نبود.</string>
+
+    <!-- Voice notes -->
+    <string name="chat_attach_voice">پیام صوتی</string>
+    <string name="chat_voice">پیام صوتی</string>
+    <string name="chat_recording">در حال ضبط</string>
+    <string name="chat_voice_failed">ضبط صدا ممکن نشد.</string>
 </resources>

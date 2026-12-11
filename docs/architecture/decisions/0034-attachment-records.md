@@ -43,8 +43,10 @@ An attachment rides through the same body the text does, in a bounded
   `attachmentByteCount`, nullable); the bytes are re-read from the body when
   a bubble renders them. A pre-v15 row has no metadata and renders as text.
 * Images are downscaled by the sending device (long edge ≤ 1,024 px, JPEG,
-  quality steps down until the record fits). Voice notes and captions are
-  out of scope here.
+  quality steps down until the record fits). Voice notes are recorded as
+  AMR-NB and capped at 30 seconds, which keeps their bytes under the cap at
+  the chosen bit rate; they are carried as kind `2` and render as a
+  play/pause row. Captions are out of scope here.
 
 ## Consequences
 

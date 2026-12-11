@@ -60,6 +60,9 @@ object MeshIcons {
     const val Paperclip = "\uF0C6"
     const val Image = "\uF03E"
     const val File = "\uF016"
+    const val Microphone = "\uF130"
+    const val Play = "\uF04B"
+    const val Pause = "\uF04C"
 }
 
 private val LightColors = lightColorScheme(

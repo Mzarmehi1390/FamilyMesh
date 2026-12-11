@@ -178,7 +178,8 @@ downscaled to a 1,024-pixel edge and re-compressed on the sending device.
 The envelope bounds grew to match (64 KiB AEAD plaintext, 96 KiB payload,
 120,000-character body); a plain text send keeps its 2,000-character bound.
 The message row stores only the attachment metadata; the bytes stay in the
-body until a bubble renders them.
+body until a bubble renders them. Voice notes are recorded as AMR-NB, capped
+at 30 seconds, and play from a play/pause row in their bubble.
 
 See [Architecture](docs/architecture/overview.md),
 [Device identity and trust](docs/architecture/device-identity-and-trust.md),

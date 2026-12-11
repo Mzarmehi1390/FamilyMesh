@@ -8,6 +8,9 @@ import java.util.Base64
 enum class MessageAttachmentKind {
     IMAGE,
     FILE,
+
+    /** A recorded voice note in AMR-NB inside a 3GP-style stream. */
+    VOICE,
 }
 
 /** The metadata of one attachment, kept on the message row without its bytes. */

@@ -388,4 +388,10 @@
     <string name="chat_attachment_read_failed">The attachment could not be read.</string>
     <string name="chat_rekey_applied">The peer rotated its key and the new one was accepted.</string>
     <string name="chat_rekey_invalid">The key rotation announcement was not valid.</string>
+
+    <!-- Voice notes -->
+    <string name="chat_attach_voice">Voice message</string>
+    <string name="chat_voice">Voice message</string>
+    <string name="chat_recording">Recording</string>
+    <string name="chat_voice_failed">Recording audio failed.</string>
 </resources>
