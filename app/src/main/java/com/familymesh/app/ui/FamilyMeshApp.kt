@@ -15,6 +15,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,8 +30,11 @@ import androidx.compose.ui.unit.sp
 import com.familymesh.app.R
 import com.familymesh.app.ui.chats.FamilyMeshChatsScreen
 import com.familymesh.app.ui.invitations.FamilyMeshInvitationsScreen
+import com.familymesh.app.ui.lock.AppLockScreen
 import com.familymesh.app.ui.messaging.FamilyMeshChatScreen
 import com.familymesh.app.ui.setup.SetupSettingsScreen
+import com.familymesh.core.common.domain.AppLockRepository
+import org.koin.compose.koinInject
 
 /** The app: the chat list, one chat, invitations, and setup. */
 @Composable
@@ -38,6 +42,13 @@ fun FamilyMeshApp() {
     var screen by remember { mutableStateOf(Screen.CHATS) }
     var chatFamilySpaceId by remember { mutableStateOf("") }
     var chatPeerDeviceKeyId by remember { mutableStateOf("") }
+    val appLockRepository: AppLockRepository = koinInject()
+    val lockEnabled by appLockRepository.observeEnabled().collectAsState(initial = false)
+    var unlocked by remember { mutableStateOf(false) }
+    if (lockEnabled && !unlocked) {
+        AppLockScreen(onUnlocked = { unlocked = true })
+        return
+    }
     Scaffold(
         bottomBar = {
             if (screen != Screen.CHAT) {

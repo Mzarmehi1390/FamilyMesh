@@ -354,4 +354,19 @@
     <string name="setup_row_privacy">Privacy</string>
     <string name="setup_row_privacy_sub">Storage, radio, and encryption</string>
     <string name="setup_select_family">Select this family</string>
+    <string name="lock_unlock_title">The app is locked</string>
+    <string name="lock_pin_hint">Six-digit PIN</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_wrong_pin">That PIN is not correct.</string>
+    <string name="lock_short_pin">A PIN is 6 to 12 digits.</string>
+    <string name="lock_no_recovery">The PIN cannot be recovered: if it is forgotten, the only way back is to clear the app\'s data.</string>
+    <string name="lock_row_title">App lock</string>
+    <string name="lock_row_sub">A six-digit PIN to open the app</string>
+    <string name="lock_row_sub_enabled">On · PIN</string>
+    <string name="lock_row_sub_disabled">Off</string>
+    <string name="lock_set_confirm">Type the PIN again</string>
+    <string name="lock_set_action">Turn the lock on</string>
+    <string name="lock_set_mismatch">The two PINs differ.</string>
+    <string name="lock_set_done">The app lock is on.</string>
+    <string name="lock_removed">The app lock is off.</string>
 </resources>

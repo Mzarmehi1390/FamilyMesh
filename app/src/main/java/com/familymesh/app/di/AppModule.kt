@@ -13,6 +13,7 @@ import com.familymesh.core.common.domain.InitialOwnerTrustRepository
 import com.familymesh.core.common.domain.InitialOwnerPinRepository
 import com.familymesh.core.common.domain.FamilyAuthorizationService
 import com.familymesh.core.common.domain.TrustedFamilyMembershipResolver
+import com.familymesh.core.common.domain.AppLockRepository
 import com.familymesh.core.common.domain.invitation.InvitationRepository
 import com.familymesh.core.common.domain.invitation.ReceivedInvitationRepository
 import com.familymesh.core.common.domain.messaging.MessagingRepository
@@ -20,6 +21,7 @@ import com.familymesh.core.common.domain.messaging.ConversationChainRepository
 import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
 import com.familymesh.core.storage.FamilyMeshPreferences
 import com.familymesh.core.storage.LocalProfileRepository
+import com.familymesh.core.storage.PreferencesAppLockRepository
 import com.familymesh.core.storage.family.FamilyMeshDatabase
 import com.familymesh.core.storage.family.LocalAuthenticatedMembershipResolver
 import com.familymesh.core.storage.family.RoomConversationChainRepository
@@ -71,6 +73,7 @@ val appModule = module {
     single<DeviceMessageSigner> { get<AndroidKeystoreDeviceKeyManager>() }
     single { FamilyMeshPreferences(androidContext()) }
     single { LocalProfileRepository(get<FamilyMeshPreferences>().dataStore) }
+    single<AppLockRepository> { PreferencesAppLockRepository(get<FamilyMeshPreferences>().dataStore) }
     single { FamilyMeshDatabase.create(androidContext()) }
     single<EnrollmentNonceStore> { RoomEnrollmentNonceStore(get<FamilyMeshDatabase>().enrollmentNonceDao()) }
     single<EnrollmentDecisionRepository> { RoomEnrollmentDecisionRepository(get<FamilyMeshDatabase>().enrollmentNonceDao()) }

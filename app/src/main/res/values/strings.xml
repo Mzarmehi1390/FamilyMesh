@@ -354,4 +354,19 @@
     <string name="setup_row_privacy">حریم خصوصی</string>
     <string name="setup_row_privacy_sub">ذخیره‌سازی، شبکه و رمزنگاری</string>
     <string name="setup_select_family">انتخاب این خانواده</string>
+    <string name="lock_unlock_title">برنامه قفل است</string>
+    <string name="lock_pin_hint">رمز شش‌رقمی</string>
+    <string name="lock_unlock">باز کردن</string>
+    <string name="lock_wrong_pin">رمز درست نیست.</string>
+    <string name="lock_short_pin">رمز باید ۶ تا ۱۲ رقم باشد.</string>
+    <string name="lock_no_recovery">رمز قابل بازیابی نیست؛ اگر فراموش شود، تنها راه پاک کردن داده‌های برنامه است.</string>
+    <string name="lock_row_title">قفل برنامه</string>
+    <string name="lock_row_sub">رمز شش‌رقمی برای باز کردن برنامه</string>
+    <string name="lock_row_sub_enabled">فعال · با رمز</string>
+    <string name="lock_row_sub_disabled">خاموش</string>
+    <string name="lock_set_confirm">رمز را دوباره بنویس</string>
+    <string name="lock_set_action">فعال‌سازی قفل</string>
+    <string name="lock_set_mismatch">دو رمز یکی نیستند.</string>
+    <string name="lock_set_done">قفل برنامه فعال شد.</string>
+    <string name="lock_removed">قفل برنامه خاموش شد.</string>
 </resources>
