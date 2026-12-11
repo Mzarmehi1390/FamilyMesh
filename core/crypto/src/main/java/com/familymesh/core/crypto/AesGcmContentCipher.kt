@@ -82,7 +82,7 @@ class AesGcmContentCipher {
         const val NONCE_LENGTH_BYTES = 12
         const val TAG_LENGTH_BITS = 128
         const val TAG_LENGTH_BYTES = TAG_LENGTH_BITS / 8
-        const val MAX_PLAINTEXT_BYTES = 4096
+        const val MAX_PLAINTEXT_BYTES = 65536
         const val MAX_CIPHERTEXT_BYTES = MAX_PLAINTEXT_BYTES + TAG_LENGTH_BYTES
         private const val MIN_CIPHERTEXT_BYTES = TAG_LENGTH_BYTES + 1
         private const val KEY_ALGORITHM = "AES"

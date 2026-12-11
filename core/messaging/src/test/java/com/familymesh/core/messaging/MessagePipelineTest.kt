@@ -1,9 +1,12 @@
 package com.familymesh.core.messaging
 
+import com.familymesh.core.common.domain.messaging.AttachmentCodec
 import com.familymesh.core.common.domain.messaging.ChatMessage
 import com.familymesh.core.common.domain.messaging.Conversation
+import com.familymesh.core.common.domain.messaging.MessageAttachmentKind
 import com.familymesh.core.common.domain.messaging.MessageDeliveryState
 import com.familymesh.core.common.domain.messaging.MessagingRepository
+import com.familymesh.core.common.domain.messaging.OutgoingAttachment
 import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
 import com.familymesh.core.crypto.DeviceAgreementKeyManager
 import com.familymesh.core.crypto.MessageCipherSuite
@@ -16,6 +19,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -79,6 +83,64 @@ class MessagePipelineTest {
         assertEquals("device-a", stored.senderDeviceKeyId)
         assertEquals(MessageDeliveryState.DELIVERED, stored.deliveryState)
         assertNotNull(receiverRepository.findMessage(stored.id))
+    }
+
+    @Test
+    fun roundTripsAnAttachmentBetweenTwoDevices() = runBlocking {
+        val (senderTransport, receiverTransport) =
+            LoopbackMeshTransport.createPair("device-a", "device-b")
+        senderTransport.start()
+        receiverTransport.start()
+
+        val senderRepository = InMemoryMessagingRepository()
+        val receiverRepository = InMemoryMessagingRepository()
+        val receiverAgreementKeys = InMemoryAgreementKeyRepository().apply {
+            storeVerifiedAgreementKey(
+                familySpaceId = "family-1",
+                deviceKeyId = "device-a",
+                agreementKeyId = "agreement-a",
+                agreementPublicKeyBytes = agreementKeyBytes,
+                verifiedAtEpochMillis = now,
+            )
+        }
+
+        val sender = MessageSendService(
+            transport = senderTransport,
+            cipherSuite = cipherSuite(),
+            repository = senderRepository,
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-a")),
+        )
+        val receiver = MessageReceiveService(
+            cipherSuite = cipherSuite(),
+            repository = receiverRepository,
+            agreementKeys = receiverAgreementKeys,
+            deviceKeyManager = FakeDeviceKeyManager(identity("device-b")),
+        )
+
+        val content = ByteArray(2048) { index -> (index % 251).toByte() }
+        val outgoing = sender.send(
+            familySpaceId = "family-1",
+            peerDeviceKeyId = "device-b",
+            peerAgreementPublicKeyBytes = agreementKeyBytes,
+            body = "",
+            sentAtEpochMillis = now,
+            attachment = OutgoingAttachment(MessageAttachmentKind.IMAGE, "photo.jpg", content),
+        )
+        assertTrue(outgoing.toString(), outgoing is OutgoingMessageResult.Sent)
+        assertEquals("photo.jpg", (outgoing as OutgoingMessageResult.Sent).message.attachment?.fileName)
+        assertTrue(senderTransport.observeInbound().first().payload.size > 1_000)
+
+        val inbound = receiverTransport.observeInbound().first()
+        val incoming = receiver.receive("family-1", inbound, nowEpochMillis = now)
+
+        assertTrue(incoming.toString(), incoming is IncomingMessageResult.Stored)
+        val stored = (incoming as IncomingMessageResult.Stored).message
+        assertEquals("photo.jpg", stored.attachment?.fileName)
+        assertEquals(MessageAttachmentKind.IMAGE, stored.attachment?.kind)
+        assertEquals(2048, stored.attachment?.byteCount)
+        val decoded = AttachmentCodec.decode(stored.body)
+        assertNotNull(decoded)
+        assertArrayEquals(content, decoded!!.content)
     }
 
     @Test

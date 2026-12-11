@@ -1,9 +1,15 @@
 package com.familymesh.app.ui.messaging
 
 import android.Manifest
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
 import android.os.Build
+import androidx.activity.compose.PickVisualMediaRequest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +59,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -70,9 +77,13 @@ import com.familymesh.core.common.domain.EnrollmentFinalizationRepository
 import com.familymesh.core.common.domain.FamilyLeaveResult
 import com.familymesh.core.common.domain.FamilyLeaveService
 import com.familymesh.core.common.domain.FamilySpaceRepository
+import com.familymesh.core.common.domain.messaging.AttachmentCodec
 import com.familymesh.core.common.domain.messaging.ChatMessage
+import com.familymesh.core.common.domain.messaging.MessageAttachment
+import com.familymesh.core.common.domain.messaging.MessageAttachmentKind
 import com.familymesh.core.common.domain.messaging.MessageDeliveryState
 import com.familymesh.core.common.domain.messaging.MessagingRepository
+import com.familymesh.core.common.domain.messaging.OutgoingAttachment
 import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
 import com.familymesh.core.crypto.AgreementKeyBindingIssuer
 import com.familymesh.core.crypto.AgreementKeyBindingTextCodec
@@ -97,6 +108,7 @@ import com.familymesh.core.messaging.RemovalPropagationResult
 import com.familymesh.core.messaging.RemovalPropagationService
 import com.familymesh.core.transport.MeshSendResult
 import com.familymesh.core.transport.MeshTransport
+import java.io.ByteArrayOutputStream
 import java.util.Base64
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flowOf
@@ -152,6 +164,9 @@ fun FamilyMeshChatScreen(
     var receivedCount by remember { mutableStateOf(0) }
     var leaveName by remember { mutableStateOf("") }
     var onlinePeers by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var showAttachMenu by remember { mutableStateOf(false) }
+    val tooLargeText = stringResource(R.string.chat_attachment_too_large)
+    val readFailedText = stringResource(R.string.chat_attachment_read_failed)
 
     LaunchedEffect(transport) {
         val current = transport ?: return@LaunchedEffect
@@ -317,6 +332,76 @@ fun FamilyMeshChatScreen(
         wifiDirectLauncher.launch(permissions)
     }
 
+    fun sendAttachment(uri: Uri, kind: MessageAttachmentKind) {
+        if (transport == null) {
+            sendStatus = context.getString(R.string.chat_radio_bt_off)
+            return
+        }
+        if (familySpaceId.isBlank() || peerDeviceKeyId.isBlank()) {
+            sendStatus = context.getString(R.string.chat_choose_family_and_peer)
+            return
+        }
+        scope.launch {
+            val bytes = when (val read = readAttachment(context, uri, kind)) {
+                is AttachmentRead.Content -> read.bytes
+                AttachmentRead.TooLarge -> {
+                    sendStatus = tooLargeText
+                    return@launch
+                }
+                AttachmentRead.Unavailable -> {
+                    sendStatus = readFailedText
+                    return@launch
+                }
+            }
+            val name = if (kind == MessageAttachmentKind.IMAGE) {
+                "photo-" + System.currentTimeMillis() + ".jpg"
+            } else {
+                val raw = uri.lastPathSegment?.substringAfterLast('/').orEmpty()
+                    .take(MessageAttachment.MAX_NAME_CHARS)
+                    .trim()
+                if (raw.isBlank()) "file" else raw
+            }
+            val peerAgreementKey = agreementKeys.findAgreementKey(familySpaceId, peerDeviceKeyId)
+            if (peerAgreementKey == null) {
+                sendStatus = context.getString(R.string.chat_peer_key_missing)
+                return@launch
+            }
+            val service = runtime.sendService()
+            if (service == null) {
+                sendStatus = context.getString(R.string.chat_delivery_not_ready)
+                return@launch
+            }
+            sendStatus = when (
+                val result = service.send(
+                    familySpaceId = familySpaceId,
+                    peerDeviceKeyId = peerDeviceKeyId,
+                    peerAgreementPublicKeyBytes = peerAgreementKey,
+                    body = "",
+                    sentAtEpochMillis = System.currentTimeMillis(),
+                    attachment = OutgoingAttachment(kind, name, bytes),
+                )
+            ) {
+                is OutgoingMessageResult.Sent -> context.getString(R.string.chat_sent)
+                is OutgoingMessageResult.Queued ->
+                    context.getString(R.string.chat_queued_peer_unreachable)
+                is OutgoingMessageResult.Failed -> context.getString(R.string.chat_send_failed)
+                OutgoingMessageResult.InvalidRequest ->
+                    context.getString(R.string.chat_invalid_request)
+                OutgoingMessageResult.NoDeviceIdentity ->
+                    context.getString(R.string.chat_no_identity)
+                OutgoingMessageResult.KeyUnavailable ->
+                    context.getString(R.string.chat_key_unavailable)
+            }
+        }
+    }
+
+    val photoPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+    ) { uri -> uri?.let { sendAttachment(it, MessageAttachmentKind.IMAGE) } }
+    val filePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri -> uri?.let { sendAttachment(it, MessageAttachmentKind.FILE) } }
+
     fun sendMessage() {
         val currentTransport = transport
         val peerKeyId = peerDeviceKeyId
@@ -402,6 +487,39 @@ fun FamilyMeshChatScreen(
         )
     }
 
+    if (showAttachMenu) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showAttachMenu = false },
+            confirmButton = {},
+            dismissButton = {},
+            title = { Text(stringResource(R.string.chat_attach)) },
+            text = {
+                Column {
+                    TextButton(
+                        onClick = {
+                            showAttachMenu = false
+                            photoPicker.launch(
+                                PickVisualMediaRequest(
+                                    ActivityResultContracts.PickVisualMedia.ImageOnly,
+                                ),
+                            )
+                        },
+                    ) {
+                        Text(stringResource(R.string.chat_attach_photo))
+                    }
+                    TextButton(
+                        onClick = {
+                            showAttachMenu = false
+                            filePicker.launch(arrayOf("*/*"))
+                        },
+                    ) {
+                        Text(stringResource(R.string.chat_attach_file))
+                    }
+                }
+            },
+        )
+    }
+
     Scaffold(
         topBar = {
             ChatTopBar(
@@ -432,6 +550,7 @@ fun FamilyMeshChatScreen(
                     status = sendStatus,
                     onSend = { sendMessage() },
                     onRetry = { retryQueued() },
+                    onAttach = { showAttachMenu = true },
                 )
             }
         },
@@ -878,6 +997,8 @@ private fun ChatBubble(message: ChatMessage, onCopy: () -> Unit) {
         java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT)
             .format(java.util.Date(message.sentAtEpochMillis))
     }
+    val attachment = message.attachment
+    val baseModifier = Modifier.widthIn(max = 330.dp)
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (message.outgoing) Arrangement.End else Arrangement.Start,
@@ -886,16 +1007,22 @@ private fun ChatBubble(message: ChatMessage, onCopy: () -> Unit) {
             color = if (message.outgoing) colors.bubbleOutgoing else colors.bubbleIncoming,
             shape = if (message.outgoing) BubbleShapeOutgoing else BubbleShapeIncoming,
             shadowElevation = 1.dp,
-            modifier = Modifier
-                .widthIn(max = 330.dp)
-                .clickable(onClick = onCopy),
+            modifier = if (attachment == null) {
+                baseModifier.clickable(onClick = onCopy)
+            } else {
+                baseModifier
+            },
         ) {
             Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)) {
-                Text(
-                    text = message.body,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onBubble,
-                )
+                if (attachment == null) {
+                    Text(
+                        text = message.body,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onBubble,
+                    )
+                } else {
+                    AttachmentContent(attachment = attachment, body = message.body)
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
@@ -930,6 +1057,56 @@ private fun ChatBubble(message: ChatMessage, onCopy: () -> Unit) {
     }
 }
 
+/** Renders one attachment inside its bubble: an image or a named file row. */
+@Composable
+private fun AttachmentContent(attachment: MessageAttachment, body: String) {
+    when (attachment.kind) {
+        MessageAttachmentKind.IMAGE -> {
+            val bitmap = remember(body) {
+                val bytes = AttachmentCodec.decode(body)?.content
+                bytes?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+            }
+            if (bitmap != null) {
+                Image(
+                    bitmap = bitmap.asImageBitmap(),
+                    contentDescription = attachment.fileName,
+                    modifier = Modifier
+                        .widthIn(max = 260.dp)
+                        .clip(MaterialTheme.shapes.medium),
+                )
+            } else {
+                Text(
+                    text = stringResource(R.string.chat_image_unreadable),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
+        MessageAttachmentKind.FILE -> {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = MeshIcons.File,
+                    fontFamily = FontAwesomeSolid,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Column {
+                    Text(
+                        text = attachment.fileName,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text(
+                        text = stringResource(R.string.chat_file),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun ChatComposer(
     body: String,
@@ -938,6 +1115,7 @@ private fun ChatComposer(
     status: String?,
     onSend: () -> Unit,
     onRetry: () -> Unit,
+    onAttach: () -> Unit,
 ) {
     val colors = chatColors
     Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 8.dp) {
@@ -977,6 +1155,20 @@ private fun ChatComposer(
                     .padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.Bottom,
             ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .clickable(onClick = onAttach),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = MeshIcons.Paperclip,
+                        fontFamily = FontAwesomeSolid,
+                        fontSize = 16.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 OutlinedTextField(
                     value = body,
                     onValueChange = onBodyChange,
@@ -1334,3 +1526,65 @@ private fun ChoiceRow(text: String, selected: Boolean, onClick: () -> Unit) {
 
 private fun shortKey(value: String): String =
     if (value.length <= 12) value else value.take(12) + "…"
+
+/** The outcome of reading one attachment off the storage provider. */
+private sealed interface AttachmentRead {
+    data class Content(val bytes: ByteArray) : AttachmentRead
+    data object TooLarge : AttachmentRead
+    data object Unavailable : AttachmentRead
+}
+
+private const val MAX_IMAGE_EDGE = 1024
+
+private fun readAttachment(context: Context, uri: Uri, kind: MessageAttachmentKind): AttachmentRead =
+    when (kind) {
+        MessageAttachmentKind.IMAGE -> readScaledImageBytes(context, uri)
+        MessageAttachmentKind.FILE -> readUriBytes(context, uri)
+    }
+
+/** Reads any file, refusing anything above the attachment bound early. */
+private fun readUriBytes(context: Context, uri: Uri): AttachmentRead = try {
+    context.contentResolver.openInputStream(uri)?.use { input ->
+        val buffer = ByteArrayOutputStream()
+        val chunk = ByteArray(8192)
+        var read: Int
+        while (input.read(chunk).also { read = it } != -1) {
+            buffer.write(chunk, 0, read)
+            if (buffer.size() > AttachmentCodec.MAX_CONTENT_BYTES) {
+                return AttachmentRead.TooLarge
+            }
+        }
+        AttachmentRead.Content(buffer.toByteArray())
+    } ?: AttachmentRead.Unavailable
+} catch (_: Exception) {
+    AttachmentRead.Unavailable
+}
+
+/**
+ * Reads one image small enough to ride the envelope: a long edge at most
+ * [MAX_IMAGE_EDGE] and a JPEG whose bytes fit the attachment bound.
+ */
+private fun readScaledImageBytes(context: Context, uri: Uri): AttachmentRead = try {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    context.contentResolver.openInputStream(uri)?.use { input ->
+        BitmapFactory.decodeStream(input, null, bounds)
+    } ?: return AttachmentRead.Unavailable
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return AttachmentRead.Unavailable
+    var sample = 1
+    while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_IMAGE_EDGE) sample *= 2
+    val options = BitmapFactory.Options().apply { inSampleSize = sample }
+    val bitmap = context.contentResolver.openInputStream(uri)?.use { input ->
+        BitmapFactory.decodeStream(input, null, options)
+    } ?: return AttachmentRead.Unavailable
+    var quality = 80
+    while (quality >= 30) {
+        val bytes = ByteArrayOutputStream().also { buffer ->
+            bitmap.compress(Bitmap.CompressFormat.JPEG, quality, buffer)
+        }.toByteArray()
+        if (bytes.size <= AttachmentCodec.MAX_CONTENT_BYTES) return AttachmentRead.Content(bytes)
+        quality -= 15
+    }
+    AttachmentRead.TooLarge
+} catch (_: Exception) {
+    AttachmentRead.Unavailable
+}

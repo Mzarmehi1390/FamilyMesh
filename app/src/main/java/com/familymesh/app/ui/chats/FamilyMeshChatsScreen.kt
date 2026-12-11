@@ -44,7 +44,9 @@ import com.familymesh.app.R
 import com.familymesh.app.ui.components.MeshTopBar
 import com.familymesh.core.common.domain.EnrollmentFinalizationRepository
 import com.familymesh.core.common.domain.FamilySpaceRepository
+import com.familymesh.core.common.domain.messaging.AttachmentCodec
 import com.familymesh.core.common.domain.messaging.ChatSummary
+import com.familymesh.core.common.domain.messaging.MessageAttachmentKind
 import com.familymesh.core.common.domain.messaging.MessageDeliveryState
 import com.familymesh.core.common.domain.messaging.MessagingRepository
 import com.familymesh.core.designsystem.AvatarShape
@@ -94,6 +96,8 @@ fun FamilyMeshChatsScreen(
         ?: stringResource(R.string.chat_family)
     val newChatText = stringResource(R.string.chats_new_chat)
     val youText = stringResource(R.string.chats_you)
+    val photoText = stringResource(R.string.chat_photo)
+    val fileText = stringResource(R.string.chat_file)
     val searchHint = stringResource(R.string.chats_search_hint)
     val noMatchText = stringResource(R.string.chats_no_match)
     var query by remember { mutableStateOf("") }
@@ -166,12 +170,27 @@ fun FamilyMeshChatsScreen(
                     }
                     items(visibleRows, key = { it.first.deviceKeyId }) { (device, chat) ->
                         val lastBody = chat?.lastBody
+                        val attachmentLabel = lastBody?.let { body ->
+                            if (body.startsWith(AttachmentCodec.PREFIX)) {
+                                if (AttachmentCodec.decode(body)?.attachment?.kind ==
+                                    MessageAttachmentKind.IMAGE
+                                ) {
+                                    photoText
+                                } else {
+                                    fileText
+                                }
+                            } else {
+                                null
+                            }
+                        }
                         ChatListRow(
                             title = device.displayName.ifBlank { familyName },
-                            subtitle = if (lastBody == null) {
-                                newChatText
-                            } else {
-                                (if (chat?.lastOutgoing == true) youText else "") + lastBody
+                            subtitle = when {
+                                lastBody == null -> newChatText
+                                attachmentLabel != null ->
+                                    (if (chat?.lastOutgoing == true) youText else "") + attachmentLabel
+                                else ->
+                                    (if (chat?.lastOutgoing == true) youText else "") + lastBody
                             },
                             time = timeLabel(context, chat?.lastSentAtEpochMillis),
                             deviceKeyId = device.deviceKeyId,

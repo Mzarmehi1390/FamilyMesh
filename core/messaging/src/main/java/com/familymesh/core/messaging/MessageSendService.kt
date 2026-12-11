@@ -1,8 +1,10 @@
 package com.familymesh.core.messaging
 
+import com.familymesh.core.common.domain.messaging.AttachmentCodec
 import com.familymesh.core.common.domain.messaging.ChatMessage
 import com.familymesh.core.common.domain.messaging.MessageDeliveryState
 import com.familymesh.core.common.domain.messaging.MessagingRepository
+import com.familymesh.core.common.domain.messaging.OutgoingAttachment
 import com.familymesh.core.crypto.MessageCipherSuite
 import com.familymesh.core.crypto.SealedMessage
 import com.familymesh.core.crypto.SealedMessageTextCodec
@@ -27,15 +29,33 @@ class MessageSendService(
     private val ratchet: ConversationRatchetService? = null,
     private val messageIds: () -> String = { UUID.randomUUID().toString() },
 ) {
+    companion object {
+        /** Plain text stays at its own bound; attachments are bounded by the codec. */
+        const val MAX_TEXT_BODY_CHARACTERS = 2000
+    }
     suspend fun send(
         familySpaceId: String,
         peerDeviceKeyId: String,
         peerAgreementPublicKeyBytes: ByteArray,
         body: String,
         sentAtEpochMillis: Long,
+        attachment: OutgoingAttachment? = null,
     ): OutgoingMessageResult {
-        if (body.isBlank() || body.length > ChatMessage.MAX_BODY_CHARACTERS) {
-            return OutgoingMessageResult.InvalidRequest
+        val stored = when (attachment) {
+            null -> {
+                if (body.isBlank() || body.length > MAX_TEXT_BODY_CHARACTERS) {
+                    return OutgoingMessageResult.InvalidRequest
+                }
+                StoredBody(body, attachment = null)
+            }
+            else -> {
+                val encoded = try {
+                    AttachmentCodec.encode(attachment)
+                } catch (_: IllegalArgumentException) {
+                    return OutgoingMessageResult.InvalidRequest
+                }
+                StoredBody(encoded, attachment.metadata())
+            }
         }
         if (sentAtEpochMillis < 0L) return OutgoingMessageResult.InvalidRequest
 
@@ -53,7 +73,7 @@ class MessageSendService(
                 peerAgreementPublicKeyBytes = peerAgreementPublicKeyBytes,
                 messageId = messageIds(),
                 sentAtEpochMillis = sentAtEpochMillis,
-                plaintext = body.toByteArray(Charsets.UTF_8),
+                plaintext = stored.body.toByteArray(Charsets.UTF_8),
             )
         } catch (_: IllegalArgumentException) {
             return OutgoingMessageResult.InvalidRequest
@@ -80,10 +100,11 @@ class MessageSendService(
                 familySpaceId = familySpaceId,
                 senderDeviceKeyId = identity.keyId,
                 recipientDeviceKeyId = peerDeviceKeyId,
-                body = body,
+                body = stored.body,
                 sentAtEpochMillis = sentAtEpochMillis,
                 deliveryState = MessageDeliveryState.QUEUED,
                 outgoing = true,
+                attachment = stored.attachment,
             )
         } catch (_: IllegalArgumentException) {
             return OutgoingMessageResult.InvalidRequest
@@ -190,6 +211,12 @@ class MessageSendService(
         }
     }
 }
+
+/** The body a message is stored with: plain text or an encoded attachment. */
+private data class StoredBody(
+    val body: String,
+    val attachment: com.familymesh.core.common.domain.messaging.MessageAttachment?,
+)
 
 sealed interface OutgoingMessageResult {
     /** The transport accepted the bytes; the peer has not confirmed receipt. */

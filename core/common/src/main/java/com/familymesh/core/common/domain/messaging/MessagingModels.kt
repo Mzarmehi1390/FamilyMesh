@@ -47,6 +47,8 @@ data class ChatMessage(
     val sentAtEpochMillis: Long,
     val deliveryState: MessageDeliveryState,
     val outgoing: Boolean,
+    /** Present when the body carries an encoded `FMAK1.` attachment record. */
+    val attachment: MessageAttachment? = null,
 ) {
     init {
         require(id.isNotBlank()) { "Message ID must not be blank." }
@@ -61,7 +63,11 @@ data class ChatMessage(
     }
 
     companion object {
-        const val MAX_BODY_CHARACTERS = 2000
+        /**
+         * One encoded `FMAK1.` attachment can reach this size; plain text stays
+         * far under it and is bounded again on the send path.
+         */
+        const val MAX_BODY_CHARACTERS = 120000
     }
 }
 

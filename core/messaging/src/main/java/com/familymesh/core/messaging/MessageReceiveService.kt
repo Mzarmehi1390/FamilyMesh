@@ -1,5 +1,6 @@
 package com.familymesh.core.messaging
 
+import com.familymesh.core.common.domain.messaging.AttachmentCodec
 import com.familymesh.core.common.domain.messaging.ChatMessage
 import com.familymesh.core.common.domain.messaging.MessageDeliveryState
 import com.familymesh.core.common.domain.messaging.MessagingRepository
@@ -108,6 +109,15 @@ class MessageReceiveService(
         }
 
         val body = decodeText(plaintext.plaintext) ?: return IncomingMessageResult.InvalidPayload
+        val attachment = if (body.startsWith(AttachmentCodec.PREFIX)) {
+            try {
+                AttachmentCodec.decode(body)
+            } catch (_: IllegalArgumentException) {
+                return IncomingMessageResult.InvalidPayload
+            } ?: return IncomingMessageResult.InvalidPayload
+        } else {
+            null
+        }
         val conversation = try {
             repository.ensureConversation(
                 familySpaceId = familySpaceId,
@@ -128,6 +138,7 @@ class MessageReceiveService(
                 sentAtEpochMillis = sealed.sentAtEpochMillis,
                 deliveryState = MessageDeliveryState.DELIVERED,
                 outgoing = false,
+                attachment = attachment?.attachment,
             )
         } catch (_: IllegalArgumentException) {
             return IncomingMessageResult.InvalidPayload

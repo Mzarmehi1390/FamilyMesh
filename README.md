@@ -168,6 +168,14 @@ links implement the transport contract over the same bounded link frame, but
 neither path has run between two devices yet, and no message has been
 exchanged over a radio link.
 
+Photos and files ride the same envelope as text (ADR 0034): a `FMAK1.`
+record inside the sealed message body, capped at 48 KiB, with images
+downscaled to a 1,024-pixel edge and re-compressed on the sending device.
+The envelope bounds grew to match (64 KiB AEAD plaintext, 96 KiB payload,
+120,000-character body); a plain text send keeps its 2,000-character bound.
+The message row stores only the attachment metadata; the bytes stay in the
+body until a bubble renders them.
+
 See [Architecture](docs/architecture/overview.md),
 [Device identity and trust](docs/architecture/device-identity-and-trust.md),
 [Membership](docs/architecture/membership-and-invitations.md),

@@ -142,6 +142,10 @@ data class ChatMessageEntity(
     val sentAtEpochMillis: Long,
     val deliveryState: String,
     val outgoing: Boolean,
+    // Rows written before v15 have no attachment metadata; null is "not one".
+    val attachmentKind: String? = null,
+    val fileName: String? = null,
+    val attachmentByteCount: Long? = null,
 )
 
 @Entity(
@@ -664,7 +668,7 @@ interface FamilySpaceDao {
 
 @Database(
     entities = [FamilySpaceEntity::class, FamilyMemberEntity::class, ConsumedEnrollmentNonceEntity::class, PendingEnrollmentRequestEntity::class, InitialOwnerTrustEntity::class, TrustedInitialOwnerEntity::class, EnrollmentDecisionEntity::class, AuthenticatedFamilyDeviceEntity::class, ConversationEntity::class, ChatMessageEntity::class, PeerAgreementKeyEntity::class, FamilyInvitationEntity::class, ReceivedInvitationEntity::class, ConversationChainEntity::class, OwnerIssuedDecisionEntity::class],
-    version = 14,
+    version = 15,
     exportSchema = true
 )
 abstract class FamilyMeshDatabase : RoomDatabase() {
@@ -895,11 +899,27 @@ abstract class FamilyMeshDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_14_15 = object : Migration(14, 15) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                // Attachment metadata is absent on purpose for rows written
+                // before v15: those messages carry text only.
+                database.execSQL(
+                    "ALTER TABLE chat_messages ADD COLUMN attachmentKind TEXT"
+                )
+                database.execSQL(
+                    "ALTER TABLE chat_messages ADD COLUMN fileName TEXT"
+                )
+                database.execSQL(
+                    "ALTER TABLE chat_messages ADD COLUMN attachmentByteCount INTEGER"
+                )
+            }
+        }
+
         internal fun migrationsForTesting(): Array<Migration> = arrayOf(
             MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4,
             MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
             MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13,
-            MIGRATION_13_14,
+            MIGRATION_13_14, MIGRATION_14_15,
         )
 
         fun create(context: Context): FamilyMeshDatabase =
@@ -911,7 +931,7 @@ abstract class FamilyMeshDatabase : RoomDatabase() {
                 MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4,
                 MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
                 MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13,
-                MIGRATION_13_14,
+                MIGRATION_13_14, MIGRATION_14_15,
             ).build()
     }
 }

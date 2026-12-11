@@ -1,5 +1,7 @@
 package com.familymesh.core.storage.family
 
+import com.familymesh.core.common.domain.messaging.MessageAttachment
+import com.familymesh.core.common.domain.messaging.MessageAttachmentKind
 import com.familymesh.core.common.domain.messaging.ChatMessage
 import com.familymesh.core.common.domain.messaging.ChatSummary
 import com.familymesh.core.common.domain.messaging.Conversation
@@ -68,6 +70,9 @@ class RoomMessagingRepository(
                 sentAtEpochMillis = message.sentAtEpochMillis,
                 deliveryState = message.deliveryState.name,
                 outgoing = message.outgoing,
+                attachmentKind = message.attachment?.kind?.name,
+                fileName = message.attachment?.fileName,
+                attachmentByteCount = message.attachment?.let { it.byteCount.toLong() },
             )
         ) != -1L
 
@@ -156,4 +161,11 @@ private fun ChatMessageEntity.toDomain() = ChatMessage(
     sentAtEpochMillis = sentAtEpochMillis,
     deliveryState = MessageDeliveryState.valueOf(deliveryState),
     outgoing = outgoing,
+    attachment = attachmentKind?.let { kind ->
+        fileName?.let { name ->
+            attachmentByteCount?.let { count ->
+                MessageAttachment(MessageAttachmentKind.valueOf(kind), name, count.toInt())
+            }
+        }
+    },
 )

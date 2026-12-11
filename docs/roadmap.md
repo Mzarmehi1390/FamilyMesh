@@ -143,6 +143,7 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Keep the process in the foreground with a connected-device service while the mesh is in use
 - [x] Notify a stored message that came from a peer other than the open chat
 - [x] Receive in the service itself, so a message arrives with no chat screen open
+- [x] Send and receive photos and files as `FMAK1.` records inside the sealed body (ADR 0034; 48 KiB cap, images downscaled)
 
 ## Milestone 5 — Hardening and release
 

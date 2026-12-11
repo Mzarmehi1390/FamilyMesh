@@ -128,8 +128,14 @@ class SealedMessage(
  */
 object SealedMessageTextCodec {
     private const val PREFIX = "FMM1."
-    private const val MAX_TEXT_LENGTH = 12000
-    private const val MAX_PAYLOAD_BYTES = 8192
+
+    /**
+     * The envelope carries an attachment through one text transfer, so its
+     * bounds cover a 64 KiB plaintext plus the header, not just one sentence.
+     * A full envelope stays far below the transport's own transfer limit.
+     */
+    private const val MAX_TEXT_LENGTH = 120000
+    private const val MAX_PAYLOAD_BYTES = 98304
 
     fun encode(message: SealedMessage): String {
         val bytes = ByteArrayOutputStream()

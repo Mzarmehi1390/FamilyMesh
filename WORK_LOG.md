@@ -1,5 +1,26 @@
 # FamilyMesh Work Log
 
+## 2026-02-24 — Attachments over the sealed text envelope (ADR 0034)
+
+- Added `FMAK1.` attachment records: an attachment rides the message body as
+  Base64URL over a (kind, name-length, name, bytes) record
+  (`core/common/domain/messaging/AttachmentModels.kt`, with codec tests).
+- Raised the bounds to fit one attachment per envelope: AEAD plaintext
+  4096 → 65536 bytes, `FMM1.` payload 8192 → 98304 bytes and text
+  12000 → 120000 chars, stored body 2000 → 120000 chars; a plain text send
+  keeps its own 2000-character bound in `MessageSendService`.
+- `MessageSendService.send` takes an `OutgoingAttachment`, encodes the body,
+  and stores the metadata; `MessageReceiveService` decodes the metadata and
+  refuses a body that claims to be an attachment but does not decode.
+- Room v14 → v15: `chat_messages` gains nullable `attachmentKind`,
+  `fileName`, and `attachmentByteCount` columns; the repository maps them.
+- Chat screen: a paperclip in the composer opens photo/file pickers, images
+  are downscaled (≤ 1024 px long edge, JPEG quality steps down to fit), and
+  bubbles render an image or a named file row. The chat list shows «عکس» or
+  «فایل» instead of the encoded body.
+- Pipeline test added: an image attachment round-trips between two devices
+  with its content intact.
+
 ## 2026-11-03 — Repository synchronization and documentation correction
 
 ### Baseline

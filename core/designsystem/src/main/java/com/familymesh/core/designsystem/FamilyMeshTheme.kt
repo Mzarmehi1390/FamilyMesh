@@ -57,6 +57,9 @@ object MeshIcons {
     const val Copy = "\uF0C5"
     const val Info = "\uF05A"
     const val Radio = "\uF1EB"
+    const val Paperclip = "\uF0C6"
+    const val Image = "\uF03E"
+    const val File = "\uF016"
 }
 
 private val LightColors = lightColorScheme(
