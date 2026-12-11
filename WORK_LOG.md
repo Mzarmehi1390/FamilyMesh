@@ -2018,3 +2018,36 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   signing. None of these is a one-file change, so they follow one at a time.
 - Next exact action: read the run, then add the Font Awesome licence file and
   the message notification path.
+
+
+
+## 2026-12-10 — Keeping the mesh alive, and the first notification
+
+### Work completed
+
+- `MeshService` is a connected-device foreground service: the app starts it
+  once, it holds the process while the mesh is in use, and it starts no radio
+  of its own — the radio still belongs to the chat screen. Its persistent
+  notification says exactly that, so the app does not claim a background radio.
+- `MeshNotifications` creates two channels (mesh status, messages), builds the
+  status notification, and posts a message notification that opens the app. The
+  small icon is a vector drawable, so no icon dependency was added.
+- The manifest gains `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`,
+  `FOREGROUND_SERVICE_CONNECTED_DEVICE` and the service declaration; the app
+  asks for the notification permission once and starts the service while it is in
+  the foreground.
+- A message that a peer other than the open chat stores is notified, so a
+  message from another family device is not silent while one conversation is
+  open. The notification never repeats the message on the screen.
+
+### Verification
+
+- The `verify` job for this push is the check. Nothing was seen on a device,
+  so the service, the channels and the notification are compiled, not observed.
+
+### Limitations and next exact action
+
+- A message still only arrives while a chat screen owns the radio, because the
+  receive loop lives there; the service holds the process, not the loop.
+- The next step is to move the receive loop into the service, so a message
+  arrives with no chat open, and then to add media and voice notes.

@@ -97,6 +97,16 @@ a black one. `FamilyMeshTheme` carries both schemes and the chat-only colors
 (bubbles, composer, date chip, delivered check, online state) that Material does
 not have.
 
+## Notifications
+
+The app keeps a foreground service (`app/src/main/java/com/familymesh/app/mesh/MeshService.kt`)
+while it is open, so a radio a chat started is not killed when the screen turns
+off; the service starts no radio of its own and says so in its notification. Two
+channels exist — mesh status and messages — and a message that a peer other than
+the open chat stores is posted on the message channel. A message still only
+arrives while a chat screen owns the radio, so receiving with no chat open is the
+next step.
+
 ## Screens
 
 The chat list, a chat, invitations, and setup share one app bar,
