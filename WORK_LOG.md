@@ -1865,3 +1865,28 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 - A device enrolled before v14 shows the family name until it is enrolled again.
 - Next exact action: read the run, then take the next item of `docs/ux.md` — the
   verification sheet from the chat header.
+
+
+
+## 2026-12-10 — Fixing the migration fixtures, and a search by name
+
+### Work completed
+
+- The run for Room v14 failed in `FamilyMeshMigrationTest`: two fixtures wrote
+  with `INSERT INTO ... VALUES (?, ...)` against a table that now has one more
+  column, so SQLite refused the row. Both inserts now name the columns they
+  fill, and the name takes the migration's own default — before v14 the column
+  does not exist, after it the column is present and the insert still works.
+- The chat-list search also matches the peer's display name, so a named
+  conversation is found by typing its name rather than only its key.
+
+### Verification
+
+- The fixtures were the only failure the run reported; the `verify` job for this
+  push is the check. Nothing was seen on a device.
+
+### Limitations and next exact action
+
+- A device enrolled before v14 has no stored name and is found by its key only.
+- Next exact action: read the run, then open the verification sheet from the
+  chat header instead of a settings screen.
