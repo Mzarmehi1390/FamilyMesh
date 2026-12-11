@@ -368,5 +368,6 @@
     <string name="lock_set_action">فعال‌سازی قفل</string>
     <string name="lock_set_mismatch">دو رمز یکی نیستند.</string>
     <string name="lock_set_done">قفل برنامه فعال شد.</string>
+    <string name="lock_remove">خاموش کردن قفل</string>
     <string name="lock_removed">قفل برنامه خاموش شد.</string>
 </resources>

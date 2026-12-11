@@ -368,5 +368,6 @@
     <string name="lock_set_action">Turn the lock on</string>
     <string name="lock_set_mismatch">The two PINs differ.</string>
     <string name="lock_set_done">The app lock is on.</string>
+    <string name="lock_remove">Turn the lock off</string>
     <string name="lock_removed">The app lock is off.</string>
 </resources>
