@@ -26,6 +26,39 @@ val Vazirmatn = FontFamily(
     Font(R.font.vazirmatn_bold, FontWeight.Bold),
 )
 
+/**
+ * Font Awesome 6 Free Solid, shipped as a font so an icon is one glyph rather
+ * than an extra dependency. The font is CC BY 4.0; see
+ * https://fontawesome.com/license/free for the attribution the license asks for.
+ */
+val FontAwesomeSolid = FontFamily(Font(R.font.fa_solid_900))
+
+/** The Font Awesome code points this app draws, one glyph each. */
+object MeshIcons {
+    const val Back = "\uF104"
+    const val Chevron = "\uF105"
+    const val Close = "\uF00D"
+    const val Settings = "\uF013"
+    const val Menu = "\uF142"
+    const val Search = "\uF002"
+    const val Plus = "\uF067"
+    const val Send = "\uF1D8"
+    const val Chats = "\uF086"
+    const val Invitations = "\uF0E0"
+    const val Check = "\uF00C"
+    const val Checks = "\uF560"
+    const val Clock = "\uF017"
+    const val Fail = "\uF06A"
+    const val Lock = "\uF023"
+    const val User = "\uF007"
+    const val Users = "\uF0C0"
+    const val Shield = "\uF3ED"
+    const val Key = "\uF084"
+    const val Copy = "\uF0C5"
+    const val Info = "\uF05A"
+    const val Radio = "\uF1EB"
+}
+
 private val LightColors = lightColorScheme(
     primary = Color(0xFF3390EC),
     onPrimary = Color(0xFFFFFFFF),
@@ -46,21 +79,21 @@ private val LightColors = lightColorScheme(
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF5EB5F7),
-    onPrimary = Color(0xFF06253C),
-    primaryContainer = Color(0xFF163A57),
-    onPrimaryContainer = Color(0xFFD6ECFF),
-    secondary = Color(0xFF84C6FF),
-    onSecondary = Color(0xFF06253C),
-    background = Color(0xFF0E1621),
-    onBackground = Color(0xFFEAF1F7),
-    surface = Color(0xFF17212B),
-    onSurface = Color(0xFFEAF1F7),
-    surfaceVariant = Color(0xFF1E2B38),
-    onSurfaceVariant = Color(0xFF93A3AF),
-    outline = Color(0xFF2A3948),
-    outlineVariant = Color(0xFF202D3A),
-    error = Color(0xFFFF6B63),
+    primary = Color(0xFF6AB2F2),
+    onPrimary = Color(0xFF0C2438),
+    primaryContainer = Color(0xFF31577A),
+    onPrimaryContainer = Color(0xFFDCEEFF),
+    secondary = Color(0xFF8CC8F5),
+    onSecondary = Color(0xFF0C2438),
+    background = Color(0xFF1A2533),
+    onBackground = Color(0xFFF1F5F9),
+    surface = Color(0xFF22303E),
+    onSurface = Color(0xFFF1F5F9),
+    surfaceVariant = Color(0xFF2A3846),
+    onSurfaceVariant = Color(0xFFA2B2C0),
+    outline = Color(0xFF3A4A5A),
+    outlineVariant = Color(0xFF2F3E4C),
+    error = Color(0xFFFF7A72),
     onError = Color(0xFF2B0B08),
 )
 
@@ -94,17 +127,17 @@ private val LightChatColors = ChatColors(
 )
 
 private val DarkChatColors = ChatColors(
-    bubbleIncoming = Color(0xFF182533),
+    bubbleIncoming = Color(0xFF26343F),
     bubbleOutgoing = Color(0xFF2B5278),
-    onBubble = Color(0xFFEAF1F7),
-    bubbleTextSecondary = Color(0xFF9FB0BF),
+    onBubble = Color(0xFFF1F5F9),
+    bubbleTextSecondary = Color(0xFFA8B8C6),
     checkDelivered = Color(0xFF7BC6FF),
     online = Color(0xFF4ED6A0),
-    composer = Color(0xFF17212B),
-    dateChip = Color(0xB8162736),
-    onDateChip = Color(0xFFB6C4D0),
-    wallpaperStart = Color(0xFF0E1621),
-    wallpaperEnd = Color(0xFF111C28),
+    composer = Color(0xFF22303E),
+    dateChip = Color(0xCC22303E),
+    onDateChip = Color(0xFFBCCBD8),
+    wallpaperStart = Color(0xFF1A2533),
+    wallpaperEnd = Color(0xFF1E2B38),
 )
 
 /** Rounded on three corners with a sharper inner corner, like a chat bubble. */

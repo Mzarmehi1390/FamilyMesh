@@ -82,6 +82,8 @@ import com.familymesh.core.designsystem.AvatarShape
 import com.familymesh.core.designsystem.BubbleShapeIncoming
 import com.familymesh.core.designsystem.BubbleShapeOutgoing
 import com.familymesh.core.designsystem.ComposerShape
+import com.familymesh.core.designsystem.FontAwesomeSolid
+import com.familymesh.core.designsystem.MeshIcons
 import com.familymesh.core.designsystem.chatColors
 import com.familymesh.core.identity.DeviceKeyManager
 import com.familymesh.core.messaging.AgreementKeyAcceptanceResult
@@ -729,7 +731,12 @@ private fun ChatTopBar(
                     .clickable(onClick = onBack),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("‹", fontSize = 30.sp, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    text = MeshIcons.Back,
+                    fontFamily = FontAwesomeSolid,
+                    fontSize = 20.sp,
+                    color = MaterialTheme.colorScheme.primary,
+                )
             }
             Avatar(text = title.take(1))
             Spacer(modifier = Modifier.width(10.dp))
@@ -767,8 +774,9 @@ private fun ChatTopBar(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = if (settingsOpen) "×" else "⋮",
-                    fontSize = if (settingsOpen) 26.sp else 22.sp,
+                    text = if (settingsOpen) MeshIcons.Close else MeshIcons.Menu,
+                    fontFamily = FontAwesomeSolid,
+                    fontSize = 18.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -894,11 +902,12 @@ private fun ChatBubble(message: ChatMessage, onCopy: () -> Unit) {
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = when (message.deliveryState) {
-                                MessageDeliveryState.QUEUED -> "◷"
-                                MessageDeliveryState.SENT -> "✓"
-                                MessageDeliveryState.DELIVERED -> "✓✓"
-                                MessageDeliveryState.FAILED -> "!"
+                                MessageDeliveryState.QUEUED -> MeshIcons.Clock
+                                MessageDeliveryState.SENT -> MeshIcons.Check
+                                MessageDeliveryState.DELIVERED -> MeshIcons.Checks
+                                MessageDeliveryState.FAILED -> MeshIcons.Fail
                             },
+                            fontFamily = FontAwesomeSolid,
                             style = MaterialTheme.typography.labelSmall,
                             color = when (message.deliveryState) {
                                 MessageDeliveryState.DELIVERED -> colors.checkDelivered
@@ -988,8 +997,9 @@ private fun ChatComposer(
                     ),
                 ) {
                     Text(
-                        text = "➤",
-                        fontSize = 18.sp,
+                        text = MeshIcons.Send,
+                        fontFamily = FontAwesomeSolid,
+                        fontSize = 15.sp,
                         color = MaterialTheme.colorScheme.onPrimary,
                     )
                 }
@@ -1304,7 +1314,8 @@ private fun ChoiceRow(text: String, selected: Boolean, onClick: () -> Unit) {
             )
             if (selected) {
                 Text(
-                    text = "✓",
+                    text = MeshIcons.Check,
+                    fontFamily = FontAwesomeSolid,
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary,
                 )

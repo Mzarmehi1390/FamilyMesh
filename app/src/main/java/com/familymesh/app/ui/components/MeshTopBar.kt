@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.familymesh.app.R
+import com.familymesh.core.designsystem.FontAwesomeSolid
+import com.familymesh.core.designsystem.MeshIcons
 
 /**
  * The bar every screen shares: a title, an optional back affordance on the
@@ -45,9 +47,9 @@ fun MeshTopBar(
         ) {
             if (onBack != null) {
                 TopBarGlyph(
-                    glyph = "‹",
+                    glyph = MeshIcons.Back,
                     description = stringResource(R.string.back),
-                    fontSize = 28.sp,
+                    fontSize = 18.sp,
                     onClick = onBack,
                 )
             }
@@ -62,9 +64,9 @@ fun MeshTopBar(
             )
             if (onOpenSetup != null) {
                 TopBarGlyph(
-                    glyph = "⚙",
+                    glyph = MeshIcons.Settings,
                     description = stringResource(R.string.settings),
-                    fontSize = 20.sp,
+                    fontSize = 18.sp,
                     onClick = onOpenSetup,
                 )
             }
@@ -89,6 +91,7 @@ private fun TopBarGlyph(
     ) {
         Text(
             text = glyph,
+            fontFamily = FontAwesomeSolid,
             fontSize = fontSize,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

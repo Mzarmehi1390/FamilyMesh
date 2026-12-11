@@ -34,6 +34,8 @@ import com.familymesh.app.ui.lock.AppLockScreen
 import com.familymesh.app.ui.messaging.FamilyMeshChatScreen
 import com.familymesh.app.ui.setup.SetupSettingsScreen
 import com.familymesh.core.common.domain.AppLockRepository
+import com.familymesh.core.designsystem.FontAwesomeSolid
+import com.familymesh.core.designsystem.MeshIcons
 import org.koin.compose.koinInject
 
 /** The app: the chat list, one chat, invitations, and setup. */
@@ -79,7 +81,7 @@ fun FamilyMeshApp() {
                 )
                 Screen.INVITATIONS ->
                     FamilyMeshInvitationsScreen(onBack = { screen = Screen.CHATS })
-                Screen.SETUP -> SetupSettingsScreen()
+                Screen.SETUP -> SetupSettingsScreen(onBack = { screen = Screen.CHATS })
             }
         }
     }
@@ -94,19 +96,19 @@ private fun BottomTabs(selected: Screen, onSelect: (Screen) -> Unit) {
                 .padding(vertical = 6.dp),
         ) {
             TabItem(
-                glyph = "✉",
+                glyph = MeshIcons.Chats,
                 label = stringResource(R.string.nav_chats),
                 selected = selected == Screen.CHATS,
                 onClick = { onSelect(Screen.CHATS) },
             )
             TabItem(
-                glyph = "✚",
+                glyph = MeshIcons.Invitations,
                 label = stringResource(R.string.nav_invitations),
                 selected = selected == Screen.INVITATIONS,
                 onClick = { onSelect(Screen.INVITATIONS) },
             )
             TabItem(
-                glyph = "⚙",
+                glyph = MeshIcons.Settings,
                 label = stringResource(R.string.nav_setup),
                 selected = selected == Screen.SETUP,
                 onClick = { onSelect(Screen.SETUP) },
@@ -144,7 +146,7 @@ private fun androidx.compose.foundation.layout.RowScope.TabItem(
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text = glyph, fontSize = 15.sp, color = color)
+            Text(text = glyph, fontFamily = FontAwesomeSolid, fontSize = 15.sp, color = color)
         }
         Text(
             text = label,

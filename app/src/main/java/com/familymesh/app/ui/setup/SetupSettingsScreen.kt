@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.familymesh.app.R
 import com.familymesh.app.ui.components.MeshTopBar
+import com.familymesh.core.designsystem.FontAwesomeSolid
+import com.familymesh.core.designsystem.MeshIcons
 
 /** The setup destinations, one screen each. */
 enum class SetupRoute {
@@ -46,10 +48,10 @@ enum class SetupRoute {
  * own, the way a chat app keeps its technical work out of the conversation.
  */
 @Composable
-fun SetupSettingsScreen() {
+fun SetupSettingsScreen(onBack: () -> Unit) {
     var route by remember { mutableStateOf<SetupRoute?>(null) }
     when (route) {
-        null -> SetupRoot(onOpen = { route = it })
+        null -> SetupRoot(onOpen = { route = it }, onBack = onBack)
         SetupRoute.FAMILIES -> SetupFamiliesScreen(onBack = { route = null })
         SetupRoute.ENROLLMENT -> SetupEnrollmentScreen(onBack = { route = null })
         SetupRoute.OWNER -> SetupOwnerScreen(onBack = { route = null })
@@ -61,8 +63,8 @@ fun SetupSettingsScreen() {
 }
 
 @Composable
-private fun SetupRoot(onOpen: (SetupRoute) -> Unit) {
-    SetupScreen(title = stringResource(R.string.nav_setup), onBack = null) { innerPadding ->
+private fun SetupRoot(onOpen: (SetupRoute) -> Unit, onBack: () -> Unit) {
+    SetupScreen(title = stringResource(R.string.nav_setup), onBack = onBack) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -168,7 +170,12 @@ fun SetupNavigationRow(title: String, subtitle: String, onClick: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Text(text = "›", fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            text = MeshIcons.Chevron,
+            fontFamily = FontAwesomeSolid,
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

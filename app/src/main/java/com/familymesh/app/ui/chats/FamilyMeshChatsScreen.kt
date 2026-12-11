@@ -48,6 +48,8 @@ import com.familymesh.core.common.domain.messaging.ChatSummary
 import com.familymesh.core.common.domain.messaging.MessageDeliveryState
 import com.familymesh.core.common.domain.messaging.MessagingRepository
 import com.familymesh.core.designsystem.AvatarShape
+import com.familymesh.core.designsystem.FontAwesomeSolid
+import com.familymesh.core.designsystem.MeshIcons
 import com.familymesh.core.designsystem.chatColors
 import java.util.Date
 import kotlinx.coroutines.flow.first
@@ -124,7 +126,7 @@ fun FamilyMeshChatsScreen(
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 shape = CircleShape,
             ) {
-                Text("✚", fontSize = 22.sp)
+                Text(MeshIcons.Plus, fontFamily = FontAwesomeSolid, fontSize = 18.sp)
             }
         },
         containerColor = MaterialTheme.colorScheme.background,
@@ -193,7 +195,12 @@ private fun ChatsSearchField(query: String, hint: String, onQueryChange: (String
             .padding(horizontal = 12.dp, vertical = 4.dp),
         placeholder = { Text(hint, style = MaterialTheme.typography.bodyMedium) },
         leadingIcon = {
-            Text("⌕", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = MeshIcons.Search,
+                fontFamily = FontAwesomeSolid,
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         },
         singleLine = true,
         shape = CircleShape,
@@ -318,11 +325,12 @@ private fun ChatListRow(
                     if (chat.lastOutgoing) {
                         Text(
                             text = when (state) {
-                                MessageDeliveryState.QUEUED -> "◷"
-                                MessageDeliveryState.SENT -> "✓"
-                                MessageDeliveryState.DELIVERED -> "✓✓"
-                                MessageDeliveryState.FAILED -> "!"
+                                MessageDeliveryState.QUEUED -> MeshIcons.Clock
+                                MessageDeliveryState.SENT -> MeshIcons.Check
+                                MessageDeliveryState.DELIVERED -> MeshIcons.Checks
+                                MessageDeliveryState.FAILED -> MeshIcons.Fail
                             },
+                            fontFamily = FontAwesomeSolid,
                             style = MaterialTheme.typography.labelSmall,
                             color = if (state == MessageDeliveryState.DELIVERED) {
                                 colors.checkDelivered
@@ -367,8 +375,9 @@ private fun EmptyChats() {
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = "✉",
-                fontSize = 32.sp,
+                text = MeshIcons.Chats,
+                fontFamily = FontAwesomeSolid,
+                fontSize = 30.sp,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
