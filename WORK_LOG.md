@@ -1777,11 +1777,13 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   for today, the word for yesterday, a short date before that, and nothing when
   the row has never exchanged a message. It uses the strings the chat screen
   already has, so no new resource was added.
+- The chat header now shows the peer's device key under its online state, so a
+  conversation names the device it belongs to.
 
 ### Verification
 
 - The run for the setup split failed on that import before these changes; the
-  fixed import and the row stamp are in the run for this push.
+  fixed import, the row stamp, and the header key are in the run for this push.
 - Nothing was seen on a device or emulator.
 
 ### Limitations and next exact action
