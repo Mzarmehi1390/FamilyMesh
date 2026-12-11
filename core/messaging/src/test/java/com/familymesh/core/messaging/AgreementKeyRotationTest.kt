@@ -139,7 +139,9 @@ class AgreementKeyRotationTest {
             sender.sendRekey("family-1", "device-b", ByteArray(65) { 0x04 }, prepared.bindingText, now)
                 is RekeySendResult.Delivered,
         )
-        val inbound = receiverTransport.observeInbound().first()
+        val inbound = kotlinx.coroutines.withTimeout(5_000) {
+            receiverTransport.observeInbound().first()
+        }
         val result = receiver.receive("family-1", inbound, nowEpochMillis = now)
 
         val received = result as IncomingMessageResult.RekeyReceived

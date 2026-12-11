@@ -128,9 +128,9 @@ class MessagePipelineTest {
         )
         assertTrue(outgoing.toString(), outgoing is OutgoingMessageResult.Sent)
         assertEquals("photo.jpg", (outgoing as OutgoingMessageResult.Sent).message.attachment?.fileName)
-        assertTrue(receiverTransport.observeInbound().first().payload.size > 1_000)
 
-        val inbound = receiverTransport.observeInbound().first()
+        val inbound = withTimeout(5_000) { receiverTransport.observeInbound().first() }
+        assertTrue(inbound.payload.size > 1_000)
         val incoming = receiver.receive("family-1", inbound, nowEpochMillis = now)
 
         assertTrue(incoming.toString(), incoming is IncomingMessageResult.Stored)
