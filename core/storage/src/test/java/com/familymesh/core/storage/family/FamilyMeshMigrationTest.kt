@@ -346,7 +346,10 @@ class FamilyMeshMigrationTest {
         }
         if (version >= 3) {
             database.execSQL(
-                "INSERT INTO pending_enrollment_requests VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO pending_enrollment_requests " +
+                    "(requestId, familySpaceId, deviceKeyId, requestedRole, " +
+                    "createdAtEpochMillis, expiresAtEpochMillis, receivedAtEpochMillis) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
                 arrayOf("pending-$version", "family-$version", "device-$version", "MEMBER", 1_300L, 8_000L, 1_400L),
             )
         }
@@ -370,7 +373,10 @@ class FamilyMeshMigrationTest {
         }
         if (version >= 7) {
             database.execSQL(
-                "INSERT INTO authenticated_family_devices VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO authenticated_family_devices " +
+                    "(familySpaceId, requestId, deviceKeyId, publicKeyBase64, role, " +
+                    "joinedAtEpochMillis, acceptanceSignatureBase64) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
                 arrayOf("family-$version", "authenticated-$version", "authenticated-device-$version", "cHVibGlj", "MEMBER", 1_900L, "c2ln"),
             )
         }
@@ -445,13 +451,19 @@ class FamilyMeshMigrationTest {
 
         if (startVersion < 7) {
             database.execSQL(
-                "INSERT INTO authenticated_family_devices VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO authenticated_family_devices " +
+                    "(familySpaceId, requestId, deviceKeyId, publicKeyBase64, role, " +
+                    "joinedAtEpochMillis, acceptanceSignatureBase64) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
                 arrayOf("family-$startVersion", "migration-test-device", "authenticated-device-$startVersion", "cHVibGlj", "MEMBER", 1_950L, "c2ln"),
             )
         }
         try {
             database.execSQL(
-                "INSERT INTO authenticated_family_devices VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO authenticated_family_devices " +
+                    "(familySpaceId, requestId, deviceKeyId, publicKeyBase64, role, " +
+                    "joinedAtEpochMillis, acceptanceSignatureBase64) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
                 arrayOf("family-$startVersion", "duplicate-device", "authenticated-device-$startVersion", "cHVibGlj", "MEMBER", 2_000L, "c2ln"),
             )
             throw AssertionError("Expected unique family/device constraint to reject duplicate device.")
