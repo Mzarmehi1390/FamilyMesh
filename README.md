@@ -170,7 +170,9 @@ delivery receipts, and a background retry pass for queued messages exist, so
 `DELIVERED` means the peer stored the message. Bluetooth LE and Wi-Fi Direct
 links implement the transport contract over the same bounded link frame, but
 neither path has run between two devices yet, and no message has been
-exchanged over a radio link.
+exchanged over a radio link. The step-by-step two-device checklist for the
+first real radio exchange lives in
+[docs/verification.md](docs/verification.md).
 
 Photos and files ride the same envelope as text (ADR 0034): a `FMAK1.`
 record inside the sealed message body, capped at 48 KiB, with images

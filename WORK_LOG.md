@@ -1,5 +1,15 @@
 # FamilyMesh Work Log
 
+## 2026-02-24 — Two-device verification checklist
+
+- Added `docs/verification.md`: the phase-by-phase checklist for the first
+  real radio verification with two phones — identity and lock, owner
+  bootstrap, the enrollment ceremony, the invitation path, the BLE (and
+  optional Wi-Fi Direct) link, attachments and voice notes, removal with
+  the ADR 0035 rotation and the out-of-sync rejoin check, and self-leave —
+  with the expected outcome of every step and what the guide does not
+  cover.
+
 ## 2026-02-24 — Voice notes as attachments
 
 - Added the `VOICE` attachment kind (appended to the enum, so existing
