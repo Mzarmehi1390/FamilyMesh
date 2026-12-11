@@ -1792,3 +1792,35 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   request or in the authenticated-device record.
 - Next exact action: read the run, then carry a display name through the
   enrollment request, the approval, the acceptance, and a Room v14 column.
+
+
+
+## 2026-12-10 — Deciding the peer name
+
+### Work completed
+
+- ADR 0032 decides the last gap in the zemzeme flow: an applicant's display
+  name is a field of the signed enrollment request (`FMER1.` version 2),
+  self-declared and authenticated only as "this key sent this name". The pending
+  request stores it, finalization copies it from that pending record into the
+  authenticated device (Room v14), and the conversation row and chat header show
+  it above the device key, falling back to the family name for records older
+  than v14.
+- The ADR also states what the name is not: no person record, no address book,
+  no rename flow, nothing shared by the inviter, and no profile photo or status.
+- `docs/ux.md` and the roadmap point at the decision instead of at an open
+  question.
+
+### Verification
+
+- Documentation only, so the run for this push is the existing `verify` job over
+  unchanged source.
+- Nothing was seen on a device.
+
+### Limitations and next exact action
+
+- The name itself is not implemented: no domain field, no codec version 2, no
+  Room v14 column, and no row shows a name yet.
+- Next exact action: add `displayName` to the request and the signed request,
+  write it in the codec as version 2, and read it back in the acceptance
+  service, before the schema and the UI change.
