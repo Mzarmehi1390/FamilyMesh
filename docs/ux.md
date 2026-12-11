@@ -44,13 +44,12 @@ nothing is trusted before a fingerprint has been compared.
 
 ## What is still missing for that flow
 
-1. A name on each row. Every row currently shows the same family name and a
-   device key, because neither the signed enrollment request nor the
-   authenticated-device record carries a display name. The decision is
-   [ADR 0032](architecture/decisions/0032-self-declared-display-name.md): a
-   self-declared name inside the signed request, `FMER1.` version 2, a column in
-   the pending and the authenticated tables (Room v14), and the name copied from
-   the pending record at finalization. The code is not written yet.
+1. A name on each row. A conversation row and the chat header show the name
+   the applicant signed with its request
+   ([ADR 0032](architecture/decisions/0032-self-declared-display-name.md)); the
+   short device key stays under it, and rows recorded before Room v14 fall back
+   to the family name. The name is unverified text, so it is shown with the key,
+   not instead of it.
 2. A verification sheet from the chat header: the fingerprint, the codes to copy,
    and the peer's agreement key, instead of the settings screen.
 3. An app lock, which needs `androidx.biometric` and an encrypted preference

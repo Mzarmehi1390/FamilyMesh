@@ -1830,3 +1830,38 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 - Next exact action: add `display_name` to the pending and authenticated tables
   (Room v14 and its migration), read it back in the nonce store, copy it at
   finalization, and show it on the conversation row and the chat header.
+
+
+
+## 2026-12-10 — The peer name in the store and on the screen
+
+### Work completed
+
+- Room v14 adds a `displayName` column to `pending_enrollment_requests` and to
+  `authenticated_family_devices` (`MIGRATION_13_14`, `NOT NULL DEFAULT ''`, so a
+  row written before v14 keeps an empty name rather than failing the migration).
+  The entities declare the same default, so Room's schema check matches the
+  migrated table.
+- The name is written by the nonce store and read back by it, copied from the
+  pending request at finalization (never from the acceptance), and carried into
+  the authenticated device record, so the owner keeps the exact name it approved.
+- The chat list row and the chat header now show that name, falling back to the
+  family name for a device whose record has none; the short device key stays
+  under the title, because the name is unverified text. The owner inbox row and
+  the pending list on the enrollment screen show the name too.
+
+### Verification
+
+- The `verify` job for this push is the build and test check; the previous
+  commit's run passed. The migration test walks every start version to the
+  current one, so v14 is covered by the existing loop.
+- Nothing was seen on a device; the rows and the migration are compiled, not
+  observed.
+
+### Limitations and next exact action
+
+- The name is what the applicant chose: it proves no person, is not unique, and
+  cannot be renamed without a signed artifact (ADR 0032).
+- A device enrolled before v14 shows the family name until it is enrolled again.
+- Next exact action: read the run, then take the next item of `docs/ux.md` — the
+  verification sheet from the chat header.
