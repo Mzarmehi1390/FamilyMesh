@@ -171,7 +171,7 @@ fun FamilyMeshChatScreen(
     ) {
         scope.launch {
             val started = runtime.start()
-            transport = started
+            transport = started ?: runtime.activeTransport()
             radioStatus = when {
                 started != null -> context.getString(R.string.chat_radio_bt_on)
                 runtime.activeRadio() != null ->
@@ -186,7 +186,7 @@ fun FamilyMeshChatScreen(
     ) {
         scope.launch {
             val started = runtime.start(MeshRadio.WIFI_DIRECT)
-            transport = started
+            transport = started ?: runtime.activeTransport()
             radioStatus = when {
                 started != null -> context.getString(R.string.chat_radio_wifi_on)
                 runtime.activeRadio() != null ->

@@ -56,6 +56,9 @@ class MeshRuntime(
     /** The radio this runtime carries, once a transport was created. */
     fun activeRadio(): MeshRadio? = radio
 
+    /** The transport that is already running, whoever started it. */
+    fun activeTransport(): MeshTransport? = transport
+
     /** Returns null when this installation has no device identity yet. */
     suspend fun start(radio: MeshRadio = MeshRadio.BLUETOOTH_LE): MeshTransport? {
         val identity = deviceKeyManager.getPublicIdentity() ?: return null
