@@ -1,5 +1,7 @@
 package com.familymesh.core.common.domain.messaging
 
+import java.io.ByteArrayOutputStream
+import java.io.DataOutputStream
 import java.util.Base64
 
 /** What one attachment carries; it decides how a bubble renders it. */
@@ -70,12 +72,16 @@ object AttachmentCodec {
         require(nameBytes.size in 1..MAX_NAME_UTF8_BYTES) {
             "Attachment file name is empty or too long."
         }
-        val record = ByteArray(2 + nameBytes.size + attachment.content.size)
-        record[0] = attachment.kind.ordinal.toByte()
-        record[1] = nameBytes.size.toByte()
-        nameBytes.copyInto(record, 2)
-        attachment.content.copyInto(record, 2 + nameBytes.size)
-        return PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(record)
+        val record = ByteArrayOutputStream()
+        DataOutputStream(record).use { output ->
+            output.writeByte(attachment.kind.ordinal)
+            output.writeByte(nameBytes.size)
+            output.write(nameBytes)
+            output.writeInt(attachment.content.size)
+            output.write(attachment.content)
+        }
+        return PREFIX + Base64.getUrlEncoder().withoutPadding()
+            .encodeToString(record.toByteArray())
     }
 
     /**
@@ -97,15 +103,20 @@ object AttachmentCodec {
             ?: throw IllegalArgumentException("Unknown attachment kind.")
         val nameLength = payload[1].toInt() and 0xFF
         require(nameLength in 1..MAX_NAME_UTF8_BYTES) { "Invalid attachment name length." }
-        require(payload.size >= 2 + nameLength + 1) { "Attachment record is truncated." }
+        require(payload.size >= 2 + nameLength + 5) { "Attachment record is truncated." }
         val fileName = String(payload, 2, nameLength, Charsets.UTF_8)
         require(fileName.isNotBlank() && fileName.length <= MessageAttachment.MAX_NAME_CHARS) {
             "Attachment file name is empty or too long."
         }
-        val content = payload.copyOfRange(2 + nameLength, payload.size)
-        require(content.isNotEmpty() && content.size <= MAX_CONTENT_BYTES) {
-            "Attachment content is empty or too large."
+        val contentLength = ((payload[2 + nameLength].toInt() and 0xFF) shl 24) or
+            ((payload[2 + nameLength + 1].toInt() and 0xFF) shl 16) or
+            ((payload[2 + nameLength + 2].toInt() and 0xFF) shl 8) or
+            (payload[2 + nameLength + 3].toInt() and 0xFF)
+        require(contentLength in 1..MAX_CONTENT_BYTES) { "Invalid attachment content length." }
+        require(payload.size == 2 + nameLength + 4 + contentLength) {
+            "Attachment content does not match its declared length."
         }
+        val content = payload.copyOfRange(2 + nameLength + 4, payload.size)
         return DecodedAttachment(
             attachment = MessageAttachment(kind, fileName, content.size),
             content = content,

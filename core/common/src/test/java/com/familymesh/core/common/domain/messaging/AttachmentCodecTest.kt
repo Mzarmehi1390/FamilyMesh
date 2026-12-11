@@ -101,6 +101,20 @@ class AttachmentCodecTest {
     }
 
     @Test
+    fun rejectsTrailingDataAfterTheDeclaredContent() {
+        val encoded = AttachmentCodec.encode(
+            OutgoingAttachment(MessageAttachmentKind.FILE, "file.bin", content),
+        )
+        val record = java.util.Base64.getUrlDecoder().decode(encoded.removePrefix(AttachmentCodec.PREFIX))
+        val padded = AttachmentCodec.PREFIX + java.util.Base64.getUrlEncoder().withoutPadding()
+            .encodeToString(record + byteArrayOf(0x00))
+
+        assertThrows(IllegalArgumentException::class.java) {
+            AttachmentCodec.decode(padded)
+        }
+    }
+
+    @Test
     fun rejectsANameThatIsTooLong() {
         assertThrows(IllegalArgumentException::class.java) {
             OutgoingAttachment(MessageAttachmentKind.FILE, "n".repeat(97), content)

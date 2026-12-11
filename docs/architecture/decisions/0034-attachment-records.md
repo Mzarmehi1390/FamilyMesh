@@ -22,7 +22,8 @@ An attachment rides through the same body the text does, in a bounded
 
     FMAK1.<unpadded-base64url(record)>
 
-    record := kind(1 byte) | name-length(1 byte) | name(UTF-8) | content(bytes)
+    record := kind(1 byte) | name-length(1 byte) | name(UTF-8) |
+              content-length(4 bytes) | content(bytes)
 
 * `kind` is `0` (image) or `1` (file); the name is at most 96 characters
   (192 UTF-8 bytes); the content is at most 48 KiB. The record is Base64URL,
