@@ -94,6 +94,35 @@ class EnrollmentProofTextCodecTest {
         assertFalse(DeviceEnrollmentProofVerifier.verifySignature(tampered, identity))
     }
 
+    @Test
+    fun displayNameSurvivesTheRoundTrip() = runBlocking {
+        val proof = DeviceEnrollmentProofSigner(signer)
+            .sign(request().copy(displayName = "Mahdi"), identity)
+        val decoded = EnrollmentProofTextCodec.decode(EnrollmentProofTextCodec.encode(proof, identity))
+
+        assertEquals("Mahdi", decoded.proof.displayName)
+        assertTrue(DeviceEnrollmentProofVerifier.verify(decoded.proof, decoded.identity, 1_500L))
+    }
+
+    @Test
+    fun changingTheDisplayNameInvalidatesVerification() = runBlocking {
+        val proof = DeviceEnrollmentProofSigner(signer).sign(request(), identity)
+        val decoded = EnrollmentProofTextCodec.decode(EnrollmentProofTextCodec.encode(proof, identity))
+        val tampered = SignedDeviceEnrollmentRequest(
+            requestId = decoded.proof.requestId,
+            familySpaceId = decoded.proof.familySpaceId,
+            deviceKeyId = decoded.proof.deviceKeyId,
+            requestedRole = decoded.proof.requestedRole,
+            createdAtEpochMillis = decoded.proof.createdAtEpochMillis,
+            expiresAtEpochMillis = decoded.proof.expiresAtEpochMillis,
+            nonce = decoded.proof.nonce,
+            signature = decoded.proof.signature,
+            displayName = "Someone else",
+        )
+
+        assertFalse(DeviceEnrollmentProofVerifier.verifySignature(tampered, identity))
+    }
+
     private fun request() = DeviceEnrollmentRequest(
         id = "request-codec-1",
         familySpaceId = "family-codec-1",
