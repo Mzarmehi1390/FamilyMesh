@@ -32,12 +32,31 @@ jobs:
       # gradle/wrapper/gradle-wrapper.properties names.
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+      # Robolectric fetches its Android runtime jar from Maven Central the first
+      # time a Robolectric test runs. That fetch is the only network call the
+      # unit tests make, and one failed fetch fails every Room test with an
+      # IOException from HttpURLConnection, so the jar is cached across runs.
+      - name: Cache the Robolectric runtime
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}-sdk34
       # The wrapper files are downloaded without the executable bit, so the
       # script is run through bash rather than as ./gradlew.
       - name: Run unit tests
         run: |
           set -o pipefail
-          bash ./gradlew testDebugUnitTest 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+          for attempt in 1 2 3; do
+            if bash ./gradlew testDebugUnitTest 2>&1 | tee "$RUNNER_TEMP/gradle.log"; then
+              exit 0
+            fi
+            if ! grep -qE "MavenArtifactFetcher|java\.io\.IOException at HttpURLConnection" \
+              "$RUNNER_TEMP/gradle.log"; then
+              exit 1
+            fi
+            echo "::warning::Robolectric could not fetch its runtime jar; retrying (attempt $attempt of 3)"
+          done
+          exit 1
       # A failed run can only be read by someone signed in to GitHub, so the
       # compiler and test lines are echoed as annotations, which the checks
       # view shows without a log.
