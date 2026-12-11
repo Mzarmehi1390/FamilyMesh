@@ -142,7 +142,7 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Add a back action from the setup list to the chat list
 - [x] Keep the process in the foreground with a connected-device service while the mesh is in use
 - [x] Notify a stored message that came from a peer other than the open chat
-- [ ] Receive in the service itself, so a message arrives with no chat screen open
+- [x] Receive in the service itself, so a message arrives with no chat screen open
 
 ## Milestone 5 — Hardening and release
 

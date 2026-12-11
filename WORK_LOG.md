@@ -2051,3 +2051,36 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   receive loop lives there; the service holds the process, not the loop.
 - The next step is to move the receive loop into the service, so a message
   arrives with no chat open, and then to add media and voice notes.
+
+
+
+## 2026-12-10 — Receiving with no chat open
+
+### Work completed
+
+- `MeshService` now starts Bluetooth LE itself once `BLUETOOTH_SCAN` and
+  `BLUETOOTH_CONNECT` are granted, receives every inbound frame through
+  `MessageReceiveService`, sends the sealed receipt for a stored message, and
+  posts its notification. A message therefore arrives while no chat screen is
+  open, which was the gap left by the previous step.
+- `MeshRuntime.activeTransport()` exposes the transport already running, and both
+  chat-screen radio launchers fall back to it: a chat that opens after the
+  service started the radio keeps sending and receiving instead of failing on
+  "another radio is already running".
+- A frame that reaches both the service loop and an open chat loop is refused by
+  the message pipeline's replay check, so nothing is stored twice; the receipt is
+  sent by whichever loop stored the message first.
+
+### Verification
+
+- The `verify` job for this push is the check. Nothing was seen on a device:
+  the service loop, the permission gate, and the fallback are compiled and
+  unit-tested only where they touch the pipeline.
+
+### Limitations and next exact action
+
+- The service starts one radio (Bluetooth LE) and never switches; choosing
+  Wi-Fi Direct still needs a fresh process, and the service does not re-lock or
+  restart a radio that the system stops.
+- The next step is media and voice notes over the same link frame, or the
+  Diffie-Hellman ratchet, in that order.

@@ -97,15 +97,20 @@ a black one. `FamilyMeshTheme` carries both schemes and the chat-only colors
 (bubbles, composer, date chip, delivered check, online state) that Material does
 not have.
 
-## Notifications
+## Notifications and the running mesh
 
-The app keeps a foreground service (`app/src/main/java/com/familymesh/app/mesh/MeshService.kt`)
-while it is open, so a radio a chat started is not killed when the screen turns
-off; the service starts no radio of its own and says so in its notification. Two
-channels exist — mesh status and messages — and a message that a peer other than
-the open chat stores is posted on the message channel. A message still only
-arrives while a chat screen owns the radio, so receiving with no chat open is the
-next step.
+The app keeps a foreground service
+(`app/src/main/java/com/familymesh/app/mesh/MeshService.kt`) while it is open.
+The service starts Bluetooth LE itself once the Bluetooth permission is granted,
+receives every frame into the message store, sends the sealed receipt back, and
+posts a message notification, so a message arrives with no chat screen open. A
+chat screen that opens later reuses the transport the service started
+(`MeshRuntime.activeTransport`) rather than asking for a second radio; a frame
+that reaches both loops is refused by the message pipeline and stores nothing
+twice. The service keeps no Wi-Fi Direct radio of its own: that path is still
+chosen from a chat, and the service holds the process so the radio survives a
+locked screen. The queued-message retry runs every thirty seconds while a radio
+runs.
 
 ## Screens
 
