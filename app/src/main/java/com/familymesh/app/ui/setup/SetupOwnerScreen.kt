@@ -29,7 +29,6 @@ import com.familymesh.app.R
 import com.familymesh.core.common.domain.FamilySpaceRepository
 import com.familymesh.core.common.domain.InitialOwnerPinRepository
 import com.familymesh.core.common.domain.InitialOwnerPinResult
-import com.familymesh.core.common.domain.InitialOwnerTrustBundle
 import com.familymesh.core.common.domain.InitialOwnerTrustRepository
 import com.familymesh.core.identity.DeviceEnrollmentProofAcceptanceService
 import com.familymesh.core.identity.DeviceKeyManager
@@ -38,6 +37,7 @@ import com.familymesh.core.identity.EnrollmentDecisionAcceptanceResult
 import com.familymesh.core.identity.EnrollmentDecisionAcceptanceService
 import com.familymesh.core.identity.EnrollmentDecisionOutcome
 import com.familymesh.core.identity.EnrollmentDecisionTextCodec
+import com.familymesh.core.identity.InitialOwnerTrustBundle
 import com.familymesh.core.identity.InitialOwnerTrustBundleCodec
 import com.familymesh.core.identity.OwnerDecisionIssuanceResult
 import com.familymesh.core.identity.OwnerDecisionIssuanceService
