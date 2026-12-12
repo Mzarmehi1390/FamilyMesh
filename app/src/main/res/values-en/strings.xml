@@ -74,6 +74,8 @@
     <string name="chat_radio_failed">The radio did not start. Check its permissions and state, then try again.</string>
     <string name="chat_enable_bt">Enable Bluetooth</string>
     <string name="chat_enable_wifi">Enable Wi-Fi Direct</string>
+    <string name="radio_label_bt">Bluetooth</string>
+    <string name="radio_label_wifi">Wi-Fi Direct</string>
     <string name="chat_radio_one_path">One radio runs at a time; the chosen path stays until the app restarts.</string>
     <string name="chat_family">Family</string>
     <string name="chat_create_family_first">Create a family on the setup screen first.</string>

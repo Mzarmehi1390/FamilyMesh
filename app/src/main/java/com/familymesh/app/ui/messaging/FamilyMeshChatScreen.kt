@@ -1177,7 +1177,13 @@ private fun radioStatusFor(
 ): String = when {
     started -> context.getString(onText)
     active != null && active != requested ->
-        context.getString(R.string.chat_radio_already_active, active.name)
+        context.getString(
+            R.string.chat_radio_already_active,
+            context.getString(
+                if (active == MeshRadio.WIFI_DIRECT) R.string.radio_label_wifi
+                else R.string.radio_label_bt
+            ),
+        )
     transport == null -> context.getString(R.string.chat_radio_no_identity)
     else -> context.getString(R.string.chat_radio_failed)
 }

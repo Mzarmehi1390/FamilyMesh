@@ -252,7 +252,7 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
             val inspected = inspectedInvitation
             if (inspected is InvitationAcceptanceResult.Accepted) {
                 Text(stringResource(R.string.inspected_family, shortId(inspected.invitation.familySpaceId)))
-                Text(stringResource(R.string.inspected_role, inspected.invitation.role.name))
+                Text(stringResource(R.string.inspected_role, roleLabel(inspected.invitation.role)))
                 Text(stringResource(R.string.inviter_fingerprint))
                 Text(inspected.inviterKeyFingerprint, style = MaterialTheme.typography.bodySmall)
                 Text(

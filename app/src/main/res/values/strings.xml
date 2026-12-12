@@ -74,6 +74,8 @@
     <string name="chat_radio_failed">روشن نشد؛ مجوزها و وضعیت رادیو را بررسی کن، سپس دوباره امتحان کن.</string>
     <string name="chat_enable_bt">فعال‌سازی بلوتوث</string>
     <string name="chat_enable_wifi">فعال‌سازی وای‌فای دایرکت</string>
+    <string name="radio_label_bt">بلوتوث</string>
+    <string name="radio_label_wifi">وای‌فای دایرکت</string>
     <string name="chat_radio_one_path">هر بار فقط یک مسیر بی‌سیم اجرا می‌شود؛ پس از انتخاب، تا راه‌اندازی دوباره همان مسیر می‌ماند.</string>
     <string name="chat_family">خانواده</string>
     <string name="chat_create_family_first">ابتدا در صفحه اصلی یک خانواده بساز.</string>
