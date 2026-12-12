@@ -41,6 +41,7 @@ enum class SetupRoute {
     DEVICE,
     PRIVACY,
     LOCK,
+    HELP,
 }
 
 /**
@@ -59,6 +60,7 @@ fun SetupSettingsScreen(onBack: () -> Unit) {
         SetupRoute.DEVICE -> SetupDeviceScreen(onBack = { route = null })
         SetupRoute.PRIVACY -> SetupPrivacyScreen(onBack = { route = null })
         SetupRoute.LOCK -> SetupLockScreen(onBack = { route = null })
+        SetupRoute.HELP -> SetupHelpScreen(onBack = { route = null })
     }
 }
 
@@ -73,6 +75,11 @@ private fun SetupRoot(onOpen: (SetupRoute) -> Unit, onBack: () -> Unit) {
                 .padding(vertical = 8.dp),
         ) {
             SetupSection(title = stringResource(R.string.setup_root_family_section)) {
+                SetupNavigationRow(
+                    title = stringResource(R.string.setup_row_help),
+                    subtitle = stringResource(R.string.setup_row_help_sub),
+                    onClick = { onOpen(SetupRoute.HELP) },
+                )
                 SetupNavigationRow(
                     title = stringResource(R.string.setup_row_families),
                     subtitle = stringResource(R.string.setup_row_families_sub),
