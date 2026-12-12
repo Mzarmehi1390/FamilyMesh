@@ -257,15 +257,30 @@ fun FamilyMeshChatScreen(
         .observeConversations(familySpaceId)
         .collectAsState(initial = emptyList())
     val conversation = conversations.firstOrNull { it.peerDeviceKeyId == peerDeviceKeyId }
-    val messageFlow = remember(conversation?.id, familySpaceId) {
-        conversation?.let { messagingRepository.observeMessages(it.id) }
-            ?: flowOf(emptyList<ChatMessage>())
+    val isGroup = peerDeviceKeyId.isBlank() && familySpaceId.isNotBlank()
+    val messageFlow = remember(conversation?.id, familySpaceId, isGroup, conversations) {
+        if (isGroup) {
+            // The family conversation is every pairwise conversation merged:
+            // one message goes to each member, the view shows them together.
+            val flows = conversations.map { messagingRepository.observeMessages(it.id) }
+            if (flows.isEmpty()) {
+                flowOf(emptyList<ChatMessage>())
+            } else {
+                kotlinx.coroutines.flow.combine(flows) { lists ->
+                    lists.flatten()
+                        .sortedWith(compareBy({ it.sentAtEpochMillis }, { it.id }))
+                }
+            }
+        } else {
+            conversation?.let { messagingRepository.observeMessages(it.id) }
+                ?: flowOf(emptyList<ChatMessage>())
+        }
     }
     val messages by messageFlow.collectAsState(initial = emptyList<ChatMessage>())
     val queuedCount = messages.count {
         it.outgoing && it.deliveryState == MessageDeliveryState.QUEUED
     }
-    val peerOnline = peerDeviceKeyId in onlinePeers
+    val peerOnline = !isGroup && peerDeviceKeyId in onlinePeers
     val familyName = families.firstOrNull { it.id == familySpaceId }?.name
         ?: context.getString(R.string.chat_family)
     val peerName = devices.firstOrNull { it.deviceKeyId == peerDeviceKeyId }
@@ -299,14 +314,45 @@ fun FamilyMeshChatScreen(
 
     fun sendAttachmentBytes(kind: MessageAttachmentKind, name: String, bytes: ByteArray) {
         scope.launch {
-            val peerAgreementKey = agreementKeys.findAgreementKey(familySpaceId, peerDeviceKeyId)
-            if (peerAgreementKey == null) {
-                sendStatus = context.getString(R.string.chat_peer_key_missing)
-                return@launch
-            }
             val service = runtime.sendService()
             if (service == null) {
                 sendStatus = context.getString(R.string.chat_delivery_not_ready)
+                return@launch
+            }
+            if (isGroup) {
+                val ownKeyId = runCatching { deviceKeyManager.getPublicIdentity().keyId }.getOrNull()
+                val targets = devices.filter { it.deviceKeyId != ownKeyId }
+                if (targets.isEmpty()) {
+                    sendStatus = context.getString(R.string.chat_group_no_members)
+                    return@launch
+                }
+                var sent = 0
+                var queued = 0
+                var failed = 0
+                for (target in targets) {
+                    val key = agreementKeys.findAgreementKey(familySpaceId, target.deviceKeyId)
+                        ?: run { failed += 1; continue }
+                    when (
+                        service.send(
+                            familySpaceId = familySpaceId,
+                            peerDeviceKeyId = target.deviceKeyId,
+                            peerAgreementPublicKeyBytes = key,
+                            body = "",
+                            sentAtEpochMillis = System.currentTimeMillis(),
+                            attachment = OutgoingAttachment(kind, name, bytes),
+                        )
+                    ) {
+                        is OutgoingMessageResult.Sent -> sent += 1
+                        is OutgoingMessageResult.Queued -> queued += 1
+                        else -> failed += 1
+                    }
+                }
+                sendStatus = context.getString(R.string.chat_group_result, sent, queued, failed)
+                return@launch
+            }
+            val peerAgreementKey = agreementKeys.findAgreementKey(familySpaceId, peerDeviceKeyId)
+            if (peerAgreementKey == null) {
+                sendStatus = context.getString(R.string.chat_peer_key_missing)
                 return@launch
             }
             sendStatus = when (
@@ -440,6 +486,44 @@ fun FamilyMeshChatScreen(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri -> uri?.let { sendAttachment(it, MessageAttachmentKind.FILE) } }
 
+    fun sendGroupText(text: String) {
+        scope.launch {
+            val service = runtime.sendService()
+            if (service == null) {
+                sendStatus = context.getString(R.string.chat_delivery_not_ready)
+                return@launch
+            }
+            val ownKeyId = runCatching { deviceKeyManager.getPublicIdentity().keyId }.getOrNull()
+            val targets = devices.filter { it.deviceKeyId != ownKeyId }
+            if (targets.isEmpty()) {
+                sendStatus = context.getString(R.string.chat_group_no_members)
+                return@launch
+            }
+            var sent = 0
+            var queued = 0
+            var failed = 0
+            for (target in targets) {
+                val key = agreementKeys.findAgreementKey(familySpaceId, target.deviceKeyId)
+                    ?: run { failed += 1; continue }
+                when (
+                    service.send(
+                        familySpaceId = familySpaceId,
+                        peerDeviceKeyId = target.deviceKeyId,
+                        peerAgreementPublicKeyBytes = key,
+                        body = text,
+                        sentAtEpochMillis = System.currentTimeMillis(),
+                    )
+                ) {
+                    is OutgoingMessageResult.Sent -> sent += 1
+                    is OutgoingMessageResult.Queued -> queued += 1
+                    else -> failed += 1
+                }
+            }
+            body = ""
+            sendStatus = context.getString(R.string.chat_group_result, sent, queued, failed)
+        }
+    }
+
     fun sendMessage() {
         val currentTransport = transport
         val peerKeyId = peerDeviceKeyId
@@ -447,9 +531,12 @@ fun FamilyMeshChatScreen(
         val text = body
         when {
             currentTransport == null -> sendStatus = context.getString(R.string.chat_radio_bt_off)
-            family.isBlank() || peerKeyId.isBlank() ->
+            family.isBlank() || (peerKeyId.isBlank() && !isGroup) ->
                 sendStatus = context.getString(R.string.chat_choose_family_and_peer)
             text.isBlank() -> sendStatus = context.getString(R.string.chat_empty_message)
+            peerKeyId.isBlank() -> {
+                if (isGroup) sendGroupText(text)
+            }
             else -> scope.launch {
                 val peerAgreementKey = agreementKeys.findAgreementKey(family, peerKeyId)
                 if (peerAgreementKey == null) {
@@ -488,12 +575,33 @@ fun FamilyMeshChatScreen(
 
     fun retryQueued() {
         when {
-            familySpaceId.isBlank() || peerDeviceKeyId.isBlank() ->
+            familySpaceId.isBlank() || (peerDeviceKeyId.isBlank() && !isGroup) ->
                 sendStatus = context.getString(R.string.chat_choose_family_and_peer)
             else -> scope.launch {
                 val delivery = runtime.deliveryService()
                 if (delivery == null) {
                     sendStatus = context.getString(R.string.chat_delivery_not_ready)
+                    return@launch
+                }
+                if (isGroup) {
+                    var totalSent = 0
+                    var remaining = 0
+                    for (groupConversation in conversations) {
+                        when (
+                            val flushed = delivery.flush(
+                                familySpaceId = familySpaceId,
+                                peerDeviceKeyId = groupConversation.peerDeviceKeyId,
+                                nowEpochMillis = System.currentTimeMillis(),
+                            )
+                        ) {
+                            is MessageDeliveryResult.Flushed -> {
+                                totalSent += flushed.sent
+                                remaining += flushed.remaining
+                            }
+                            MessageDeliveryResult.MissingPeerKey -> Unit
+                        }
+                    }
+                    sendStatus = context.getString(R.string.chat_flushed, totalSent, remaining)
                     return@launch
                 }
                 sendStatus = when (
@@ -571,6 +679,7 @@ fun FamilyMeshChatScreen(
             ChatTopBar(
                 title = peerName,
                 subtitle = when {
+                    isGroup -> context.getString(R.string.chat_group_subtitle)
                     peerDeviceKeyId.isBlank() -> context.getString(R.string.chat_choose_peer_hint)
                     peerOnline -> context.getString(R.string.chat_peer_online)
                     else -> context.getString(R.string.chat_peer_offline)
@@ -584,7 +693,7 @@ fun FamilyMeshChatScreen(
                 settingsOpen = showSettings,
                 onBack = { if (showSettings) showSettings = false else onBack() },
                 onToggleSettings = { showSettings = !showSettings },
-                onOpenVerification = { if (peerDeviceKeyId.isNotBlank()) showVerification = true },
+                onOpenVerification = { if (!isGroup && peerDeviceKeyId.isNotBlank()) showVerification = true },
             )
         },
         bottomBar = {
@@ -801,7 +910,7 @@ fun FamilyMeshChatScreen(
                     .fillMaxSize()
                     .background(colors.wallpaperStart),
             ) {
-                if (familySpaceId.isBlank() || peerDeviceKeyId.isBlank()) {
+                if (familySpaceId.isBlank() || (!isGroup && peerDeviceKeyId.isBlank())) {
                     ChatEmptyState()
                 } else if (chatItems.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

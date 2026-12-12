@@ -409,6 +409,11 @@
     <!-- Start of the chat list -->
     <string name="chats_start">دعوت یک نفر و شروع گفت‌وگو</string>
     <string name="chats_help">راهنما: این برنامه چطور کار می‌کند</string>
+    <string name="chats_group_row">گروه خانواده</string>
+    <string name="chats_group_sub">همه‌ی اعضا؛ یک پیام برای همه</string>
+    <string name="chat_group_subtitle">گروه خانواده؛ یک پیام برای همه‌ی اعضا می‌رود</string>
+    <string name="chat_group_no_members">عضو دیگری در این خانواده ثبت نشده است.</string>
+    <string name="chat_group_result">به %1$d نفر رسید؛ %2$d در صف؛ %3$d ناموفق.</string>
 
     <!-- Help and about -->
     <string name="setup_row_help">راهنما و درباره</string>

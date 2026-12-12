@@ -409,6 +409,11 @@
     <!-- Start of the chat list -->
     <string name="chats_start">Invite someone and start a chat</string>
     <string name="chats_help">Help: how this app works</string>
+    <string name="chats_group_row">Family group</string>
+    <string name="chats_group_sub">Every member; one message reaches all</string>
+    <string name="chat_group_subtitle">Family group; one message goes to every member</string>
+    <string name="chat_group_no_members">No other member is enrolled in this family yet.</string>
+    <string name="chat_group_result">Reached %1$d; %2$d queued; %3$d failed.</string>
 
     <!-- Help and about -->
     <string name="setup_row_help">Help and about</string>

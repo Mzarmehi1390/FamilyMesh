@@ -167,6 +167,15 @@ fun FamilyMeshChatsScreen(
                             )
                         }
                     }
+                    if (familySpaceId.isNotBlank()) {
+                        item(key = "group") {
+                            GroupRow(
+                                title = familyName,
+                                subtitle = stringResource(R.string.chats_group_sub),
+                                onClick = { onOpenChat(familySpaceId, "") },
+                            )
+                        }
+                    }
                     if (visibleRows.isEmpty()) {
                         item(key = "empty") {
                             if (query.isBlank()) EmptyChats(onStart = onOpenInvitations, onHelp = onOpenHelp) else NoMatch(noMatchText)
@@ -204,6 +213,48 @@ fun FamilyMeshChatsScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+/** The family conversation row: one message reaches every member. */
+@Composable
+private fun GroupRow(title: String, subtitle: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(52.dp)
+                .clip(AvatarShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = MeshIcons.Users,
+                fontFamily = FontAwesomeSolid,
+                fontSize = 20.sp,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
