@@ -110,7 +110,7 @@ fun FamilyMeshApp() {
     Scaffold(
         bottomBar = {
             if (screen != Screen.CHAT) {
-                BottomTabs(selected = screen, onSelect = { screen = it })
+                BottomTabs(selected = screen ?: Screen.CHATS, onSelect = { screen = it })
             }
         },
         containerColor = MaterialTheme.colorScheme.background,
