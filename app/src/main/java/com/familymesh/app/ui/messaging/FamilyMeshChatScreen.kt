@@ -1440,7 +1440,8 @@ private fun ChatEmptyState() {
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = "✉",
+                text = MeshIcons.Chats,
+                fontFamily = FontAwesomeSolid,
                 fontSize = 30.sp,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )

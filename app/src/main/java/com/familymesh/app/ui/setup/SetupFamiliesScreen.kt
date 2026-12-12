@@ -25,8 +25,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import android.content.Context
 import com.familymesh.app.R
+import com.familymesh.app.ui.components.SelectedText
 import com.familymesh.core.common.domain.EnrollmentFinalizationRepository
+import com.familymesh.core.common.domain.FamilyRole
 import com.familymesh.core.common.domain.FamilySpace
 import com.familymesh.core.common.domain.FamilySpaceRepository
 import com.familymesh.core.common.domain.InitialOwnerTrustRepository
@@ -175,7 +178,7 @@ fun SetupFamiliesScreen(onBack: () -> Unit) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             families.forEach { space ->
                                 OutlinedButton(onClick = { selectedFamilySpaceId = space.id }) {
-                                    Text(if (space.id == selectedFamilySpaceId) "✓ ${space.name}" else space.name)
+                                    SelectedText(space.name, space.id == selectedFamilySpaceId)
                                 }
                             }
                         }
@@ -186,7 +189,7 @@ fun SetupFamiliesScreen(onBack: () -> Unit) {
                     authenticatedDevices.forEach { member ->
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                member.role.name.replace('_', ' '),
+                                roleLabel(context, member.role),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                             )
@@ -289,8 +292,9 @@ private fun FamilyRow(
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(
-            text = if (selected) "✓ ${space.name}" else space.name,
+        SelectedText(
+            text = space.name,
+            selected = selected,
             style = MaterialTheme.typography.titleMedium,
         )
         Text(
@@ -323,4 +327,12 @@ private fun FamilyRow(
             }
         }
     }
+}
+
+
+/** The Persian or English label of a role, from the shared role strings. */
+private fun roleLabel(context: Context, role: FamilyRole): String = when (role) {
+    FamilyRole.OWNER -> context.getString(R.string.role_owner)
+    FamilyRole.ADMIN -> context.getString(R.string.role_admin)
+    FamilyRole.MEMBER -> context.getString(R.string.role_member)
 }

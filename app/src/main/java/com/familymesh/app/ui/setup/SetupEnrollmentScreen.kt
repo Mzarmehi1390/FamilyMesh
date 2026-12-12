@@ -24,7 +24,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import android.content.Context
 import com.familymesh.app.R
+import com.familymesh.app.ui.components.SelectedText
 import com.familymesh.core.common.domain.DeviceEnrollmentRequest
 import com.familymesh.core.common.domain.FamilyRole
 import com.familymesh.core.common.domain.FamilySpaceRepository
@@ -119,7 +121,7 @@ fun SetupEnrollmentScreen(onBack: () -> Unit) {
                                 modifier = Modifier.fillMaxWidth(),
                                 enabled = !isProcessingProof,
                             ) {
-                                Text(if (selectedFamilySpaceId == space.id) "✓ ${space.name}" else space.name)
+                                SelectedText(space.name, selectedFamilySpaceId == space.id)
                             }
                         }
                         Button(
@@ -281,7 +283,7 @@ fun SetupEnrollmentScreen(onBack: () -> Unit) {
                             Text(
                                 stringResource(
                                     R.string.setup_proof_request_row,
-                                    request.requestedRole.name,
+                                    roleLabel(context, request.requestedRole),
                                     request.deviceKeyId.take(16),
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
@@ -378,4 +380,12 @@ fun SetupEnrollmentScreen(onBack: () -> Unit) {
             }
         }
     }
+}
+
+
+/** The Persian or English label of a role, from the shared role strings. */
+private fun roleLabel(context: Context, role: FamilyRole): String = when (role) {
+    FamilyRole.OWNER -> context.getString(R.string.role_owner)
+    FamilyRole.ADMIN -> context.getString(R.string.role_admin)
+    FamilyRole.MEMBER -> context.getString(R.string.role_member)
 }

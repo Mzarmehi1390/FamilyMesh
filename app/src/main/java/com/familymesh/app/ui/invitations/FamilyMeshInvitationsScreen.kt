@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.familymesh.app.R
 import com.familymesh.app.ui.components.MeshTopBar
+import com.familymesh.app.ui.components.SelectedText
 import com.familymesh.core.common.domain.FamilyRole
 import com.familymesh.core.common.domain.FamilySpaceRepository
 import com.familymesh.core.common.domain.invitation.FamilyInvitation
@@ -136,26 +137,23 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
             }
             families.forEach { family ->
                 OutlinedButton(onClick = { familySpaceId = family.id }) {
-                    Text(if (family.id == familySpaceId) "✓ ${family.name}" else family.name)
+                    SelectedText(family.name, family.id == familySpaceId)
                 }
             }
 
             Text(stringResource(R.string.proposed_role), fontWeight = FontWeight.SemiBold)
             FamilyRole.entries.forEach { candidate ->
                 OutlinedButton(onClick = { role = candidate }) {
-                    Text(if (candidate == role) "✓ ${roleLabel(candidate)}" else roleLabel(candidate))
+                    SelectedText(roleLabel(candidate), candidate == role)
                 }
             }
 
             Text(stringResource(R.string.lifetime), fontWeight = FontWeight.SemiBold)
             listOf(1, 24, 168).forEach { hours ->
                 OutlinedButton(onClick = { lifetimeHours = hours }) {
-                    Text(
-                        if (hours == lifetimeHours) {
-                            "✓ " + stringResource(R.string.lifetime_hours, hours)
-                        } else {
-                            stringResource(R.string.lifetime_hours, hours)
-                        }
+                    SelectedText(
+                        stringResource(R.string.lifetime_hours, hours),
+                        hours == lifetimeHours,
                     )
                 }
             }
