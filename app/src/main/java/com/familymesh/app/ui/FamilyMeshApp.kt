@@ -45,6 +45,7 @@ import com.familymesh.app.ui.setup.SetupHelpScreen
 import com.familymesh.app.ui.setup.SetupSettingsScreen
 import com.familymesh.app.mesh.MeshNotifications
 import com.familymesh.app.mesh.MeshService
+import com.familymesh.core.common.domain.FamilySpaceRepository
 import com.familymesh.core.common.domain.AppLockRepository
 import com.familymesh.core.designsystem.FontAwesomeSolid
 import com.familymesh.core.designsystem.MeshIcons
@@ -56,9 +57,19 @@ import org.koin.compose.koinInject
 /** The app: the chat list, one chat, invitations, and setup. */
 @Composable
 fun FamilyMeshApp() {
-    var screen by remember { mutableStateOf(Screen.CHATS) }
+    val familySpaceRepository: FamilySpaceRepository = koinInject()
+    val families by familySpaceRepository.observeFamilySpaces().collectAsState(initial = emptyList())
+    // A first run with no family anywhere opens the guide instead of an empty
+    // list; once a family exists, the chat list is the home screen again.
+    var screen by remember { mutableStateOf<Screen?>(null) }
+    LaunchedEffect(families.isNotEmpty()) {
+        if (screen == null) {
+            screen = if (families.isEmpty()) Screen.HELP else Screen.CHATS
+        }
+    }
     var chatFamilySpaceId by remember { mutableStateOf("") }
-    var chatPeerDeviceKeyId by remember { mutableStateOf("") }    val context = LocalContext.current
+    var chatPeerDeviceKeyId by remember { mutableStateOf("") }
+    val context = LocalContext.current
     val notificationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { }
@@ -110,6 +121,7 @@ fun FamilyMeshApp() {
                 .fillMaxSize(),
         ) {
             when (screen) {
+                null -> Unit
                 Screen.CHATS -> FamilyMeshChatsScreen(
                     onOpenChat = { familySpaceId, peerDeviceKeyId ->
                         chatFamilySpaceId = familySpaceId
