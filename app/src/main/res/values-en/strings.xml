@@ -47,6 +47,13 @@
     <string name="claim_malformed">The stored invitation text is not valid.</string>
     <string name="claim_mismatch">The stored text does not match the confirmed record.</string>
     <string name="claim_expired">This invitation expired and cannot be used.</string>
+    <string name="role_owner">Owner</string>
+    <string name="role_admin">Admin</string>
+    <string name="role_member">Member</string>
+    <string name="invitation_state_pending">Pending</string>
+    <string name="invitation_state_redeemed">Used</string>
+    <string name="invitation_state_revoked">Revoked</string>
+    <string name="invitation_state_expired">Expired</string>
     <string name="claim_unavailable">Could not create the claim; try again.</string>
     <string name="claim_code_unreadable">The enrollment request code could not be read.</string>
     <string name="claim_not_this_device">This enrollment request code does not belong to this device.</string>

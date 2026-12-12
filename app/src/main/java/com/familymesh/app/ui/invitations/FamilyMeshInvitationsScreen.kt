@@ -47,6 +47,7 @@ import com.familymesh.core.messaging.InvitationClaimIssuanceResult
 import com.familymesh.core.messaging.InvitationClaimIssuanceService
 import com.familymesh.core.messaging.InvitationOnboardingResult
 import com.familymesh.core.messaging.InvitationOnboardingService
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -101,7 +102,16 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
         }
     }
     val invitations by invitationsFlow.collectAsState(initial = emptyList())
-    val now = remember(invitations) { System.currentTimeMillis() }
+    // Re-read the clock every thirty seconds, so an invitation that expires while
+    // this screen is open turns to "expired" without waiting for the list to change.
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(30_000)
+            now = System.currentTimeMillis()
+        }
+    }
+    LaunchedEffect(invitations) { now = System.currentTimeMillis() }
 
     Scaffold(
         topBar = {
@@ -133,7 +143,7 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
             Text(stringResource(R.string.proposed_role), fontWeight = FontWeight.SemiBold)
             FamilyRole.entries.forEach { candidate ->
                 OutlinedButton(onClick = { role = candidate }) {
-                    Text(if (candidate == role) "✓ ${candidate.name}" else candidate.name)
+                    Text(if (candidate == role) "✓ ${roleLabel(candidate)}" else roleLabel(candidate))
                 }
             }
 
@@ -315,7 +325,7 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                         modifier = Modifier.padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Text("${invitation.role.name} • ${shortId(invitation.familySpaceId)}")
+                        Text("${roleLabel(invitation.role)} • ${shortId(invitation.familySpaceId)}")
                         Text(
                             text = stringResource(
                                 R.string.fingerprint_short,
@@ -414,7 +424,7 @@ private fun InvitationRow(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text("${invitation.role.name} • ${state.name}")
+            Text("${roleLabel(invitation.role)} • ${stateLabel(state)}")
             Text(
                 text = stringResource(R.string.invitation_id_row, shortId(invitation.id)),
                 style = MaterialTheme.typography.bodySmall,
@@ -428,3 +438,22 @@ private fun InvitationRow(
 
 private fun shortId(value: String): String =
     if (value.length <= 8) value else value.take(8) + "…"
+
+@Composable
+private fun roleLabel(role: FamilyRole): String = stringResource(
+    when (role) {
+        FamilyRole.OWNER -> R.string.role_owner
+        FamilyRole.ADMIN -> R.string.role_admin
+        FamilyRole.MEMBER -> R.string.role_member
+    }
+)
+
+@Composable
+private fun stateLabel(state: InvitationState): String = stringResource(
+    when (state) {
+        InvitationState.PENDING -> R.string.invitation_state_pending
+        InvitationState.REDEEMED -> R.string.invitation_state_redeemed
+        InvitationState.REVOKED -> R.string.invitation_state_revoked
+        InvitationState.EXPIRED -> R.string.invitation_state_expired
+    }
+)

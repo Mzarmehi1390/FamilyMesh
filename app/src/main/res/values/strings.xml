@@ -47,6 +47,13 @@
     <string name="claim_malformed">متن ذخیره‌شده دعوت‌نامه معتبر نیست.</string>
     <string name="claim_mismatch">متن ذخیره‌شده با رکورد تأییدشده یکی نیست.</string>
     <string name="claim_expired">این دعوت‌نامه منقضی شده و دیگر قابل استفاده نیست.</string>
+    <string name="role_owner">مالک</string>
+    <string name="role_admin">مدیر</string>
+    <string name="role_member">عضو</string>
+    <string name="invitation_state_pending">در انتظار</string>
+    <string name="invitation_state_redeemed">استفاده‌شده</string>
+    <string name="invitation_state_revoked">لغوشده</string>
+    <string name="invitation_state_expired">منقضی‌شده</string>
     <string name="claim_unavailable">ساخت ادعا انجام نشد. دوباره تلاش کن.</string>
     <string name="claim_code_unreadable">کد درخواست خوانده نشد.</string>
     <string name="claim_not_this_device">این کد درخواست مربوط به همین دستگاه نیست.</string>
