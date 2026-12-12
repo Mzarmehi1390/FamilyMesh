@@ -227,6 +227,16 @@ fun FamilyMeshChatScreen(
         runtime.viewedPeerDeviceKeyId = peerDeviceKeyId.ifBlank { null }
         onDispose { runtime.viewedPeerDeviceKeyId = null }
     }
+    // Leaving the chat while a voice note records must release the microphone
+    // and drop the temporary file; nothing else would stop the recorder.
+    DisposableEffect(Unit) {
+        onDispose {
+            recorder?.let { runCatching { it.stop() }; runCatching { it.release() } }
+            recordFile?.let { runCatching { it.delete() } }
+            recorder = null
+            recordFile = null
+        }
+    }
     LaunchedEffect(Unit) {
         runtime.events.collect { event ->
             when (event) {
