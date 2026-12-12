@@ -1,5 +1,19 @@
 # FamilyMesh Work Log
 
+## 2026-02-24 — Setup screens review: raw labels and glyphs
+
+- Swept the remaining screens for the raw-label defect class: the
+  enrollment screen printed the requested role as its enum value and the
+  families screen printed member roles with underscore replacement; both
+  use the shared role strings now. Every selected choice drew a raw
+  checkmark character; `SelectedText` draws the Font Awesome check instead,
+  the chat's empty state draws the chats glyph, the inspected invitation's
+  role is labelled, and the already-active-radio message names the radio in
+  Persian or English rather than `BLUETOOTH_LE`.
+
+## 2026-02-24 — App lock re-arms on leaving the app
+# FamilyMesh Work Log
+
 ## 2026-02-24 — App lock re-arms on leaving the app
 
 - The lock gate had asked for the PIN only on the first composition; a
