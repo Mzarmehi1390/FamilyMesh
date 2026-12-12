@@ -18,12 +18,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -36,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -69,6 +72,7 @@ fun FamilyMeshChatsScreen(
     onOpenChat: (familySpaceId: String, peerDeviceKeyId: String) -> Unit,
     onOpenInvitations: () -> Unit,
     onOpenSetup: () -> Unit,
+    onOpenHelp: () -> Unit,
 ) {
     val familySpaceRepository: FamilySpaceRepository = koinInject()
     val finalizationRepository: EnrollmentFinalizationRepository = koinInject()
@@ -141,7 +145,7 @@ fun FamilyMeshChatsScreen(
                 .fillMaxSize(),
         ) {
             if (families.isEmpty()) {
-                EmptyChats()
+                EmptyChats(onStart = onOpenInvitations, onHelp = onOpenHelp)
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -165,7 +169,7 @@ fun FamilyMeshChatsScreen(
                     }
                     if (visibleRows.isEmpty()) {
                         item(key = "empty") {
-                            if (query.isBlank()) EmptyChats() else NoMatch(noMatchText)
+                            if (query.isBlank()) EmptyChats(onStart = onOpenInvitations, onHelp = onOpenHelp) else NoMatch(noMatchText)
                         }
                     }
                     items(visibleRows, key = { it.first.deviceKeyId }) { (device, chat) ->
@@ -378,7 +382,7 @@ private fun ChatListRow(
 }
 
 @Composable
-private fun EmptyChats() {
+private fun EmptyChats(onStart: () -> Unit, onHelp: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -410,7 +414,19 @@ private fun EmptyChats() {
             text = stringResource(R.string.chats_empty_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
         )
+        Spacer(modifier = Modifier.height(20.dp))
+        Button(onClick = onStart, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.chats_start))
+        }
+        TextButton(onClick = onHelp) {
+            Text(
+                stringResource(R.string.chats_help),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
     }
 }
 

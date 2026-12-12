@@ -406,6 +406,10 @@
     <string name="chat_recording">Recording</string>
     <string name="chat_voice_failed">Recording audio failed.</string>
 
+    <!-- Start of the chat list -->
+    <string name="chats_start">Invite someone and start a chat</string>
+    <string name="chats_help">Help: how this app works</string>
+
     <!-- Help and about -->
     <string name="setup_row_help">Help and about</string>
     <string name="setup_row_help_sub">How this app works and how to connect people</string>

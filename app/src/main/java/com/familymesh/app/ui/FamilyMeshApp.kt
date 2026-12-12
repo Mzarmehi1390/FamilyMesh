@@ -41,6 +41,7 @@ import com.familymesh.app.ui.chats.FamilyMeshChatsScreen
 import com.familymesh.app.ui.invitations.FamilyMeshInvitationsScreen
 import com.familymesh.app.ui.lock.AppLockScreen
 import com.familymesh.app.ui.messaging.FamilyMeshChatScreen
+import com.familymesh.app.ui.setup.SetupHelpScreen
 import com.familymesh.app.ui.setup.SetupSettingsScreen
 import com.familymesh.app.mesh.MeshNotifications
 import com.familymesh.app.mesh.MeshService
@@ -57,8 +58,7 @@ import org.koin.compose.koinInject
 fun FamilyMeshApp() {
     var screen by remember { mutableStateOf(Screen.CHATS) }
     var chatFamilySpaceId by remember { mutableStateOf("") }
-    var chatPeerDeviceKeyId by remember { mutableStateOf("") }
-    val context = LocalContext.current
+    var chatPeerDeviceKeyId by remember { mutableStateOf("") }    val context = LocalContext.current
     val notificationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { }
@@ -118,6 +118,7 @@ fun FamilyMeshApp() {
                     },
                     onOpenInvitations = { screen = Screen.INVITATIONS },
                     onOpenSetup = { screen = Screen.SETUP },
+                    onOpenHelp = { screen = Screen.HELP },
                 )
                 Screen.CHAT -> FamilyMeshChatScreen(
                     initialFamilySpaceId = chatFamilySpaceId,
@@ -127,6 +128,7 @@ fun FamilyMeshApp() {
                 Screen.INVITATIONS ->
                     FamilyMeshInvitationsScreen(onBack = { screen = Screen.CHATS })
                 Screen.SETUP -> SetupSettingsScreen(onBack = { screen = Screen.CHATS })
+                Screen.HELP -> SetupHelpScreen(onBack = { screen = Screen.CHATS })
             }
         }
     }
@@ -207,4 +209,5 @@ private enum class Screen {
     CHAT,
     INVITATIONS,
     SETUP,
+    HELP,
 }

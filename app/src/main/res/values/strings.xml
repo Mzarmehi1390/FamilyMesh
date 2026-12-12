@@ -406,6 +406,10 @@
     <string name="chat_recording">در حال ضبط</string>
     <string name="chat_voice_failed">ضبط صدا ممکن نشد.</string>
 
+    <!-- Start of the chat list -->
+    <string name="chats_start">دعوت یک نفر و شروع گفت‌وگو</string>
+    <string name="chats_help">راهنما: این برنامه چطور کار می‌کند</string>
+
     <!-- Help and about -->
     <string name="setup_row_help">راهنما و درباره</string>
     <string name="setup_row_help_sub">این برنامه چطور کار می‌کند و چطور افراد را به هم وصل کنی</string>
