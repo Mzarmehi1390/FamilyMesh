@@ -48,9 +48,14 @@ object AppLockPinPolicy {
     }
 }
 
-/** Stored lock state, and the only two operations the lock needs. */
+/** Stored lock state, and the operations the lock needs. */
 interface AppLockRepository {
     fun observeEnabled(): Flow<Boolean>
+
+    /** Unlocks the gate with the device's biometrics when the user turned it on. */
+    fun observeBiometricEnabled(): Flow<Boolean>
+
+    suspend fun setBiometricEnabled(enabled: Boolean)
 
     /** Returns false when the PIN is refused by [AppLockPinPolicy]. */
     suspend fun setPin(pin: String): Boolean

@@ -7,10 +7,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,6 +26,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
 import com.familymesh.app.R
 import com.familymesh.core.common.domain.AppLockRepository
 import kotlinx.coroutines.launch
@@ -31,7 +38,8 @@ import org.koin.compose.koinInject
 /**
  * The gate the app opens on while the lock is on (ADR 0033).
  *
- * Nothing behind it is shown until the PIN verifies: the lock covers the chat
+ * Nothing behind it is shown until the PIN verifies or the enrolled biometrics
+ * verify, when the user turned biometric unlock on. The lock covers the chat
  * list, the conversations, and the setup screens.
  */
 @Composable
@@ -39,9 +47,45 @@ fun AppLockScreen(onUnlocked: () -> Unit) {
     val repository: AppLockRepository = koinInject()
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
+    val biometricEnabled by repository.observeBiometricEnabled().collectAsState(initial = false)
     var pin by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var checking by remember { mutableStateOf(false) }
+
+    // One biometric attempt per gate; the PIN field stays the fallback.
+    LaunchedEffect(biometricEnabled) {
+        if (!biometricEnabled) return@LaunchedEffect
+        val activity = context as? FragmentActivity ?: return@LaunchedEffect
+        val manager = BiometricManager.from(context)
+        if (manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) !=
+            BiometricManager.BIOMETRIC_SUCCESS
+        ) {
+            return@LaunchedEffect
+        }
+        val prompt = BiometricPrompt(
+            activity,
+            ContextCompat.getMainExecutor(context),
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    onUnlocked()
+                }
+
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    if (errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON ||
+                        errorCode == BiometricPrompt.ERROR_USER_CANCELED
+                    ) {
+                        return
+                    }
+                    error = context.getString(R.string.lock_biometric_failed)
+                }
+            },
+        )
+        val info = BiometricPrompt.PromptInfo.Builder()
+            .setTitle(context.getString(R.string.lock_biometric_title))
+            .setNegativeButtonText(context.getString(R.string.lock_biometric_negative))
+            .build()
+        runCatching { prompt.authenticate(info) }
+    }
 
     Surface(color = MaterialTheme.colorScheme.background) {
         Column(
@@ -86,6 +130,12 @@ fun AppLockScreen(onUnlocked: () -> Unit) {
                 enabled = pin.length >= 6 && !checking,
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
             ) { Text(stringResource(R.string.lock_unlock)) }
+            if (biometricEnabled) {
+                OutlinedButton(
+                    onClick = { error = context.getString(R.string.lock_biometric_failed) },
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                ) { Text(stringResource(R.string.lock_biometric_title)) }
+            }
             error?.let {
                 Text(
                     it,

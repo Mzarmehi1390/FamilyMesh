@@ -2,6 +2,7 @@ package com.familymesh.core.storage
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -23,6 +24,13 @@ class PreferencesAppLockRepository(
 ) : AppLockRepository {
     override fun observeEnabled(): Flow<Boolean> =
         dataStore.data.map { it[hashKey] != null }
+
+    override fun observeBiometricEnabled(): Flow<Boolean> =
+        dataStore.data.map { it[biometricKey] == true }
+
+    override suspend fun setBiometricEnabled(enabled: Boolean) {
+        dataStore.edit { preferences -> preferences[biometricKey] = enabled }
+    }
 
     override suspend fun setPin(pin: String): Boolean {
         if (!AppLockPinPolicy.isValidPin(pin)) return false
@@ -49,6 +57,7 @@ class PreferencesAppLockRepository(
             preferences.remove(saltKey)
             preferences.remove(hashKey)
             preferences.remove(iterationsKey)
+            preferences.remove(biometricKey)
         }
     }
 
@@ -59,5 +68,6 @@ class PreferencesAppLockRepository(
         val saltKey = stringPreferencesKey("app_lock_salt")
         val hashKey = stringPreferencesKey("app_lock_hash")
         val iterationsKey = intPreferencesKey("app_lock_iterations")
+        val biometricKey = booleanPreferencesKey("app_lock_biometric")
     }
 }

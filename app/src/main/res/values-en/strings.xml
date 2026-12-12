@@ -430,4 +430,11 @@
     <string name="help_security_fingerprint">Trusting a device only happens by comparing its key fingerprint over another channel; a name or a picture is never proof of trust.</string>
     <string name="help_limits_section">Limits</string>
     <string name="help_limits_text">Removing a device is local first and then announced from the owner to the rest; a device that misses the announcement falls out of sync and must be invited and enrolled again. A lost device\'s messages are not recoverable. Bluetooth and Wi-Fi Direct run one at a time.</string>
+
+    <!-- Biometric unlock -->
+    <string name="lock_biometric_toggle">Unlock with fingerprint</string>
+    <string name="lock_biometric_toggle_sub">If no fingerprint is enrolled, the PIN is asked. The PIN always remains the fallback.</string>
+    <string name="lock_biometric_title">Unlock with fingerprint</string>
+    <string name="lock_biometric_negative">Use the PIN</string>
+    <string name="lock_biometric_failed">The fingerprint did not verify; enter the PIN.</string>
 </resources>

@@ -430,4 +430,11 @@
     <string name="help_security_fingerprint">اعتماد به یک دستگاه فقط از راه مقایسه‌ی اثر انگشت کلیدش در یک کانال دیگر ممکن است؛ نام و عکس هرگز نشانه‌ی اعتماد نیستند.</string>
     <string name="help_limits_section">محدودیت‌ها</string>
     <string name="help_limits_text">حذف یک دستگاه اول محلی است و سپس از مالک به بقیه اعلام می‌شود؛ دستگاهی که اعلام را نبیند از همگام می‌افتد و باید دوباره دعوت و ثبت شود. پیام‌های دستگاه گم‌شده بازیابی نمی‌شوند. وای‌فای دایرکت و بلوتوث هر بار یکی اجرا می‌شود.</string>
+
+    <!-- Biometric unlock -->
+    <string name="lock_biometric_toggle">باز کردن با اثر انگشت</string>
+    <string name="lock_biometric_toggle_sub">اگر اثر انگشت ثبت نشده باشد، فقط رمز می‌پرسد. رمز همیشه جانشین است.</string>
+    <string name="lock_biometric_title">باز کردن با اثر انگشت</string>
+    <string name="lock_biometric_negative">استفاده از رمز</string>
+    <string name="lock_biometric_failed">اثر انگشت تأیید نشد؛ رمز را وارد کن.</string>
 </resources>

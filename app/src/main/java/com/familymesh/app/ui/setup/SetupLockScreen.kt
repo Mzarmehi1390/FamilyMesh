@@ -37,6 +37,7 @@ fun SetupLockScreen(onBack: () -> Unit) {
     val coroutineScope = rememberCoroutineScope()
     val repository: AppLockRepository = koinInject()
     val enabled by repository.observeEnabled().collectAsState(initial = false)
+    val biometricEnabled by repository.observeBiometricEnabled().collectAsState(initial = false)
     var pin by remember { mutableStateOf("") }
     var confirmation by remember { mutableStateOf("") }
     var isSaving by remember { mutableStateOf(false) }
@@ -61,6 +62,25 @@ fun SetupLockScreen(onBack: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (enabled) {
+                        androidx.compose.foundation.layout.Row(
+                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.lock_biometric_toggle),
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.weight(1f),
+                            )
+                            androidx.compose.material3.Switch(
+                                checked = biometricEnabled,
+                                onCheckedChange = { on -> coroutineScope.launch { repository.setBiometricEnabled(on) } },
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.lock_biometric_toggle_sub),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         Button(
                             onClick = {
                                 isSaving = true
