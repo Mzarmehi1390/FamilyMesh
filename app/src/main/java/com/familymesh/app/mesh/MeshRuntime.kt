@@ -1,24 +1,31 @@
 package com.familymesh.app.mesh
 
 import android.content.Context
+import com.familymesh.app.R
 import com.familymesh.core.common.domain.EnrollmentFinalizationRepository
+import com.familymesh.core.common.domain.FamilySpaceRepository
 import com.familymesh.core.common.domain.messaging.MessagingRepository
 import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
 import com.familymesh.core.crypto.AgreementKeyBindingTextCodec
 import com.familymesh.core.crypto.MessageCipherSuite
+import com.familymesh.core.crypto.SignedDeviceRemovalNoticeTextCodec
 import com.familymesh.core.identity.DeviceKeyManager
 import com.familymesh.core.messaging.AgreementKeyAcceptanceResult
 import com.familymesh.core.messaging.AgreementKeyAcceptanceService
 import com.familymesh.core.messaging.AgreementKeyRotationResult
 import com.familymesh.core.messaging.AgreementKeyRotationService
 import com.familymesh.core.messaging.ConversationRatchetService
+import com.familymesh.core.messaging.IncomingMessageResult
 import com.familymesh.core.messaging.MessageDeliveryService
 import com.familymesh.core.messaging.MessageReceiveService
 import com.familymesh.core.messaging.MessageReceiptService
 import com.familymesh.core.messaging.MessageSendService
 import com.familymesh.core.messaging.RekeySendResult
+import com.familymesh.core.messaging.RemovalNoticeAcceptanceResult
+import com.familymesh.core.messaging.RemovalNoticeAcceptanceService
 import com.familymesh.core.transport.BleMeshTransport
 import com.familymesh.core.transport.MeshTransport
+import com.familymesh.core.transport.MeshTransportState
 import com.familymesh.core.transport.WifiDirectMeshTransport
 import java.util.Base64
 import kotlinx.coroutines.CoroutineScope
@@ -26,9 +33,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Owns the one radio transport of this installation and the services that run
@@ -39,6 +51,11 @@ import kotlinx.coroutines.launch
  * rather than in the dependency graph. One radio runs at a time: the caller
  * chooses Bluetooth LE or Wi-Fi Direct, and the first choice is kept for the
  * life of this runtime.
+ *
+ * This class is the only consumer of the transport's inbound flow. The
+ * foreground service and an open chat screen both reach the same loop here, so
+ * every payload is handled exactly once, and a screen learns what happened from
+ * [events] instead of reading the wire itself.
  */
 class MeshRuntime(
     private val context: Context,
@@ -50,8 +67,13 @@ class MeshRuntime(
     private val ratchet: ConversationRatchetService,
     private val rotationService: AgreementKeyRotationService,
     private val finalization: EnrollmentFinalizationRepository,
+    private val familySpaces: FamilySpaceRepository,
+    private val noticeAcceptance: RemovalNoticeAcceptanceService,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val lock = Mutex()
+    private val eventFlow = MutableSharedFlow<MeshEvent>(extraBufferCapacity = EVENT_BUFFER)
+    private var inboundJob: Job? = null
     private var retryJob: Job? = null
     private var transport: MeshTransport? = null
     private var radio: MeshRadio? = null
@@ -59,6 +81,13 @@ class MeshRuntime(
     private var receiveService: MessageReceiveService? = null
     private var deliveryService: MessageDeliveryService? = null
     private var receiptService: MessageReceiptService? = null
+
+    /** What the inbound loop did with a payload, for a screen that is open. */
+    val events: SharedFlow<MeshEvent> = eventFlow.asSharedFlow()
+
+    /** The peer whose chat is on screen: a message from it raises no notification. */
+    @Volatile
+    var viewedPeerDeviceKeyId: String? = null
 
     val acceptanceService: AgreementKeyAcceptanceService
         get() = agreementKeyAcceptanceService
@@ -69,13 +98,19 @@ class MeshRuntime(
     /** The transport that is already running, whoever started it. */
     fun activeTransport(): MeshTransport? = transport
 
-    /** Returns null when this installation has no device identity yet. */
-    suspend fun start(radio: MeshRadio = MeshRadio.BLUETOOTH_LE): MeshTransport? {
-        val identity = deviceKeyManager.getPublicIdentity() ?: return null
+    /**
+     * Starts the radio and the inbound loop, or reuses the ones already running.
+     *
+     * Returns null when this installation has no device identity, the other
+     * radio already runs, or this radio did not come up. A transport that failed
+     * is kept, so a later call retries the same radio.
+     */
+    suspend fun start(radio: MeshRadio = MeshRadio.BLUETOOTH_LE): MeshTransport? = lock.withLock {
+        val identity = deviceKeyManager.getPublicIdentity() ?: return@withLock null
         // One radio runs until stop(): asking for the other one returns null
         // instead of silently handing back the transport already running.
         val existing = transport
-        if (existing != null && this.radio != radio) return null
+        if (existing != null && this.radio != radio) return@withLock null
         val current = existing
             ?: createTransport(radio, identity.keyId).also {
                 transport = it
@@ -104,6 +139,10 @@ class MeshRuntime(
             ratchet = ratchet,
         )
         current.start()
+        if (current.state.first() != MeshTransportState.RUNNING) return@withLock null
+        if (inboundJob?.isActive != true) {
+            inboundJob = scope.launch { receiveInbound(current) }
+        }
         if (retryJob == null) {
             retryJob = scope.launch {
                 while (isActive) {
@@ -112,21 +151,25 @@ class MeshRuntime(
                 }
             }
         }
-        return current
+        current
     }
 
     suspend fun stop() {
-        retryJob?.cancel()
-        retryJob = null
-        transport?.stop()
-        // Dropping the transport lets the next start create one for either
-        // radio; the services are rebuilt for whatever transport runs next.
-        transport = null
-        radio = null
-        sendService = null
-        receiveService = null
-        deliveryService = null
-        receiptService = null
+        lock.withLock {
+            retryJob?.cancel()
+            retryJob = null
+            inboundJob?.cancel()
+            inboundJob = null
+            transport?.stop()
+            // Dropping the transport lets the next start create one for either
+            // radio; the services are rebuilt for whatever transport runs next.
+            transport = null
+            radio = null
+            sendService = null
+            receiveService = null
+            deliveryService = null
+            receiptService = null
+        }
     }
 
     fun sendService(): MessageSendService? = sendService
@@ -136,37 +179,6 @@ class MeshRuntime(
     fun deliveryService(): MessageDeliveryService? = deliveryService
 
     fun receiptService(): MessageReceiptService? = receiptService
-
-    /**
-     * Applies one rotated binding from a `REKEY` message (ADR 0035): verifies
-     * it against the sender's trusted device signing key, replaces the stored
-     * key, and drops the pair's chains.
-     */
-    suspend fun applyRekey(
-        familySpaceId: String,
-        senderDeviceKeyId: String,
-        bindingText: String,
-        nowEpochMillis: Long,
-    ): Boolean {
-        val device = runCatching {
-            finalization.observeAuthenticatedDevices(familySpaceId)
-                .first()
-                .firstOrNull { it.deviceKeyId == senderDeviceKeyId }
-        }.getOrNull() ?: return false
-        val signingKey = runCatching {
-            Base64.getDecoder().decode(device.publicKeyBase64)
-        }.getOrNull() ?: return false
-        val binding = runCatching {
-            AgreementKeyBindingTextCodec.decode(bindingText.trim())
-        }.getOrNull() ?: return false
-        return agreementKeyAcceptanceService.acceptRekey(
-            familySpaceId = familySpaceId,
-            deviceKeyId = senderDeviceKeyId,
-            deviceSigningPublicKeyBytes = signingKey,
-            binding = binding,
-            nowEpochMillis = nowEpochMillis,
-        ) is AgreementKeyAcceptanceResult.Stored
-    }
 
     /**
      * Runs one two-phase rotation and announces it to the remaining devices
@@ -211,6 +223,137 @@ class MeshRuntime(
         return delivered
     }
 
+    /**
+     * The one loop that reads the transport. A payload belongs to whichever
+     * family it is addressed to, so each family is tried in turn; a family that
+     * does not match returns [IncomingMessageResult.OtherFamily] before anything
+     * is decrypted.
+     */
+    private suspend fun receiveInbound(current: MeshTransport) {
+        current.observeInbound().collect { inbound ->
+            val receivedAt = System.currentTimeMillis()
+            val receiver = receiveService ?: return@collect
+            for (familySpaceId in familyIds()) {
+                val result = receiver.receive(
+                    familySpaceId = familySpaceId,
+                    inbound = inbound,
+                    nowEpochMillis = receivedAt,
+                )
+                if (result is IncomingMessageResult.OtherFamily) continue
+                handle(familySpaceId, inbound.peerDeviceKeyId, result, receivedAt)
+                return@collect
+            }
+        }
+    }
+
+    private suspend fun familyIds(): List<String> =
+        runCatching { familySpaces.observeFamilySpaces().first() }
+            .getOrDefault(emptyList())
+            .map { it.id }
+
+    private suspend fun handle(
+        familySpaceId: String,
+        peerDeviceKeyId: String,
+        result: IncomingMessageResult,
+        receivedAt: Long,
+    ) {
+        when (result) {
+            is IncomingMessageResult.Stored -> {
+                val sender = result.message.senderDeviceKeyId
+                if (sender != viewedPeerDeviceKeyId) notifyMessage(familySpaceId, sender)
+                val peerKey = agreementKeys.findAgreementKey(familySpaceId, sender)
+                if (peerKey != null) {
+                    receiptService?.sendReceipt(
+                        familySpaceId = familySpaceId,
+                        peerDeviceKeyId = sender,
+                        peerAgreementPublicKeyBytes = peerKey,
+                        messageId = result.message.id,
+                        receivedAtEpochMillis = System.currentTimeMillis(),
+                    )
+                }
+                eventFlow.emit(MeshEvent.MessageStored)
+            }
+            is IncomingMessageResult.ReceiptApplied ->
+                eventFlow.emit(MeshEvent.ReceiptApplied)
+            is IncomingMessageResult.RekeyReceived ->
+                eventFlow.emit(
+                    MeshEvent.RekeyApplied(
+                        applyRekey(familySpaceId, peerDeviceKeyId, result.bindingText, receivedAt),
+                    ),
+                )
+            is IncomingMessageResult.RemovalNoticeReceived ->
+                eventFlow.emit(
+                    MeshEvent.RemovalHandled(acceptRemoval(familySpaceId, result.noticeText, receivedAt)),
+                )
+            else -> Unit
+        }
+    }
+
+    /**
+     * Applies one rotated binding from a `REKEY` message (ADR 0035): verifies
+     * it against the sender's trusted device signing key, replaces the stored
+     * key, and drops the pair's chains.
+     */
+    private suspend fun applyRekey(
+        familySpaceId: String,
+        senderDeviceKeyId: String,
+        bindingText: String,
+        nowEpochMillis: Long,
+    ): Boolean {
+        val device = runCatching {
+            finalization.observeAuthenticatedDevices(familySpaceId)
+                .first()
+                .firstOrNull { it.deviceKeyId == senderDeviceKeyId }
+        }.getOrNull() ?: return false
+        val signingKey = runCatching {
+            Base64.getDecoder().decode(device.publicKeyBase64)
+        }.getOrNull() ?: return false
+        val binding = runCatching {
+            AgreementKeyBindingTextCodec.decode(bindingText.trim())
+        }.getOrNull() ?: return false
+        return agreementKeyAcceptanceService.acceptRekey(
+            familySpaceId = familySpaceId,
+            deviceKeyId = senderDeviceKeyId,
+            deviceSigningPublicKeyBytes = signingKey,
+            binding = binding,
+            nowEpochMillis = nowEpochMillis,
+        ) is AgreementKeyAcceptanceResult.Stored
+    }
+
+    /**
+     * Applies a removal notice from the pinned owner. When this device is the
+     * one removed, the remaining pairs are rekeyed off the loop, so the next
+     * payload is not held up by the sends.
+     */
+    private suspend fun acceptRemoval(
+        familySpaceId: String,
+        noticeText: String,
+        nowEpochMillis: Long,
+    ): RemovalNoticeAcceptanceResult? {
+        val notice = runCatching { SignedDeviceRemovalNoticeTextCodec.decode(noticeText) }
+            .getOrNull() ?: return null
+        val result = noticeAcceptance.accept(notice = notice, nowEpochMillis = nowEpochMillis)
+        if (result is RemovalNoticeAcceptanceResult.Removed) {
+            scope.launch { rotateAndBroadcast(familySpaceId, System.currentTimeMillis()) }
+        }
+        return result
+    }
+
+    private suspend fun notifyMessage(familySpaceId: String, senderDeviceKeyId: String) {
+        val devices = runCatching {
+            finalization.observeAuthenticatedDevices(familySpaceId).first()
+        }.getOrDefault(emptyList())
+        val name = devices.firstOrNull { it.deviceKeyId == senderDeviceKeyId }
+            ?.displayName
+            ?.takeIf { it.isNotBlank() }
+            ?: context.getString(R.string.notification_message_unknown)
+        MeshNotifications.notifyMessage(
+            context = context,
+            peerName = name,
+            body = context.getString(R.string.notification_message_text),
+        )
+    }
+
     private fun createTransport(radio: MeshRadio, localDeviceKeyId: String): MeshTransport =
         when (radio) {
             MeshRadio.BLUETOOTH_LE -> BleMeshTransport(context, localDeviceKeyId)
@@ -219,6 +362,7 @@ class MeshRuntime(
 
     private companion object {
         const val RETRY_INTERVAL_MILLIS = 30_000L
+        const val EVENT_BUFFER = 16
     }
 }
 
@@ -226,4 +370,19 @@ class MeshRuntime(
 enum class MeshRadio {
     BLUETOOTH_LE,
     WIFI_DIRECT,
+}
+
+/** What the inbound loop did with one payload, for an open screen to show. */
+sealed interface MeshEvent {
+    /** A message was authenticated and stored. */
+    data object MessageStored : MeshEvent
+
+    /** A sealed receipt confirmed one outgoing message. */
+    data object ReceiptApplied : MeshEvent
+
+    /** A rotated key was applied (true) or refused (false). */
+    data class RekeyApplied(val applied: Boolean) : MeshEvent
+
+    /** A removal notice was handled; null means it could not be decoded. */
+    data class RemovalHandled(val result: RemovalNoticeAcceptanceResult?) : MeshEvent
 }

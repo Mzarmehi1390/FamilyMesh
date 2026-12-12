@@ -150,6 +150,8 @@ val appModule = module {
             ratchet = get(),
             rotationService = get(),
             finalization = get(),
+            familySpaces = get(),
+            noticeAcceptance = get(),
         )
     }
 }

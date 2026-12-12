@@ -51,6 +51,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,6 +72,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.familymesh.app.R
+import com.familymesh.app.mesh.MeshEvent
 import com.familymesh.app.mesh.MeshRadio
 import com.familymesh.app.mesh.MeshRuntime
 import com.familymesh.core.common.domain.DeviceRemovalResult
@@ -90,7 +92,6 @@ import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
 import com.familymesh.core.crypto.AgreementKeyBindingIssuer
 import com.familymesh.core.crypto.AgreementKeyBindingTextCodec
 import com.familymesh.core.crypto.DeviceAgreementKeyManager
-import com.familymesh.core.crypto.SignedDeviceRemovalNoticeTextCodec
 import com.familymesh.core.designsystem.AvatarShape
 import com.familymesh.core.designsystem.BubbleShapeIncoming
 import com.familymesh.core.designsystem.BubbleShapeOutgoing
@@ -99,13 +100,10 @@ import com.familymesh.core.designsystem.FontAwesomeSolid
 import com.familymesh.core.designsystem.MeshIcons
 import com.familymesh.core.designsystem.chatColors
 import com.familymesh.core.identity.DeviceKeyManager
-import com.familymesh.app.mesh.MeshNotifications
 import com.familymesh.core.messaging.AgreementKeyAcceptanceResult
-import com.familymesh.core.messaging.IncomingMessageResult
 import com.familymesh.core.messaging.MessageDeliveryResult
 import com.familymesh.core.messaging.OutgoingMessageResult
 import com.familymesh.core.messaging.RemovalNoticeAcceptanceResult
-import com.familymesh.core.messaging.RemovalNoticeAcceptanceService
 import com.familymesh.core.messaging.RemovalPropagationResult
 import com.familymesh.core.messaging.RemovalPropagationService
 import com.familymesh.core.transport.MeshSendResult
@@ -151,7 +149,6 @@ fun FamilyMeshChatScreen(
     val removalService: DeviceRemovalService = koinInject()
     val leaveService: FamilyLeaveService = koinInject()
     val propagationService: RemovalPropagationService = koinInject()
-    val noticeAcceptanceService: RemovalNoticeAcceptanceService = koinInject()
 
     val families by familySpaceRepository.observeFamilySpaces().collectAsState(initial = emptyList())
     var familySpaceId by remember(initialFamilySpaceId) { mutableStateOf(initialFamilySpaceId) }
@@ -196,12 +193,14 @@ fun FamilyMeshChatScreen(
         scope.launch {
             val started = runtime.start()
             transport = started ?: runtime.activeTransport()
-            radioStatus = when {
-                started != null -> context.getString(R.string.chat_radio_bt_on)
-                runtime.activeRadio() != null ->
-                    context.getString(R.string.chat_radio_already_active, runtime.activeRadio()?.name)
-                else -> context.getString(R.string.chat_radio_no_identity)
-            }
+            radioStatus = radioStatusFor(
+                context = context,
+                started = started != null,
+                active = runtime.activeRadio(),
+                requested = MeshRadio.BLUETOOTH_LE,
+                transport = transport,
+                onText = R.string.chat_radio_bt_on,
+            )
         }
     }
 
@@ -211,102 +210,32 @@ fun FamilyMeshChatScreen(
         scope.launch {
             val started = runtime.start(MeshRadio.WIFI_DIRECT)
             transport = started ?: runtime.activeTransport()
-            radioStatus = when {
-                started != null -> context.getString(R.string.chat_radio_wifi_on)
-                runtime.activeRadio() != null ->
-                    context.getString(R.string.chat_radio_already_active, runtime.activeRadio()?.name)
-                else -> context.getString(R.string.chat_radio_no_identity)
-            }
+            radioStatus = radioStatusFor(
+                context = context,
+                started = started != null,
+                active = runtime.activeRadio(),
+                requested = MeshRadio.WIFI_DIRECT,
+                transport = transport,
+                onText = R.string.chat_radio_wifi_on,
+            )
         }
     }
 
-    LaunchedEffect(transport, familySpaceId) {
-        val current = transport ?: return@LaunchedEffect
-        val receiver = runtime.receiveService() ?: return@LaunchedEffect
-        if (familySpaceId.isBlank()) return@LaunchedEffect
-        current.observeInbound().collect { inbound ->
-            val result = receiver.receive(
-                familySpaceId = familySpaceId,
-                inbound = inbound,
-                nowEpochMillis = System.currentTimeMillis(),
-            )
-            when (result) {
-                is IncomingMessageResult.Stored -> {
-                    receivedCount += 1
-                    if (result.message.senderDeviceKeyId != peerDeviceKeyId) {
-                        MeshNotifications.notifyMessage(
-                            context = context,
-                            peerName = result.message.senderDeviceKeyId.take(12) + "…",
-                            body = context.getString(R.string.notification_message_text),
-                        )
-                    }
-                    val peerKey = agreementKeys.findAgreementKey(
-                        familySpaceId = familySpaceId,
-                        deviceKeyId = result.message.senderDeviceKeyId,
-                    )
-                    if (peerKey != null) {
-                        runtime.receiptService()?.sendReceipt(
-                            familySpaceId = familySpaceId,
-                            peerDeviceKeyId = result.message.senderDeviceKeyId,
-                            peerAgreementPublicKeyBytes = peerKey,
-                            messageId = result.message.id,
-                            receivedAtEpochMillis = System.currentTimeMillis(),
-                        )
-                    }
-                }
-                is IncomingMessageResult.ReceiptApplied -> receivedCount += 1
-                is IncomingMessageResult.RekeyReceived -> {
-                    keyStatus = if (
-                        runtime.applyRekey(
-                            familySpaceId = familySpaceId,
-                            senderDeviceKeyId = inbound.peerDeviceKeyId,
-                            bindingText = result.bindingText,
-                            nowEpochMillis = System.currentTimeMillis(),
-                        )
-                    ) {
-                        context.getString(R.string.chat_rekey_applied)
-                    } else {
-                        context.getString(R.string.chat_rekey_invalid)
-                    }
-                }
-                is IncomingMessageResult.RemovalNoticeReceived -> {
-                    val notice = try {
-                        SignedDeviceRemovalNoticeTextCodec.decode(result.noticeText)
-                    } catch (_: Exception) {
-                        null
-                    }
-                    keyStatus = if (notice == null) {
-                        context.getString(R.string.chat_notice_invalid)
-                    } else {
-                        when (
-                            noticeAcceptanceService.accept(
-                                notice = notice,
-                                nowEpochMillis = System.currentTimeMillis(),
-                            )
-                        ) {
-                            is RemovalNoticeAcceptanceResult.Removed -> {
-                                // The device is gone here too; rekey the remaining pairs.
-                                runtime.rotateAndBroadcast(familySpaceId, System.currentTimeMillis())
-                                context.getString(R.string.chat_notice_removed)
-                            }
-                            is RemovalNoticeAcceptanceResult.AlreadyRemoved ->
-                                context.getString(R.string.chat_notice_already_removed)
-                            RemovalNoticeAcceptanceResult.UnknownFamily ->
-                                context.getString(R.string.chat_notice_unknown_family)
-                            RemovalNoticeAcceptanceResult.InvalidNotice ->
-                                context.getString(R.string.chat_notice_signature_invalid)
-                            RemovalNoticeAcceptanceResult.SignerIsNotThePinnedOwner ->
-                                context.getString(R.string.chat_notice_signer_not_owner)
-                            RemovalNoticeAcceptanceResult.NoticeExpired ->
-                                context.getString(R.string.chat_notice_expired)
-                            RemovalNoticeAcceptanceResult.Refused ->
-                                context.getString(R.string.chat_notice_refused)
-                            RemovalNoticeAcceptanceResult.Unavailable ->
-                                context.getString(R.string.chat_notice_unavailable)
-                        }
-                    }
-                }
-                else -> Unit
+    // The runtime owns the inbound loop; this screen only reads what it did.
+    // The peer on screen is recorded so a message from it raises no notification.
+    DisposableEffect(peerDeviceKeyId) {
+        runtime.viewedPeerDeviceKeyId = peerDeviceKeyId.ifBlank { null }
+        onDispose { runtime.viewedPeerDeviceKeyId = null }
+    }
+    LaunchedEffect(Unit) {
+        runtime.events.collect { event ->
+            when (event) {
+                MeshEvent.MessageStored -> receivedCount += 1
+                MeshEvent.ReceiptApplied -> receivedCount += 1
+                is MeshEvent.RekeyApplied -> keyStatus = context.getString(
+                    if (event.applied) R.string.chat_rekey_applied else R.string.chat_rekey_invalid,
+                )
+                is MeshEvent.RemovalHandled -> keyStatus = removalStatus(context, event.result)
             }
         }
     }
@@ -1226,6 +1155,40 @@ private fun AttachmentContent(attachment: MessageAttachment, body: String) {
         MessageAttachmentKind.VOICE -> VoiceRow(body)
     }
 }
+
+/** The radio line after a start attempt: which radio runs, or why it did not. */
+private fun radioStatusFor(
+    context: Context,
+    started: Boolean,
+    active: MeshRadio?,
+    requested: MeshRadio,
+    transport: MeshTransport?,
+    onText: Int,
+): String = when {
+    started -> context.getString(onText)
+    active != null && active != requested ->
+        context.getString(R.string.chat_radio_already_active, active.name)
+    transport == null -> context.getString(R.string.chat_radio_no_identity)
+    else -> context.getString(R.string.chat_radio_failed)
+}
+
+/** The key-status line for a removal notice the loop handled. */
+private fun removalStatus(context: Context, result: RemovalNoticeAcceptanceResult?): String =
+    when (result) {
+        null -> context.getString(R.string.chat_notice_invalid)
+        is RemovalNoticeAcceptanceResult.Removed -> context.getString(R.string.chat_notice_removed)
+        is RemovalNoticeAcceptanceResult.AlreadyRemoved ->
+            context.getString(R.string.chat_notice_already_removed)
+        RemovalNoticeAcceptanceResult.UnknownFamily ->
+            context.getString(R.string.chat_notice_unknown_family)
+        RemovalNoticeAcceptanceResult.InvalidNotice ->
+            context.getString(R.string.chat_notice_signature_invalid)
+        RemovalNoticeAcceptanceResult.SignerIsNotThePinnedOwner ->
+            context.getString(R.string.chat_notice_signer_not_owner)
+        RemovalNoticeAcceptanceResult.NoticeExpired -> context.getString(R.string.chat_notice_expired)
+        RemovalNoticeAcceptanceResult.Refused -> context.getString(R.string.chat_notice_refused)
+        RemovalNoticeAcceptanceResult.Unavailable -> context.getString(R.string.chat_notice_unavailable)
+    }
 
 /** Plays a received voice note from its sealed body through a temp file. */
 @Composable

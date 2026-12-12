@@ -64,6 +64,7 @@
     <string name="chat_radio_wifi_on">Wi-Fi Direct is on; discovering family devices.</string>
     <string name="chat_radio_already_active">A radio is already running (%1$s); close and reopen the app to change it.</string>
     <string name="chat_radio_no_identity">Create the device identity on the setup screen first.</string>
+    <string name="chat_radio_failed">The radio did not start. Check its permissions and state, then try again.</string>
     <string name="chat_enable_bt">Enable Bluetooth</string>
     <string name="chat_enable_wifi">Enable Wi-Fi Direct</string>
     <string name="chat_radio_one_path">One radio runs at a time; the chosen path stays until the app restarts.</string>
@@ -374,7 +375,7 @@
     <string name="notification_channel_service">Mesh status</string>
     <string name="notification_channel_messages">Messages</string>
     <string name="notification_service_title">FamilyMesh</string>
-    <string name="notification_service_text">Ready; the radio is started from a chat screen.</string>
+    <string name="notification_service_text">Receiving messages in the background.</string>
     <string name="notification_message_text">A new message arrived.</string>
     <string name="notification_message_unknown">A family device</string>
 

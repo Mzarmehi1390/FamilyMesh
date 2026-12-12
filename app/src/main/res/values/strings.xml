@@ -64,6 +64,7 @@
     <string name="chat_radio_wifi_on">وای‌فای دایرکت فعال است؛ دستگاه‌های خانواده را جست‌وجو می‌کند.</string>
     <string name="chat_radio_already_active">یک مسیر بی‌سیم از قبل فعال است (%1$s)؛ برای تغییر، برنامه را ببند و باز کن.</string>
     <string name="chat_radio_no_identity">ابتدا در صفحه اصلی هویت دستگاه را بساز.</string>
+    <string name="chat_radio_failed">روشن نشد؛ مجوزها و وضعیت رادیو را بررسی کن، سپس دوباره امتحان کن.</string>
     <string name="chat_enable_bt">فعال‌سازی بلوتوث</string>
     <string name="chat_enable_wifi">فعال‌سازی وای‌فای دایرکت</string>
     <string name="chat_radio_one_path">هر بار فقط یک مسیر بی‌سیم اجرا می‌شود؛ پس از انتخاب، تا راه‌اندازی دوباره همان مسیر می‌ماند.</string>
@@ -374,7 +375,7 @@
     <string name="notification_channel_service">وضعیت مش</string>
     <string name="notification_channel_messages">پیام‌ها</string>
     <string name="notification_service_title">FamilyMesh</string>
-    <string name="notification_service_text">آماده است؛ رادیو از صفحه‌ی گفت‌وگو روشن می‌شود.</string>
+    <string name="notification_service_text">دریافت پیام‌ها در پس‌زمینه فعال است.</string>
     <string name="notification_message_text">پیام تازه رسید.</string>
     <string name="notification_message_unknown">دستگاه خانواده</string>
 

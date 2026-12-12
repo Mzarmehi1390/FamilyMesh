@@ -70,7 +70,14 @@ fun FamilyMeshApp() {
         ) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
-        context.startForegroundService(Intent(context, MeshService::class.java))
+        // The service needs Bluetooth permission to hold its foreground type.
+        // Without it the chat screen still opens the radio itself, so the start
+        // is skipped rather than refused by the system.
+        val bluetoothGranted = context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) ==
+            PackageManager.PERMISSION_GRANTED
+        if (bluetoothGranted) {
+            runCatching { context.startForegroundService(Intent(context, MeshService::class.java)) }
+        }
     }
     val appLockRepository: AppLockRepository = koinInject()
     val lockEnabled by appLockRepository.observeEnabled().collectAsState(initial = false)
