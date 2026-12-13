@@ -1658,6 +1658,7 @@ private fun PeerSettingsScreen(
     keyStatus: String?,
     receivedCount: Int,
 ) {
+    var showAdvanced by remember { mutableStateOf(false) }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -1765,6 +1766,18 @@ private fun PeerSettingsScreen(
             }
         }
 
+        TextButton(
+            onClick = { showAdvanced = !showAdvanced },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                text = stringResource(
+                    if (showAdvanced) R.string.chat_advanced_hide else R.string.chat_advanced_show
+                ),
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+        if (showAdvanced) {
         SettingsCard(
             title = stringResource(R.string.chat_my_key_section),
             subtitle = stringResource(R.string.chat_key_created_hint),
@@ -1828,6 +1841,7 @@ private fun PeerSettingsScreen(
             OutlinedButton(onClick = onRotateKeys, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.chat_rotate_button))
             }
+        }
         }
 
         SettingsCard(title = stringResource(R.string.chat_privacy_title)) {
