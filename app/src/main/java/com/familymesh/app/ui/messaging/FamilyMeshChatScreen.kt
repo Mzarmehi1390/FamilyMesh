@@ -287,7 +287,19 @@ fun FamilyMeshChatScreen(
         ?.displayName
         .orEmpty()
         .ifBlank { familyName }
-    val chatItems = remember(messages, context) { buildChatItems(context, messages) }
+    val chatItems = remember(messages, context, isGroup, devices) {
+        buildChatItems(
+            context = context,
+            messages = messages,
+            senderNames = if (isGroup) {
+                devices.associate { device ->
+                    device.deviceKeyId to device.displayName.ifBlank { device.deviceKeyId.take(12) }
+                }
+            } else {
+                emptyMap()
+            },
+        )
+    }
 
     LaunchedEffect(chatItems.size) {
         if (chatItems.isNotEmpty()) listState.animateScrollToItem(0)
@@ -936,6 +948,7 @@ fun FamilyMeshChatScreen(
                                 is ChatItem.Day -> DayChip(item.label)
                                 is ChatItem.Bubble -> ChatBubble(
                                     message = item.message,
+                                    sender = item.sender,
                                     onCopy = {
                                         clipboardManager.setText(AnnotatedString(item.message.body))
                                     },
@@ -957,12 +970,16 @@ private sealed interface ChatItem {
         override val key: String get() = "day-$label"
     }
 
-    data class Bubble(val message: ChatMessage) : ChatItem {
+    data class Bubble(val message: ChatMessage, val sender: String?) : ChatItem {
         override val key: String get() = "message-${message.id}"
     }
 }
 
-private fun buildChatItems(context: android.content.Context, messages: List<ChatMessage>): List<ChatItem> {
+private fun buildChatItems(
+    context: android.content.Context,
+    messages: List<ChatMessage>,
+    senderNames: Map<String, String>,
+): List<ChatItem> {
     if (messages.isEmpty()) return emptyList()
     val todayStart = startOfToday()
     val result = mutableListOf<ChatItem>()
@@ -973,7 +990,12 @@ private fun buildChatItems(context: android.content.Context, messages: List<Chat
             currentDay = day
             result += ChatItem.Day(dayLabel(context, day, todayStart))
         }
-        result += ChatItem.Bubble(message)
+        val sender = if (!message.outgoing && senderNames.isNotEmpty()) {
+            senderNames[message.senderDeviceKeyId]
+        } else {
+            null
+        }
+        result += ChatItem.Bubble(message, sender)
     }
     return result.asReversed()
 }
@@ -1158,7 +1180,7 @@ private fun DayChip(label: String) {
 
 /** One message as a Telegram-style bubble, with its time and delivery mark. */
 @Composable
-private fun ChatBubble(message: ChatMessage, onCopy: () -> Unit) {
+private fun ChatBubble(message: ChatMessage, sender: String?, onCopy: () -> Unit) {
     val colors = chatColors
     val time = remember(message.sentAtEpochMillis) {
         java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT)
@@ -1181,6 +1203,14 @@ private fun ChatBubble(message: ChatMessage, onCopy: () -> Unit) {
             },
         ) {
             Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)) {
+                if (sender != null && !message.outgoing) {
+                    Text(
+                        text = sender,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = colors.bubbleTextSecondary,
+                    )
+                }
                 if (attachment == null) {
                     Text(
                         text = message.body,
