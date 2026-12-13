@@ -52,15 +52,15 @@ fun AppLockScreen(onUnlocked: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     var checking by remember { mutableStateOf(false) }
 
-    // One biometric attempt per gate; the PIN field stays the fallback.
-    LaunchedEffect(biometricEnabled) {
-        if (!biometricEnabled) return@LaunchedEffect
-        val activity = context as? FragmentActivity ?: return@LaunchedEffect
+    // One attempt on the gate, and the fingerprint button repeats it; the PIN
+    // field stays the fallback either way.
+    fun authenticateOnce() {
+        val activity = context as? FragmentActivity ?: return
         val manager = BiometricManager.from(context)
         if (manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) !=
             BiometricManager.BIOMETRIC_SUCCESS
         ) {
-            return@LaunchedEffect
+            return
         }
         val prompt = BiometricPrompt(
             activity,
@@ -85,6 +85,10 @@ fun AppLockScreen(onUnlocked: () -> Unit) {
             .setNegativeButtonText(context.getString(R.string.lock_biometric_negative))
             .build()
         runCatching { prompt.authenticate(info) }
+    }
+
+    LaunchedEffect(biometricEnabled) {
+        if (biometricEnabled) authenticateOnce()
     }
 
     Surface(color = MaterialTheme.colorScheme.background) {
@@ -132,7 +136,7 @@ fun AppLockScreen(onUnlocked: () -> Unit) {
             ) { Text(stringResource(R.string.lock_unlock)) }
             if (biometricEnabled) {
                 OutlinedButton(
-                    onClick = { error = context.getString(R.string.lock_biometric_failed) },
+                    onClick = { authenticateOnce() },
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 ) { Text(stringResource(R.string.lock_biometric_title)) }
             }
