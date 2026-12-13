@@ -1,5 +1,30 @@
 # FamilyMesh Work Log
 
+## 2026-02-24 — Launch-crash hunt, lock-first gate, and the soft spring pass
+
+- The user reported the app failing to open after the welcome commit. CI
+  compiled and passed, so a new launch smoke test
+  (`app/src/test/.../FamilyMeshAppSmokeTest.kt`) now runs the real graph —
+  Koin, Room, DataStore, and the first frame of the whole app under Robolectric
+  — so a device-only launch crash reproduces in CI with its stack trace.
+  Two defects found and fixed by review while hunting:
+  1. the lock gate sat behind the welcome gate, so an installation with a PIN
+     opened the welcome screen without asking; the lock now gates everything,
+     including the welcome screen (ADR 0033);
+  2. the locale wrapper replaced `LocalContext`, so `context as? FragmentActivity`
+     failed and the biometric prompt could never host; the lock now takes the
+     activity from `LocalActivity`.
+- The dynamic pass the user asked for: every press and selection now moves on a
+  slightly bouncy spring (`DampingRatioMediumBouncy`) — the
+  loose-but-solid feel of iOS animations: `NeuButton`, the tab chips, the chat
+  FAB, the welcome cards and theme chips, and the screen transition, which now
+  slides in with a low-bounce spring. The corners went softer everywhere
+  (shapes grew from 8/12/16/20/28 to 12/16/20/26/32, bubbles 18→20 with a 6 dp
+  inner corner, composer 24→28), so icons, surfaces, and edges read round and
+  gentle while the raised/inset neomorphic depth keeps them solid.
+
+# FamilyMesh Work Log
+
 ## 2026-02-24 — Welcome screen, in-app language and theme, and a livelier UI
 
 - New `AppearanceSettings` (interface in `core/common`, DataStore

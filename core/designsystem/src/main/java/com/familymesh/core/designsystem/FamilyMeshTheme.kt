@@ -148,26 +148,26 @@ private val DarkChatColors = ChatColors(
 
 /** Rounded on three corners with a sharper inner corner, like a chat bubble. */
 val BubbleShapeIncoming = RoundedCornerShape(
-    topStart = 18.dp,
-    topEnd = 18.dp,
-    bottomEnd = 18.dp,
-    bottomStart = 4.dp,
+    topStart = 20.dp,
+    topEnd = 20.dp,
+    bottomEnd = 20.dp,
+    bottomStart = 6.dp,
 )
 val BubbleShapeOutgoing = RoundedCornerShape(
-    topStart = 18.dp,
-    topEnd = 18.dp,
-    bottomEnd = 4.dp,
-    bottomStart = 18.dp,
+    topStart = 20.dp,
+    topEnd = 20.dp,
+    bottomEnd = 6.dp,
+    bottomStart = 20.dp,
 )
-val ComposerShape = RoundedCornerShape(24.dp)
+val ComposerShape = RoundedCornerShape(28.dp)
 val AvatarShape = CircleShape
 
 private val FamilyMeshShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(20.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+    extraSmall = RoundedCornerShape(12.dp),
+    small = RoundedCornerShape(16.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(32.dp),
 )
 
 private val FamilyMeshTypography = Typography(

@@ -122,10 +122,6 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
     val appearance: AppearanceSettings = koinInject()
     val coroutineScope = rememberCoroutineScope()
     val welcomeDone by appearance.observeWelcomeDone().collectAsState(initial = null)
-    if (welcomeDone == false) {
-        WelcomeScreen(onDone = onWelcomeDone)
-        return
-    }
     val familySpaceRepository: FamilySpaceRepository = koinInject()
     val families by familySpaceRepository.observeFamilySpaces().collectAsState(initial = emptyList())
     // A first run with no family anywhere opens the guide instead of an empty
@@ -176,6 +172,12 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
         AppLockScreen(onUnlocked = { unlocked = true })
         return
     }
+    // The lock gates everything, including the welcome screen: no screen shows
+    // until the PIN or the fingerprint verifies (ADR 0033).
+    if (welcomeDone == false) {
+        WelcomeScreen(onDone = onWelcomeDone)
+        return
+    }
     Scaffold(
         bottomBar = {
             if (screen != Screen.CHAT) {
@@ -192,8 +194,16 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
             AnimatedContent(
                 targetState = screen,
                 transitionSpec = {
-                    (fadeIn(tween(180)) + slideInVertically(tween(240)) { it / 20 })
-                        .togetherWith(fadeOut(tween(120)))
+                    (
+                        fadeIn(tween(160)) +
+                            slideInVertically(
+                                animationSpec = spring(
+                                    dampingRatio = Spring.DampingRatioLowBouncy,
+                                    stiffness = Spring.StiffnessMediumLow,
+                                ),
+                                initialOffsetY = { it / 16 },
+                            )
+                        ).togetherWith(fadeOut(tween(110)))
                 },
                 label = "screen",
             ) { current ->
@@ -268,7 +278,10 @@ private fun androidx.compose.foundation.layout.RowScope.TabItem(
             selected -> 1.06f
             else -> 1f
         },
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow,
+        ),
         label = "tabScale",
     )
     val tint by animateColorAsState(

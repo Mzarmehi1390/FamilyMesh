@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.activity.compose.LocalActivity
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
@@ -52,6 +53,9 @@ fun AppLockScreen(onUnlocked: () -> Unit) {
     val repository: AppLockRepository = koinInject()
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
+    // The activity, not the locale-wrapped context: the biometric prompt can
+    // only host on the FragmentActivity itself.
+    val activity = LocalActivity.current as? FragmentActivity
     val biometricEnabled by repository.observeBiometricEnabled().collectAsState(initial = false)
     var pin by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
@@ -60,15 +64,15 @@ fun AppLockScreen(onUnlocked: () -> Unit) {
     // One attempt on the gate, and the fingerprint button repeats it; the PIN
     // field stays the fallback either way.
     fun authenticateOnce() {
-        val activity = context as? FragmentActivity ?: return
-        val manager = BiometricManager.from(context)
+        val fragmentActivity = activity ?: return
+        val manager = BiometricManager.from(fragmentActivity)
         if (manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) !=
             BiometricManager.BIOMETRIC_SUCCESS
         ) {
             return
         }
         val prompt = BiometricPrompt(
-            activity,
+            fragmentActivity,
             ContextCompat.getMainExecutor(context),
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
