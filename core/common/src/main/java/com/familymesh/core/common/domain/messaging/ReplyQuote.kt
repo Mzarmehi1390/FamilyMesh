@@ -55,7 +55,7 @@ object ReplyQuoteCodec {
     }
 
     private fun singleLine(value: String, max: Int, field: String): String =
-        value.replace("\r", " ").replace("\n", " ").trim().also { cleaned ->
+        value.replace(Regex("[\r\n]+"), " ").trim().also { cleaned ->
             require(cleaned.isNotBlank() && cleaned.length <= max) {
                 "Reply quote $field is empty or too long."
             }
