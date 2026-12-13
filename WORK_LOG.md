@@ -2593,7 +2593,8 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 - Found while wiring it: `RoomEnrollmentFinalizationRepository` built the
   pending request without its `displayName`, so an enrollment finalized on the
   owner device stored an empty name even though the request carried one. It is
-  mapped now.
+  mapped now, and `RoomEnrollmentDecisionRepository` maps the name and the
+  invitation the same way.
 - The owner inbox row prints the invitation the request was verified against,
   and its state as a sentence: it used to print the enum name
   (`PENDING_REVIEW`, `APPROVED_WAITING_ACCEPTANCE`, `REJECTED`, `UNAVAILABLE`),

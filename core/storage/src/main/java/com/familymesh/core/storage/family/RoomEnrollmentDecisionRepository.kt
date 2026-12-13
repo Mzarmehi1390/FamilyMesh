@@ -55,6 +55,8 @@ class RoomEnrollmentDecisionRepository(
         createdAtEpochMillis = createdAtEpochMillis,
         expiresAtEpochMillis = expiresAtEpochMillis,
         receivedAtEpochMillis = receivedAtEpochMillis,
+        displayName = displayName,
+        invitationId = invitationId,
     )
 
     private fun EnrollmentDecisionEntity.toDomain() = EnrollmentDecisionRecord(
