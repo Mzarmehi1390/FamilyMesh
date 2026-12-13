@@ -1,34 +1,29 @@
 package com.familymesh.app
 
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.familymesh.app.ui.FamilyMeshApp
-import com.familymesh.core.designsystem.FamilyMeshTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 /**
- * A launch smoke test: the app must compose its first frame without throwing.
+ * A launch smoke test: the real [MainActivity] must reach its first composed
+ * frame without throwing.
  *
  * A crash that only shows on a device shows here too, with its stack trace in
- * the CI log, because this test runs the real graph — Koin, Room, DataStore,
- * and the whole first screen — the way `FamilyMeshApplication` starts it.
+ * the CI log, because this test launches the activity itself over the real
+ * graph — Koin, Room, DataStore, and every composition local the activity's
+ * own `setContent` provides — the way the launcher starts the app.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], application = FamilyMeshApplication::class)
 class FamilyMeshAppSmokeTest {
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun appComposesItsFirstFrame() {
-        composeRule.setContent {
-            FamilyMeshTheme {
-                FamilyMeshApp()
-            }
-        }
+    fun mainActivityComposesItsFirstFrame() {
         composeRule.waitForIdle()
     }
 }
