@@ -164,6 +164,11 @@
     <string name="chat_radio_section">Radio</string>
     <string name="chat_no_conversation">No conversation yet</string>
     <string name="chat_choose_peer_hint">Choose a family and a peer device from the chat menu.</string>
+    <string name="chat_search">Search the messages</string>
+    <string name="chat_search_close">Close the search</string>
+    <string name="chat_search_placeholder">Search this conversation…</string>
+    <string name="chat_search_count">%1$d messages</string>
+    <string name="chat_search_empty">No message found</string>
     <string name="chat_today">Today</string>
     <string name="chat_yesterday">Yesterday</string>
     <string name="chat_key_created_hint">Give the key text to the peer so they can verify and store it.</string>

@@ -163,6 +163,11 @@
     <string name="delivery_failed">ارسال ناموفق</string>
     <string name="chat_radio_section">مسیر بی‌سیم</string>
     <string name="chat_no_conversation">هنوز گفت‌وگویی نیست</string>
+    <string name="chat_search">جست‌وجو در پیام‌ها</string>
+    <string name="chat_search_close">بستن جست‌وجو</string>
+    <string name="chat_search_placeholder">جست‌وجو در این گفتگو…</string>
+    <string name="chat_search_count">%1$d پیام</string>
+    <string name="chat_search_empty">پیامی پیدا نشد</string>
     <string name="chat_choose_peer_hint">از منوی گفت‌وگو، خانواده و دستگاه همتا را انتخاب کن.</string>
     <string name="chat_today">امروز</string>
     <string name="chat_yesterday">دیروز</string>

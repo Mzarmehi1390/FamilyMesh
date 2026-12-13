@@ -72,12 +72,15 @@ Still missing for a Telegram-like flow, in the order they matter:
 1. **A read state.** `DELIVERED` means the peer stored the message (ADR 0024);
    nothing reports that a message was opened, so a row cannot show an unread
    count.
-2. **Searching a conversation.** The chat list is searchable; a chat is not.
-3. **Replying, forwarding, and deleting a message.** A bubble offers copy and
+2. **Replying, forwarding, and deleting a message.** A bubble offers copy and
    the attachment, nothing else.
-4. **Per-chat controls.** No pin, mute, or unread mark on a row.
-5. **Group controls.** The family group sends and merges; it does not add,
+3. **Per-chat controls.** No pin, mute, or unread mark on a row.
+4. **Group controls.** The family group sends and merges; it does not add,
    remove, or rename from its own view — removal lives in the peer settings.
-6. **Two devices.** Every flow above has been compiled and unit tested, and none
+5. **Two devices.** Every flow above has been compiled and unit tested, and none
    of it has run between two phones; that checklist is
    [verification.md](verification.md).
+
+A chat is searchable now: the magnifier in a chat's header opens a field that
+keeps the messages whose text — or whose attachment's file name — contains the
+query, with a count next to it and the newest match in view.

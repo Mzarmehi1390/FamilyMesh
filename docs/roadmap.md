@@ -65,7 +65,6 @@
 - [x] Rotate the pairwise key and chains after a removal (ADR 0035: two-phase prepare/commit with `REKEY` announcements; not verified on hardware)
 - [x] Add a local self-leave flow that drops the family, its pin, and its accepted invitations (ADR 0028)
 - [ ] Tell the other devices when this device leaves
-- [ ] Implement invitation lifecycle only after protocol review
 - [x] Implement the invitation domain model and pure lifecycle policy (ADR 0019)
 - [x] Persist invitations and encode invitation text
 - [x] Add an invitation screen that creates, shares, redeems, and revokes
@@ -89,11 +88,11 @@ Select and document reviewed cryptographic building blocks, key lifecycle, and m
 - [x] Add sealed delivery receipts so `DELIVERED` means the peer stored the message (ADR 0024)
 - [x] Persist conversations, messages, and verified peer agreement keys in Room v8 (ADR 0016)
 - [x] Add send/receive pipeline with time-window, replay, and unknown-peer refusals
-- [ ] Add a symmetric ratchet with persisted counters and a durable replay record
+- [x] Add a symmetric ratchet with persisted counters and a durable replay record
 - [x] Implement the symmetric ratchet core with per-direction chains (ADR 0025)
-- [ ] Carry the ratchet counter in the envelope and persist chain state (Room v11)
+- [x] Carry the ratchet counter in the envelope and persist chain state (Room v11)
 - [x] Carry the ratchet counter in the authenticated envelope and persist both chains (Room v11)
-- [ ] Switch the send, receive, and receipt services to the ratchet chains
+- [x] Switch the send, receive, and receipt services to the ratchet chains
 - [x] Switch the send, receive, and receipt services to the ratchet when the runtime provides it
 - [ ] Add a Diffie-Hellman ratchet and rotate the chains on device removal
 - [x] Rotate the pairwise key on membership change (ADR 0035)
@@ -110,7 +109,7 @@ Design peer discovery, transport abstraction, offline behavior, revocation propa
 - [x] Implement a BLE transport against the contract (ADR 0017; not yet verified on hardware)
 - [x] Implement the Wi-Fi Direct transport against the contract (ADR 0030; not verified on hardware)
 - [ ] Verify both radio transports between two devices, including group formation, GATT MTU, and permission flows
-- [ ] Add peer discovery, offline queueing, and delivery acknowledgement
+- [ ] Add peer discovery (the offline queue, the retry pass, and sealed delivery receipts already exist)
 
 ## Milestone 4 — Product experience
 
@@ -121,6 +120,7 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Adopt the Vazirmatn typeface and a Telegram-like light and dark theme
 - [x] Make the device list the home screen, Telegram-style, with the last message of each peer
 - [x] Search the chat list by peer key or last message
+- [x] Search a chat's messages by their text or an attachment's file name
 - [x] Give the setup and invitation screens the same app bar as the chat list
 - [x] Add agreement-key sharing and peer-key acceptance to the chat flow
 - [x] Add a queued-message flush that re-seals and retries when the peer is reachable

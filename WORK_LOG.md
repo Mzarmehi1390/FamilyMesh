@@ -2684,3 +2684,40 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   churn, not a fix.
 - Next exact action: run the two-device checklist in `docs/verification.md`,
   which is the only phase no automated run reaches.
+
+
+
+## 2026-12-13 — Search inside one chat, and the roadmap stops overstating its gaps
+
+### Work completed
+
+- A chat is searchable now. The magnifier in the chat header opens a field
+  under the header; the message list keeps the messages whose text — or, for an
+  attachment, whose file name — contains the query, ignoring case. A count sits
+  beside the field, the newest match is in view because the list stays reversed,
+  and the close glyph on the same row empties the query and hides the row.
+  `messagesMatching` is the whole filter and it is a plain function; the search
+  adds no schema, no persisted state, and no message action.
+- `docs/roadmap.md` carried pairs of lines for the same work — the symmetric
+  ratchet, its counter, and the service wiring each had an unchecked twin of
+  the ticked line below it, the invitation lifecycle had a leftover
+  "only after protocol review" guard, and the peer-discovery line claimed
+  queueing and delivery acknowledgement were missing when both exist. Those are
+  corrected; what is genuinely open is unchanged.
+- `docs/ux.md` lists a chat search as shipped, and the roadmap carries the new
+  line.
+
+### Verification
+
+- The `verify` job for this push compiles the screen, the resource table, and
+  the unit tests. The search field was not opened on a phone: the filtering is
+  compiled and its logic is one function, not exercised by a test.
+
+### Limitations and next exact action
+
+- The filter matches the body of a text message and the file name of an
+  attachment; it does not search inside an attachment, and it does not
+  highlight the matched text in a bubble.
+- Next exact action: let a bubble delete its message locally, which needs one
+  DAO delete, one repository method, and a long-press action, or run the
+  two-device checklist, which is the only phase no automated run reaches.

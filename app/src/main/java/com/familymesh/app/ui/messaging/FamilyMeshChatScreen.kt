@@ -294,10 +294,15 @@ fun FamilyMeshChatScreen(
         ?.displayName
         .orEmpty()
         .ifBlank { familyName }
-    val chatItems = remember(messages, context, isGroup, devices) {
+    var searchOpen by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
+    val visibleMessages = remember(messages, searchQuery) {
+        messagesMatching(messages, searchQuery)
+    }
+    val chatItems = remember(visibleMessages, context, isGroup, devices) {
         buildChatItems(
             context = context,
-            messages = messages,
+            messages = visibleMessages,
             senderNames = if (isGroup) {
                 devices.associate { device ->
                     device.deviceKeyId to device.displayName.ifBlank { device.deviceKeyId.take(12) }
@@ -710,7 +715,12 @@ fun FamilyMeshChatScreen(
                 },
                 online = peerDeviceKeyId.isNotBlank() && peerOnline,
                 settingsOpen = showSettings,
+                searchOpen = searchOpen,
                 onBack = { if (showSettings) showSettings = false else onBack() },
+                onSearch = {
+                    searchOpen = !searchOpen
+                    if (!searchOpen) searchQuery = ""
+                },
                 onToggleSettings = { showSettings = !showSettings },
                 onOpenVerification = { if (!isGroup && peerDeviceKeyId.isNotBlank()) showVerification = true },
             )
@@ -939,12 +949,24 @@ fun FamilyMeshChatScreen(
                 },
             )
         } else {
-            Box(
+            Column(
                 modifier = Modifier
                     .padding(innerPadding)
                     .fillMaxSize()
                     .background(colors.wallpaperStart),
             ) {
+                if (searchOpen) {
+                    ChatSearchRow(
+                        query = searchQuery,
+                        onQueryChange = { searchQuery = it },
+                        matchCount = if (searchQuery.isBlank()) null else visibleMessages.size,
+                        onClose = {
+                            searchOpen = false
+                            searchQuery = ""
+                        },
+                    )
+                }
+                Box(modifier = Modifier.weight(1f).fillMaxSize()) {
                 if (familySpaceId.isBlank() || (!isGroup && peerDeviceKeyId.isBlank())) {
                     ChatEmptyState()
                 } else if (chatItems.isEmpty()) {
@@ -979,6 +1001,7 @@ fun FamilyMeshChatScreen(
                             }
                         }
                     }
+                }
                 }
             }
         }
@@ -1052,10 +1075,15 @@ private fun ChatTopBar(
     peerKey: String,
     online: Boolean,
     settingsOpen: Boolean,
+    searchOpen: Boolean,
     onBack: () -> Unit,
+    onSearch: () -> Unit,
     onToggleSettings: () -> Unit,
     onOpenVerification: () -> Unit,
 ) {
+    val searchLabel = stringResource(
+        if (searchOpen) R.string.chat_search_close else R.string.chat_search
+    )
     Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
         Row(
             modifier = Modifier
@@ -1104,6 +1132,21 @@ private fun ChatTopBar(
                         maxLines = 1,
                     )
                 }
+            }
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .semantics { contentDescription = searchLabel }
+                    .clickable(onClick = onSearch),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = if (searchOpen) MeshIcons.Close else MeshIcons.Search,
+                    fontFamily = FontAwesomeSolid,
+                    fontSize = 18.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             Box(
                 modifier = Modifier
@@ -2036,5 +2079,72 @@ private fun readScaledImageBytes(context: Context, uri: Uri): AttachmentRead {
         AttachmentRead.TooLarge
     } catch (_: Exception) {
         AttachmentRead.Unavailable
+    }
+}
+
+
+/** The messages a search query keeps: the body, or the name of an attachment. */
+private fun messagesMatching(messages: List<ChatMessage>, query: String): List<ChatMessage> {
+    val needle = query.trim()
+    if (needle.isEmpty()) return messages
+    return messages.filter { message ->
+        val attachment = message.attachment
+        if (attachment != null) {
+            attachment.fileName.contains(needle, ignoreCase = true)
+        } else {
+            message.body.contains(needle, ignoreCase = true)
+        }
+    }
+}
+
+/** The search field and its match count, shown under the chat's header. */
+@Composable
+private fun ChatSearchRow(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    matchCount: Int?,
+    onClose: () -> Unit,
+) {
+    val closeLabel = stringResource(R.string.chat_search_close)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            placeholder = { Text(stringResource(R.string.chat_search_placeholder)) },
+            singleLine = true,
+            modifier = Modifier.weight(1f),
+        )
+        if (matchCount != null) {
+            Text(
+                text = if (matchCount == 0) {
+                    stringResource(R.string.chat_search_empty)
+                } else {
+                    stringResource(R.string.chat_search_count, matchCount)
+                },
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 8.dp),
+            )
+        }
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .semantics { contentDescription = closeLabel }
+                .clickable(onClick = onClose),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = MeshIcons.Close,
+                fontFamily = FontAwesomeSolid,
+                fontSize = 18.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
