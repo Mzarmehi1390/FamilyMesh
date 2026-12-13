@@ -216,6 +216,10 @@ fun SetupFinalizeScreen(onBack: () -> Unit) {
                                             context.getString(
                                                 R.string.setup_owner_decision_mismatch
                                             )
+                                        EnrollmentFinalizationOutcome.InvitationBindingMismatch ->
+                                            context.getString(
+                                                R.string.setup_invitation_binding_mismatch
+                                            )
                                     }
                                 } catch (cancelled: CancellationException) {
                                     throw cancelled

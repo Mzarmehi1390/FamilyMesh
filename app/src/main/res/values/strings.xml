@@ -251,6 +251,7 @@
     <string name="setup_claim_invalid">امضا، اثر انگشت کلید، نقش یا بازه‌ی زمانی تأیید نشد.</string>
     <string name="setup_claim_inviter_not_authorized">دستگاه دعوت‌کننده به‌عنوان عضوی مجاز به دعوت شناخته نشد.</string>
     <string name="setup_claim_unavailable">بررسی ادعا انجام نشد؛ بعداً دوباره تلاش کن.</string>
+    <string name="setup_claim_not_recorded">ادعا درست بود، اما این درخواست دیگر باز نیست یا دعوت‌نامهٔ دیگری برایش ثبت شده است.</string>
     <string name="setup_claim_malformed">کد ادعا نادرست است یا تأیید نشد.</string>
     <string name="setup_checking_claim">در حال بررسی ادعا…</string>
     <string name="setup_check_claim">بررسی ادعای دعوت‌نامه</string>
@@ -306,6 +307,7 @@
     <string name="setup_finalize_storage_unavailable">نهایی‌سازی امن ثبت انجام نشد؛ بعداً دوباره تلاش کن.</string>
     <string name="setup_owner_decision_not_recorded">این دستگاه مالک هیچ رکوردی از صدور دقیقاً همان تصمیم ندارد.</string>
     <string name="setup_owner_decision_mismatch">پذیرش به تصمیمی اشاره می‌کند که این دستگاه مالک صادر نکرده است.</string>
+    <string name="setup_invitation_binding_mismatch">تصمیم مالک به دعوت‌نامه‌ای جز دعوت‌نامهٔ ثبت‌شده برای این درخواست پاسخ داده است.</string>
     <string name="setup_acceptance_malformed">کد FMJA1 نادرست است یا پردازش نشد.</string>
     <string name="setup_finalizing">در حال نهایی‌سازی…</string>
     <string name="setup_check_and_finalize">بررسی و نهایی‌سازی عضویت</string>

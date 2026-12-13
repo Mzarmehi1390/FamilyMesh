@@ -344,6 +344,8 @@ fun SetupEnrollmentScreen(onBack: () -> Unit) {
                                             )
                                         InvitationClaimAcceptanceResult.Unavailable ->
                                             context.getString(R.string.setup_claim_unavailable)
+                                        InvitationClaimAcceptanceResult.ClaimNotRecorded ->
+                                            context.getString(R.string.setup_claim_not_recorded)
                                     }
                                 } catch (cancelled: CancellationException) {
                                     throw cancelled

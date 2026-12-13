@@ -251,6 +251,7 @@
     <string name="setup_claim_invalid">The signature, key fingerprint, role, or lifetime did not verify.</string>
     <string name="setup_claim_inviter_not_authorized">The inviting device is not recognized as a member allowed to invite.</string>
     <string name="setup_claim_unavailable">Could not check the claim; try again later.</string>
+    <string name="setup_claim_not_recorded">The claim verified, but this request is no longer open or already carries another invitation.</string>
     <string name="setup_claim_malformed">The claim code is malformed or did not verify.</string>
     <string name="setup_checking_claim">Checking the claim…</string>
     <string name="setup_check_claim">Check the invitation claim</string>
@@ -306,6 +307,7 @@
     <string name="setup_finalize_storage_unavailable">The enrollment could not be finalized safely; try again later.</string>
     <string name="setup_owner_decision_not_recorded">This owner device holds no record that it issued exactly this decision.</string>
     <string name="setup_owner_decision_mismatch">The acceptance names a decision this owner device did not issue.</string>
+    <string name="setup_invitation_binding_mismatch">The owner decision answers an invitation other than the one this request recorded.</string>
     <string name="setup_acceptance_malformed">The FMJA1 code is malformed or could not be processed.</string>
     <string name="setup_finalizing">Finalizing…</string>
     <string name="setup_check_and_finalize">Check and finalize the membership</string>
