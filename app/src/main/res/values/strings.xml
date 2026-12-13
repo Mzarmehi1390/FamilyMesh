@@ -497,4 +497,5 @@
     <string name="theme_system">هماهنگ با سیستم</string>
     <string name="theme_light">روشن</string>
     <string name="theme_dark">تیره</string>
+    <string name="setup_advanced_toggle">نمایش یا پنهان‌کردن بخش پیشرفته</string>
 </resources>

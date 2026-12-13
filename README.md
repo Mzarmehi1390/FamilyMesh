@@ -173,11 +173,13 @@ chat list, so the gear on the chat list is not a one-way door. Screen changes
 cross-fade with a small slide, the chat-list action button sits low, just above
 the tab bar, and the tab bar's chips scale under the finger.
 
-Setup is a settings list (`ui/setup/SetupSettingsScreen.kt`), not one long page:
-a row per task opens its own screen — families and authenticated devices, device
-enrollment and the invitation claim, owner decisions and the owner pin, the
-acceptance and the finalization, this device's profile and identity, and the
-privacy statements. The chat list can also be searched by peer key or last
+Setup is a settings list (`ui/setup/SetupSettingsScreen.kt`), not one long page,
+and the everyday surface stays short: help, this device's profile, the lock,
+and the language and theme choices sit up front, while the manual ceremony —
+families and authenticated devices, device enrollment, owner decisions, the
+finalization, and the privacy statements — folds behind one *Advanced* header
+row that opens with an animated turn. Each row still opens its own screen. The
+chat list can also be searched by peer key or last
 message, and each row carries the time of its last message.
 
 The peer settings screen opens with one sentence: choose the family and tap

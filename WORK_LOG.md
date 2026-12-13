@@ -1,5 +1,21 @@
 # FamilyMesh Work Log
 
+## 2026-02-24 — The ease pass, step 1: the setup list folds its ceremony away
+
+- The setup root keeps the everyday surface up front: help, this device's
+  profile, the lock, then language and theme. The manual ceremony — families,
+  enrollment, owner decisions, finalization, privacy — moves into a new
+  collapsible `SetupAdvancedSection`: one header row that opens with an
+  animated turn (bouncy spring, RTL-aware chevron, 48 dp target with a
+  TalkBack label), expanding vertically with a fade.
+- This is step 1 of the ease pass recorded in `docs/ux.md`: the daily surface
+  shrinks to the chat list, one chat, and the + button. Next: pairing by QR
+  scan instead of copied text blocks (needs the camera permission and a small
+  QR library — flagged to the user before adding a dependency), then the read
+  state, reply, and a shorter chat header menu.
+
+# FamilyMesh Work Log
+
 ## 2026-02-24 — Launch-crash hunt, lock-first gate, and the soft spring pass
 
 - The user reported the app failing to open after the welcome commit. CI

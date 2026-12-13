@@ -1,13 +1,23 @@
 package com.familymesh.app.ui.setup
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -29,7 +39,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.familymesh.app.R
@@ -98,14 +112,9 @@ private fun SetupRoot(onOpen: (SetupRoute) -> Unit, onBack: () -> Unit) {
                     onClick = { onOpen(SetupRoute.HELP) },
                 )
                 SetupNavigationRow(
-                    title = stringResource(R.string.setup_row_families),
-                    subtitle = stringResource(R.string.setup_row_families_sub),
-                    onClick = { onOpen(SetupRoute.FAMILIES) },
-                )
-                SetupNavigationRow(
-                    title = stringResource(R.string.setup_row_enrollment),
-                    subtitle = stringResource(R.string.setup_row_enrollment_sub),
-                    onClick = { onOpen(SetupRoute.ENROLLMENT) },
+                    title = stringResource(R.string.setup_row_device),
+                    subtitle = stringResource(R.string.setup_row_device_sub),
+                    onClick = { onOpen(SetupRoute.DEVICE) },
                 )
                 SetupNavigationRow(
                     title = stringResource(R.string.lock_row_title),
@@ -133,7 +142,19 @@ private fun SetupRoot(onOpen: (SetupRoute) -> Unit, onBack: () -> Unit) {
                     onClick = { themeDialog = true },
                 )
             }
-            SetupSection(title = stringResource(R.string.setup_root_advanced_section)) {
+            // The manual ceremony folds away: the everyday surface is the chat
+            // list, one chat, and the + button, not six technical screens.
+            SetupAdvancedSection(title = stringResource(R.string.setup_root_advanced_section)) {
+                SetupNavigationRow(
+                    title = stringResource(R.string.setup_row_families),
+                    subtitle = stringResource(R.string.setup_row_families_sub),
+                    onClick = { onOpen(SetupRoute.FAMILIES) },
+                )
+                SetupNavigationRow(
+                    title = stringResource(R.string.setup_row_enrollment),
+                    subtitle = stringResource(R.string.setup_row_enrollment_sub),
+                    onClick = { onOpen(SetupRoute.ENROLLMENT) },
+                )
                 SetupNavigationRow(
                     title = stringResource(R.string.setup_row_owner),
                     subtitle = stringResource(R.string.setup_row_owner_sub),
@@ -143,11 +164,6 @@ private fun SetupRoot(onOpen: (SetupRoute) -> Unit, onBack: () -> Unit) {
                     title = stringResource(R.string.setup_row_finalize),
                     subtitle = stringResource(R.string.setup_row_finalize_sub),
                     onClick = { onOpen(SetupRoute.FINALIZE) },
-                )
-                SetupNavigationRow(
-                    title = stringResource(R.string.setup_row_device),
-                    subtitle = stringResource(R.string.setup_row_device_sub),
-                    onClick = { onOpen(SetupRoute.DEVICE) },
                 )
                 SetupNavigationRow(
                     title = stringResource(R.string.setup_row_privacy),
@@ -263,6 +279,70 @@ fun SetupSection(title: String, content: @Composable ColumnScope.() -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
             elevation = 6.dp,
+        ) {
+            Column(modifier = Modifier.fillMaxWidth(), content = content)
+        }
+    }
+}
+
+/**
+ * A titled group whose rows stay folded behind one header row: the everyday
+ * screens keep the front of the settings list, and the manual ceremony opens
+ * only when it is asked for.
+ */
+@Composable
+fun SetupAdvancedSection(title: String, content: @Composable ColumnScope.() -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val chevronTurn by animateFloatAsState(
+        targetValue = if (expanded) 90f else 0f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow,
+        ),
+        label = "advancedChevron",
+    )
+    NeuSurface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 14.dp),
+        shape = MaterialTheme.shapes.large,
+        elevation = 6.dp,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clip(MaterialTheme.shapes.large)
+                .clickable(onClickLabel = stringResource(R.string.setup_advanced_toggle)) {
+                    expanded = !expanded
+                }
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(modifier = Modifier.weight(1f))
+            Text(
+                text = MeshIcons.Chevron,
+                fontFamily = FontAwesomeSolid,
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                // The glyph is mirrored for the mirrored layout, so the turn
+                // reads downward in both directions.
+                modifier = Modifier.graphicsLayer {
+                    rotationZ = chevronTurn
+                    scaleX = if (rtl) -1f else 1f
+                },
+            )
+        }
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
         ) {
             Column(modifier = Modifier.fillMaxWidth(), content = content)
         }

@@ -497,4 +497,5 @@
     <string name="theme_system">Match the system</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <string name="setup_advanced_toggle">Show or hide the advanced section</string>
 </resources>
