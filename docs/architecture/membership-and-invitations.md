@@ -204,6 +204,13 @@ The current prototype adds two explicit steps after the owner decision:
    against its immutable locally pinned owner key and exact pending request.
    The verified statement is persisted and the matching pending inbox row is
    consumed atomically. An approval alone does not create membership.
+   ADR 0037 binds the invitation to that statement: a verified `FMRC1.` claim
+   records its invitation on the pending request, an approval signed for that
+   request names the same invitation inside its own signed payload (a
+   version-2 `FMOD1.`, while a decision for an uninvited request keeps the
+   version-1 bytes), the owner ledger stores it with the artifact, and
+   finalization refuses an acceptance whose decision names another invitation
+   than the request records.
 2. For an approved decision, the applicant signs an acceptance receipt using
    its device key. The receipt binds the exact signed decision, applicant
    key ID, applicant public key, and acceptance timestamp. The owner device
