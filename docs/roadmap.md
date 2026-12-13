@@ -126,7 +126,7 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Add a queued-message flush that re-seals and retries when the peer is reachable
 - [x] Retry queued messages in a background pass while the mesh runtime runs
 - [x] Show delivery states and an explicit offline/queued indicator
-- [ ] Add Persian and English localization with right-to-left layout support
+- [x] Add Persian and English localization with right-to-left layout support (Persian is the default in `values/`, English in `values-en/`, `supportsRtl` is declared; the English layout has not been looked at on a device)
 - [x] Show the setup screen in Persian with the rest of the app
 - [x] Move the invitation screen's text into `values/` and `values-en/` resources
 - [x] Move the chat screen's text into the same resources
@@ -140,7 +140,6 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Re-ask the PIN when the app leaves the foreground
 - [x] Add biometric unlock with the PIN kept as fallback (`androidx.biometric`)
 - [x] Open the Help and about screen on a fresh install and from the empty chat list
-- [ ] Add biometric unlock, which needs the `androidx.biometric` dependency
 - [x] Draw every icon from Font Awesome 6 Free Solid instead of text glyphs
 - [x] Lighten the dark scheme to Telegram's blue-grey palette
 - [x] Add a back action from the setup list to the chat list
@@ -150,10 +149,10 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Send and receive photos and files as `FMAK1.` records inside the sealed body (ADR 0034; 48 KiB cap, images downscaled)
 - [x] Record and play voice notes as `FMAK1.` records (AMR-NB, capped at 30 seconds)
 - [x] Add the family group conversation: one sealed envelope per member, a merged view, sender names, and a whole-family retry (fan-out proven on three linked identities)
-- [x] Draw the interactive surfaces in neomorphism (bubbles, the action button, the setup panels)
+- [x] Draw the interactive surfaces in neomorphism (bubbles, the action button, the setup panels, the lock gate, the app bar)
 - [x] Lead the setup list with a start-here group and keep the manual ceremony under advanced
 - [x] Fold the agreement-key and recovery cards under advanced in the peer settings
-- [x] Raise every icon control to a 48 dp touch target and review the screen-reader labels (docs/accessibility.md)
+- [x] Raise every icon control, the invitation buttons, and the peer settings' choice rows to a 48 dp touch target, and review the screen-reader labels (docs/accessibility.md)
 
 ## Milestone 5 — Hardening and release
 
