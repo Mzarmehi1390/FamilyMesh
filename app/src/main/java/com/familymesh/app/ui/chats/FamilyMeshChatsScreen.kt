@@ -421,6 +421,14 @@ private fun ChatListRow(
                 )
                 chat?.lastDeliveryState?.let { state ->
                     if (chat.lastOutgoing) {
+                        val deliveryLabel = stringResource(
+                            when (state) {
+                                MessageDeliveryState.QUEUED -> R.string.delivery_queued
+                                MessageDeliveryState.SENT -> R.string.delivery_sent
+                                MessageDeliveryState.DELIVERED -> R.string.delivery_delivered
+                                MessageDeliveryState.FAILED -> R.string.delivery_failed
+                            }
+                        )
                         Text(
                             text = when (state) {
                                 MessageDeliveryState.QUEUED -> MeshIcons.Clock
@@ -435,16 +443,7 @@ private fun ChatListRow(
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             },
-                            modifier = Modifier.semantics {
-                                contentDescription = stringResource(
-                                    when (state) {
-                                        MessageDeliveryState.QUEUED -> R.string.delivery_queued
-                                        MessageDeliveryState.SENT -> R.string.delivery_sent
-                                        MessageDeliveryState.DELIVERED -> R.string.delivery_delivered
-                                        MessageDeliveryState.FAILED -> R.string.delivery_failed
-                                    }
-                                )
-                            },
+                            modifier = Modifier.semantics { contentDescription = deliveryLabel },
                         )
                     }
                 }
