@@ -23,12 +23,21 @@ data class Conversation(
     }
 }
 
-/** Local delivery state of one message; it is not a read receipt. */
+/** Local delivery state of one message; READ is only what the peer reported. */
 enum class MessageDeliveryState {
     QUEUED,
     SENT,
     DELIVERED,
     FAILED,
+
+    /**
+     * The peer reported, in a sealed read receipt, that it opened this
+     * conversation after this message was sent. It is the peer's word over the
+     * pairwise key, never a proof a person looked at it.
+     *
+     * Appended last so the stored ordinals keep their meaning.
+     */
+    READ,
 }
 
 /**
@@ -146,6 +155,20 @@ interface MessagingRepository {
      * valid; a real store overrides it.
      */
     suspend fun markIncomingRead(
+        familySpaceId: String,
+        peerDeviceKeyId: String,
+        readAtEpochMillis: Long,
+    ): Int = 0
+
+    /**
+     * Applies the peer's sealed read receipt: every outgoing message of this
+     * conversation sent at or before [readAtEpochMillis] — sent or delivered,
+     * never queued or failed — becomes READ. Returns how many rows changed.
+     *
+     * The body is only a default so test doubles that do not model reads stay
+     * valid; a real store overrides it.
+     */
+    suspend fun markOutgoingReadUpTo(
         familySpaceId: String,
         peerDeviceKeyId: String,
         readAtEpochMillis: Long,

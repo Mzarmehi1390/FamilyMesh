@@ -3,6 +3,7 @@ package com.familymesh.core.messaging
 import com.familymesh.core.crypto.MessageCipherSuite
 import com.familymesh.core.crypto.MessageContentType
 import com.familymesh.core.crypto.MessageReceipt
+import com.familymesh.core.crypto.ReadReceipt
 import com.familymesh.core.crypto.SealedMessageTextCodec
 import com.familymesh.core.identity.DeviceKeyManager
 import com.familymesh.core.transport.MeshSendResult
@@ -73,6 +74,77 @@ class MessageReceiptService(
                     sentAtEpochMillis = receivedAtEpochMillis,
                     plaintext = receipt.encode(),
                     contentType = MessageContentType.RECEIPT,
+                )
+            }
+        } catch (_: IllegalArgumentException) {
+            return ReceiptSendResult.InvalidRequest
+        } catch (_: RatchetException) {
+            return ReceiptSendResult.KeyUnavailable
+        } catch (_: Exception) {
+            return ReceiptSendResult.KeyUnavailable
+        }
+
+        val payload = SealedMessageTextCodec.encode(sealed).toByteArray(Charsets.UTF_8)
+        return when (transport.send(peerDeviceKeyId, payload)) {
+            MeshSendResult.Sent -> ReceiptSendResult.Sent
+            MeshSendResult.PeerUnavailable -> ReceiptSendResult.PeerUnavailable
+            MeshSendResult.PayloadRejected -> ReceiptSendResult.Rejected
+        }
+    }
+
+    /**
+     * Sends one sealed read receipt: the peer may mark every outgoing message
+     * sent at or before [readUpToEpochMillis] as READ. Like a delivery
+     * receipt, it is sealed with the pairwise key and says nothing to any
+     * other device.
+     */
+    suspend fun sendReadReceipt(
+        familySpaceId: String,
+        peerDeviceKeyId: String,
+        peerAgreementPublicKeyBytes: ByteArray,
+        readUpToEpochMillis: Long,
+    ): ReceiptSendResult {
+        if (familySpaceId.isBlank() || peerDeviceKeyId.isBlank()) {
+            return ReceiptSendResult.InvalidRequest
+        }
+        val identity = try {
+            deviceKeyManager.getPublicIdentity()
+        } catch (_: Exception) {
+            null
+        } ?: return ReceiptSendResult.NoDeviceIdentity
+
+        val read = try {
+            ReadReceipt(
+                familySpaceId = familySpaceId,
+                readUpToEpochMillis = readUpToEpochMillis,
+            )
+        } catch (_: IllegalArgumentException) {
+            return ReceiptSendResult.InvalidRequest
+        }
+
+        val sealed = try {
+            val currentRatchet = ratchet
+            if (currentRatchet != null) {
+                currentRatchet.seal(
+                    familySpaceId = familySpaceId,
+                    senderDeviceKeyId = identity.keyId,
+                    recipientDeviceKeyId = peerDeviceKeyId,
+                    peerAgreementPublicKeyBytes = peerAgreementPublicKeyBytes,
+                    messageId = receiptIds(),
+                    sentAtEpochMillis = readUpToEpochMillis,
+                    plaintext = read.encode(),
+                    contentType = MessageContentType.READ,
+                )
+            } else {
+                cipherSuite.seal(
+                    familySpaceId = familySpaceId,
+                    senderDeviceKeyId = identity.keyId,
+                    recipientDeviceKeyId = peerDeviceKeyId,
+                    peerAgreementPublicKeyBytes = peerAgreementPublicKeyBytes,
+                    messageId = receiptIds(),
+                    sentAtEpochMillis = readUpToEpochMillis,
+                    plaintext = read.encode(),
+                    contentType = MessageContentType.READ,
                 )
             }
         } catch (_: IllegalArgumentException) {

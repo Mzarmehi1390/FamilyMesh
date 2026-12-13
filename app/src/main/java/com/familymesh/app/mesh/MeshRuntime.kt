@@ -20,6 +20,7 @@ import com.familymesh.core.messaging.MessageDeliveryService
 import com.familymesh.core.messaging.MessageReceiveService
 import com.familymesh.core.messaging.MessageReceiptService
 import com.familymesh.core.messaging.MessageSendService
+import com.familymesh.core.messaging.ReceiptSendResult
 import com.familymesh.core.messaging.RekeySendResult
 import com.familymesh.core.messaging.RemovalNoticeAcceptanceResult
 import com.familymesh.core.messaging.RemovalNoticeAcceptanceService
@@ -181,6 +182,29 @@ class MeshRuntime(
     fun receiptService(): MessageReceiptService? = receiptService
 
     /**
+     * Sends one sealed read receipt to the peer (ADR 0024 extension): the peer
+     * may mark the outgoing messages sent at or before the watermark READ.
+     * Best effort, like every receipt — an unreachable peer misses it, and the
+     * next time this chat opens the receipt is sent again.
+     */
+    suspend fun sendReadReceipt(
+        familySpaceId: String,
+        peerDeviceKeyId: String,
+        readUpToEpochMillis: Long,
+    ): Boolean {
+        val service = receiptService ?: return false
+        if (peerDeviceKeyId.isBlank()) return false
+        val peerKey = agreementKeys.findAgreementKey(familySpaceId, peerDeviceKeyId)
+            ?: return false
+        return service.sendReadReceipt(
+            familySpaceId = familySpaceId,
+            peerDeviceKeyId = peerDeviceKeyId,
+            peerAgreementPublicKeyBytes = peerKey,
+            readUpToEpochMillis = readUpToEpochMillis,
+        ) is ReceiptSendResult.Sent
+    }
+
+    /**
      * Runs one two-phase rotation and announces it to the remaining devices
      * (ADR 0035). The key is committed only when at least one peer received
      * the binding; with nobody reachable the prepared key is dropped and the
@@ -274,6 +298,8 @@ class MeshRuntime(
                 eventFlow.emit(MeshEvent.MessageStored)
             }
             is IncomingMessageResult.ReceiptApplied ->
+                eventFlow.emit(MeshEvent.ReceiptApplied)
+            is IncomingMessageResult.ReadApplied ->
                 eventFlow.emit(MeshEvent.ReceiptApplied)
             is IncomingMessageResult.RekeyReceived ->
                 eventFlow.emit(

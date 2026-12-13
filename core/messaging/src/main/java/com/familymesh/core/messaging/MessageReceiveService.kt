@@ -11,6 +11,7 @@ import com.familymesh.core.crypto.MessageContentException
 import com.familymesh.core.crypto.MessageContentType
 import com.familymesh.core.crypto.MessageReceipt
 import com.familymesh.core.crypto.OpenedMessage
+import com.familymesh.core.crypto.ReadReceipt
 import com.familymesh.core.crypto.SealedMessage
 import com.familymesh.core.crypto.SealedMessageTextCodec
 import com.familymesh.core.identity.DeviceKeyManager
@@ -111,10 +112,31 @@ class MessageReceiveService(
             }
             val target = repository.findMessage(receipt.messageId)
                 ?: return IncomingMessageResult.UnknownReceiptTarget
-            if (target.outgoing && target.deliveryState != MessageDeliveryState.DELIVERED) {
+            // READ stays READ: a late delivery receipt never demotes it.
+            if (target.outgoing &&
+                target.deliveryState != MessageDeliveryState.DELIVERED &&
+                target.deliveryState != MessageDeliveryState.READ
+            ) {
                 repository.updateDeliveryState(receipt.messageId, MessageDeliveryState.DELIVERED)
             }
             return IncomingMessageResult.ReceiptApplied(receipt.messageId)
+        }
+
+        if (plaintext.contentType == MessageContentType.READ) {
+            val read = try {
+                ReadReceipt.decode(plaintext.plaintext)
+            } catch (_: Exception) {
+                return IncomingMessageResult.InvalidPayload
+            }
+            if (read.familySpaceId != familySpaceId) {
+                return IncomingMessageResult.OtherFamily
+            }
+            val updated = repository.markOutgoingReadUpTo(
+                familySpaceId = familySpaceId,
+                peerDeviceKeyId = sealed.senderDeviceKeyId,
+                readAtEpochMillis = read.readUpToEpochMillis,
+            )
+            return IncomingMessageResult.ReadApplied(updated)
         }
 
         if (plaintext.contentType == MessageContentType.REMOVAL) {
@@ -215,6 +237,12 @@ sealed interface IncomingMessageResult {
 
     /** A sealed receipt confirmed that the peer stored one outgoing message. */
     data class ReceiptApplied(val messageId: String) : IncomingMessageResult
+
+    /**
+     * A sealed read receipt confirmed that the peer opened the conversation;
+     * [updated] outgoing messages were marked READ.
+     */
+    data class ReadApplied(val updated: Int) : IncomingMessageResult
 
     /** A receipt named a message this installation does not know. */
     data object UnknownReceiptTarget : IncomingMessageResult

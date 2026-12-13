@@ -1,5 +1,26 @@
 # FamilyMesh Work Log
 
+## 2026-02-24 — The ease pass, step 3b: the peer's read state on outgoing bubbles
+
+- Sealed read receipts (ADR 0024 extension): a new `READ` content type whose
+  plaintext is a bounded `ReadReceipt` — the family and a watermark time; a
+  new `MessageDeliveryState.READ`, appended last so stored strings keep their
+  meaning. The receive service applies it: outgoing messages of that
+  conversation sent at or before the watermark and currently SENT or DELIVERED
+  become READ; queued stay queued (they never left), failed stay failed, and a
+  late delivery receipt never demotes a READ message. No schema migration —
+  the delivery column already holds a string.
+- Opening a chat with unread messages now also sends the receipt to the peer
+  through `MeshRuntime.sendReadReceipt`, best effort; the next open catches a
+  peer up. The bubble and the chat-list row render READ as the double check in
+  the delivered colour, announced as "خوانده شد" / "Read".
+- Tests: `ReadReceiptTest` (round trip, trailing data, oversized),
+  `MessagingDaoTest.markingOutgoingRead_upgradesSentAndDeliveredOnly` (only
+  SENT/DELIVERED, only the named conversation, only at or before the
+  watermark).
+
+# FamilyMesh Work Log
+
 ## 2026-02-24 — The ease pass, step 3a: an unread count on the chat list
 
 - Room v17: `chat_messages.readLocallyAtEpochMillis` (`NOT NULL DEFAULT 0`,

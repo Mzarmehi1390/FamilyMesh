@@ -91,6 +91,12 @@ class RoomMessagingRepository(
         readAtEpochMillis: Long,
     ): Int = dao.markIncomingReadUpTo(familySpaceId, peerDeviceKeyId, readAtEpochMillis)
 
+    override suspend fun markOutgoingReadUpTo(
+        familySpaceId: String,
+        peerDeviceKeyId: String,
+        readAtEpochMillis: Long,
+    ): Int = dao.markOutgoingReadUpTo(familySpaceId, peerDeviceKeyId, readAtEpochMillis)
+
     override suspend fun deleteConversation(
         familySpaceId: String,
         peerDeviceKeyId: String,

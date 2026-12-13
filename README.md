@@ -249,8 +249,12 @@ stable Keystore slots (ADR 0036 correction): a prepared key only ever
 overwrites the inactive slot, so repeated rotations — a removal followed by a
 recovery, or two recoveries — keep the active key until the commit of the
 next one. A local message store, a send/receive pipeline, sealed
-delivery receipts, and a background retry pass for queued messages exist, so
-`DELIVERED` means the peer stored the message. Bluetooth LE and Wi-Fi Direct
+delivery receipts, sealed read receipts, and a background retry pass for
+queued messages exist, so `DELIVERED` means the peer stored the message and
+`READ` means the peer opened the conversation after it was sent (the
+watermark is the peer's word over the pairwise key; a person is never
+provably involved). Opening a chat also marks its incoming messages read
+locally, so the chat list counts only what was not yet seen. Bluetooth LE and Wi-Fi Direct
 links implement the transport contract over the same bounded link frame, but
 neither path has run between two devices yet, and no message has been
 exchanged over a radio link. The step-by-step two-device checklist for the

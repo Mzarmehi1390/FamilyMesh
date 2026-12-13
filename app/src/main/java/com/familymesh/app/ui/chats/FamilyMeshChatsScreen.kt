@@ -454,6 +454,7 @@ private fun ChatListRow(
                                 MessageDeliveryState.QUEUED -> R.string.delivery_queued
                                 MessageDeliveryState.SENT -> R.string.delivery_sent
                                 MessageDeliveryState.DELIVERED -> R.string.delivery_delivered
+                                MessageDeliveryState.READ -> R.string.delivery_read
                                 MessageDeliveryState.FAILED -> R.string.delivery_failed
                             }
                         )
@@ -462,11 +463,14 @@ private fun ChatListRow(
                                 MessageDeliveryState.QUEUED -> MeshIcons.Clock
                                 MessageDeliveryState.SENT -> MeshIcons.Check
                                 MessageDeliveryState.DELIVERED -> MeshIcons.Checks
+                                MessageDeliveryState.READ -> MeshIcons.Checks
                                 MessageDeliveryState.FAILED -> MeshIcons.Fail
                             },
                             fontFamily = FontAwesomeSolid,
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (state == MessageDeliveryState.DELIVERED) {
+                            color = if (state == MessageDeliveryState.DELIVERED ||
+                                state == MessageDeliveryState.READ
+                            ) {
                                 colors.checkDelivered
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant

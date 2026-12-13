@@ -243,14 +243,25 @@ fun FamilyMeshChatScreen(
     }
     // Opening the conversation is the local read: every incoming message loses
     // its unread mark, so a chat-list row counts only what was seen elsewhere.
-    // This tells the peer nothing; its own read state arrives later.
+    // When messages were unread, a sealed read receipt also goes to the peer
+    // (ADR 0024 extension) so its outgoing bubbles may turn READ; best effort,
+    // and only on this pairwise conversation.
     LaunchedEffect(familySpaceId, peerDeviceKeyId) {
         if (familySpaceId.isNotBlank()) {
-            messagingRepository.markIncomingRead(
+            val unread = messagingRepository.markIncomingRead(
                 familySpaceId = familySpaceId,
                 peerDeviceKeyId = peerDeviceKeyId,
                 readAtEpochMillis = System.currentTimeMillis(),
             )
+            if (unread > 0 && peerDeviceKeyId.isNotBlank()) {
+                scope.launch {
+                    runtime.sendReadReceipt(
+                        familySpaceId = familySpaceId,
+                        peerDeviceKeyId = peerDeviceKeyId,
+                        readUpToEpochMillis = System.currentTimeMillis(),
+                    )
+                }
+            }
         }
     }
     // Leaving the chat while a voice note records must release the microphone
@@ -1324,6 +1335,7 @@ private fun ChatBubble(
             MessageDeliveryState.QUEUED -> R.string.delivery_queued
             MessageDeliveryState.SENT -> R.string.delivery_sent
             MessageDeliveryState.DELIVERED -> R.string.delivery_delivered
+            MessageDeliveryState.READ -> R.string.delivery_read
             MessageDeliveryState.FAILED -> R.string.delivery_failed
         }
     )
@@ -1376,12 +1388,14 @@ private fun ChatBubble(
                                 MessageDeliveryState.QUEUED -> MeshIcons.Clock
                                 MessageDeliveryState.SENT -> MeshIcons.Check
                                 MessageDeliveryState.DELIVERED -> MeshIcons.Checks
+                                MessageDeliveryState.READ -> MeshIcons.Checks
                                 MessageDeliveryState.FAILED -> MeshIcons.Fail
                             },
                             fontFamily = FontAwesomeSolid,
                             style = MaterialTheme.typography.labelSmall,
                             color = when (message.deliveryState) {
                                 MessageDeliveryState.DELIVERED -> colors.checkDelivered
+                                MessageDeliveryState.READ -> colors.checkDelivered
                                 MessageDeliveryState.FAILED -> MaterialTheme.colorScheme.error
                                 else -> colors.bubbleTextSecondary
                             },

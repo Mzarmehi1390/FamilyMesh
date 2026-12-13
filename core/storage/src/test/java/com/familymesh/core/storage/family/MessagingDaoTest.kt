@@ -111,6 +111,30 @@ class MessagingDaoTest {
     }
 
     @Test
+    fun markingOutgoingRead_upgradesSentAndDeliveredOnly() = runBlocking {
+        val open = dao.ensureConversation(conversation("device-b"))
+        val other = dao.ensureConversation(conversation("device-c"))
+        val sent = message(id = "sent-1", conversationId = open.conversationId)
+            .copy(deliveryState = MessageDeliveryState.SENT.name, sentAtEpochMillis = 1_700L)
+        val delivered = message(id = "delivered-1", conversationId = open.conversationId)
+        val queued = message(id = "queued-1", conversationId = open.conversationId)
+            .copy(deliveryState = MessageDeliveryState.QUEUED.name)
+        val failed = message(id = "failed-1", conversationId = open.conversationId)
+            .copy(deliveryState = MessageDeliveryState.FAILED.name)
+        val peerSide = message(id = "other-1", conversationId = other.conversationId)
+        listOf(sent, delivered, queued, failed, peerSide).forEach { dao.insertMessage(it) }
+
+        assertEquals(2, dao.markOutgoingReadUpTo(FAMILY_ID, "device-b", 9_000L))
+        assertEquals(MessageDeliveryState.READ.name, dao.getMessage("sent-1")?.deliveryState)
+        assertEquals(MessageDeliveryState.READ.name, dao.getMessage("delivered-1")?.deliveryState)
+        assertEquals(MessageDeliveryState.QUEUED.name, dao.getMessage("queued-1")?.deliveryState)
+        assertEquals(MessageDeliveryState.FAILED.name, dao.getMessage("failed-1")?.deliveryState)
+        // An earlier watermark never reaches messages sent after it.
+        assertEquals(0, dao.markOutgoingReadUpTo(FAMILY_ID, "device-b", 1_600L))
+        assertEquals(1, dao.markOutgoingReadUpTo(FAMILY_ID, "device-c", 9_000L))
+    }
+
+    @Test
     fun agreementKeyRepository_keepsTheFirstVerifiedKey() = runBlocking {
         val repository = RoomPeerAgreementKeyRepository(dao)
         val firstKey = ByteArray(65) { index -> if (index == 0) 0x04.toByte() else 0x21.toByte() }

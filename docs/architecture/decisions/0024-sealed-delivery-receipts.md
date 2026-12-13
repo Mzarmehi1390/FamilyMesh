@@ -58,6 +58,24 @@ a removed conversation from resurrecting state.
 - Tests: the pipeline stores a message, the receiver sends a receipt, and the
   sender's stored message becomes `DELIVERED`; an unknown target is refused;
   the envelope round trip keeps the content type.
-- Not implemented: a read receipt, a delivery deadline, a receipt for a
-  message that was queued and later resent, and any cross-device
-  synchronization of delivery state.
+- Not implemented: a delivery deadline, a receipt for a message that was
+  queued and later resent, and any cross-device synchronization of delivery
+  state.
+
+## Extension — sealed read receipts (implemented 2026-02-24)
+
+The chat screen sends a second kind of sealed envelope when it opens a
+conversation and found unread incoming messages: a `READ` content type whose
+plaintext is a bounded `ReadReceipt` — the family space and a watermark time.
+The receiving device marks its own outgoing messages of that conversation
+`READ` when they were sent at or before the watermark and were `SENT` or
+`DELIVERED`; queued messages stay queued (they never left, so the peer could
+not have read them) and failed stay failed. READ never demotes: a late
+delivery receipt is a no-op on a message already READ.
+
+The watermark is the peer's word over the pairwise key, like every receipt: it
+proves nothing about a person, and opening the chat again later sends a fresh
+watermark, so an unreachable peer is caught up the next time. The `READ` state
+was appended to `MessageDeliveryState` last, so stored state strings keep
+their meaning, and no schema migration is needed — the delivery state column
+already holds a string.

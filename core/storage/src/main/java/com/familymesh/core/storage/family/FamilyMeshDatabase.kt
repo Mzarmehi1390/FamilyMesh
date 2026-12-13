@@ -493,6 +493,19 @@ interface MessagingDao {
         readAtEpochMillis: Long,
     ): Int
 
+    @Query(
+        "UPDATE chat_messages SET deliveryState = 'READ' " +
+            "WHERE outgoing = 1 AND deliveryState IN ('SENT', 'DELIVERED') " +
+            "AND sentAtEpochMillis <= :readAtEpochMillis AND conversationId IN " +
+            "(SELECT conversationId FROM conversations " +
+            "WHERE familySpaceId = :familySpaceId AND peerDeviceKeyId = :peerDeviceKeyId)"
+    )
+    suspend fun markOutgoingReadUpTo(
+        familySpaceId: String,
+        peerDeviceKeyId: String,
+        readAtEpochMillis: Long,
+    ): Int
+
     @Query("SELECT * FROM peer_agreement_keys WHERE familySpaceId = :familySpaceId AND deviceKeyId = :deviceKeyId LIMIT 1")
     suspend fun getPeerAgreementKey(familySpaceId: String, deviceKeyId: String): PeerAgreementKeyEntity?
 

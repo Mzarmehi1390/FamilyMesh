@@ -160,6 +160,7 @@
     <string name="delivery_queued">Queued</string>
     <string name="delivery_sent">Sent</string>
     <string name="delivery_delivered">Delivered</string>
+    <string name="delivery_read">Read</string>
     <string name="delivery_failed">Failed</string>
     <string name="chat_radio_section">Radio</string>
     <string name="chat_no_conversation">No conversation yet</string>

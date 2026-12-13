@@ -160,6 +160,7 @@
     <string name="delivery_queued">در صف ارسال</string>
     <string name="delivery_sent">ارسال شد</string>
     <string name="delivery_delivered">تحویل شد</string>
+    <string name="delivery_read">خوانده شد</string>
     <string name="delivery_failed">ارسال ناموفق</string>
     <string name="chat_radio_section">مسیر بی‌سیم</string>
     <string name="chat_no_conversation">هنوز گفت‌وگویی نیست</string>

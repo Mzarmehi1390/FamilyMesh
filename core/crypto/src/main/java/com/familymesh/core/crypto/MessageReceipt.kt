@@ -30,6 +30,13 @@ enum class MessageContentType {
      * the pair's ratchet chains. Appended last for the same ordinal reason.
      */
     REKEY,
+
+    /**
+     * A read receipt: the peer opened this conversation after a point in time
+     * (ADR 0024 extension). The plaintext is a `ReadReceipt`; appended last
+     * for the same ordinal reason.
+     */
+    READ,
 }
 
 /**
