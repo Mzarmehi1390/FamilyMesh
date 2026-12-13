@@ -69,17 +69,20 @@ These four were the open items of this document and are implemented now:
 
 Still missing for a Telegram-like flow, in the order they matter:
 
-1. **A read state.** `DELIVERED` means the peer stored the message (ADR 0024);
-   nothing reports that a message was opened, so a row cannot show an unread
-   count.
-2. **Replying and forwarding.** A bubble offers copy, a local delete, and the
-   attachment, nothing else.
-3. **Per-chat controls.** No pin, mute, or unread mark on a row.
-4. **Group controls.** The family group sends and merges; it does not add,
+1. **Per-chat controls.** No pin, mute, or unread mark on a row.
+2. **Group controls.** The family group sends and merges; it does not add,
    remove, or rename from its own view — removal lives in the peer settings.
-5. **Two devices.** Every flow above has been compiled and unit tested, and none
+3. **Two devices.** Every flow above has been compiled and unit tested, and none
    of it has run between two phones; that checklist is
    [verification.md](verification.md).
+
+The ease pass is otherwise delivered: the chat is alive (an unread count, the
+peer's read state as sealed receipts, and reply with a rendered quote), the
+pairing rides QR instead of copied text, the setup list folds its ceremony
+behind *Advanced*, and the header sheet now carries the radio on its surface —
+verify the peer by tapping the header, search from the header's magnifier, and
+start the radio without ever opening the technical settings. The one ease item
+still open is the guided first run.
 
 A chat is searchable now: the magnifier in a chat's header opens a field that
 keeps the messages whose text — or whose attachment's file name — contains the

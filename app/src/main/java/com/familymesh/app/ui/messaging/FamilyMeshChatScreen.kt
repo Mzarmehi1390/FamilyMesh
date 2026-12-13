@@ -716,6 +716,8 @@ fun FamilyMeshChatScreen(
             name = peerName,
             deviceKey = peerDeviceKeyId,
             myKeyText = ownBindingText,
+            radioStatus = radioStatus,
+            onStartBluetooth = { startBluetooth() },
             onDismiss = { showVerification = false },
             onOpenSettings = {
                 showVerification = false
@@ -1324,6 +1326,8 @@ private fun PeerVerificationSheet(
     name: String,
     deviceKey: String,
     myKeyText: String,
+    radioStatus: String,
+    onStartBluetooth: () -> Unit,
     onDismiss: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
@@ -1346,6 +1350,21 @@ private fun PeerVerificationSheet(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            // The radio is an everyday action, so it sits on the sheet's
+            // surface instead of behind the settings gear.
+            Text(
+                text = stringResource(R.string.chat_radio_section),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Text(
+                text = radioStatus,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            NeuButton(
+                onClick = onStartBluetooth,
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.chat_enable_bt)) }
             if (myKeyText.isNotBlank()) {
                 Text(
                     stringResource(R.string.chat_my_key_section),

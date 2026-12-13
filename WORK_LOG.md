@@ -1,5 +1,17 @@
 # FamilyMesh Work Log
 
+## 2026-02-24 — The ease pass, step 4: the everyday actions on the header sheet
+
+- The peer sheet the header opens now carries the radio on its surface — its
+  current status line and the enable-Bluetooth button — so starting the radio
+  no longer requires the technical settings screen. Verify the peer is already
+  the sheet (tap the header) and search is already the header's magnifier, so
+  all three everyday actions sit one tap from the conversation, and the
+  technical work stays behind the gear.
+- `docs/ux.md` ticks the ease pass down to the guided first run.
+
+# FamilyMesh Work Log
+
 ## 2026-02-24 — The ease pass, step 3c: reply on a long-press
 
 - New `ReplyQuoteCodec` (`FMR1.`): a reply is the quote record — the quoted
