@@ -112,6 +112,17 @@ path is still chosen from a chat, and the service holds the process so the radio
 survives a locked screen. The queued-message retry runs every thirty seconds
 while a radio runs.
 
+## Neomorphism
+
+The interactive surfaces are drawn in neomorphism
+(`core/designsystem/.../Neumorphism.kt`): a control keeps the background
+colour and gets its depth from two tinted shadows — a light one for the
+top-start edge and a dark one for the bottom-end edge — so a bubble, the
+chat-list action button, and every setup panel look pressed out of the page
+instead of floating above it. It is a drawing style only: a control keeps
+its label, its TalkBack description, and its touch target, and the pressed
+state does not replace a click.
+
 ## Screens
 
 The chat list, a chat, invitations, and setup share one app bar,

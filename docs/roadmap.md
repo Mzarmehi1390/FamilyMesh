@@ -150,6 +150,8 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Send and receive photos and files as `FMAK1.` records inside the sealed body (ADR 0034; 48 KiB cap, images downscaled)
 - [x] Record and play voice notes as `FMAK1.` records (AMR-NB, capped at 30 seconds)
 - [x] Add the family group conversation: one sealed envelope per member, a merged view, sender names, and a whole-family retry (fan-out proven on three linked identities)
+- [x] Draw the interactive surfaces in neomorphism (bubbles, the action button, the setup panels)
+- [x] Lead the setup list with a start-here group and keep the manual ceremony under advanced
 
 ## Milestone 5 — Hardening and release
 

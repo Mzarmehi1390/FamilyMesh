@@ -2242,3 +2242,44 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 - Next exact action: after the run, the two-device checklist gains a second
   rotation step and the remaining gaps are the protocol ones (COSE wire
   representation, full double ratchet) and release work.
+
+
+
+## 2026-12-13 — Neomorphism and a shorter way into the setup list
+
+### Work completed
+
+- **Review of the logic**: the last run (`cc3ab93`) passed, so the logic
+  layer of everything accepted in this session is green: unit tests, the debug
+  APK, and the Room schema snapshot. The review of the rotation manager it
+  carried is recorded in the entry above; no further defect was found in the
+  layer that reads the wire, stores a message, fans out a group, or rotates a
+  key.
+- `Neumorphism.kt` in the design system adds `Modifier.neuRaised` and the two
+  wrappers `NeuSurface` and `NeuIconSurface`: a surface keeps the page colour
+  and takes its depth from a light shadow on one side and a dark shadow on the
+  other, with a shallower variant for a pressed state, and a lighter light
+  shadow in the dark scheme. It is drawing only — labels, TalkBack descriptions,
+  and touch targets are unchanged.
+- Applied to what the user touches first: the chat bubbles, the chat list's
+  action button, and the panels of the setup list. A bigger sweep (rows,
+  composer, sheets) is the next step, not claimed as done.
+- The setup list now opens with **Start here** — help, families, enrollment,
+  and the app lock — and keeps the manual ceremony (owner decisions,
+  finalization, this device's profile and identity, privacy) under **Advanced**,
+  so a new user is not shown eight equally weighted technical rows.
+
+### Verification
+
+- The `verify` job for this push compiles and tests it; the previous commit
+  (`cc3ab93`) passed. Nothing was seen on a device, so the shadow tint and the
+  grouping are compiled, not reviewed.
+
+### Limitations and next exact action
+
+- Neomorphism currently covers three places, not every surface; the composer,
+  the settings rows, and the lock screen are still Material surfaces.
+- The English (left-to-right) layout and the accessibility of the new shadow
+  contrast have not been reviewed on a device.
+- Next exact action: read the run, then finish the neomorphic sweep (composer,
+  the settings rows, the lock screen) before the two-device checklist is run.
