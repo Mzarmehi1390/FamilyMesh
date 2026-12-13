@@ -42,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -115,22 +116,24 @@ fun FamilyMeshApp() {
     // The wrapped context above is not the activity, and the platform derives
     // its owners from the context — so the real ones, read before the override,
     // are provided again, or rememberLauncherForActivityResult and friends lose
-    // their host and the app crashes on launch.
+    // their host and the app crashes on launch. An owner that the platform did
+    // not hand over is simply not overridden.
     val activity = LocalActivity.current
     val registryOwner = LocalActivityResultRegistryOwner.current
     val backDispatcherOwner = LocalOnBackPressedDispatcherOwner.current
     val savedStateOwner = LocalSavedStateRegistryOwner.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    CompositionLocalProvider(
-        LocalContext provides localizedContext,
-        LocalConfiguration provides configuration,
-        LocalLayoutDirection provides layoutDirection,
-        LocalActivity provides activity,
-        LocalActivityResultRegistryOwner provides registryOwner,
-        LocalOnBackPressedDispatcherOwner provides backDispatcherOwner,
-        LocalSavedStateRegistryOwner provides savedStateOwner,
-        LocalLifecycleOwner provides lifecycleOwner,
-    ) {
+    val provided = buildList<ProvidedValue<*>> {
+        add(LocalContext provides localizedContext)
+        add(LocalConfiguration provides configuration)
+        add(LocalLayoutDirection provides layoutDirection)
+        activity?.let { add(LocalActivity provides it) }
+        registryOwner?.let { add(LocalActivityResultRegistryOwner provides it) }
+        backDispatcherOwner?.let { add(LocalOnBackPressedDispatcherOwner provides it) }
+        savedStateOwner?.let { add(LocalSavedStateRegistryOwner provides it) }
+        lifecycleOwner?.let { add(LocalLifecycleOwner provides it) }
+    }
+    CompositionLocalProvider(*provided.toTypedArray()) {
         AppContent(onWelcomeDone = { coroutineScope.launch { appearance.setWelcomeDone() } })
     }
 }
