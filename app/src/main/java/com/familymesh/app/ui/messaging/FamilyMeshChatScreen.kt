@@ -99,7 +99,6 @@ import com.familymesh.core.common.domain.messaging.MessageDeletionStore
 import com.familymesh.core.common.domain.messaging.MessagingRepository
 import com.familymesh.core.common.domain.messaging.OutgoingAttachment
 import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
-import com.familymesh.core.common.domain.messaging.ReplyQuote
 import com.familymesh.core.common.domain.messaging.ReplyQuoteCodec
 import com.familymesh.core.crypto.AgreementKeyBindingIssuer
 import com.familymesh.core.crypto.AgreementKeyBindingTextCodec
@@ -564,7 +563,7 @@ fun FamilyMeshChatScreen(
         val target = replyTarget ?: return text
         return try {
             ReplyQuoteCodec.encode(
-                ReplyQuote(senderName = target.second, excerpt = replyExcerpt(target.first)),
+                ReplyQuoteCodec.Quote(senderName = target.second, excerpt = replyExcerpt(target.first)),
                 text,
             )
         } catch (_: IllegalArgumentException) {

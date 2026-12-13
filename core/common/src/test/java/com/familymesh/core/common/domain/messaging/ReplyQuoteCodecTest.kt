@@ -14,7 +14,7 @@ class ReplyQuoteCodecTest {
     fun encodeAndSplitRoundTripsTheQuote() {
         val reply = "سلام\nاین جواب پیام توی روزنامه است"
         val body = ReplyQuoteCodec.encode(
-            ReplyQuote(senderName = "مامان‌بزرگ", excerpt = "قره‌قوروت آوردم تو یخچال"),
+            ReplyQuoteCodec.Quote(senderName = "مامان‌بزرگ", excerpt = "قره‌قوروت آوردم تو یخچال"),
             reply,
         )
 
@@ -28,7 +28,7 @@ class ReplyQuoteCodecTest {
     @Test
     fun newlineAndCarriageReturnCollapseToSpacesInOneLineFields() {
         val body = ReplyQuoteCodec.encode(
-            ReplyQuote(senderName = "پدر\nکبیر", excerpt = "یک\r\nدو"),
+            ReplyQuoteCodec.Quote(senderName = "پدر\nکبیر", excerpt = "یک\r\nدو"),
             "باشه",
         )
         val (quote, _) = ReplyQuoteCodec.split(body)!!
@@ -52,18 +52,21 @@ class ReplyQuoteCodecTest {
     fun oversizedFieldsAreRefusedOnEncode() {
         assertThrows(IllegalArgumentException::class.java) {
             ReplyQuoteCodec.encode(
-                ReplyQuote(senderName = "a".repeat(ReplyQuoteCodec.MAX_NAME_CHARS + 1), excerpt = "کوتاه"),
+                ReplyQuoteCodec.Quote(
+                    senderName = "a".repeat(ReplyQuoteCodec.MAX_NAME_CHARS + 1),
+                    excerpt = "کوتاه",
+                ),
                 "reply",
             )
         }
         assertThrows(IllegalArgumentException::class.java) {
             ReplyQuoteCodec.encode(
-                ReplyQuote(senderName = "نام", excerpt = "b".repeat(ReplyQuoteCodec.MAX_EXCERPT_CHARS + 1)),
+                ReplyQuoteCodec.Quote(senderName = "نام", excerpt = "b".repeat(ReplyQuoteCodec.MAX_EXCERPT_CHARS + 1)),
                 "reply",
             )
         }
         assertThrows(IllegalArgumentException::class.java) {
-            ReplyQuoteCodec.encode(ReplyQuote(senderName = "نام", excerpt = "نقل"), "  ")
+            ReplyQuoteCodec.encode(ReplyQuoteCodec.Quote(senderName = "نام", excerpt = "نقل"), "  ")
         }
     }
 }
