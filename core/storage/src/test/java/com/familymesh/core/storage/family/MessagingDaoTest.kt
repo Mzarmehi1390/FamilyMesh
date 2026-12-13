@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.familymesh.core.common.domain.messaging.MessageDeliveryState
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -98,8 +99,8 @@ class MessagingDaoTest {
                 .copy(outgoing = false),
         )
 
-        fun unread(peerDeviceKeyId: String): Int =
-            kotlinx.coroutines.flow.first(dao.observeChats(FAMILY_ID))
+        suspend fun unread(peerDeviceKeyId: String): Int =
+            dao.observeChats(FAMILY_ID).first()
                 .first { it.peerDeviceKeyId == peerDeviceKeyId }
                 .unreadCount
 
