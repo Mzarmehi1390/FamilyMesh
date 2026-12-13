@@ -49,6 +49,8 @@ import java.util.Base64
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import com.familymesh.core.designsystem.NeuButton
+import com.familymesh.app.ui.qr.QrCodeDialog
+import com.familymesh.app.ui.qr.QrScannerScreen
 import org.koin.compose.koinInject
 
 /**
@@ -102,6 +104,20 @@ fun SetupOwnerScreen(onBack: () -> Unit) {
             is OwnerInboxResult.Available -> result.entries.associateBy { it.request.requestId }
             OwnerInboxResult.Unavailable -> emptyMap()
         }
+    }
+    var qrDialogText by remember { mutableStateOf<String?>(null) }
+    var scanning by remember { mutableStateOf(false) }
+    if (scanning) {
+        // The scan fills only the field; the acceptance button still runs the
+        // signature and trust checks, so nothing is recorded on a scan alone.
+        QrScannerScreen(
+            onResult = { text ->
+                importedDecisionText = text.take(4000)
+                scanning = false
+            },
+            onClose = { scanning = false },
+        )
+        return
     }
 
     SetupScreen(
@@ -321,6 +337,10 @@ fun SetupOwnerScreen(onBack: () -> Unit) {
                             },
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text(stringResource(R.string.setup_copy_decision)) }
+                        OutlinedButton(
+                            onClick = { qrDialogText = generatedDecisionText },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(stringResource(R.string.qr_show)) }
                     }
                 }
                 SetupRowContent {
@@ -340,6 +360,11 @@ fun SetupOwnerScreen(onBack: () -> Unit) {
                         minLines = 3,
                         enabled = !isProcessingDecision,
                     )
+                    OutlinedButton(
+                        enabled = !isProcessingDecision,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { scanning = true },
+                    ) { Text(stringResource(R.string.qr_scan)) }
                     OutlinedButton(
                         enabled = importedDecisionText.isNotBlank() && !isProcessingDecision,
                         modifier = Modifier.fillMaxWidth(),
@@ -561,6 +586,9 @@ fun SetupOwnerScreen(onBack: () -> Unit) {
                 }
             }
         }
+    }
+    qrDialogText?.let { text ->
+        QrCodeDialog(text = text, onDismiss = { qrDialogText = null })
     }
 }
 

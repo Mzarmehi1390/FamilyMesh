@@ -1,5 +1,19 @@
 # FamilyMesh Work Log
 
+## 2026-02-24 — The ease pass, step 2 completed: the decision and acceptance ride QR too
+
+- The owner screen shows the generated decision (`FMOD1.`) as a QR next to its
+  copy action, and its decision-paste field gains *Scan with camera*.
+- The finalization screen: the owner's decision paste field and the
+  acceptance-paste field each gain *Scan with camera*, and the applicant's
+  signed acceptance (`FMJA1.`) shows its QR next to copy.
+- Every scan only fills its field: the acceptance, acceptance-record, and
+  finalize buttons still run the signature and trust checks, so a scan alone
+  records nothing. This completes the three QR exchanges of the ease pass; the
+  text path remains the fallback everywhere.
+
+# FamilyMesh Work Log
+
 ## 2026-02-24 — The ease pass, step 2: pairing by QR instead of copied text
 
 - New QR bridge (`app/ui/qr/`): `QrCodec` draws a signed payload as a QR

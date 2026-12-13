@@ -34,6 +34,8 @@ import com.familymesh.core.identity.EnrollmentFinalizationService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import com.familymesh.core.designsystem.NeuButton
+import com.familymesh.app.ui.qr.QrCodeDialog
+import com.familymesh.app.ui.qr.QrScannerScreen
 import org.koin.compose.koinInject
 
 /**
@@ -63,6 +65,28 @@ fun SetupFinalizeScreen(onBack: () -> Unit) {
     LaunchedEffect(deviceKeyManager) {
         deviceIdentity = runCatching { deviceKeyManager.getPublicIdentity() }.getOrNull()
     }
+    var qrDialogText by remember { mutableStateOf<String?>(null) }
+    var scanTarget by remember { mutableStateOf<FinalizeScanTarget?>(null) }
+    if (scanTarget != null) {
+        // The scan fills only the field; the sign and finalize buttons still
+        // run the signature and trust checks, so nothing is recorded on a scan
+        // alone.
+        scanTarget?.let { target ->
+            QrScannerScreen(
+                onResult = { text ->
+                    when (target) {
+                        FinalizeScanTarget.DECISION ->
+                            importedApprovalForAcceptance = text.take(4000)
+                        FinalizeScanTarget.ACCEPTANCE ->
+                            importedAcceptanceText = text.take(7000)
+                    }
+                    scanTarget = null
+                },
+                onClose = { scanTarget = null },
+            )
+        }
+        return
+    }
 
     SetupScreen(
         title = stringResource(R.string.setup_row_finalize),
@@ -91,6 +115,11 @@ fun SetupFinalizeScreen(onBack: () -> Unit) {
                         minLines = 3,
                         enabled = !isProcessingAcceptance,
                     )
+                    OutlinedButton(
+                        enabled = !isProcessingAcceptance,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { scanTarget = FinalizeScanTarget.DECISION },
+                    ) { Text(stringResource(R.string.qr_scan)) }
                     NeuButton(
                         onClick = {
                             isProcessingAcceptance = true
@@ -158,6 +187,10 @@ fun SetupFinalizeScreen(onBack: () -> Unit) {
                             },
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text(stringResource(R.string.setup_copy_acceptance)) }
+                        OutlinedButton(
+                            onClick = { qrDialogText = generatedAcceptanceText },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(stringResource(R.string.qr_show)) }
                     }
                 }
             }
@@ -177,6 +210,11 @@ fun SetupFinalizeScreen(onBack: () -> Unit) {
                         minLines = 3,
                         enabled = !isProcessingAcceptance,
                     )
+                    OutlinedButton(
+                        enabled = !isProcessingAcceptance,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { scanTarget = FinalizeScanTarget.ACCEPTANCE },
+                    ) { Text(stringResource(R.string.qr_scan)) }
                     OutlinedButton(
                         onClick = {
                             isProcessingAcceptance = true
@@ -255,4 +293,13 @@ fun SetupFinalizeScreen(onBack: () -> Unit) {
             }
         }
     }
+    qrDialogText?.let { text ->
+        QrCodeDialog(text = text, onDismiss = { qrDialogText = null })
+    }
+}
+
+/** Which field a scanned pairing code fills on this screen. */
+private enum class FinalizeScanTarget {
+    DECISION,
+    ACCEPTANCE,
 }

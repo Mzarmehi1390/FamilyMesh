@@ -198,10 +198,13 @@ compared. The mapping, and what is still missing for it, is in
 ## Pairing by QR
 
 The signed blocks that two phones trade — an invitation, an enrollment request
-with its claim, an owner's decision — can be shown as a QR code and scanned by
-the other phone's camera (`app/ui/qr/`): the QR carries the payload byte for
+with its claim, an owner's decision, and the applicant's signed acceptance —
+can be shown as a QR code and scanned by the other phone's camera
+(`app/ui/qr/`): the QR carries the payload byte for
 byte, so the signatures verify exactly as they do on the text path, which stays
-available as the fallback. Scanning uses the back camera through CameraX with
+available as the fallback. Every scan only fills its field; the inspect, sign,
+and finalize buttons still run the signature and trust checks, so a scan alone
+records nothing. Scanning uses the back camera through CameraX with
 ZXing reading the frames, behind the camera permission the scanner asks for
 itself. A round trip — encode, draw, re-read from the picture — is proven with
 Persian text in `QrCodecTest`.
