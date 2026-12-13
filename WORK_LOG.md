@@ -2373,3 +2373,33 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   screen.
 - Next exact action: read the run, then extend the neomorphic style to the lock
   screen and review the shadow contrast there.
+
+
+
+## 2026-12-13 — The fingerprint button that refused to ask again
+
+### Work completed
+
+- The lock screen asked for the fingerprint once per gate and never again:
+  cancelling the system prompt left the user with a button labelled with the
+  fingerprint title that only set "the fingerprint failed", so the only way back
+  was the PIN even though the sensor was working.
+- The prompt is now one local function, called once when the gate appears and
+  again by that button, so a cancelled or failed prompt can be retried without
+  closing the app. A failure that arrives twice still says so, and the PIN stays
+  the fallback.
+- The previous run (`5cb9033`, the advanced fold in the peer settings) passed.
+
+### Verification
+
+- The `verify` job for this push compiles and tests it; nothing was seen on a
+  device, so the re-prompt was never shown on a sensor here.
+
+### Limitations and next exact action
+
+- The system prompt is the only biometric path; a device without an enrolled
+  fingerprint falls back to the PIN silently.
+- Neomorphism still misses the app bar, the lock screen, and the invitation
+  screen.
+- Next exact action: read the run, then draw the lock screen's action in
+  neomorphism and fold the leave and privacy cards of the peer settings.
