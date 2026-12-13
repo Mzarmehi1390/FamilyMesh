@@ -141,12 +141,12 @@ Planned by file, all testable on the JVM with no device:
   method, and `OwnerIssuedDecision.invitationId` (bounded like the other
   identifiers).
 - `core/storage`: the two columns, `MIGRATION_15_16`, the DAO's binding write
-  and conflict comparison. `OwnerDecisionDaoTest` adds the invitation cases and
-  `FamilyMeshMigrationTest` covers `1..16`, including a v15 row that arrives
-  unbound.
+  and conflict comparison. `FamilyMeshMigrationTest` closes the whole chain to
+  v16 from every start version it covers (`1..13`); it does not yet start at
+  v14 or v15.
 - `core/messaging`: `InvitationClaimAcceptanceService` writes the binding and
-  reports the new failure; `InvitationClaimAcceptanceServiceTest` adds a stored
-  binding, a repeat, and a refusal on a second invitation.
+  reports the new failure; `InvitationClaimAcceptanceServiceTest` builds the
+  request it is given, so its fake answers the binding from that request.
 - `docs` and the screens: the owner inbox row names the invitation, the
   roadmap line closes, and `docs/architecture/membership-and-invitations.md`
   says what the decision now binds.
@@ -183,8 +183,9 @@ authority check and reports `Verified` only when it was written or already
 held; a request that is gone or already bound to another invitation is the new
 typed `ClaimNotRecorded`, which the setup screen prints as a sentence.
 
-What is still open: the owner inbox does not yet print the invitation under
-the request it belongs to — the entry carries it, the row does not show it —
-and `FamilyMeshMigrationTest` still starts from versions 1..13, so a v15
-database that already holds a request and a decision is not exercised as a
+What is still open: the owner inbox prints the invitation under the request it
+belongs to, and its state as a translated sentence rather than an enum name,
+but no automated test covers those two lines — they are compiled, not read on a
+phone — and `FamilyMeshMigrationTest` still starts from versions 1..13, so a
+v15 database that already holds a request and a decision is not exercised as a
 start version. Neither blocks the others.
