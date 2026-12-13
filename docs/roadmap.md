@@ -73,7 +73,7 @@
 - [x] Add a redemption screen that stores a verified invitation locally
 - [x] Record and implement the onboarding ceremony for a family the invitee has never seen (ADR 0022)
 - [x] Carry an applicant's signed invitation claim (`FMRC1.`) with its enrollment request and check it on the owner device (ADR 0026)
-- [ ] Reference the invitation inside the owner decision and record it in the ledger schema (designed in ADR 0037; not implemented)
+- [x] Reference the invitation inside the owner decision and record it in the ledger schema (ADR 0037: Room v16, a signed version-2 `FMOD1.` payload, and a typed mismatch at finalization)
 - [ ] Threat-model identity and enrollment before implementing network behavior
 
 ## Milestone 2 — Secure messaging foundations

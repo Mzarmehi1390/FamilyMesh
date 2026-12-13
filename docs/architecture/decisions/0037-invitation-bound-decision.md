@@ -1,6 +1,6 @@
 # ADR 0037 — The owner decision names the invitation
 
-- Status: **Proposed by the agent**, awaiting the project owner's decision
+- Status: **Implemented by the agent**, awaiting the project owner's review
 - Related: ADR 0026 (invitation claim carriage), ADR 0029 (owner ledger),
   ADR 0011 (finalization replay exactness), ADR 0008 (proposal and state
   model), ADR 0016/0027 (Room versions), ADR 0032 (a v2 payload that kept the
@@ -154,3 +154,37 @@ Planned by file, all testable on the JVM with no device:
 Still unaccepted, and therefore still open after this: cross-device membership
 synchronisation, distributed revocation, atomic invitation redemption, the
 expiry policy of ADR 0006, and the DH ratchet of ADR 0036.
+
+
+
+## Follow-up — implemented as designed
+
+D1 and D3 are in the code as Room v16 with `MIGRATION_15_16`: both new
+columns are `TEXT NOT NULL DEFAULT ''`, so a row written before them reads as
+"no invitation", and no backfill is invented. `EnrollmentNonceDao` binds a
+request's invitation only while it is pending and unbound, so the first claim
+wins and a second invitation is refused without writing.
+
+D2 is `SignedEnrollmentDecision.invitationId`: an empty field keeps the
+version-1 domain and payload byte for byte, a bound decision signs
+`FamilyMesh:enrollment-decision:v2` with the invitation field, and
+`EnrollmentDecisionTextCodec` writes and reads both versions. The signer takes
+the invitation from the request it already receives, so no caller chooses it.
+
+D4 is `EnrollmentFinalizationOutcome.InvitationBindingMismatch`, checked after
+the ledger comparison and before the write. It is exact equality, so a request
+that records an invitation cannot be finalized by a decision that names none,
+and the other way round. The order matters in the app: a claim is verified
+(and its invitation recorded) before the owner approves, which is the order the
+setup screen already follows.
+
+`InvitationClaimAcceptanceService` writes the binding after the inviter's
+authority check and reports `Verified` only when it was written or already
+held; a request that is gone or already bound to another invitation is the new
+typed `ClaimNotRecorded`, which the setup screen prints as a sentence.
+
+What is still open: the owner inbox does not yet print the invitation under
+the request it belongs to — the entry carries it, the row does not show it —
+and `FamilyMeshMigrationTest` still starts from versions 1..13, so a v15
+database that already holds a request and a decision is not exercised as a
+start version. Neither blocks the others.

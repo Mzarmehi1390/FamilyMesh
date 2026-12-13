@@ -2559,3 +2559,62 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   cases, then the claim acceptance, then the finalization outcome — with
   `EnrollmentDecisionTest`, `OwnerDecisionDaoTest`, `FamilyMeshMigrationTest`,
   and `InvitationClaimAcceptanceServiceTest` extended before the push.
+
+
+
+## 2026-12-13 — The owner decision now names the invitation
+
+### Work completed
+
+- ADR 0037 is implemented. `SignedEnrollmentDecision` carries an
+  `invitationId`; a decision without one signs the unchanged
+  `FamilyMesh:enrollment-decision:v1` payload and writes the version-1
+  `FMOD1.` envelope byte for byte, while a decision that names an invitation
+  signs `FamilyMesh:enrollment-decision:v2` with the invitation field and
+  writes a version-2 envelope. Both versions decode, so every stored artifact
+  keeps verifying, and the invitation cannot be stripped off a decision.
+- Room v16 (`MIGRATION_15_16`) adds `pending_enrollment_requests.invitationId`
+  and `owner_issued_decisions.invitationId`, both `TEXT NOT NULL DEFAULT ''`,
+  so a row written before them reads as "no invitation" instead of an invented
+  one. `EnrollmentNonceDao.bindPendingRequestInvitation` binds only a pending,
+  unbound request, so the first claim wins and a second invitation is refused;
+  `OwnerDecisionDao` compares the invitation when it decides whether a second
+  artifact conflicts with the first.
+- `InvitationClaimAcceptanceService` records the invitation the claim verified
+  after the inviter's authority check, and reports the new typed
+  `ClaimNotRecorded` when the request is gone or already bound to another
+  invitation. The enrollment screen prints it as a sentence.
+- `EnrollmentFinalizationService` gains
+  `InvitationBindingMismatch`, checked after the ledger comparison: the
+  decision must answer exactly the invitation the request records, both ways.
+- The owner decision signer takes the invitation from the request it already
+  receives, so no caller passes one; `OwnerDecisionIssuanceService` records it
+  in the ledger with the artifact.
+- Found while wiring it: `RoomEnrollmentFinalizationRepository` built the
+  pending request without its `displayName`, so an enrollment finalized on the
+  owner device stored an empty name even though the request carried one. It is
+  mapped now.
+- Tests: `EnrollmentDecisionTest` covers a version-1 envelope that stays
+  version 1, a version-2 round trip that still verifies, and a replaced
+  invitation that invalidates the signature; `EnrollmentFinalizationServiceTest`
+  covers a decision for another invitation (refused) and a decision that answers
+  the recorded one (finalized).
+
+### Verification
+
+- The `verify` job for this push compiles every module, runs the unit tests
+  including the Room migration test from versions 1..13 up to v16, and writes
+  the debug APK. The screens were not opened: what the enrollment screen
+  prints for `ClaimNotRecorded` is compiled, not read on a phone.
+
+### Limitations and next exact action
+
+- The owner inbox entry carries the request, and therefore its invitation, but
+  the row does not print it yet; that is a one-line change in
+  `SetupOwnerScreen` plus a string.
+- `FamilyMeshMigrationTest` still starts from versions 1..13, so a v15 file
+  that already holds a pending request and a ledger row is not a start version.
+- The invitation is not marked redeemed by this change: it belongs to the
+  inviter's installation, and that is cross-device work.
+- Next exact action: print the invitation on the owner inbox row, then add the
+  v15 start version to the migration test before the two-device checklist runs.

@@ -31,7 +31,10 @@ post-compromise recovery (there is no Diffie-Hellman ratchet).
 Invitations can be created, signed, shared, and revoked on the issuing device;
 another device can verify an invitation, confirm the inviter fingerprint out
 of band, and store it locally, then carry a signed claim for its own
-enrollment request. The owner or an admin can remove an authenticated device
+enrollment request. The owner's decision names the invitation that claim
+verified (ADR 0037), and finalization refuses an acceptance whose decision
+answers a different invitation than the request records. The owner or an admin
+can remove an authenticated device
 from this installation, and the pinned owner can propagate that removal to the
 remaining devices over an encrypted link. Storing an invitation does not
 enroll a device, a local removal does not revoke anything elsewhere, and a
