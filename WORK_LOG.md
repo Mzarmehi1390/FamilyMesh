@@ -2403,3 +2403,31 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   screen.
 - Next exact action: read the run, then draw the lock screen's action in
   neomorphism and fold the leave and privacy cards of the peer settings.
+
+
+
+## 2026-12-13 — The lock gate in neomorphism
+
+### Work completed
+
+- The lock screen's unlock control is a raised neomorphic surface now: it
+  keeps the primary colour once six digits are typed, dims to the surface
+  colour before that, and keeps its whole width as one touch target. The
+  fingerprint control below it stays an outlined button, so the two actions are
+  still told apart by shape as well as by label.
+- The previous run (`2dd1294`, the fingerprint retry) passed.
+
+### Verification
+
+- The `verify` job for this push compiles and tests it; nothing was seen on a
+  device, so the raised lock control and its dimmed state are compiled, not
+  reviewed.
+
+### Limitations and next exact action
+
+- Neomorphism now covers the chat list, a chat, the peer settings panels, and
+  the lock gate; the app bar and the invitation screen stay flat.
+- The shadow contrast has not been reviewed with TalkBack or in the English
+  (left-to-right) layout on a device.
+- Next exact action: read the run, then draw the invitation screen's create
+  action in the same style and write the accessibility review notes.
