@@ -31,14 +31,14 @@ class FamilyMeshMigrationTest {
 
     @After
     fun tearDown() {
-        for (version in 1..15) {
+        for (version in 1..16) {
             context.deleteDatabase(databaseName(version))
         }
     }
 
     @Test
     fun everySupportedStartVersion_migratesToCurrentAndPreservesRowsAndConstraints() {
-        for (startVersion in 1..15) {
+        for (startVersion in 1..16) {
             val name = databaseName(startVersion)
             context.deleteDatabase(name)
 
@@ -106,9 +106,10 @@ class FamilyMeshMigrationTest {
                         ),
                     )
                     // A row written before v16 arrives unbound: the migration
-                    // invents no invitation for it (ADR 0037).
+                    // invents no invitation for it (ADR 0037); a v16 row keeps
+                    // the invitation it was bound to.
                     assertEquals(
-                        "",
+                        if (startVersion >= 16) "invitation-$startVersion" else "",
                         scalarText(
                             database,
                             "SELECT invitationId FROM pending_enrollment_requests " +
@@ -184,6 +185,7 @@ class FamilyMeshMigrationTest {
                     "requestedRole TEXT NOT NULL, createdAtEpochMillis INTEGER NOT NULL, " +
                     "expiresAtEpochMillis INTEGER NOT NULL, receivedAtEpochMillis INTEGER NOT NULL" +
                     (if (version >= 14) ", displayName TEXT NOT NULL DEFAULT ''" else "") +
+                    (if (version >= 16) ", invitationId TEXT NOT NULL DEFAULT ''" else "") +
                     ", " +
                     "PRIMARY KEY(familySpaceId, requestId), " +
                     "FOREIGN KEY(familySpaceId) REFERENCES family_spaces(id) ON UPDATE NO ACTION ON DELETE CASCADE)"
@@ -349,8 +351,9 @@ class FamilyMeshMigrationTest {
                     "familySpaceId TEXT NOT NULL, requestId TEXT NOT NULL, " +
                     "applicantDeviceKeyId TEXT NOT NULL, ownerDeviceKeyId TEXT NOT NULL, " +
                     "outcome TEXT NOT NULL, decidedAtEpochMillis INTEGER NOT NULL, " +
-                    "decisionText TEXT NOT NULL, recordedAtEpochMillis INTEGER NOT NULL, " +
-                    "PRIMARY KEY(familySpaceId, requestId), " +
+                    "decisionText TEXT NOT NULL, recordedAtEpochMillis INTEGER NOT NULL" +
+                    (if (version >= 16) ", invitationId TEXT NOT NULL DEFAULT ''" else "") +
+                    ", PRIMARY KEY(familySpaceId, requestId), " +
                     "FOREIGN KEY(familySpaceId) REFERENCES family_spaces(id) " +
                     "ON UPDATE NO ACTION ON DELETE CASCADE)"
             )
@@ -386,14 +389,23 @@ class FamilyMeshMigrationTest {
             val values = mutableListOf<Any?>(
                 "pending-$version", "family-$version", "device-$version", "MEMBER", 1_300L, 8_000L, 1_400L,
             )
-            val nameColumn = if (version >= 14) ", displayName" else ""
-            val namePlaceholder = if (version >= 14) ", ?" else ""
-            if (version >= 14) values.add("Preserved applicant")
+            var columns = ""
+            var placeholders = ""
+            if (version >= 14) {
+                columns += ", displayName"
+                placeholders += ", ?"
+                values.add("Preserved applicant")
+            }
+            if (version >= 16) {
+                columns += ", invitationId"
+                placeholders += ", ?"
+                values.add("invitation-$version")
+            }
             database.execSQL(
                 "INSERT INTO pending_enrollment_requests " +
                     "(requestId, familySpaceId, deviceKeyId, requestedRole, " +
                     "createdAtEpochMillis, expiresAtEpochMillis, receivedAtEpochMillis" +
-                    "$nameColumn) VALUES (?, ?, ?, ?, ?, ?, ?$namePlaceholder)",
+                    "$columns) VALUES (?, ?, ?, ?, ?, ?, ?$placeholders)",
                 values.toTypedArray(),
             )
         }

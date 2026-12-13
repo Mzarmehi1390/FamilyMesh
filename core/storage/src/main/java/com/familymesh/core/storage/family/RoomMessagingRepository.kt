@@ -85,6 +85,12 @@ class RoomMessagingRepository(
         state: MessageDeliveryState,
     ): Boolean = dao.updateDeliveryState(messageId, state.name) == 1
 
+    override suspend fun markIncomingRead(
+        familySpaceId: String,
+        peerDeviceKeyId: String,
+        readAtEpochMillis: Long,
+    ): Int = dao.markIncomingReadUpTo(familySpaceId, peerDeviceKeyId, readAtEpochMillis)
+
     override suspend fun deleteConversation(
         familySpaceId: String,
         peerDeviceKeyId: String,
@@ -178,6 +184,7 @@ private fun ChatSummaryEntity.toDomain() = ChatSummary(
     lastOutgoing = lastOutgoing == 1,
     lastDeliveryState = lastDeliveryState?.let { MessageDeliveryState.valueOf(it) },
     queuedCount = queuedCount,
+    unreadCount = unreadCount,
 )
 
 private fun ChatMessageEntity.toDomain() = ChatMessage(

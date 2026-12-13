@@ -475,6 +475,22 @@ private fun ChatListRow(
                         )
                     }
                 }
+                if (chat?.unreadCount ?: 0 > 0) {
+                    Spacer(modifier = Modifier.width(6.dp))
+                    // Incoming messages this device has not opened yet; a local
+                    // mark, not a read receipt — the peer is told nothing.
+                    Surface(
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = CircleShape,
+                    ) {
+                        Text(
+                            text = chat!!.unreadCount.toString(),
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                    }
+                }
             }
         }
         if ((chat?.queuedCount ?: 0) > 0) {

@@ -241,6 +241,18 @@ fun FamilyMeshChatScreen(
         runtime.viewedPeerDeviceKeyId = peerDeviceKeyId.ifBlank { null }
         onDispose { runtime.viewedPeerDeviceKeyId = null }
     }
+    // Opening the conversation is the local read: every incoming message loses
+    // its unread mark, so a chat-list row counts only what was seen elsewhere.
+    // This tells the peer nothing; its own read state arrives later.
+    LaunchedEffect(familySpaceId, peerDeviceKeyId) {
+        if (familySpaceId.isNotBlank()) {
+            messagingRepository.markIncomingRead(
+                familySpaceId = familySpaceId,
+                peerDeviceKeyId = peerDeviceKeyId,
+                readAtEpochMillis = System.currentTimeMillis(),
+            )
+        }
+    }
     // Leaving the chat while a voice note records must release the microphone
     // and drop the temporary file; nothing else would stop the recorder.
     DisposableEffect(Unit) {

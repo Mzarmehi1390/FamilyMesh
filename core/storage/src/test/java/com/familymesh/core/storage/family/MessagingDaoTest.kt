@@ -82,6 +82,34 @@ class MessagingDaoTest {
     }
 
     @Test
+    fun markingIncomingRead_countsAndClearsOnlyTheOpenConversation() = runBlocking {
+        val open = dao.ensureConversation(conversation("device-b"))
+        val other = dao.ensureConversation(conversation("device-c"))
+        dao.insertMessage(
+            message(id = "incoming-1", conversationId = open.conversationId).copy(outgoing = false),
+        )
+        dao.insertMessage(
+            message(id = "incoming-read", conversationId = open.conversationId)
+                .copy(outgoing = false, readLocallyAtEpochMillis = 5_000L),
+        )
+        dao.insertMessage(message(id = "outgoing-1", conversationId = open.conversationId))
+        dao.insertMessage(
+            message(id = "incoming-other", conversationId = other.conversationId)
+                .copy(outgoing = false),
+        )
+
+        fun unread(peerDeviceKeyId: String): Int =
+            kotlinx.coroutines.flow.first(dao.observeChats(FAMILY_ID))
+                .first { it.peerDeviceKeyId == peerDeviceKeyId }
+                .unreadCount
+
+        assertEquals(1, unread("device-b"))
+        assertEquals(1, dao.markIncomingReadUpTo(FAMILY_ID, "device-b", 9_000L))
+        assertEquals(0, unread("device-b"))
+        assertEquals(1, unread("device-c"))
+    }
+
+    @Test
     fun agreementKeyRepository_keepsTheFirstVerifiedKey() = runBlocking {
         val repository = RoomPeerAgreementKeyRepository(dao)
         val firstKey = ByteArray(65) { index -> if (index == 0) 0x04.toByte() else 0x21.toByte() }

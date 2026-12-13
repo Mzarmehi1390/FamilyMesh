@@ -148,6 +148,9 @@ data class ChatMessageEntity(
     val attachmentKind: String? = null,
     val fileName: String? = null,
     val attachmentByteCount: Long? = null,
+    // Rows written before v17 were never opened on this device, so 0 is unread.
+    @ColumnInfo(defaultValue = "0")
+    val readLocallyAtEpochMillis: Long = 0,
 )
 
 @Entity(
@@ -402,6 +405,7 @@ data class ChatSummaryEntity(
     val lastOutgoing: Int?,
     val lastDeliveryState: String?,
     val queuedCount: Int,
+    val unreadCount: Int,
 )
 
 @Dao
@@ -419,7 +423,10 @@ interface MessagingDao {
                m.deliveryState AS lastDeliveryState,
                (SELECT COUNT(*) FROM chat_messages q
                  WHERE q.conversationId = c.conversationId
-                   AND q.outgoing = 1 AND q.deliveryState = 'QUEUED') AS queuedCount
+                   AND q.outgoing = 1 AND q.deliveryState = 'QUEUED') AS queuedCount,
+               (SELECT COUNT(*) FROM chat_messages u
+                 WHERE u.conversationId = c.conversationId
+                   AND u.outgoing = 0 AND u.readLocallyAtEpochMillis = 0) AS unreadCount
         FROM conversations c
         LEFT JOIN chat_messages m ON m.id = (
             SELECT m2.id FROM chat_messages m2
@@ -473,6 +480,18 @@ interface MessagingDao {
 
     @Query("UPDATE chat_messages SET deliveryState = :deliveryState WHERE id = :id")
     suspend fun updateDeliveryState(id: String, deliveryState: String): Int
+
+    @Query(
+        "UPDATE chat_messages SET readLocallyAtEpochMillis = :readAtEpochMillis " +
+            "WHERE readLocallyAtEpochMillis = 0 AND outgoing = 0 AND conversationId IN " +
+            "(SELECT conversationId FROM conversations " +
+            "WHERE familySpaceId = :familySpaceId AND peerDeviceKeyId = :peerDeviceKeyId)"
+    )
+    suspend fun markIncomingReadUpTo(
+        familySpaceId: String,
+        peerDeviceKeyId: String,
+        readAtEpochMillis: Long,
+    ): Int
 
     @Query("SELECT * FROM peer_agreement_keys WHERE familySpaceId = :familySpaceId AND deviceKeyId = :deviceKeyId LIMIT 1")
     suspend fun getPeerAgreementKey(familySpaceId: String, deviceKeyId: String): PeerAgreementKeyEntity?
@@ -696,7 +715,7 @@ interface FamilySpaceDao {
 
 @Database(
     entities = [FamilySpaceEntity::class, FamilyMemberEntity::class, ConsumedEnrollmentNonceEntity::class, PendingEnrollmentRequestEntity::class, InitialOwnerTrustEntity::class, TrustedInitialOwnerEntity::class, EnrollmentDecisionEntity::class, AuthenticatedFamilyDeviceEntity::class, ConversationEntity::class, ChatMessageEntity::class, PeerAgreementKeyEntity::class, FamilyInvitationEntity::class, ReceivedInvitationEntity::class, ConversationChainEntity::class, OwnerIssuedDecisionEntity::class],
-    version = 16,
+    version = 17,
     exportSchema = true
 )
 abstract class FamilyMeshDatabase : RoomDatabase() {
@@ -959,11 +978,22 @@ abstract class FamilyMeshDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_16_17 = object : Migration(16, 17) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                // Rows written before v17 were never opened on this device, so
+                // 0 keeps them unread and the chat list counts them.
+                database.execSQL(
+                    "ALTER TABLE chat_messages " +
+                        "ADD COLUMN readLocallyAtEpochMillis INTEGER NOT NULL DEFAULT 0"
+                )
+            }
+        }
+
         internal fun migrationsForTesting(): Array<Migration> = arrayOf(
             MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4,
             MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
             MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13,
-            MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16,
+            MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17,
         )
 
         fun create(context: Context): FamilyMeshDatabase =
@@ -975,7 +1005,7 @@ abstract class FamilyMeshDatabase : RoomDatabase() {
                 MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4,
                 MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
                 MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13,
-                MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16,
+                MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17,
             ).build()
     }
 }

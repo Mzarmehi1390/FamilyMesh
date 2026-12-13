@@ -1,5 +1,24 @@
 # FamilyMesh Work Log
 
+## 2026-02-24 — The ease pass, step 3a: an unread count on the chat list
+
+- Room v17: `chat_messages.readLocallyAtEpochMillis` (`NOT NULL DEFAULT 0`,
+  `MIGRATION_16_17`), so a row written before v17 — never opened on this
+  device — stays unread. The chat-list query counts a conversation's incoming
+  messages with a zero mark as `unreadCount`.
+- Opening a conversation marks all of its incoming messages read
+  (`MessagingRepository.markIncomingRead`), so a row counts only what was seen
+  elsewhere. This is a local view change: the peer is told nothing, which the
+  code states in place. The unread badge joins the delivery mark and the
+  queued badge on a row.
+- The migration test now builds the v16 shape (the invitation-bound columns)
+  and a v16 row keeps the invitation it was bound to; `MessagingDaoTest` proves
+  the mark clears only the open conversation's incoming rows.
+- Next in the ease pass: the peer's read state on outgoing bubbles (a sealed
+  `READ` receipt, ADR 0024 extension) and reply on a long-press.
+
+# FamilyMesh Work Log
+
 ## 2026-02-24 — The ease pass, step 2 completed: the decision and acceptance ride QR too
 
 - The owner screen shows the generated decision (`FMOD1.`) as a QR next to its

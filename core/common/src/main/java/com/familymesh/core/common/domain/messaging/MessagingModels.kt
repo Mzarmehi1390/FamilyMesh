@@ -86,6 +86,7 @@ data class ChatSummary(
     val lastOutgoing: Boolean,
     val lastDeliveryState: MessageDeliveryState?,
     val queuedCount: Int,
+    val unreadCount: Int,
 ) {
     init {
         require(conversationId.isNotBlank()) { "Conversation ID must not be blank." }
@@ -94,6 +95,7 @@ data class ChatSummary(
             "A last message needs both its body and its time."
         }
         require(queuedCount >= 0) { "Queued count must not be negative." }
+        require(unreadCount >= 0) { "Unread count must not be negative." }
     }
 
     val hasMessages: Boolean get() = lastBody != null
@@ -134,6 +136,17 @@ interface MessagingRepository {
 
     /** Returns false when the message is unknown. */
     suspend fun updateDeliveryState(messageId: String, state: MessageDeliveryState): Boolean
+
+    /**
+     * Marks every incoming message of one conversation as read on this device,
+     * which is what opening the chat means locally; returns how many rows the
+     * mark cleared. This is a local view change and tells the peer nothing.
+     */
+    suspend fun markIncomingRead(
+        familySpaceId: String,
+        peerDeviceKeyId: String,
+        readAtEpochMillis: Long,
+    ): Int
 
     /** Removes one conversation and every message in it. */
     suspend fun deleteConversation(familySpaceId: String, peerDeviceKeyId: String): Boolean
