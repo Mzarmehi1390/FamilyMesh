@@ -2511,3 +2511,51 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   phones and the debug APK.
 - Next exact action: run the two-phone checklist, which is the only phase no
   automated run can reach.
+
+
+
+## 2026-12-13 — The invitation-bound decision, designed, and two stale documents corrected
+
+### Work completed
+
+- `docs/architecture/decisions/0037-invitation-bound-decision.md` closes the
+  last gap ADR 0026 and ADR 0029 left open — an owner decision that says
+  nothing about the invitation the request came from. It designs four things and
+  nothing else: the verified claim is recorded on the pending request
+  (Room v16, first binding wins, a second invitation refused); the decision
+  carries the invitation, with an empty field signing the unchanged
+  `FamilyMesh:enrollment-decision:v1` payload so every stored `FMOD1.` text and
+  every existing acceptance keeps verifying, and a bound decision signing a
+  distinct `v2` payload in a distinct domain so an invitation can never be
+  stripped off; the ledger stores the field and treats a second artifact that
+  names another invitation as a conflict; and finalization gains a typed
+  `InvitationBindingMismatch`. `FMRC1.`, `FMER1.`, `FMJA1.`, and the
+  enrollment request payload stay as they are.
+- The ADR also says what it does not do: no atomic invitation redemption,
+  because the invitation belongs to the inviter's installation, and no
+  cross-device propagation.
+- `docs/roadmap.md`: the finalization-ledger and derived-inbox line was already
+  implemented (ADR 0029 follow-ups) and is ticked; the invitation-reference
+  line now points at ADR 0037 and stays open until it is implemented.
+- `docs/ux.md` said the display name, the verification sheet, the app lock,
+  biometrics, and voice and media were still missing, all of which shipped in
+  ADR 0032/0033/0034. The section now lists them as implemented and names the
+  real gaps instead: no read state, no in-chat search, no reply, forward, or
+  delete, no per-chat pin or mute, no group management from the group view, and
+  no two-device run.
+
+### Verification
+
+- Documentation only: the previous code run (`4f1d197`'s tree and `a1c489a`
+  before it) is green, and this push changes no source file. Nothing here has
+  been implemented, so nothing here is claimed as working.
+
+### Limitations and next exact action
+
+- ADR 0037 is proposed, not accepted, and none of its five decisions is in the
+  code yet.
+- Next exact action: implement ADR 0037 in the order it lists — the identity
+  payload and codec, then the two Room v16 columns with their migration and DAO
+  cases, then the claim acceptance, then the finalization outcome — with
+  `EnrollmentDecisionTest`, `OwnerDecisionDaoTest`, `FamilyMeshMigrationTest`,
+  and `InvitationClaimAcceptanceServiceTest` extended before the push.

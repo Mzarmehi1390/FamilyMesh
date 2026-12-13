@@ -42,7 +42,9 @@ The flows to keep identical are the order, not the pixels: the home screen is
 the conversation list, one tap opens a chat, one button starts a new one, and
 nothing is trusted before a fingerprint has been compared.
 
-## What is still missing for that flow
+## What the flow has, and what it does not
+
+These four were the open items of this document and are implemented now:
 
 1. A name on each row. A conversation row and the chat header show the name
    the applicant signed with its request
@@ -50,14 +52,32 @@ nothing is trusted before a fingerprint has been compared.
    short device key stays under it, and rows recorded before Room v14 fall back
    to the family name. The name is unverified text, so it is shown with the key,
    not instead of it.
-2. Tapping the chat header opens a verification sheet with the peer's name,
-   its device key, and this device's agreement-key text; the sheet states that
-   both are unverified and hands over to the settings, where the peer key is
-   pasted, checked, and stored. It does not pin anything itself yet.
+2. Tapping the chat header opens a sheet with the peer's name, its device key,
+   and the fingerprint to compare out of band; it hands over to the settings,
+   where the peer key is pasted, checked, and stored. The sheet itself pins
+   nothing.
 3. An app lock ([ADR 0033](architecture/decisions/0033-device-local-app-lock.md)):
    a 6 to 12 digit PIN, stretched with PBKDF2-HMAC-SHA256 over a random salt,
    of which only the hash is stored; the gate is shown when the process starts,
-   there is no recovery, and biometric unlock is open because it needs the
-   `androidx.biometric` dependency.
-4. Voice notes and media, which need file selection, chunking over the link
-   frame, and a store for the chunks.
+   it re-arms when the app leaves the foreground, biometric unlock runs through
+   `androidx.biometric` with the PIN always as the fallback, and there is no
+   recovery.
+4. Voice notes and media ([ADR 0034](architecture/decisions/0034-attachment-records.md)):
+   a camera photo or a file is sealed into the same envelope as text, images are
+   downscaled and re-compressed, and a voice note records as AMR-NB and plays
+   from its bubble.
+
+Still missing for a Telegram-like flow, in the order they matter:
+
+1. **A read state.** `DELIVERED` means the peer stored the message (ADR 0024);
+   nothing reports that a message was opened, so a row cannot show an unread
+   count.
+2. **Searching a conversation.** The chat list is searchable; a chat is not.
+3. **Replying, forwarding, and deleting a message.** A bubble offers copy and
+   the attachment, nothing else.
+4. **Per-chat controls.** No pin, mute, or unread mark on a row.
+5. **Group controls.** The family group sends and merges; it does not add,
+   remove, or rename from its own view — removal lives in the peer settings.
+6. **Two devices.** Every flow above has been compiled and unit tested, and none
+   of it has run between two phones; that checklist is
+   [verification.md](verification.md).

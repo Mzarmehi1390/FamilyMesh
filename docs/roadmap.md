@@ -47,7 +47,7 @@
 - [x] Add signed, bounded owner decision artifacts bound to the exact family, request, applicant key, and pinned owner key (portable statement only; no membership grant)
 - [x] Persist verified owner decisions atomically and close the matching pending inbox request (no member creation)
 - [x] Record the exact owner-issued decision in a separate ledger (ADR 0029)
-- [ ] Require the owner ledger match at finalization and derive the inbox states
+- [x] Require the owner ledger match at finalization and derive the inbox states (ADR 0029 follow-ups)
 - [x] Add applicant-signed acceptance bound to the exact approved owner decision
 - [x] Verify owner and applicant signatures on the owner device before finalization
 - [x] Atomically persist an authenticated family-device record and consume the pending request
@@ -73,7 +73,7 @@
 - [x] Add a redemption screen that stores a verified invitation locally
 - [x] Record and implement the onboarding ceremony for a family the invitee has never seen (ADR 0022)
 - [x] Carry an applicant's signed invitation claim (`FMRC1.`) with its enrollment request and check it on the owner device (ADR 0026)
-- [ ] Reference the invitation inside the owner decision and record it in the ledger schema
+- [ ] Reference the invitation inside the owner decision and record it in the ledger schema (designed in ADR 0037; not implemented)
 - [ ] Threat-model identity and enrollment before implementing network behavior
 
 ## Milestone 2 — Secure messaging foundations
