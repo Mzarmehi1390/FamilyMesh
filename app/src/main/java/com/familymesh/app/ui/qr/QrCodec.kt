@@ -20,14 +20,21 @@ import com.google.zxing.qrcode.QRCodeWriter
  * does.
  */
 object QrCodec {
-    /** Draws [text] as a square QR bitmap [size] pixels on a side. */
+    /**
+     * Draws [text] as a square QR bitmap [size] pixels on a side. The text is
+     * written as UTF-8: the payloads carry Persian, and ZXing's default
+     * ISO-8859-1 would replace every Persian character with a question mark.
+     */
     fun encode(text: String, size: Int): Bitmap {
         val matrix = QRCodeWriter().encode(
             text,
             BarcodeFormat.QR_CODE,
             size,
             size,
-            mapOf(com.google.zxing.EncodeHintType.MARGIN to 2),
+            mapOf(
+                com.google.zxing.EncodeHintType.MARGIN to 2,
+                com.google.zxing.EncodeHintType.CHARACTER_SET to "UTF-8",
+            ),
         )
         val width = matrix.width
         val height = matrix.height
@@ -49,7 +56,13 @@ class QrFrameReader : ImageAnalysis.Analyzer {
     var onQrText: ((String) -> Unit)? = null
 
     private val reader = MultiFormatReader().apply {
-        setHints(mapOf(DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE)))
+        setHints(
+            mapOf(
+                DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE),
+                // The payloads ride UTF-8; the default would mojibake Persian.
+                DecodeHintType.CHARACTER_SET to "UTF-8",
+            ),
+        )
     }
 
     override fun analyze(image: ImageProxy) {
