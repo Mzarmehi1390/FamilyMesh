@@ -57,6 +57,7 @@ import com.familymesh.core.common.domain.messaging.MessagingRepository
 import com.familymesh.core.designsystem.AvatarShape
 import com.familymesh.core.designsystem.FontAwesomeSolid
 import com.familymesh.core.designsystem.MeshIcons
+import com.familymesh.core.designsystem.NeuButton
 import com.familymesh.core.designsystem.NeuSurface
 import com.familymesh.core.designsystem.chatColors
 import java.util.Date
@@ -502,7 +503,7 @@ private fun EmptyChats(onStart: () -> Unit, onHelp: () -> Unit) {
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(20.dp))
-        Button(onClick = onStart, modifier = Modifier.fillMaxWidth()) {
+        NeuButton(onClick = onStart, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.chats_start))
         }
         TextButton(onClick = onHelp) {

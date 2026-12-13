@@ -2796,3 +2796,41 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 - Next exact action: add that component and use it for the primary action of
   each setup screen, then run the two-device checklist in
   `docs/verification.md`.
+
+
+
+## 2026-12-13 — One raised button for every primary action
+
+### Work completed
+
+- `NeuButton` joined the design system: `neuRaised` with the click on top, a
+  48 dp minimum, a dimmed surface when it is disabled, and a
+  `LocalContentColor` that follows the accent colour — so a call site changes
+  one word and keeps its `enabled`, its `modifier`, and its `Text` untouched.
+- Every filled Material button in the app is a `NeuButton` now: create the
+  device identity, create a family, establish the initial owner, create the
+  enrollment request, accept and finalize, set and remove the PIN, enable
+  Bluetooth, start a chat from the empty list, create an invitation, and
+  store a confirmed invitation. The one lambda that returned early
+  (`return@Button`) returns from `return@NeuButton`.
+- What stays Material is a rule now, not an accident: text fields (an input
+  needs the cursor, selection and error affordances), dialogs, menus and the
+  attach sheet (a modal is drawn above the app), and outlined secondary
+  actions inside a raised panel (copy a code, verify a peer key, leave a
+  family), which must not compete with the primary action next to them.
+- `README.md` states the button rule and the three exceptions.
+
+### Verification
+
+- The `verify` job for this push compiles every screen that changed and runs
+  the unit tests; the raised slabs were not looked at on a phone, so what is
+  claimed is that each primary action now uses the same component, not that it
+  was seen.
+
+### Limitations and next exact action
+
+- Two labels are now on the accent colour rather than on the surface, so a
+  person should look at the contrast of the disabled state on a device; the
+  colours are the scheme's `onPrimary` and `onSurfaceVariant`.
+- Next exact action: run the two-device checklist in `docs/verification.md`,
+  which is the only phase no automated run reaches.

@@ -45,6 +45,7 @@ import com.familymesh.core.crypto.FamilyInvitationSigner
 import com.familymesh.core.crypto.SignedFamilyInvitationTextCodec
 import com.familymesh.core.identity.DeviceKeyManager
 import com.familymesh.core.identity.EnrollmentProofTextCodec
+import com.familymesh.core.designsystem.NeuButton
 import com.familymesh.core.messaging.InvitationAcceptanceResult
 import com.familymesh.core.messaging.InvitationClaimIssuanceResult
 import com.familymesh.core.messaging.InvitationClaimIssuanceService
@@ -169,7 +170,7 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                 }
             }
 
-            Button(
+            NeuButton(
                 onClick = {
                     if (familySpaceId.isBlank()) {
                         status = context.getString(R.string.choose_family_first)
@@ -279,7 +280,7 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                     label = { Text(stringResource(R.string.confirmed_fingerprint)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Button(
+                NeuButton(
                     onClick = {
                         scope.launch {
                             val result = onboardingService.confirmAndStore(

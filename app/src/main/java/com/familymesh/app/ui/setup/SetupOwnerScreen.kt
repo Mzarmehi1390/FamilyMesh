@@ -48,6 +48,7 @@ import com.familymesh.core.identity.OwnerInboxState
 import java.util.Base64
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import com.familymesh.core.designsystem.NeuButton
 import org.koin.compose.koinInject
 
 /**
@@ -177,7 +178,7 @@ fun SetupOwnerScreen(onBack: () -> Unit) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(
+                            NeuButton(
                                 enabled = canDecide && !isProcessingDecision,
                                 onClick = {
                                     isProcessingDecision = true
@@ -481,7 +482,7 @@ fun SetupOwnerScreen(onBack: () -> Unit) {
                             singleLine = true,
                             enabled = !isPinningOwner,
                         )
-                        Button(
+                        NeuButton(
                             onClick = {
                                 isPinningOwner = true
                                 coroutineScope.launch {

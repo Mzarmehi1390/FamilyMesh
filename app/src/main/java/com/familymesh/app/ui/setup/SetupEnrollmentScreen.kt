@@ -44,6 +44,7 @@ import com.familymesh.core.storage.LocalProfileRepository
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import com.familymesh.core.designsystem.NeuButton
 import org.koin.compose.koinInject
 
 /**
@@ -124,7 +125,7 @@ fun SetupEnrollmentScreen(onBack: () -> Unit) {
                                 SelectedText(space.name, selectedFamilySpaceId == space.id)
                             }
                         }
-                        Button(
+                        NeuButton(
                             onClick = {
                                 val identity = deviceIdentity
                                 if (identity == null) {

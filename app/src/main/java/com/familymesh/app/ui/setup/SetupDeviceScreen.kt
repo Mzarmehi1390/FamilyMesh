@@ -29,6 +29,7 @@ import com.familymesh.core.identity.DeviceKeySecurityLevel
 import com.familymesh.core.identity.DevicePublicIdentity
 import com.familymesh.core.storage.LocalProfileRepository
 import kotlinx.coroutines.launch
+import com.familymesh.core.designsystem.NeuButton
 import org.koin.compose.koinInject
 
 /**
@@ -89,7 +90,7 @@ fun SetupDeviceScreen(onBack: () -> Unit) {
                         singleLine = true,
                         supportingText = { Text(stringResource(R.string.setup_display_name_supporting)) },
                     )
-                    Button(
+                    NeuButton(
                         onClick = {
                             coroutineScope.launch {
                                 runCatching { profileRepository.updateDisplayName(displayName) }
@@ -154,7 +155,7 @@ fun SetupDeviceScreen(onBack: () -> Unit) {
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Button(
+                        NeuButton(
                             onClick = {
                                 isCreatingIdentity = true
                                 coroutineScope.launch {

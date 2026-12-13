@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.familymesh.app.R
 import com.familymesh.core.common.domain.AppLockRepository
 import kotlinx.coroutines.launch
+import com.familymesh.core.designsystem.NeuButton
 import org.koin.compose.koinInject
 
 /**
@@ -81,7 +82,7 @@ fun SetupLockScreen(onBack: () -> Unit) {
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Button(
+                        NeuButton(
                             onClick = {
                                 isSaving = true
                                 coroutineScope.launch {
@@ -114,7 +115,7 @@ fun SetupLockScreen(onBack: () -> Unit) {
                             singleLine = true,
                             visualTransformation = PasswordVisualTransformation(),
                         )
-                        Button(
+                        NeuButton(
                             onClick = {
                                 isSaving = true
                                 coroutineScope.launch {

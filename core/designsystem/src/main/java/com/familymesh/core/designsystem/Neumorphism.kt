@@ -1,10 +1,14 @@
 package com.familymesh.core.designsystem
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -87,4 +91,47 @@ fun NeuIconSurface(
         contentAlignment = contentAlignment,
         content = content,
     )
+}
+
+/**
+ * A raised button, the shape a screen's primary action takes.
+ *
+ * It is [neuRaised] with the click on top, so it keeps Material's 48 dp target
+ * and its pressed state while dropping Material's container. The content keeps
+ * reading `LocalContentColor`, so a `Text` inside stays legible on the accent
+ * colour without every call site naming a colour.
+ */
+@Composable
+fun NeuButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    color: Color = MaterialTheme.colorScheme.primary,
+    shape: Shape = MaterialTheme.shapes.large,
+    elevation: Dp = 6.dp,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    Box(
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .then(
+                if (enabled) {
+                    Modifier.neuRaised(shape = shape, elevation = elevation, color = color)
+                } else {
+                    Modifier.background(MaterialTheme.colorScheme.surfaceVariant, shape)
+                }
+            )
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        CompositionLocalProvider(
+            LocalContentColor provides if (enabled) {
+                MaterialTheme.colorScheme.onPrimary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+        ) {
+            content()
+        }
+    }
 }

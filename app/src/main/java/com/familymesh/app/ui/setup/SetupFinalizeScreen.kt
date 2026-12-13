@@ -33,6 +33,7 @@ import com.familymesh.core.identity.EnrollmentFinalizationOutcome
 import com.familymesh.core.identity.EnrollmentFinalizationService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import com.familymesh.core.designsystem.NeuButton
 import org.koin.compose.koinInject
 
 /**
@@ -90,7 +91,7 @@ fun SetupFinalizeScreen(onBack: () -> Unit) {
                         minLines = 3,
                         enabled = !isProcessingAcceptance,
                     )
-                    Button(
+                    NeuButton(
                         onClick = {
                             isProcessingAcceptance = true
                             coroutineScope.launch {

@@ -37,6 +37,7 @@ import com.familymesh.core.identity.DeviceKeyManager
 import com.familymesh.core.identity.DevicePublicIdentity
 import com.familymesh.core.storage.LocalProfileRepository
 import kotlinx.coroutines.launch
+import com.familymesh.core.designsystem.NeuButton
 import org.koin.compose.koinInject
 
 /**
@@ -126,7 +127,7 @@ fun SetupFamiliesScreen(onBack: () -> Unit) {
                         supportingText = { Text(stringResource(R.string.setup_family_name_supporting)) },
                         singleLine = true,
                     )
-                    Button(
+                    NeuButton(
                         onClick = {
                             coroutineScope.launch {
                                 runCatching {
@@ -232,10 +233,10 @@ fun SetupFamiliesScreen(onBack: () -> Unit) {
                 )
             },
             confirmButton = {
-                Button(
+                NeuButton(
                     enabled = !isEstablishingOwner && deviceIdentity != null && displayName.isNotBlank(),
                     onClick = {
-                        val identity = deviceIdentity ?: return@Button
+                        val identity = deviceIdentity ?: return@NeuButton
                         isEstablishingOwner = true
                         coroutineScope.launch {
                             try {

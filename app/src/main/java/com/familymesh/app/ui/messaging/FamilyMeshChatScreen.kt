@@ -109,6 +109,7 @@ import com.familymesh.core.designsystem.FontAwesomeSolid
 import com.familymesh.core.designsystem.MeshIcons
 import com.familymesh.core.designsystem.NeuIconSurface
 import com.familymesh.core.designsystem.NeuSurface
+import com.familymesh.core.designsystem.NeuButton
 import com.familymesh.core.designsystem.chatColors
 import com.familymesh.core.designsystem.neuRaised
 import com.familymesh.core.identity.DeviceKeyManager
@@ -1794,7 +1795,7 @@ private fun PeerSettingsScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onStartBluetooth, modifier = Modifier.weight(1f)) {
+                NeuButton(onClick = onStartBluetooth, modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.chat_enable_bt))
                 }
                 OutlinedButton(onClick = onStartWifiDirect, modifier = Modifier.weight(1f)) {

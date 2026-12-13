@@ -124,8 +124,12 @@ top-start edge and a dark one for the bottom-end edge — so a conversation
 row, a bubble, the attach and send controls, the chat-list action button,
 the app bar, the tab bar, the chat's own header and search panel, the peer
 settings panels, the setup panels, and the lock gate look pressed out of the
-page instead of floating above it. The accent actions are raised too: the
-chat's empty-state settings action is a raised primary slab.
+page instead of floating above it. The accent actions are raised too: `NeuButton` in the design system is the
+primary action of a screen (create the identity, create a family, run the
+enrollment ceremony, finalize, set the PIN, enable a radio, start a chat,
+create and store an invitation), and it keeps `LocalContentColor`, so its
+label stays legible on the accent colour without any call site naming a
+colour. A chat's empty-state settings action is the same slab.
 It is a drawing style only: a control keeps its label, its TalkBack
 description, and its touch target, and the pressed state does not replace a
 click.
@@ -136,8 +140,8 @@ What stays Material, on purpose:
   affordances;
 - dialogs, menus, and the attach sheet, because a modal is drawn above the app
   rather than pressed out of it;
-- small inline buttons and the invitation screen's copy buttons, which are a
-  code to hand over rather than a slab to press.
+- outlined secondary actions (copy a code, verify a peer key, leave a family),
+  which sit inside a raised panel and must not compete with its primary action.
 
 ## Accessibility
 
