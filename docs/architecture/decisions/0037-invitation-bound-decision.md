@@ -129,7 +129,7 @@ This ADR does not change:
 
 ## Consequences
 
-Planned by file, all testable on the JVM with no device:
+Done by file, all tested on the JVM with no device:
 
 - `core/identity`: `EnrollmentDecision` (the field, the two payloads, the
   codec's two versions), `EnrollmentDecisionSigner` (the request's
@@ -142,8 +142,8 @@ Planned by file, all testable on the JVM with no device:
   identifiers).
 - `core/storage`: the two columns, `MIGRATION_15_16`, the DAO's binding write
   and conflict comparison. `FamilyMeshMigrationTest` closes the whole chain to
-  v16 from every start version it covers (`1..13`); it does not yet start at
-  v14 or v15.
+  v16 from every start version it covers, now `1..15` — including a v14 row
+  whose names survive and a v15 row that arrives with no invitation.
 - `core/messaging`: `InvitationClaimAcceptanceService` writes the binding and
   reports the new failure; `InvitationClaimAcceptanceServiceTest` builds the
   request it is given, so its fake answers the binding from that request.
@@ -186,6 +186,5 @@ typed `ClaimNotRecorded`, which the setup screen prints as a sentence.
 What is still open: the owner inbox prints the invitation under the request it
 belongs to, and its state as a translated sentence rather than an enum name,
 but no automated test covers those two lines — they are compiled, not read on a
-phone — and `FamilyMeshMigrationTest` still starts from versions 1..13, so a
-v15 database that already holds a request and a decision is not exercised as a
-start version. Neither blocks the others.
+phone. Nothing else of this ADR is open; what it does not do is listed above
+and belongs to the cross-device work.

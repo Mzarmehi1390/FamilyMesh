@@ -2622,3 +2622,37 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   inviter's installation, and that is cross-device work.
 - Next exact action: add the v15 start version to the migration test, then run
   the two-device checklist in `docs/verification.md`.
+
+
+
+## 2026-12-13 — The migration test starts where the columns already exist
+
+### Work completed
+
+- `FamilyMeshMigrationTest` started every case at versions 1..13, so a
+  database that predates the two newest name columns and the attachment
+  columns was never opened directly: only the chain 13 → 16 was. It now
+  starts at `1..15`, and its historical fixture builds the v14 and v15 shapes
+  itself — `displayName` on the pending request and on the authenticated
+  device, and `attachmentKind`, `fileName`, and `attachmentByteCount` on a
+  message.
+- The v14 seed rows carry a name now, and the test asserts both names survive
+  the migration into v16. It also asserts that a row written before v16
+  arrives with an empty `invitationId` rather than an invented one, which is
+  what `MIGRATION_15_16` promises (ADR 0037).
+- The previous run (`be46d0e`, the invitation-bound decision) passed, so the
+  code this test covers is behind a green unit-test run and a debug build.
+
+### Verification
+
+- The `verify` job for this push runs the extended migration test from every
+  start version 1..15 up to v16 and closes with Room's schema validation;
+  nothing was run on a device.
+
+### Limitations and next exact action
+
+- The test still builds its historical schema from the statements the
+  migration chain assumes, not from an exported historical snapshot; the
+  schema snapshots remain the reference for that (ADR 0014).
+- Next exact action: run the two-device checklist in `docs/verification.md`,
+  which is the only phase no automated run reaches.

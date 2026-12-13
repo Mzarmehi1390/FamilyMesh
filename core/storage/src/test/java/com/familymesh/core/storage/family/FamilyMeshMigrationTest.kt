@@ -31,14 +31,14 @@ class FamilyMeshMigrationTest {
 
     @After
     fun tearDown() {
-        for (version in 1..13) {
+        for (version in 1..15) {
             context.deleteDatabase(databaseName(version))
         }
     }
 
     @Test
     fun everySupportedStartVersion_migratesToCurrentAndPreservesRowsAndConstraints() {
-        for (startVersion in 1..13) {
+        for (startVersion in 1..15) {
             val name = databaseName(startVersion)
             context.deleteDatabase(name)
 
@@ -85,6 +85,34 @@ class FamilyMeshMigrationTest {
                             database,
                             "SELECT invitationText FROM received_invitations " +
                                 "WHERE invitationId = 'received-$startVersion'",
+                        ),
+                    )
+                }
+                if (startVersion >= 14) {
+                    assertEquals(
+                        "Preserved applicant",
+                        scalarText(
+                            database,
+                            "SELECT displayName FROM pending_enrollment_requests " +
+                                "WHERE requestId = 'pending-$startVersion'",
+                        ),
+                    )
+                    assertEquals(
+                        "Preserved device",
+                        scalarText(
+                            database,
+                            "SELECT displayName FROM authenticated_family_devices " +
+                                "WHERE requestId = 'authenticated-$startVersion'",
+                        ),
+                    )
+                    // A row written before v16 arrives unbound: the migration
+                    // invents no invitation for it (ADR 0037).
+                    assertEquals(
+                        "",
+                        scalarText(
+                            database,
+                            "SELECT invitationId FROM pending_enrollment_requests " +
+                                "WHERE requestId = 'pending-$startVersion'",
                         ),
                     )
                 }
@@ -154,7 +182,9 @@ class FamilyMeshMigrationTest {
                 "CREATE TABLE IF NOT EXISTS pending_enrollment_requests (" +
                     "requestId TEXT NOT NULL, familySpaceId TEXT NOT NULL, deviceKeyId TEXT NOT NULL, " +
                     "requestedRole TEXT NOT NULL, createdAtEpochMillis INTEGER NOT NULL, " +
-                    "expiresAtEpochMillis INTEGER NOT NULL, receivedAtEpochMillis INTEGER NOT NULL, " +
+                    "expiresAtEpochMillis INTEGER NOT NULL, receivedAtEpochMillis INTEGER NOT NULL" +
+                    (if (version >= 14) ", displayName TEXT NOT NULL DEFAULT ''" else "") +
+                    ", " +
                     "PRIMARY KEY(familySpaceId, requestId), " +
                     "FOREIGN KEY(familySpaceId) REFERENCES family_spaces(id) ON UPDATE NO ACTION ON DELETE CASCADE)"
             )
@@ -214,7 +244,9 @@ class FamilyMeshMigrationTest {
                 "CREATE TABLE IF NOT EXISTS authenticated_family_devices (" +
                     "familySpaceId TEXT NOT NULL, requestId TEXT NOT NULL, deviceKeyId TEXT NOT NULL, " +
                     "publicKeyBase64 TEXT NOT NULL, role TEXT NOT NULL, joinedAtEpochMillis INTEGER NOT NULL, " +
-                    "acceptanceSignatureBase64 TEXT NOT NULL, PRIMARY KEY(familySpaceId, requestId), " +
+                    "acceptanceSignatureBase64 TEXT NOT NULL" +
+                    (if (version >= 14) ", displayName TEXT NOT NULL DEFAULT ''" else "") +
+                    ", PRIMARY KEY(familySpaceId, requestId), " +
                     "FOREIGN KEY(familySpaceId) REFERENCES family_spaces(id) ON UPDATE NO ACTION ON DELETE CASCADE)"
             )
             database.execSQL(
@@ -240,7 +272,13 @@ class FamilyMeshMigrationTest {
                     "id TEXT NOT NULL, conversationId TEXT NOT NULL, familySpaceId TEXT NOT NULL, " +
                     "senderDeviceKeyId TEXT NOT NULL, recipientDeviceKeyId TEXT NOT NULL, " +
                     "body TEXT NOT NULL, sentAtEpochMillis INTEGER NOT NULL, deliveryState TEXT NOT NULL, " +
-                    "outgoing INTEGER NOT NULL, PRIMARY KEY(id), " +
+                    "outgoing INTEGER NOT NULL" +
+                    (if (version >= 15) {
+                        ", attachmentKind TEXT, fileName TEXT, attachmentByteCount INTEGER"
+                    } else {
+                        ""
+                    }) +
+                    ", PRIMARY KEY(id), " +
                     "FOREIGN KEY(conversationId) REFERENCES conversations(conversationId) " +
                     "ON UPDATE NO ACTION ON DELETE CASCADE)"
             )
@@ -345,12 +383,18 @@ class FamilyMeshMigrationTest {
             )
         }
         if (version >= 3) {
+            val values = mutableListOf<Any?>(
+                "pending-$version", "family-$version", "device-$version", "MEMBER", 1_300L, 8_000L, 1_400L,
+            )
+            val nameColumn = if (version >= 14) ", displayName" else ""
+            val namePlaceholder = if (version >= 14) ", ?" else ""
+            if (version >= 14) values.add("Preserved applicant")
             database.execSQL(
                 "INSERT INTO pending_enrollment_requests " +
                     "(requestId, familySpaceId, deviceKeyId, requestedRole, " +
-                    "createdAtEpochMillis, expiresAtEpochMillis, receivedAtEpochMillis) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                arrayOf("pending-$version", "family-$version", "device-$version", "MEMBER", 1_300L, 8_000L, 1_400L),
+                    "createdAtEpochMillis, expiresAtEpochMillis, receivedAtEpochMillis" +
+                    "$nameColumn) VALUES (?, ?, ?, ?, ?, ?, ?$namePlaceholder)",
+                values.toTypedArray(),
             )
         }
         if (version >= 4) {
@@ -372,12 +416,19 @@ class FamilyMeshMigrationTest {
             )
         }
         if (version >= 7) {
+            val values = mutableListOf<Any?>(
+                "family-$version", "authenticated-$version", "authenticated-device-$version",
+                "cHVibGlj", "MEMBER", 1_900L, "c2ln",
+            )
+            val nameColumn = if (version >= 14) ", displayName" else ""
+            val namePlaceholder = if (version >= 14) ", ?" else ""
+            if (version >= 14) values.add("Preserved device")
             database.execSQL(
                 "INSERT INTO authenticated_family_devices " +
                     "(familySpaceId, requestId, deviceKeyId, publicKeyBase64, role, " +
-                    "joinedAtEpochMillis, acceptanceSignatureBase64) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                arrayOf("family-$version", "authenticated-$version", "authenticated-device-$version", "cHVibGlj", "MEMBER", 1_900L, "c2ln"),
+                    "joinedAtEpochMillis, acceptanceSignatureBase64$nameColumn) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?$namePlaceholder)",
+                values.toTypedArray(),
             )
         }
         if (version >= 10) {
