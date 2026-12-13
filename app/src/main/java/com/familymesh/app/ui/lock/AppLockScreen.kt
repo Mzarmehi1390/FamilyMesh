@@ -1,6 +1,8 @@
 package com.familymesh.app.ui.lock
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +23,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -32,6 +35,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.familymesh.app.R
 import com.familymesh.core.common.domain.AppLockRepository
+import com.familymesh.core.designsystem.NeuSurface
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -116,24 +120,45 @@ fun AppLockScreen(onUnlocked: () -> Unit) {
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
             )
-            Button(
-                onClick = {
-                    checking = true
-                    coroutineScope.launch {
-                        error = when {
-                            pin.length < 6 -> context.getString(R.string.lock_short_pin)
-                            repository.verifyPin(pin) -> {
-                                onUnlocked()
-                                null
+            NeuSurface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .clickable(enabled = pin.length >= 6 && !checking) {
+                        checking = true
+                        coroutineScope.launch {
+                            error = when {
+                                pin.length < 6 -> context.getString(R.string.lock_short_pin)
+                                repository.verifyPin(pin) -> {
+                                    onUnlocked()
+                                    null
+                                }
+                                else -> context.getString(R.string.lock_wrong_pin)
                             }
-                            else -> context.getString(R.string.lock_wrong_pin)
+                            checking = false
                         }
-                        checking = false
-                    }
+                    },
+                shape = MaterialTheme.shapes.medium,
+                elevation = 6.dp,
+                color = if (pin.length >= 6) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.surfaceVariant
                 },
-                enabled = pin.length >= 6 && !checking,
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-            ) { Text(stringResource(R.string.lock_unlock)) }
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.lock_unlock),
+                        modifier = Modifier.padding(vertical = 12.dp),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                }
+            }
             if (biometricEnabled) {
                 OutlinedButton(
                     onClick = { authenticateOnce() },

@@ -120,7 +120,8 @@ colour and gets its depth from two tinted shadows — a light one for the
 top-start edge and a dark one for the bottom-end edge — so a conversation
 row, a bubble, the attach and send controls, the chat-list action button,
 and every setup panel look pressed out of the page instead of floating above
-it. The app bar and the settings rows keep their flatter surfaces for now.
+it. The lock screen's unlock control is raised now too; the app bar and
+the settings rows keep their flatter surfaces for now.
 It is a drawing style only: a control keeps its label, its TalkBack
 description, and its touch target, and the pressed state does not replace a
 click.
