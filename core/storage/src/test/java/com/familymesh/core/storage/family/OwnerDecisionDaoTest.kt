@@ -83,6 +83,33 @@ class OwnerDecisionDaoTest {
     }
 
     @Test
+    fun theInvitationIsRecordedWithTheArtifact() = runBlocking {
+        val decision = decision().copy(invitationId = "invitation-1")
+
+        assertEquals(OwnerDecisionRecordResult.RECORDED, repository.recordIssuedDecision(decision))
+
+        val stored = repository.findIssuedDecision(FAMILY_ID, REQUEST_ID)
+        assertEquals("invitation-1", stored?.invitationId)
+        assertEquals(decision.decisionText, stored?.decisionText)
+    }
+
+    @Test
+    fun anArtifactForAnotherInvitationConflictsAndKeepsTheFirst() = runBlocking {
+        repository.recordIssuedDecision(decision().copy(invitationId = "invitation-1"))
+
+        assertEquals(
+            OwnerDecisionRecordResult.CONFLICT,
+            repository.recordIssuedDecision(
+                decision().copy(invitationId = "invitation-2", decisionText = "FMOD1.second"),
+            ),
+        )
+        assertEquals(
+            "invitation-1",
+            repository.findIssuedDecision(FAMILY_ID, REQUEST_ID)?.invitationId,
+        )
+    }
+
+    @Test
     fun theLedgerIsRemovedWithItsFamily() = runBlocking {
         repository.recordIssuedDecision(decision())
 
