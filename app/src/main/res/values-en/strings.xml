@@ -498,4 +498,15 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="setup_advanced_toggle">Show or hide the advanced section</string>
+
+    <!-- QR pairing -->
+    <string name="qr_title">QR code</string>
+    <string name="qr_image_desc">QR code image to transfer</string>
+    <string name="qr_hint">Scan it with the other phone\'s camera</string>
+    <string name="qr_show">QR code</string>
+    <string name="qr_scan">Scan with camera</string>
+    <string name="qr_scan_hint">Hold the code inside the frame</string>
+    <string name="qr_camera_needed">The camera permission is needed to scan</string>
+    <string name="qr_camera_request">Grant camera access</string>
+    <string name="qr_close">Close</string>
 </resources>

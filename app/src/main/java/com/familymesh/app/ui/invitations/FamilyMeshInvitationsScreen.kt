@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import com.familymesh.app.R
 import com.familymesh.app.ui.components.MeshTopBar
 import com.familymesh.app.ui.components.SelectedText
+import com.familymesh.app.ui.qr.QrCodeDialog
+import com.familymesh.app.ui.qr.QrScannerScreen
 import com.familymesh.core.common.domain.FamilyRole
 import com.familymesh.core.common.domain.FamilySpaceRepository
 import com.familymesh.core.common.domain.invitation.FamilyInvitation
@@ -91,6 +93,25 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
     var claimStatus by remember { mutableStateOf<String?>(null) }
     val received by receivedInvitations.observeReceivedInvitations()
         .collectAsState(initial = emptyList())
+    var qrDialogText by remember { mutableStateOf<String?>(null) }
+    var scanTarget by remember { mutableStateOf<ScanTarget?>(null) }
+    if (scanTarget != null) {
+        // The scan takes the whole screen: the first pairing code the lens
+        // reads fills the field it belongs to, and the user still presses the
+        // inspect and confirm buttons, so the fingerprint check stays in view.
+        val target = scanTarget
+        QrScannerScreen(
+            onResult = { text ->
+                when (target) {
+                    ScanTarget.INVITATION -> importedInvitationText = text
+                    ScanTarget.REQUEST -> enrollmentRequestCode = text
+                }
+                scanTarget = null
+            },
+            onClose = { scanTarget = null },
+        )
+        return
+    }
 
     LaunchedEffect(families) {
         if (familySpaceId.isBlank() && families.isNotEmpty()) {
@@ -214,6 +235,10 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                     },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.copy_invitation)) }
+                OutlinedButton(
+                    onClick = { qrDialogText = lastText },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) { Text(stringResource(R.string.qr_show)) }
                 Text(
                     text = stringResource(R.string.invitation_is_bearer),
                     style = MaterialTheme.typography.bodySmall,
@@ -254,6 +279,10 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                 label = { Text(stringResource(R.string.invitation_text_label)) },
                 modifier = Modifier.fillMaxWidth(),
             )
+            OutlinedButton(
+                onClick = { scanTarget = ScanTarget.INVITATION },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) { Text(stringResource(R.string.qr_scan)) }
             OutlinedButton(
                 onClick = {
                     inspectedInvitation = onboardingService.inspect(
@@ -331,6 +360,10 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 3,
             )
+            OutlinedButton(
+                onClick = { scanTarget = ScanTarget.REQUEST },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) { Text(stringResource(R.string.qr_scan)) }
             Text(
                 text = stringResource(R.string.claim_explanation),
                 style = MaterialTheme.typography.bodySmall,
@@ -431,9 +464,22 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                     },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.copy_claim)) }
+                OutlinedButton(
+                    onClick = { qrDialogText = claimText },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) { Text(stringResource(R.string.qr_show)) }
             }
         }
     }
+    qrDialogText?.let { text ->
+        QrCodeDialog(text = text, onDismiss = { qrDialogText = null })
+    }
+}
+
+/** Which field a scanned pairing code fills. */
+private enum class ScanTarget {
+    INVITATION,
+    REQUEST,
 }
 
 @Composable

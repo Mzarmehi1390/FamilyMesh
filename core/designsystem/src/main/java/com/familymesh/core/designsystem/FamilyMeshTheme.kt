@@ -63,6 +63,7 @@ object MeshIcons {
     const val Microphone = "\uF130"
     const val Play = "\uF04B"
     const val Pause = "\uF04C"
+    const val Qr = "\uF029"
 }
 
 private val LightColors = lightColorScheme(

@@ -195,6 +195,17 @@ button starts a new one, and nothing is trusted before a fingerprint has been
 compared. The mapping, and what is still missing for it, is in
 [docs/ux.md](docs/ux.md).
 
+## Pairing by QR
+
+The signed blocks that two phones trade — an invitation, an enrollment request
+with its claim, an owner's decision — can be shown as a QR code and scanned by
+the other phone's camera (`app/ui/qr/`): the QR carries the payload byte for
+byte, so the signatures verify exactly as they do on the text path, which stays
+available as the fallback. Scanning uses the back camera through CameraX with
+ZXing reading the frames, behind the camera permission the scanner asks for
+itself. A round trip — encode, draw, re-read from the picture — is proven with
+Persian text in `QrCodecTest`.
+
 ## Security notes
 
 Cleartext traffic and Android automatic backup are disabled by default.

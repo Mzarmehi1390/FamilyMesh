@@ -498,4 +498,15 @@
     <string name="theme_light">روشن</string>
     <string name="theme_dark">تیره</string>
     <string name="setup_advanced_toggle">نمایش یا پنهان‌کردن بخش پیشرفته</string>
+
+    <!-- QR pairing -->
+    <string name="qr_title">کد QR</string>
+    <string name="qr_image_desc">تصویر کد QR برای انتقال</string>
+    <string name="qr_hint">با دوربین گوشی دیگر اسکن کن</string>
+    <string name="qr_show">کد QR</string>
+    <string name="qr_scan">اسکن با دوربین</string>
+    <string name="qr_scan_hint">کد را داخل کادر نگه دار</string>
+    <string name="qr_camera_needed">برای اسکن، اجازهٔ دوربین لازم است</string>
+    <string name="qr_camera_request">دادن اجازهٔ دوربین</string>
+    <string name="qr_close">بستن</string>
 </resources>

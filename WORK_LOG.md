@@ -1,5 +1,31 @@
 # FamilyMesh Work Log
 
+## 2026-02-24 — The ease pass, step 2: pairing by QR instead of copied text
+
+- New QR bridge (`app/ui/qr/`): `QrCodec` draws a signed payload as a QR
+  bitmap and `QrFrameReader` reads one camera frame back; the payload itself
+  never changes, so signatures verify exactly as they do on the text path.
+  CameraX feeds the frames (`STRATEGY_KEEP_ONLY_LATEST`, rotated per
+  `imageInfo.rotationDegrees`, unbound when the screen leaves), ZXing reads
+  them, and the round trip — encode, draw, re-read — is proven with Persian
+  text in `QrCodecTest` under Robolectric.
+- `QrScannerScreen` is a full-screen lens: the back camera in a rounded view,
+  the hint below, and the camera permission asked on the spot with the text
+  path still available. `QrCodeDialog` shows a payload as a picture next to
+  its copy action.
+- The invitations screen wires four points: a created invitation shows its QR
+  next to copy, a stored claim shows its QR, and the invitation field and the
+  request-code field each gain *Scan with camera* — the scan fills only the
+  field; the inspect and fingerprint-confirm buttons still gate the store, so
+  trust is compared before it is pinned.
+- Dependencies added with the user's approval: ZXing core 3.5.3 (no
+  transitive dependencies) and CameraX 1.4.2; the manifest carries the camera
+  permission with `uses-feature ... required="false"`.
+- Next in the ease pass: the owner's decision QR on the owner and finalize
+  screens, then the read state, reply, and a shorter chat header menu.
+
+# FamilyMesh Work Log
+
 ## 2026-02-24 — The ease pass, step 1: the setup list folds its ceremony away
 
 - The setup root keeps the everyday surface up front: help, this device's
