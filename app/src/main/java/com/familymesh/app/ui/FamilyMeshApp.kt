@@ -8,6 +8,9 @@ import android.os.Build
 import android.text.TextUtils
 import android.view.View
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
@@ -52,6 +55,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalSavedStateRegistryOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
@@ -108,10 +112,24 @@ fun FamilyMeshApp() {
             LayoutDirection.Ltr
         }
     }
+    // The wrapped context above is not the activity, and the platform derives
+    // its owners from the context — so the real ones, read before the override,
+    // are provided again, or rememberLauncherForActivityResult and friends lose
+    // their host and the app crashes on launch.
+    val activity = LocalActivity.current
+    val registryOwner = LocalActivityResultRegistryOwner.current
+    val backDispatcherOwner = LocalOnBackPressedDispatcherOwner.current
+    val savedStateOwner = LocalSavedStateRegistryOwner.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     CompositionLocalProvider(
         LocalContext provides localizedContext,
         LocalConfiguration provides configuration,
         LocalLayoutDirection provides layoutDirection,
+        LocalActivity provides activity,
+        LocalActivityResultRegistryOwner provides registryOwner,
+        LocalOnBackPressedDispatcherOwner provides backDispatcherOwner,
+        LocalSavedStateRegistryOwner provides savedStateOwner,
+        LocalLifecycleOwner provides lifecycleOwner,
     ) {
         AppContent(onWelcomeDone = { coroutineScope.launch { appearance.setWelcomeDone() } })
     }
