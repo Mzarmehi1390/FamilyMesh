@@ -34,6 +34,13 @@
     <string name="invitation_refused">The invitation was refused: %1$s</string>
     <string name="confirm_and_store">Confirm and store</string>
     <string name="inspection_result">Result: %1$s</string>
+    <string name="inspection_accepted">The invitation verified.</string>
+    <string name="inspection_invalid_text">That text is not a valid invitation.</string>
+    <string name="inspection_authentication_failed">The signature or the key fingerprint of the inviter did not verify.</string>
+    <string name="inspection_other_family">That invitation belongs to another family.</string>
+    <string name="inspection_expired">That invitation has expired.</string>
+    <string name="inspection_revoked">That invitation was revoked.</string>
+    <string name="inspection_already_redeemed">That invitation was already redeemed.</string>
     <string name="claim_section">Carry an invitation with an enrollment request</string>
     <string name="enrollment_request_code">Your enrollment request code (FMER1.)</string>
     <string name="claim_explanation">You created this code on the setup screen; a claim is only built for an invitation this device confirmed.</string>

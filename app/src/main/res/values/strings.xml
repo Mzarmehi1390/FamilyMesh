@@ -34,6 +34,13 @@
     <string name="invitation_refused">دعوت‌نامه پذیرفته نشد: %1$s</string>
     <string name="confirm_and_store">تأیید و ذخیره</string>
     <string name="inspection_result">نتیجه: %1$s</string>
+    <string name="inspection_accepted">دعوت‌نامه تأیید شد.</string>
+    <string name="inspection_invalid_text">این متن دعوت‌نامهٔ معتبر نیست.</string>
+    <string name="inspection_authentication_failed">امضا یا اثر انگشت کلید دعوت‌کننده تأیید نشد.</string>
+    <string name="inspection_other_family">این دعوت‌نامه برای خانوادهٔ دیگری است.</string>
+    <string name="inspection_expired">این دعوت‌نامه منقضی شده است.</string>
+    <string name="inspection_revoked">این دعوت‌نامه لغو شده است.</string>
+    <string name="inspection_already_redeemed">این دعوت‌نامه پیش‌تر استفاده شده است.</string>
     <string name="claim_section">ثبت دعوت در درخواست پیوستن</string>
     <string name="enrollment_request_code">کد درخواست دستگاه‌تان (FMER1.)</string>
     <string name="claim_explanation">این کد را در بخش «ثبت دستگاه» ساخته‌اید. ادعای دعوت فقط برای دعوت‌نامه‌ای ساخته می‌شود که همین دستگاه تأیید کرده باشد.</string>

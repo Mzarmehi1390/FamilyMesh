@@ -34,9 +34,9 @@ of band, and store it locally, then carry a signed claim for its own
 enrollment request. The owner's decision names the invitation that claim
 verified (ADR 0037), and finalization refuses an acceptance whose decision
 answers a different invitation than the request records. The owner or an admin
-can remove an authenticated device
-from this installation, and the pinned owner can propagate that removal to the
-remaining devices over an encrypted link. Storing an invitation does not
+can remove an authenticated device from this installation, and the pinned owner
+can propagate that removal to the remaining devices over an encrypted link.
+Storing an invitation does not
 enroll a device, a local removal does not revoke anything elsewhere, and a
 device can also leave a family on its own without telling anyone. Recovery is
 only the documented composition of those flows — remove the lost installation,

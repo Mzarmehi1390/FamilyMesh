@@ -1,5 +1,6 @@
 package com.familymesh.app.ui.invitations
 
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -294,7 +295,10 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                                 InvitationOnboardingResult.Conflict ->
                                     context.getString(R.string.invitation_record_conflict)
                                 is InvitationOnboardingResult.Refused ->
-                                    context.getString(R.string.invitation_refused, result.result.toString())
+                                    context.getString(
+                                        R.string.invitation_refused,
+                                        inspectionLabel(context, result.result),
+                                    )
                             }
                             if (result is InvitationOnboardingResult.Stored) {
                                 importedInvitationText = ""
@@ -306,7 +310,11 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.confirm_and_store)) }
             } else if (inspected != null) {
-                Text(stringResource(R.string.inspection_result, inspected.toString()), style = MaterialTheme.typography.bodySmall)
+                Text(
+                    text = inspectionLabel(context, inspected),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
             }
             receivedStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 
@@ -475,3 +483,18 @@ private fun stateLabel(state: InvitationState): String = stringResource(
         InvitationState.EXPIRED -> R.string.invitation_state_expired
     }
 )
+
+
+/** Why an inspected invitation was refused, as a sentence instead of a type name. */
+private fun inspectionLabel(context: Context, result: InvitationAcceptanceResult): String =
+    context.getString(
+        when (result) {
+            is InvitationAcceptanceResult.Accepted -> R.string.inspection_accepted
+            InvitationAcceptanceResult.InvalidText -> R.string.inspection_invalid_text
+            InvitationAcceptanceResult.AuthenticationFailed -> R.string.inspection_authentication_failed
+            InvitationAcceptanceResult.OtherFamily -> R.string.inspection_other_family
+            InvitationAcceptanceResult.Expired -> R.string.inspection_expired
+            InvitationAcceptanceResult.Revoked -> R.string.inspection_revoked
+            InvitationAcceptanceResult.AlreadyRedeemed -> R.string.inspection_already_redeemed
+        }
+    )

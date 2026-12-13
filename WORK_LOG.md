@@ -2656,3 +2656,31 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   schema snapshots remain the reference for that (ADR 0014).
 - Next exact action: run the two-device checklist in `docs/verification.md`,
   which is the only phase no automated run reaches.
+
+
+
+## 2026-12-13 — A refused invitation is a sentence, not a type name
+
+### Work completed
+
+- The invitation screen printed `inspected.toString()` for a refused invitation
+  and passed `result.result.toString()` into the refusal line of the onboarding
+  step, so a user saw `Expired` or `Accepted(invitation=…)` instead of a
+  sentence. `inspectionLabel` now maps each refusal to its own string —
+  expired, revoked, already redeemed, another family, a bad text, a failed
+  signature — and both places use it. Seven strings, Persian default and
+  English.
+- The README paragraph that the last change rewrapped badly reads as one
+  sentence chain again.
+
+### Verification
+
+- The `verify` job for this push compiles the screen and the resource table and
+  runs the unit tests. The labels themselves were not read on a phone.
+
+### Limitations and next exact action
+
+- `R.string.inspection_result` is now unused; it stays because removing it is
+  churn, not a fix.
+- Next exact action: run the two-device checklist in `docs/verification.md`,
+  which is the only phase no automated run reaches.
