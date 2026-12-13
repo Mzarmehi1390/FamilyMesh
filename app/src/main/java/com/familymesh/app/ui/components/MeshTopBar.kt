@@ -1,5 +1,6 @@
 package com.familymesh.app.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,13 +24,15 @@ import androidx.compose.ui.unit.sp
 import com.familymesh.app.R
 import com.familymesh.core.designsystem.FontAwesomeSolid
 import com.familymesh.core.designsystem.MeshIcons
+import com.familymesh.core.designsystem.neuRaised
 
 /**
  * The bar every screen shares: a title, an optional back affordance on the
  * leading edge, and an optional trailing control.
  *
- * It is deliberately one row with no gradient or image, so the family name and
- * the screen title sit where a chat's title sits.
+ * It is one raised panel that keeps the page colour around it, so the family name
+ * and the screen title sit where a chat's title sits, and the bar takes the same
+ * depth as the rows below it.
  */
 @Composable
 fun MeshTopBar(
@@ -38,38 +40,39 @@ fun MeshTopBar(
     onBack: (() -> Unit)? = null,
     onOpenSetup: (() -> Unit)? = null,
 ) {
-    Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = if (onBack == null) 16.dp else 2.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (onBack != null) {
-                TopBarGlyph(
-                    glyph = MeshIcons.Back,
-                    description = stringResource(R.string.back),
-                    fontSize = 18.sp,
-                    onClick = onBack,
-                )
-            }
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = if (onBack == null) 0.dp else 2.dp),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 8.dp, vertical = 6.dp)
+            .neuRaised(shape = MaterialTheme.shapes.large, elevation = 6.dp)
+            .padding(start = if (onBack == null) 8.dp else 0.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (onBack != null) {
+            TopBarGlyph(
+                glyph = MeshIcons.Back,
+                description = stringResource(R.string.back),
+                fontSize = 18.sp,
+                onClick = onBack,
             )
-            if (onOpenSetup != null) {
-                TopBarGlyph(
-                    glyph = MeshIcons.Settings,
-                    description = stringResource(R.string.settings),
-                    fontSize = 18.sp,
-                    onClick = onOpenSetup,
-                )
-            }
+        }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = if (onBack == null) 0.dp else 2.dp),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (onOpenSetup != null) {
+            TopBarGlyph(
+                glyph = MeshIcons.Settings,
+                description = stringResource(R.string.settings),
+                fontSize = 18.sp,
+                onClick = onOpenSetup,
+            )
         }
     }
 }

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -136,21 +137,30 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                 Text(stringResource(R.string.create_family_first))
             }
             families.forEach { family ->
-                OutlinedButton(onClick = { familySpaceId = family.id }) {
+                OutlinedButton(
+                    onClick = { familySpaceId = family.id },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
                     SelectedText(family.name, family.id == familySpaceId)
                 }
             }
 
             Text(stringResource(R.string.proposed_role), fontWeight = FontWeight.SemiBold)
             FamilyRole.entries.forEach { candidate ->
-                OutlinedButton(onClick = { role = candidate }) {
+                OutlinedButton(
+                    onClick = { role = candidate },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
                     SelectedText(roleLabel(candidate), candidate == role)
                 }
             }
 
             Text(stringResource(R.string.lifetime), fontWeight = FontWeight.SemiBold)
             listOf(1, 24, 168).forEach { hours ->
-                OutlinedButton(onClick = { lifetimeHours = hours }) {
+                OutlinedButton(
+                    onClick = { lifetimeHours = hours },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
                     SelectedText(
                         stringResource(R.string.lifetime_hours, hours),
                         hours == lifetimeHours,
@@ -188,7 +198,8 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                             }
                         }
                     }
-                }
+                },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) { Text(stringResource(R.string.create_invitation)) }
             status?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 
@@ -198,7 +209,8 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                     onClick = {
                         clipboardManager.setText(AnnotatedString(lastText))
                         status = context.getString(R.string.invitation_copied)
-                    }
+                    },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.copy_invitation)) }
                 Text(
                     text = stringResource(R.string.invitation_is_bearer),
@@ -246,7 +258,8 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                         text = importedInvitationText,
                         nowEpochMillis = System.currentTimeMillis(),
                     )
-                }
+                },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) { Text(stringResource(R.string.inspect_invitation)) }
 
             val inspected = inspectedInvitation
@@ -289,7 +302,8 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                                 inspectedInvitation = null
                             }
                         }
-                    }
+                    },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.confirm_and_store)) }
             } else if (inspected != null) {
                 Text(stringResource(R.string.inspection_result, inspected.toString()), style = MaterialTheme.typography.bodySmall)
@@ -377,6 +391,7 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                                 }
                             },
                             enabled = enrollmentRequestCode.isNotBlank(),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                         ) { Text(stringResource(R.string.create_claim)) }
                         OutlinedButton(
                             onClick = {
@@ -391,7 +406,8 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                                         context.getString(R.string.delete_failed)
                                     }
                                 }
-                            }
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp),
                         ) { Text(stringResource(R.string.delete)) }
                     }
                 }
@@ -403,7 +419,8 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                     onClick = {
                         clipboardManager.setText(AnnotatedString(claimText))
                         claimStatus = context.getString(R.string.claim_copied)
-                    }
+                    },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.copy_claim)) }
             }
         }
@@ -428,7 +445,10 @@ private fun InvitationRow(
                 style = MaterialTheme.typography.bodySmall,
             )
             if (state == InvitationState.PENDING) {
-                OutlinedButton(onClick = onRevoke) { Text(stringResource(R.string.revoke)) }
+                OutlinedButton(
+                    onClick = onRevoke,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text(stringResource(R.string.revoke)) }
             }
         }
     }
