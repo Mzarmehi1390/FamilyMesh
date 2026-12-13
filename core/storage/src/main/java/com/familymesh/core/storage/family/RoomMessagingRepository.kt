@@ -6,6 +6,7 @@ import com.familymesh.core.common.domain.messaging.ChatMessage
 import com.familymesh.core.common.domain.messaging.ChatSummary
 import com.familymesh.core.common.domain.messaging.Conversation
 import com.familymesh.core.common.domain.messaging.MessageDeliveryState
+import com.familymesh.core.common.domain.messaging.MessageDeletionStore
 import com.familymesh.core.common.domain.messaging.MessagingRepository
 import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
 import java.util.Base64
@@ -16,7 +17,7 @@ import kotlinx.coroutines.flow.map
 /** Room-backed pairwise conversation and message store. */
 class RoomMessagingRepository(
     private val dao: MessagingDao,
-) : MessagingRepository {
+) : MessagingRepository, MessageDeletionStore {
 
     override fun observeConversations(familySpaceId: String): Flow<List<Conversation>> =
         dao.observeConversations(familySpaceId).map { entities ->
@@ -51,6 +52,9 @@ class RoomMessagingRepository(
 
     override suspend fun findMessage(messageId: String): ChatMessage? =
         dao.getMessage(messageId)?.toDomain()
+
+    override suspend fun deleteMessage(messageId: String): Boolean =
+        dao.deleteMessage(messageId) > 0
 
     override suspend fun listConversations(): List<Conversation> =
         dao.listConversations().map(ConversationEntity::toDomain)

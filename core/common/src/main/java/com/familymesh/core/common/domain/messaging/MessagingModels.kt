@@ -138,3 +138,15 @@ interface MessagingRepository {
     /** Removes one conversation and every message in it. */
     suspend fun deleteConversation(familySpaceId: String, peerDeviceKeyId: String): Boolean
 }
+
+/**
+ * Deletes one stored message from this installation only.
+ *
+ * It is a local view change, not a recall: the peer keeps its own copy, no
+ * artifact is sent, and the message ID stays spent, so a replayed envelope
+ * cannot restore the row.
+ */
+interface MessageDeletionStore {
+    /** Returns false when the message is unknown. */
+    suspend fun deleteMessage(messageId: String): Boolean
+}

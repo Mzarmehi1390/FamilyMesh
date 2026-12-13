@@ -17,6 +17,7 @@ import com.familymesh.core.common.domain.AppLockRepository
 import com.familymesh.core.common.domain.invitation.InvitationRepository
 import com.familymesh.core.common.domain.invitation.ReceivedInvitationRepository
 import com.familymesh.core.common.domain.messaging.MessagingRepository
+import com.familymesh.core.common.domain.messaging.MessageDeletionStore
 import com.familymesh.core.common.domain.messaging.ConversationChainRepository
 import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
 import com.familymesh.core.storage.FamilyMeshPreferences
@@ -93,6 +94,9 @@ val appModule = module {
     single { AgreementKeyBindingIssuer(get<DeviceMessageSigner>()) }
     single { MessageCipherSuite(get<DeviceAgreementKeyManager>()) }
     single<MessagingRepository> {
+        RoomMessagingRepository(get<FamilyMeshDatabase>().messagingDao())
+    }
+    single<MessageDeletionStore> {
         RoomMessagingRepository(get<FamilyMeshDatabase>().messagingDao())
     }
     single<PeerAgreementKeyRepository> {

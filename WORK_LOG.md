@@ -2721,3 +2721,39 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 - Next exact action: let a bubble delete its message locally, which needs one
   DAO delete, one repository method, and a long-press action, or run the
   two-device checklist, which is the only phase no automated run reaches.
+
+
+
+## 2026-12-13 — A bubble can delete its message on this device
+
+### Work completed
+
+- Long-pressing a bubble asks whether to delete that message here. It is a
+  local deletion and the dialog says so: the peer keeps its own copy, nothing
+  is sent to it, and the message ID stays spent in the store, so a replayed
+  envelope cannot restore the row. Deleting an attachment removes only the
+  metadata row; the bytes lived in the body, which goes with the row.
+- `MessageDeletionStore` is a narrow interface of its own rather than a fourth
+  method on `MessagingRepository`: six in-memory fakes implement that
+  repository, and a delete on it would have changed all six for a capability
+  only the real store and one screen need. `RoomMessagingRepository`
+  implements both, the DAO gained one `DELETE`, and the app binds the store
+  from the same DAO.
+- A bubble is now `combinedClickable`: a tap still copies a text message, and
+  a long press always opens the delete question, including on an attachment.
+- `docs/ux.md` and the roadmap carry the new capability.
+
+### Verification
+
+- The `verify` job for this push compiles the interface, the DAO query, the
+  zero-argument Koin binding, and the long-press path, and runs the unit
+  tests. Nothing was pressed on a phone: no test opens the dialog or deletes a
+  row.
+
+### Limitations and next exact action
+
+- The deletion has no automated test; the DAO query is the same shape as the
+  conversation delete, which is covered.
+- Next exact action: reply and forward, which need a quoted message in the
+  bubble and a new send path, or the two-device checklist in
+  `docs/verification.md`, which is the only phase no automated run reaches.

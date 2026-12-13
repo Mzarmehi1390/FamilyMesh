@@ -168,6 +168,9 @@
     <string name="chat_search_placeholder">جست‌وجو در این گفتگو…</string>
     <string name="chat_search_count">%1$d پیام</string>
     <string name="chat_search_empty">پیامی پیدا نشد</string>
+    <string name="chat_delete_title">پیام</string>
+    <string name="chat_delete_hint">این پیام فقط روی این دستگاه حذف می‌شود؛ نسخهٔ همتا سر جای خودش می‌ماند.</string>
+    <string name="chat_cancel">انصراف</string>
     <string name="chat_choose_peer_hint">از منوی گفت‌وگو، خانواده و دستگاه همتا را انتخاب کن.</string>
     <string name="chat_today">امروز</string>
     <string name="chat_yesterday">دیروز</string>

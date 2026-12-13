@@ -121,6 +121,7 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Make the device list the home screen, Telegram-style, with the last message of each peer
 - [x] Search the chat list by peer key or last message
 - [x] Search a chat's messages by their text or an attachment's file name
+- [x] Delete one message on this device from its bubble (local only, not a recall)
 - [x] Give the setup and invitation screens the same app bar as the chat list
 - [x] Add agreement-key sharing and peer-key acceptance to the chat flow
 - [x] Add a queued-message flush that re-seals and retries when the peer is reachable

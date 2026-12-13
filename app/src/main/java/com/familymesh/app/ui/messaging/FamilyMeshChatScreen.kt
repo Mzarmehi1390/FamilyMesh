@@ -11,9 +11,11 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,6 +36,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -91,6 +94,7 @@ import com.familymesh.core.common.domain.messaging.ChatMessage
 import com.familymesh.core.common.domain.messaging.MessageAttachment
 import com.familymesh.core.common.domain.messaging.MessageAttachmentKind
 import com.familymesh.core.common.domain.messaging.MessageDeliveryState
+import com.familymesh.core.common.domain.messaging.MessageDeletionStore
 import com.familymesh.core.common.domain.messaging.MessagingRepository
 import com.familymesh.core.common.domain.messaging.OutgoingAttachment
 import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
@@ -153,6 +157,7 @@ fun FamilyMeshChatScreen(
     val familySpaceRepository: FamilySpaceRepository = koinInject()
     val finalizationRepository: EnrollmentFinalizationRepository = koinInject()
     val messagingRepository: MessagingRepository = koinInject()
+    val messageDeletion: MessageDeletionStore = koinInject()
     val removalService: DeviceRemovalService = koinInject()
     val leaveService: FamilyLeaveService = koinInject()
     val propagationService: RemovalPropagationService = koinInject()
@@ -296,6 +301,7 @@ fun FamilyMeshChatScreen(
         .ifBlank { familyName }
     var searchOpen by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
+    var messageToDelete by remember { mutableStateOf<ChatMessage?>(null) }
     val visibleMessages = remember(messages, searchQuery) {
         messagesMatching(messages, searchQuery)
     }
@@ -997,6 +1003,7 @@ fun FamilyMeshChatScreen(
                                     onCopy = {
                                         clipboardManager.setText(AnnotatedString(item.message.body))
                                     },
+                                    onLongPress = { messageToDelete = item.message },
                                 )
                             }
                         }
@@ -1005,6 +1012,33 @@ fun FamilyMeshChatScreen(
                 }
             }
         }
+    }
+
+    val pendingDelete = messageToDelete
+    if (pendingDelete != null) {
+        AlertDialog(
+            onDismissRequest = { messageToDelete = null },
+            title = { Text(stringResource(R.string.chat_delete_title)) },
+            text = { Text(stringResource(R.string.chat_delete_hint)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        messageToDelete = null
+                        scope.launch { messageDeletion.deleteMessage(pendingDelete.id) }
+                    }
+                ) {
+                    Text(
+                        text = stringResource(R.string.delete),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { messageToDelete = null }) {
+                    Text(stringResource(R.string.chat_cancel))
+                }
+            },
+        )
     }
 }
 
@@ -1245,8 +1279,14 @@ private fun DayChip(label: String) {
 }
 
 /** One message as a Telegram-style bubble, with its time and delivery mark. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ChatBubble(message: ChatMessage, sender: String?, onCopy: () -> Unit) {
+private fun ChatBubble(
+    message: ChatMessage,
+    sender: String?,
+    onCopy: () -> Unit,
+    onLongPress: () -> Unit,
+) {
     val colors = chatColors
     val time = remember(message.sentAtEpochMillis) {
         java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT)
@@ -1270,11 +1310,10 @@ private fun ChatBubble(message: ChatMessage, sender: String?, onCopy: () -> Unit
             color = if (message.outgoing) colors.bubbleOutgoing else colors.bubbleIncoming,
             shape = if (message.outgoing) BubbleShapeOutgoing else BubbleShapeIncoming,
             elevation = 3.dp,
-            modifier = if (attachment == null) {
-                baseModifier.clickable(onClick = onCopy)
-            } else {
-                baseModifier
-            },
+            modifier = baseModifier.combinedClickable(
+                onClick = { if (attachment == null) onCopy() },
+                onLongClick = onLongPress,
+            ),
         ) {
             Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)) {
                 if (sender != null && !message.outgoing) {

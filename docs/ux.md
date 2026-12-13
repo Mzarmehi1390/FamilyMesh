@@ -72,8 +72,8 @@ Still missing for a Telegram-like flow, in the order they matter:
 1. **A read state.** `DELIVERED` means the peer stored the message (ADR 0024);
    nothing reports that a message was opened, so a row cannot show an unread
    count.
-2. **Replying, forwarding, and deleting a message.** A bubble offers copy and
-   the attachment, nothing else.
+2. **Replying and forwarding.** A bubble offers copy, a local delete, and the
+   attachment, nothing else.
 3. **Per-chat controls.** No pin, mute, or unread mark on a row.
 4. **Group controls.** The family group sends and merges; it does not add,
    remove, or rename from its own view — removal lives in the peer settings.
@@ -84,3 +84,7 @@ Still missing for a Telegram-like flow, in the order they matter:
 A chat is searchable now: the magnifier in a chat's header opens a field that
 keeps the messages whose text — or whose attachment's file name — contains the
 query, with a count next to it and the newest match in view.
+
+Long-pressing a bubble offers deleting it on this device. That is a local view
+change, not a recall: the peer keeps its own copy, nothing is sent, and the
+message ID stays spent, so a replayed envelope cannot bring the row back.

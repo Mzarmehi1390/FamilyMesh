@@ -169,6 +169,9 @@
     <string name="chat_search_placeholder">Search this conversation…</string>
     <string name="chat_search_count">%1$d messages</string>
     <string name="chat_search_empty">No message found</string>
+    <string name="chat_delete_title">Message</string>
+    <string name="chat_delete_hint">This message is deleted on this device only; the peer keeps its own copy.</string>
+    <string name="chat_cancel">Cancel</string>
     <string name="chat_today">Today</string>
     <string name="chat_yesterday">Yesterday</string>
     <string name="chat_key_created_hint">Give the key text to the peer so they can verify and store it.</string>
