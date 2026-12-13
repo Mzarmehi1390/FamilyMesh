@@ -266,8 +266,8 @@ fun FamilyMeshChatScreen(
             if (flows.isEmpty()) {
                 flowOf(emptyList<ChatMessage>())
             } else {
-                kotlinx.coroutines.flow.combine(flows) { lists ->
-                    lists.flatten()
+                kotlinx.coroutines.flow.combine(*flows.toTypedArray()) { lists ->
+                    lists.toList().flatten()
                         .sortedWith(compareBy({ it.sentAtEpochMillis }, { it.id }))
                 }
             }
@@ -320,7 +320,7 @@ fun FamilyMeshChatScreen(
                 return@launch
             }
             if (isGroup) {
-                val ownKeyId = runCatching { deviceKeyManager.getPublicIdentity().keyId }.getOrNull()
+                val ownKeyId = runCatching { deviceKeyManager.getPublicIdentity()?.keyId }.getOrNull()
                 val targets = devices.filter { it.deviceKeyId != ownKeyId }
                 if (targets.isEmpty()) {
                     sendStatus = context.getString(R.string.chat_group_no_members)
@@ -493,7 +493,7 @@ fun FamilyMeshChatScreen(
                 sendStatus = context.getString(R.string.chat_delivery_not_ready)
                 return@launch
             }
-            val ownKeyId = runCatching { deviceKeyManager.getPublicIdentity().keyId }.getOrNull()
+            val ownKeyId = runCatching { deviceKeyManager.getPublicIdentity()?.keyId }.getOrNull()
             val targets = devices.filter { it.deviceKeyId != ownKeyId }
             if (targets.isEmpty()) {
                 sendStatus = context.getString(R.string.chat_group_no_members)
