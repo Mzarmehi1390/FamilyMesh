@@ -99,17 +99,18 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
         // The scan takes the whole screen: the first pairing code the lens
         // reads fills the field it belongs to, and the user still presses the
         // inspect and confirm buttons, so the fingerprint check stays in view.
-        val target = scanTarget
-        QrScannerScreen(
-            onResult = { text ->
-                when (target) {
-                    ScanTarget.INVITATION -> importedInvitationText = text
-                    ScanTarget.REQUEST -> enrollmentRequestCode = text
-                }
-                scanTarget = null
-            },
-            onClose = { scanTarget = null },
-        )
+        scanTarget?.let { target ->
+            QrScannerScreen(
+                onResult = { text ->
+                    when (target) {
+                        ScanTarget.INVITATION -> importedInvitationText = text
+                        ScanTarget.REQUEST -> enrollmentRequestCode = text
+                    }
+                    scanTarget = null
+                },
+                onClose = { scanTarget = null },
+            )
+        }
         return
     }
 
