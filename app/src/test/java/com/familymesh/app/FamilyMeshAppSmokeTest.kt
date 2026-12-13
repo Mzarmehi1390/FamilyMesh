@@ -2,10 +2,12 @@ package com.familymesh.app
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.koin.core.context.stopKoin
 
 /**
  * A launch smoke test: the real [MainActivity] must reach its first composed
@@ -21,6 +23,13 @@ import org.robolectric.annotation.Config
 class FamilyMeshAppSmokeTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
+
+    // The Koin context is global to this JVM and other Robolectric classes here
+    // start their own application, so each test leaves it shut.
+    @After
+    fun tearDown() {
+        stopKoin()
+    }
 
     @Test
     fun mainActivityComposesItsFirstFrame() {

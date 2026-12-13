@@ -6,11 +6,13 @@ import com.google.zxing.DecodeHintType
 import com.google.zxing.MultiFormatReader
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.HybridBinarizer
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.koin.core.context.stopKoin
 
 /**
  * The QR bridge must carry a signed payload losslessly: what one phone draws,
@@ -19,6 +21,13 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class QrCodecTest {
+    // Robolectric instantiates the manifest's application, which starts Koin;
+    // the context is global to this JVM, so each test leaves it shut.
+    @After
+    fun tearDown() {
+        stopKoin()
+    }
+
     @Test
     fun encodeAndReadBackRoundTripsThePayload() {
         val payload = "FMER1.\u0002\u0004vQ7rG2aP8sL1mN4kJ9hD3fE6tY5wR0xZ\n" +
