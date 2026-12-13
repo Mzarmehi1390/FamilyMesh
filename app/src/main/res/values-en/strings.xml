@@ -259,6 +259,11 @@
     <string name="setup_owner_decisions_note">Only the device recorded as this installation\'s initial owner can sign a decision. An approval is a signed statement; it adds no member and grants no access.</string>
     <string name="setup_owner_request_row">Request %1$s… · %2$s…</string>
     <string name="setup_owner_state_row">State: %1$s</string>
+    <string name="setup_owner_state_pending_review">Waiting for your review</string>
+    <string name="setup_owner_state_approved_waiting">Approved, waiting for the device</string>
+    <string name="setup_owner_state_rejected">Rejected</string>
+    <string name="setup_owner_state_unavailable">State unavailable</string>
+    <string name="setup_owner_invitation_row">Invitation %1$s…</string>
     <string name="setup_decision_approved_issued">The signed approval was created and recorded; copy it and send it to the applicant.</string>
     <string name="setup_decision_rejected_issued">The signed rejection was created and recorded; copy it and send it to the applicant.</string>
     <string name="setup_decision_already_approved">An approval is already recorded for this request; the same exact code is shown.</string>

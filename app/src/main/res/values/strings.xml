@@ -259,6 +259,11 @@
     <string name="setup_owner_decisions_note">فقط دستگاهی که به‌عنوان مالک اول این نصب ثبت شده می‌تواند تصمیم امضا کند. تأیید یک اظهار امضاشده است و عضو اضافه یا دسترسی نمی‌دهد.</string>
     <string name="setup_owner_request_row">درخواست %1$s… · %2$s…</string>
     <string name="setup_owner_state_row">وضعیت: %1$s</string>
+    <string name="setup_owner_state_pending_review">در انتظار بررسی</string>
+    <string name="setup_owner_state_approved_waiting">تأیید شده، منتظر پذیرش دستگاه</string>
+    <string name="setup_owner_state_rejected">رد شده</string>
+    <string name="setup_owner_state_unavailable">وضعیت خوانده نشد</string>
+    <string name="setup_owner_invitation_row">دعوت‌نامهٔ %1$s…</string>
     <string name="setup_decision_approved_issued">تأیید امضاشده ساخته و ثبت شد؛ آن را کپی کن و برای متقاضی بفرست.</string>
     <string name="setup_decision_rejected_issued">رد امضاشده ساخته و ثبت شد؛ آن را کپی کن و برای متقاضی بفرست.</string>
     <string name="setup_decision_already_approved">برای این درخواست از قبل تأییدی ثبت شده و همان کد دقیق نشان داده می‌شود.</string>

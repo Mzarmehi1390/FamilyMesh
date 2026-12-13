@@ -44,6 +44,7 @@ import com.familymesh.core.identity.OwnerDecisionIssuanceService
 import com.familymesh.core.identity.OwnerInboxEntry
 import com.familymesh.core.identity.OwnerInboxResult
 import com.familymesh.core.identity.OwnerInboxService
+import com.familymesh.core.identity.OwnerInboxState
 import java.util.Base64
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -157,10 +158,20 @@ fun SetupOwnerScreen(onBack: () -> Unit) {
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        if (request.invitationId.isNotBlank()) {
+                            Text(
+                                stringResource(
+                                    R.string.setup_owner_invitation_row,
+                                    request.invitationId.take(12),
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         Text(
                             stringResource(
                                 R.string.setup_owner_state_row,
-                                inboxEntry?.state?.name ?: "UNAVAILABLE",
+                                inboxStateLabel(inboxEntry?.state),
                             ),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -551,3 +562,15 @@ fun SetupOwnerScreen(onBack: () -> Unit) {
         }
     }
 }
+
+
+/** The inbox state as a sentence, so the row never prints an enum name. */
+@Composable
+private fun inboxStateLabel(state: OwnerInboxState?): String = stringResource(
+    when (state) {
+        OwnerInboxState.PENDING_REVIEW -> R.string.setup_owner_state_pending_review
+        OwnerInboxState.APPROVED_WAITING_ACCEPTANCE -> R.string.setup_owner_state_approved_waiting
+        OwnerInboxState.REJECTED -> R.string.setup_owner_state_rejected
+        null -> R.string.setup_owner_state_unavailable
+    }
+)

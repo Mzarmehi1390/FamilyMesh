@@ -2594,6 +2594,12 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   pending request without its `displayName`, so an enrollment finalized on the
   owner device stored an empty name even though the request carried one. It is
   mapped now.
+- The owner inbox row prints the invitation the request was verified against,
+  and its state as a sentence: it used to print the enum name
+  (`PENDING_REVIEW`, `APPROVED_WAITING_ACCEPTANCE`, `REJECTED`, `UNAVAILABLE`),
+  which is the raw-label defect class the setup sweep closed elsewhere. Four
+  new strings carry the states, one carries the invitation, and the Persian
+  strings are the default.
 - Tests: `EnrollmentDecisionTest` covers a version-1 envelope that stays
   version 1, a version-2 round trip that still verifies, and a replaced
   invitation that invalidates the signature; `EnrollmentFinalizationServiceTest`
@@ -2604,17 +2610,14 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 
 - The `verify` job for this push compiles every module, runs the unit tests
   including the Room migration test from versions 1..13 up to v16, and writes
-  the debug APK. The screens were not opened: what the enrollment screen
-  prints for `ClaimNotRecorded` is compiled, not read on a phone.
+  the debug APK. The screens were not opened: what the enrollment and owner
+  screens print is compiled, not read on a phone.
 
 ### Limitations and next exact action
 
-- The owner inbox entry carries the request, and therefore its invitation, but
-  the row does not print it yet; that is a one-line change in
-  `SetupOwnerScreen` plus a string.
 - `FamilyMeshMigrationTest` still starts from versions 1..13, so a v15 file
   that already holds a pending request and a ledger row is not a start version.
 - The invitation is not marked redeemed by this change: it belongs to the
   inviter's installation, and that is cross-device work.
-- Next exact action: print the invitation on the owner inbox row, then add the
-  v15 start version to the migration test before the two-device checklist runs.
+- Next exact action: add the v15 start version to the migration test, then run
+  the two-device checklist in `docs/verification.md`.
