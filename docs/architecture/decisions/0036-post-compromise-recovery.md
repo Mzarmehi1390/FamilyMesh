@@ -49,3 +49,21 @@ end to end. A full double ratchet (per-message DH steps with skipped
 counters) remains a possible future design; it needs a new envelope header
 and is deferred until a second implementation exists for review, the same
 gate ADR 0003 recorded for COSE.
+
+## Correction (2026-12-13)
+
+The review after this ADR found a defect the single rotation of a removal
+never reached: the Keystore held the prepared key in one fixed slot and
+[`commitAgreementKey`] deleted the previous *active alias* after switching.
+After the first rotation the previous active alias is that fixed slot, so a
+second rotation in a row — exactly what recovery asks the user to run —
+deleted the freshly committed key and broke every pair. The manager now
+rotates between two stable slots (`AgreementKeySlots`): preparation and
+discard only ever touch the inactive one, a commit validates that the
+prepared key is the inactive slot's, writes the active alias before deleting
+the previous one, and restores the previous selection when the disk write
+fails. All Keystore operations of that class are serialized with a mutex, so
+a removal rotation and a recovery rotation cannot interleave.
+`AgreementKeySlotsTest` pins the slot arithmetic; two rotations in a row
+keep both keys alive up to the commit of the second.
+

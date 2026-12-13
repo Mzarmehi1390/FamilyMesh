@@ -170,7 +170,11 @@ same machinery on demand: *Rotate my keys* in a chat's settings runs the
 two-phase rotation and announces it, and the user runs it **on both
 devices** — after both commit, every pair sits on ECDH(new, new), which no
 leaked old key material exposes. It is a deliberate recovery without
-re-enrollment, not an automatic ratchet. A local message store, a send/receive pipeline, sealed
+re-enrollment, not an automatic ratchet. Rotation alternates between two
+stable Keystore slots (ADR 0036 correction): a prepared key only ever
+overwrites the inactive slot, so repeated rotations — a removal followed by a
+recovery, or two recoveries — keep the active key until the commit of the
+next one. A local message store, a send/receive pipeline, sealed
 delivery receipts, and a background retry pass for queued messages exist, so
 `DELIVERED` means the peer stored the message. Bluetooth LE and Wi-Fi Direct
 links implement the transport contract over the same bounded link frame, but

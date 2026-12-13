@@ -2198,3 +2198,47 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   restart a radio that the system stops.
 - The next step is media and voice notes over the same link frame, or the
   Diffie-Hellman ratchet, in that order.
+
+
+
+## 2026-12-13 — The rotation slot that a second rotation deleted
+
+### Work completed
+
+- Review of the two-phase rotation found a defect that one rotation (after a
+  removal) never reaches: the Keystore kept the prepared key in a single fixed
+  slot, and `commitAgreementKey` switched to it and then deleted the *previous
+  active alias* — which, after the first rotation, is that same slot. A second
+  rotation in a row, exactly what post-compromise recovery asks the user to run
+  on both devices, deleted the freshly committed key and broke every pair of the
+  family.
+- `AgreementKeySlots` now names two stable slots and the inactive one, keeps
+  the existing installation's aliases (`…v1` and `…pending`) so a device that
+  already rotated still works, and refuses an unknown persisted alias.
+  `prepareAgreementKey` and `discardPreparedAgreementKey` only touch the
+  inactive slot; `commitAgreementKey` validates that the prepared key is that
+  slot, writes the active alias and key id first and deletes the previous key
+  afterwards, and restores the previous selection in memory when the disk write
+  fails instead of losing the prepared key.
+- Every Keystore operation of the manager is serialized with a mutex on
+  `Dispatchers.IO`, so a removal rotation and the recovery button cannot
+  interleave two preparations.
+- `AgreementKeySlotsTest` pins the slot arithmetic: four rotations in a row
+  never prepare into the active slot, a legacy installation whose active alias
+  is `…pending` still prepares into `…v1`, and an unknown persisted alias is
+  refused.
+
+### Verification
+
+- The `verify` job for this push builds and tests it; the previous commit
+  (`0642e0b`, recovery UI and service) passed. Nothing was run on a device,
+  and this defect would only have been observed on two phones running a real
+  recovery after a clean removal.
+
+### Limitations and next exact action
+
+- The Keystore code itself (prepare, commit, delete) still has no Android
+  instrumentation test; the slot arithmetic is what is unit tested.
+- Next exact action: after the run, the two-device checklist gains a second
+  rotation step and the remaining gaps are the protocol ones (COSE wire
+  representation, full double ratchet) and release work.
