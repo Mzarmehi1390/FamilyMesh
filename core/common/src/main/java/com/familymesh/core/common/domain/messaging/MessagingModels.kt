@@ -141,12 +141,15 @@ interface MessagingRepository {
      * Marks every incoming message of one conversation as read on this device,
      * which is what opening the chat means locally; returns how many rows the
      * mark cleared. This is a local view change and tells the peer nothing.
+     *
+     * The body is only a default so test doubles that do not model reads stay
+     * valid; a real store overrides it.
      */
     suspend fun markIncomingRead(
         familySpaceId: String,
         peerDeviceKeyId: String,
         readAtEpochMillis: Long,
-    ): Int
+    ): Int = 0
 
     /** Removes one conversation and every message in it. */
     suspend fun deleteConversation(familySpaceId: String, peerDeviceKeyId: String): Boolean
