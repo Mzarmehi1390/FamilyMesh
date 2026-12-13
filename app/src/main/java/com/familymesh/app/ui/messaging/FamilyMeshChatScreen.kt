@@ -66,6 +66,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -1205,6 +1207,14 @@ private fun ChatBubble(message: ChatMessage, sender: String?, onCopy: () -> Unit
             .format(java.util.Date(message.sentAtEpochMillis))
     }
     val attachment = message.attachment
+    val deliveryLabel = stringResource(
+        when (message.deliveryState) {
+            MessageDeliveryState.QUEUED -> R.string.delivery_queued
+            MessageDeliveryState.SENT -> R.string.delivery_sent
+            MessageDeliveryState.DELIVERED -> R.string.delivery_delivered
+            MessageDeliveryState.FAILED -> R.string.delivery_failed
+        }
+    )
     val baseModifier = Modifier.widthIn(max = 330.dp)
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -1264,6 +1274,7 @@ private fun ChatBubble(message: ChatMessage, sender: String?, onCopy: () -> Unit
                                 MessageDeliveryState.FAILED -> MaterialTheme.colorScheme.error
                                 else -> colors.bubbleTextSecondary
                             },
+                            modifier = Modifier.semantics { contentDescription = deliveryLabel },
                         )
                     }
                 }

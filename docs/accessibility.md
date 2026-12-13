@@ -33,9 +33,10 @@ inside a card, so their target is the text height.
   (`‹` or `⚙`). The app bar sets a `contentDescription` from the resources
   (`back`, `settings`) with `Modifier.semantics`, so those two are announced
   as words; a glyph any screen builds locally still needs the same treatment.
-- A delivery mark is a glyph inside its bubble; a screen reader reads the time
-  and then the mark character. Announcing "sent" or "delivered" as words is the
-  next cut, and it needs a state description, not a visible string.
+- A delivery mark is a glyph inside its bubble, but it now carries a state
+  description from the resources ("queued", "sent", "delivered", "failed"), so a
+  screen reader reads the state instead of the check character, in a bubble and
+  in a conversation row.
 - The chat screen's empty state and status lines are text, so they are read
   normally.
 - The composer's placeholder is a string resource, so its purpose is read.

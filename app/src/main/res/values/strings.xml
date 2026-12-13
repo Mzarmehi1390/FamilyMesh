@@ -150,6 +150,10 @@
     <string name="chat_settings_hint">برای شروع فقط دو کار لازم است: خانواده را انتخاب کن و دستگاه همتا را بزن. بقیه‌ی کارت‌ها وضعیت و امنیت را نشان می‌دهند و برای گفت‌وگوی روزمره لازم نیستند.</string>
     <string name="chat_advanced_show">پیشرفته: کلیدها و چرخش</string>
     <string name="chat_advanced_hide">بستن پیشرفته</string>
+    <string name="delivery_queued">در صف ارسال</string>
+    <string name="delivery_sent">ارسال شد</string>
+    <string name="delivery_delivered">تحویل شد</string>
+    <string name="delivery_failed">ارسال ناموفق</string>
     <string name="chat_radio_section">مسیر بی‌سیم</string>
     <string name="chat_no_conversation">هنوز گفت‌وگویی نیست</string>
     <string name="chat_choose_peer_hint">از منوی گفت‌وگو، خانواده و دستگاه همتا را انتخاب کن.</string>
