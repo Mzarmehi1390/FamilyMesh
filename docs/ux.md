@@ -88,3 +88,36 @@ query, with a count next to it and the newest match in view.
 Long-pressing a bubble offers deleting it on this device. That is a local view
 change, not a recall: the peer keeps its own copy, nothing is sent, and the
 message ID stays spent, so a replayed envelope cannot bring the row back.
+
+## The ease pass
+
+The user's verdict after use: zemzeme is much easier to live with, and
+FamilyMesh was meant to be easier still. The honest gap is not the look — it is
+how many screens, menus, and manual transfers the daily path crosses. The
+commitments, in the order they will land:
+
+1. **The daily surface shrinks to three things**: the chat list, one chat, and
+   the **+** button. The setup list keeps only what a person touches — the
+   profile name, the lock, language and theme, and help — and every technical
+   row (families, enrollment, owner decisions, finalization, the device
+   profile, privacy) folds under one *Advanced* section. Those screens stay;
+   they stop being the first thing a user sees.
+2. **Pairing becomes a scan, not a copy-paste relay.** The invitation, the
+   claim, and the decision currently travel as long text blocks between
+   screens and between phones. A QR code for each exchange turns the ceremony
+   into "show this code, the other phone scans it" — the same shape as
+   zemzeme's QR verification, twice over. This needs the camera permission and
+   a small QR library; the signed-text path stays as the fallback.
+3. **The conversation feels alive**: an unread count and a read state
+   ([ADR 0024](architecture/decisions/0024-sealed-delivery-receipts.md)
+   extension), and reply on a long-press, so answering a message is one tap,
+   not a search for the text to quote.
+4. **The header menu shrinks.** The chat's technical actions keep their menu;
+   the everyday ones (verify the peer, search, the radio) move to the surface
+   of the sheet the header opens.
+5. **First run becomes one guided path**: name yourself, create or join the
+   family, and the first invitation — one screen at a time, no jargon, with
+   the help screen reachable but never mandatory.
+
+The look does not change in this pass: the neomorphic Telegram palette stays;
+what changes is how few taps a person needs to reach a chat.
