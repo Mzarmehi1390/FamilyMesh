@@ -18,6 +18,8 @@ import java.util.Date
 import javax.crypto.KeyAgreement
 import javax.security.auth.x500.X500Principal
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
@@ -39,113 +41,131 @@ class AndroidKeystoreAgreementKeyManager(
 
     private val appContext = context.applicationContext
     private val preferences = appContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+    private val keyLock = Mutex()
+
+    private suspend fun <T> withKeyStore(block: () -> T): T =
+        withContext(Dispatchers.IO) { keyLock.withLock { block() } }
 
     override suspend fun getAgreementPublicKey(): DeviceAgreementPublicKey? =
-        withContext(Dispatchers.IO) {
-            readPublicKey(loadKeyStore())
-        }
+        withKeyStore { readActivePublicKey(loadKeyStore()) }
 
     override suspend fun createAgreementKey(): DeviceAgreementPublicKey =
-        withContext(Dispatchers.IO) {
+        withKeyStore {
             val keyStore = loadKeyStore()
             if (keyStore.containsAlias(activeAlias()) ||
                 preferences.getString(PREFERENCE_KEY_ID, null) != null
             ) {
                 throw DeviceAgreementKeyException.AgreementKeyAlreadyExists()
             }
+            val alias = activeAlias()
             try {
-                generateInto(keyStore, ACTIVE_ALIAS_DEFAULT)
-                preferences.edit()
-                    .putString(PREFERENCE_ACTIVE_ALIAS, ACTIVE_ALIAS_DEFAULT)
-                    .commit()
-                val publicKey = readPublicKey(keyStore)
+                generateInto(keyStore, alias)
+                val publicKey = readPublicKeyFor(keyStore, alias)
                     ?: throw DeviceAgreementKeyException.KeyMaterialMissing()
                 val saved = preferences.edit()
+                    .putString(PREFERENCE_ACTIVE_ALIAS, alias)
                     .putString(PREFERENCE_KEY_ID, publicKey.keyId)
                     .commit()
                 if (!saved) {
-                    runCatching { keyStore.deleteEntry(ACTIVE_ALIAS_DEFAULT) }
+                    runCatching { keyStore.deleteEntry(alias) }
                     throw DeviceAgreementKeyException.KeyStoreUnavailable()
                 }
                 publicKey
             } catch (failure: DeviceAgreementKeyException) {
                 throw failure
             } catch (failure: GeneralSecurityException) {
-                runCatching { keyStore.deleteEntry(ACTIVE_ALIAS_DEFAULT) }
+                runCatching { keyStore.deleteEntry(alias) }
                 throw DeviceAgreementKeyException.UnsupportedKeyConfiguration(failure)
             } catch (failure: Exception) {
-                runCatching { keyStore.deleteEntry(ACTIVE_ALIAS_DEFAULT) }
+                runCatching { keyStore.deleteEntry(alias) }
                 throw DeviceAgreementKeyException.KeyStoreUnavailable(failure)
             }
         }
 
     override suspend fun prepareAgreementKey(): DeviceAgreementPublicKey =
-        withContext(Dispatchers.IO) {
+        withKeyStore {
             val keyStore = loadKeyStore()
-            // A leftover prepared key from an abandoned rotation is replaced.
-            runCatching { keyStore.deleteEntry(PENDING_ALIAS) }
-            preferences.edit().remove(PREFERENCE_PENDING_KEY_ID).commit()
+            readActivePublicKey(keyStore) ?: throw DeviceAgreementKeyException.KeyMaterialMissing()
+            val pendingAlias = AgreementKeySlots.inactive(activeAlias())
+            // An abandoned candidate can be replaced, but never the active key.
+            if (!preferences.edit().remove(PREFERENCE_PENDING_KEY_ID).commit()) {
+                throw DeviceAgreementKeyException.KeyStoreUnavailable()
+            }
             try {
-                generateInto(keyStore, PENDING_ALIAS)
-                val pending = readPublicKeyFor(keyStore, PENDING_ALIAS)
+                keyStore.deleteEntry(pendingAlias)
+                generateInto(keyStore, pendingAlias)
+                val pending = readPublicKeyFor(keyStore, pendingAlias)
                     ?: throw DeviceAgreementKeyException.KeyMaterialMissing()
                 val saved = preferences.edit()
                     .putString(PREFERENCE_PENDING_KEY_ID, pending.keyId)
                     .commit()
                 if (!saved) {
-                    runCatching { keyStore.deleteEntry(PENDING_ALIAS) }
                     throw DeviceAgreementKeyException.KeyStoreUnavailable()
                 }
                 pending
             } catch (failure: DeviceAgreementKeyException) {
+                runCatching { keyStore.deleteEntry(pendingAlias) }
                 throw failure
             } catch (failure: GeneralSecurityException) {
-                runCatching { keyStore.deleteEntry(PENDING_ALIAS) }
+                runCatching { keyStore.deleteEntry(pendingAlias) }
                 throw DeviceAgreementKeyException.UnsupportedKeyConfiguration(failure)
             } catch (failure: Exception) {
-                runCatching { keyStore.deleteEntry(PENDING_ALIAS) }
+                runCatching { keyStore.deleteEntry(pendingAlias) }
                 throw DeviceAgreementKeyException.KeyStoreUnavailable(failure)
             }
         }
 
-    override suspend fun commitAgreementKey() = withContext(Dispatchers.IO) {
+    override suspend fun commitAgreementKey() = withKeyStore {
         val keyStore = loadKeyStore()
+        val previousAlias = activeAlias()
+        val previous = readActivePublicKey(keyStore)
+            ?: throw DeviceAgreementKeyException.KeyMaterialMissing()
+        val pendingAlias = AgreementKeySlots.inactive(previousAlias)
         val pendingKeyId = preferences.getString(PREFERENCE_PENDING_KEY_ID, null)
             ?: throw DeviceAgreementKeyException.KeyMaterialMissing()
-        val pending = readPublicKeyFor(keyStore, PENDING_ALIAS) ?: run {
-            preferences.edit().remove(PREFERENCE_PENDING_KEY_ID).commit()
-            throw DeviceAgreementKeyException.KeyMaterialMissing()
-        }
+        val pending = readPublicKeyFor(keyStore, pendingAlias)
+            ?: throw DeviceAgreementKeyException.KeyMaterialMissing()
         if (pending.keyId != pendingKeyId) {
             throw DeviceAgreementKeyException.CorruptKeyMaterial()
         }
-        val previousAlias = activeAlias()
-        preferences.edit()
-            .putString(PREFERENCE_ACTIVE_ALIAS, PENDING_ALIAS)
+        val saved = preferences.edit()
+            .putString(PREFERENCE_ACTIVE_ALIAS, pendingAlias)
             .putString(PREFERENCE_KEY_ID, pending.keyId)
             .remove(PREFERENCE_PENDING_KEY_ID)
             .commit()
-        if (previousAlias != PENDING_ALIAS) {
-            runCatching { keyStore.deleteEntry(previousAlias) }
+        if (!saved) {
+            // commit() also updates the in-memory preferences; restore the old
+            // selection and leave both keys intact when the disk write fails.
+            preferences.edit()
+                .putString(PREFERENCE_ACTIVE_ALIAS, previousAlias)
+                .putString(PREFERENCE_KEY_ID, previous.keyId)
+                .putString(PREFERENCE_PENDING_KEY_ID, pendingKeyId)
+                .commit()
+            throw DeviceAgreementKeyException.KeyStoreUnavailable()
         }
+        runCatching { keyStore.deleteEntry(previousAlias) }
         Unit
     }
 
-    override suspend fun discardPreparedAgreementKey() = withContext(Dispatchers.IO) {
-        runCatching { loadKeyStore().deleteEntry(PENDING_ALIAS) }
-        preferences.edit().remove(PREFERENCE_PENDING_KEY_ID).commit()
-        Unit
+    override suspend fun discardPreparedAgreementKey() = withKeyStore {
+        val pendingAlias = AgreementKeySlots.inactive(activeAlias())
+        if (preferences.getString(PREFERENCE_PENDING_KEY_ID, null) != null) {
+            if (!preferences.edit().remove(PREFERENCE_PENDING_KEY_ID).commit()) {
+                throw DeviceAgreementKeyException.KeyStoreUnavailable()
+            }
+            loadKeyStore().deleteEntry(pendingAlias)
+        }
     }
 
     override suspend fun agreeWith(
         remoteAgreementPublicKeyBytes: ByteArray,
-    ): ByteArray = withContext(Dispatchers.IO) {
+    ): ByteArray = withKeyStore {
         require(remoteAgreementPublicKeyBytes.isNotEmpty()) {
             "Remote agreement key must not be empty."
         }
         val keyStore = loadKeyStore()
         val alias = activeAlias()
-        readPublicKeyFor(keyStore, alias) ?: throw DeviceAgreementKeyException.KeyMaterialMissing()
+        readActivePublicKey(keyStore) ?: throw DeviceAgreementKeyException.KeyMaterialMissing()
         val remotePublicKey = P256PublicKeyParser.decode(remoteAgreementPublicKeyBytes)
             ?: throw DeviceAgreementKeyException.InvalidRemoteAgreementKey()
         val privateKey = getPrivateKey(keyStore, alias)
@@ -178,23 +198,25 @@ class AndroidKeystoreAgreementKeyManager(
         generator.generateKeyPair()
     }
 
-    private fun activeAlias(): String =
-        preferences.getString(PREFERENCE_ACTIVE_ALIAS, null) ?: ACTIVE_ALIAS_DEFAULT
+    private fun activeAlias(): String {
+        val alias = preferences.getString(PREFERENCE_ACTIVE_ALIAS, null) ?: AgreementKeySlots.INITIAL
+        // Validate persisted aliases before any Keystore operation.
+        AgreementKeySlots.inactive(alias)
+        return alias
+    }
 
-    private fun readPublicKey(keyStore: KeyStore): DeviceAgreementPublicKey? =
-        readPublicKeyFor(keyStore, activeAlias())
+    private fun readActivePublicKey(keyStore: KeyStore): DeviceAgreementPublicKey? {
+        val marker = preferences.getString(PREFERENCE_KEY_ID, null)
+        val key = readPublicKeyFor(keyStore, activeAlias())
+        if (marker != null) {
+            if (key == null) throw DeviceAgreementKeyException.KeyMaterialMissing()
+            if (marker != key.keyId) throw DeviceAgreementKeyException.CorruptKeyMaterial()
+        }
+        return key
+    }
 
     private fun readPublicKeyFor(keyStore: KeyStore, alias: String): DeviceAgreementPublicKey? {
-        val marker = preferences.getString(PREFERENCE_KEY_ID, null)
-        val aliasExists = keyStore.containsAlias(alias)
-        val isPending = alias == PENDING_ALIAS
-
-        if (!aliasExists) {
-            if (marker != null && !isPending) {
-                throw DeviceAgreementKeyException.KeyMaterialMissing()
-            }
-            return null
-        }
+        if (!keyStore.containsAlias(alias)) return null
 
         val certificate = keyStore.getCertificate(alias) as? X509Certificate
             ?: throw DeviceAgreementKeyException.KeyMaterialMissing()
@@ -204,9 +226,6 @@ class AndroidKeystoreAgreementKeyManager(
         }
 
         val keyId = AgreementKeyFingerprint.fromEncodedAgreementKey(publicKey.encoded)
-        if (marker != null && marker != keyId && !isPending) {
-            throw DeviceAgreementKeyException.CorruptKeyMaterial()
-        }
 
         val privateKey = getPrivateKey(keyStore, alias)
         try {
@@ -251,8 +270,6 @@ class AndroidKeystoreAgreementKeyManager(
 
     private companion object {
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
-        const val ACTIVE_ALIAS_DEFAULT = "familymesh.device.agreement.v1"
-        const val PENDING_ALIAS = "familymesh.device.agreement.pending"
         const val PREFERENCES_NAME = "familymesh_device_agreement"
         const val PREFERENCE_KEY_ID = "agreement_key_id_v1"
         const val PREFERENCE_ACTIVE_ALIAS = "agreement_active_alias"
