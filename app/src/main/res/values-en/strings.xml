@@ -162,6 +162,10 @@
     <string name="delivery_delivered">Delivered</string>
     <string name="delivery_read">Read</string>
     <string name="delivery_failed">Failed</string>
+    <string name="chat_message_actions">Message actions</string>
+    <string name="chat_reply">Reply</string>
+    <string name="chat_reply_too_long">The reply text is too long to send</string>
+    <string name="chat_member_unknown">Unknown member</string>
     <string name="chat_radio_section">Radio</string>
     <string name="chat_no_conversation">No conversation yet</string>
     <string name="chat_choose_peer_hint">Choose a family and a peer device from the chat menu.</string>

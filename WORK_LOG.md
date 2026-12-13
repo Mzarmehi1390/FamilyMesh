@@ -1,5 +1,25 @@
 # FamilyMesh Work Log
 
+## 2026-02-24 — The ease pass, step 3c: reply on a long-press
+
+- New `ReplyQuoteCodec` (`FMR1.`): a reply is the quote record — the quoted
+  sender's display name (unverified text, ADR 0032) and a one-line excerpt —
+  followed by the reply text, all inside the message body. The sealed
+  envelope, the message row, and search change not at all; a malformed record
+  is not an error, it simply renders as the plain text it is. One-line fields
+  collapse newlines, so an excerpt can never smuggle a second record line.
+- The chat screen: long-pressing a bubble opens an actions dialog — reply,
+  copy, delete — where the delete dialog used to be; the reply puts a preview
+  bar above the composer, and sending composes the body with the record on
+  top. Bubbles render the quote as a card with a leading accent bar; the
+  composed body stays inside the send service's plain-text bound, and a too
+  long reply is refused with a sentence, not truncated silently.
+- Tests: `ReplyQuoteCodecTest` (round trip with Persian, newline collapse,
+  plain text is not a reply, malformed records stay plain, oversized fields
+  refused).
+
+# FamilyMesh Work Log
+
 ## 2026-02-24 — The ease pass, step 3b: the peer's read state on outgoing bubbles
 
 - Sealed read receipts (ADR 0024 extension): a new `READ` content type whose

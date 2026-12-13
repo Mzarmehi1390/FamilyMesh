@@ -77,6 +77,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.familymesh.app.R
@@ -98,6 +99,8 @@ import com.familymesh.core.common.domain.messaging.MessageDeletionStore
 import com.familymesh.core.common.domain.messaging.MessagingRepository
 import com.familymesh.core.common.domain.messaging.OutgoingAttachment
 import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
+import com.familymesh.core.common.domain.messaging.ReplyQuote
+import com.familymesh.core.common.domain.messaging.ReplyQuoteCodec
 import com.familymesh.core.crypto.AgreementKeyBindingIssuer
 import com.familymesh.core.crypto.AgreementKeyBindingTextCodec
 import com.familymesh.core.crypto.DeviceAgreementKeyManager
@@ -327,6 +330,13 @@ fun FamilyMeshChatScreen(
     var searchOpen by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var messageToDelete by remember { mutableStateOf<ChatMessage?>(null) }
+    var messageActions by remember { mutableStateOf<ChatMessage?>(null) }
+    var messageActionsSender by remember { mutableStateOf<String?>(null) }
+    // The quote a long-press picked up: its message and the sender name as this
+    // device shows it, which is display text, never a verified identity.
+    var replyTarget by remember {
+        mutableStateOf<Pair<ChatMessage, String>?>(null)
+    }
     val visibleMessages = remember(messages, searchQuery) {
         messagesMatching(messages, searchQuery)
     }
@@ -541,6 +551,27 @@ fun FamilyMeshChatScreen(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri -> uri?.let { sendAttachment(it, MessageAttachmentKind.FILE) } }
 
+    fun replyExcerpt(message: ChatMessage): String = message.attachment?.let {
+        when (it.kind) {
+            MessageAttachmentKind.IMAGE -> context.getString(R.string.chat_photo)
+            MessageAttachmentKind.FILE -> it.fileName
+            MessageAttachmentKind.VOICE -> context.getString(R.string.chat_attach_voice)
+        }
+    } ?: message.body.take(ReplyQuoteCodec.MAX_EXCERPT_CHARS)
+
+    /** The outgoing body with the quote record on top, or null when it fails. */
+    fun replyBody(text: String): String? {
+        val target = replyTarget ?: return text
+        return try {
+            ReplyQuoteCodec.encode(
+                ReplyQuote(senderName = target.second, excerpt = replyExcerpt(target.first)),
+                text,
+            )
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
+
     fun sendGroupText(text: String) {
         scope.launch {
             val service = runtime.sendService()
@@ -575,6 +606,7 @@ fun FamilyMeshChatScreen(
                 }
             }
             body = ""
+            replyTarget = null
             sendStatus = context.getString(R.string.chat_group_result, sent, queued, failed)
         }
     }
@@ -584,13 +616,16 @@ fun FamilyMeshChatScreen(
         val peerKeyId = peerDeviceKeyId
         val family = familySpaceId
         val text = body
+        val composed = if (text.isBlank()) "" else replyBody(text) ?: ""
         when {
             currentTransport == null -> sendStatus = context.getString(R.string.chat_radio_bt_off)
             family.isBlank() || (peerKeyId.isBlank() && !isGroup) ->
                 sendStatus = context.getString(R.string.chat_choose_family_and_peer)
             text.isBlank() -> sendStatus = context.getString(R.string.chat_empty_message)
+            composed.isBlank() || composed.length > ReplyQuoteCodec.MAX_TOTAL_BODY_CHARS ->
+                sendStatus = context.getString(R.string.chat_reply_too_long)
             peerKeyId.isBlank() -> {
-                if (isGroup) sendGroupText(text)
+                if (isGroup) sendGroupText(composed)
             }
             else -> scope.launch {
                 val peerAgreementKey = agreementKeys.findAgreementKey(family, peerKeyId)
@@ -607,16 +642,18 @@ fun FamilyMeshChatScreen(
                     familySpaceId = family,
                     peerDeviceKeyId = peerKeyId,
                     peerAgreementPublicKeyBytes = peerAgreementKey,
-                    body = text,
+                    body = composed,
                     sentAtEpochMillis = System.currentTimeMillis(),
                 )
                 sendStatus = when (result) {
                     is OutgoingMessageResult.Sent -> {
                         body = ""
+                        replyTarget = null
                         context.getString(R.string.chat_sent)
                     }
                     is OutgoingMessageResult.Queued -> {
                         body = ""
+                        replyTarget = null
                         context.getString(R.string.chat_queued_peer_unreachable)
                     }
                     is OutgoingMessageResult.Failed -> context.getString(R.string.chat_send_failed)
@@ -763,6 +800,13 @@ fun FamilyMeshChatScreen(
                         RecordingBar(
                             seconds = recordSeconds,
                             onStop = { send -> stopVoiceRecording(send) },
+                        )
+                    }
+                    replyTarget?.let { target ->
+                        ReplyPreviewBar(
+                            name = target.second,
+                            excerpt = replyExcerpt(target.first),
+                            onClose = { replyTarget = null },
                         )
                     }
                     ChatComposer(
@@ -1028,7 +1072,10 @@ fun FamilyMeshChatScreen(
                                     onCopy = {
                                         clipboardManager.setText(AnnotatedString(item.message.body))
                                     },
-                                    onLongPress = { messageToDelete = item.message },
+                                    onLongPress = {
+                                        messageActions = item.message
+                                        messageActionsSender = item.sender
+                                    },
                                 )
                             }
                         }
@@ -1060,6 +1107,52 @@ fun FamilyMeshChatScreen(
             },
             dismissButton = {
                 TextButton(onClick = { messageToDelete = null }) {
+                    Text(stringResource(R.string.chat_cancel))
+                }
+            },
+        )
+    }
+    val pendingActions = messageActions
+    if (pendingActions != null) {
+        AlertDialog(
+            onDismissRequest = { messageActions = null },
+            title = { Text(stringResource(R.string.chat_message_actions)) },
+            text = {
+                Column {
+                    TextButton(
+                        onClick = {
+                            val label = if (pendingActions.outgoing) {
+                                context.getString(R.string.chats_you)
+                            } else {
+                                messageActionsSender
+                                    ?: context.getString(R.string.chat_member_unknown)
+                            }
+                            replyTarget = pendingActions to label
+                            messageActions = null
+                        },
+                    ) { Text(stringResource(R.string.chat_reply)) }
+                    TextButton(
+                        onClick = {
+                            clipboardManager.setText(AnnotatedString(pendingActions.body))
+                            messageActions = null
+                        },
+                    ) { Text(stringResource(R.string.chat_copy_message)) }
+                    TextButton(
+                        onClick = {
+                            messageToDelete = pendingActions
+                            messageActions = null
+                        },
+                    ) {
+                        Text(
+                            text = stringResource(R.string.delete),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { messageActions = null }) {
                     Text(stringResource(R.string.chat_cancel))
                 }
             },
@@ -1363,11 +1456,22 @@ private fun ChatBubble(
                     )
                 }
                 if (attachment == null) {
-                    Text(
-                        text = message.body,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.onBubble,
-                    )
+                    val reply = ReplyQuoteCodec.split(message.body)
+                    if (reply != null) {
+                        ReplyQuoteCard(reply.first)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = reply.second,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.onBubble,
+                        )
+                    } else {
+                        Text(
+                            text = message.body,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.onBubble,
+                        )
+                    }
                 } else {
                     AttachmentContent(attachment = attachment, body = message.body)
                 }
@@ -1408,10 +1512,91 @@ private fun ChatBubble(
     }
 }
 
+/** The quoted message inside a reply bubble: the name is display text. */
+@Composable
+private fun ReplyQuoteCard(quote: ReplyQuote) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.small)
+            .background(chatColors.bubbleTextSecondary.copy(alpha = 0.12f))
+            .padding(horizontal = 8.dp, vertical = 5.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .width(3.dp)
+                .heightIn(min = 30.dp)
+                .background(MaterialTheme.colorScheme.primary),
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Column {
+            Text(
+                text = quote.senderName,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text = quote.excerpt,
+                style = MaterialTheme.typography.labelSmall,
+                color = chatColors.bubbleTextSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** The bar above the composer that shows what the next message answers. */
+@Composable
+private fun ReplyPreviewBar(name: String, excerpt: String, onClose: () -> Unit) {
+    NeuSurface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 4.dp),
+        shape = MaterialTheme.shapes.medium,
+        elevation = 3.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.chat_reply),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = excerpt,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onClose),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = MeshIcons.Close,
+                    fontFamily = FontAwesomeSolid,
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
 /** Renders one attachment inside its bubble: an image, a named file, or a voice note. */
 @Composable
-private fun AttachmentContent(attachment: MessageAttachment, body: String) {
-    when (attachment.kind) {
+private fun AttachmentContent(attachment: MessageAttachment, body: String) {    when (attachment.kind) {
         MessageAttachmentKind.IMAGE -> {
             val bitmap = remember(body) {
                 val bytes = AttachmentCodec.decode(body)?.content
