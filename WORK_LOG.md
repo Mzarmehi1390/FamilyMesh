@@ -1,5 +1,33 @@
 # FamilyMesh Work Log
 
+## 2026-02-24 — Welcome screen, in-app language and theme, and a livelier UI
+
+- New `AppearanceSettings` (interface in `core/common`, DataStore
+  implementation in `core/storage`): language `fa`/`en`, theme mode
+  `system`/`light`/`dark`, and the welcome-done flag. Wired in `AppModule`.
+- **Welcome screen** (`app/ui/welcome/WelcomeScreen.kt`): a fresh install opens
+  it first — the app's tagline, the language as two raised cards
+  (فارسی / English, each written in its own language on purpose), the theme as
+  three chips, and a Start button that records the choice and never returns.
+  The screen enters with a fade and slide.
+- **In-app language**: `FamilyMeshApp` wraps the tree in a locale-wrapped
+  context, configuration, and layout direction, so switching to English
+  re-reads every resource and mirrors the layout with no restart. The same two
+  choices sit in the setup list's new *Appearance and language* section as
+  radio dialogs that save on pick.
+- **In-app theme**: `MainActivity` reads the theme mode and passes it to
+  `FamilyMeshTheme`; system, light, and dark apply at once.
+- **The + button sits low again**: it left the Scaffold's floating slot and is
+  placed 4 dp above the tab bar's panel, the list keeps 88 dp of bottom room,
+  and its background gutter reaches the screen edge so the bar reads as part
+  of the bottom, not as a panel floating high.
+- **Livelier UI**: screen changes cross-fade with a slide (`AnimatedContent`),
+  `NeuButton` sinks and shrinks under the finger instead of a ripple, tab chips
+  scale and tint on selection and press, and the FAB scales on press.
+- Strings: welcome and appearance rows in both `values/` and `values-en/`.
+
+# FamilyMesh Work Log
+
 ## 2026-02-24 — Real neomorphism, Android 15 nav-bar insets, and one fewer tab
 
 - `neuRaised` rewritten to draw true neomorphic depth: the shape is drawn twice

@@ -11,16 +11,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,9 +34,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.familymesh.app.R
 import com.familymesh.app.ui.components.MeshTopBar
+import com.familymesh.core.common.domain.AppearanceSettings
 import com.familymesh.core.designsystem.FontAwesomeSolid
 import com.familymesh.core.designsystem.MeshIcons
 import com.familymesh.core.designsystem.NeuSurface
+import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
 
 /** The setup destinations, one screen each. */
 enum class SetupRoute {
@@ -67,6 +75,14 @@ fun SetupSettingsScreen(onBack: () -> Unit) {
 
 @Composable
 private fun SetupRoot(onOpen: (SetupRoute) -> Unit, onBack: () -> Unit) {
+    val appearance: AppearanceSettings = koinInject()
+    val coroutineScope = rememberCoroutineScope()
+    val language by appearance.observeLanguage()
+        .collectAsState(initial = AppearanceSettings.LANGUAGE_FA)
+    val themeMode by appearance.observeThemeMode()
+        .collectAsState(initial = AppearanceSettings.THEME_SYSTEM)
+    var languageDialog by remember { mutableStateOf(false) }
+    var themeDialog by remember { mutableStateOf(false) }
     SetupScreen(title = stringResource(R.string.nav_setup), onBack = onBack) { innerPadding ->
         Column(
             modifier = Modifier
@@ -97,6 +113,26 @@ private fun SetupRoot(onOpen: (SetupRoute) -> Unit, onBack: () -> Unit) {
                     onClick = { onOpen(SetupRoute.LOCK) },
                 )
             }
+            SetupSection(title = stringResource(R.string.appearance_section)) {
+                SetupNavigationRow(
+                    title = stringResource(R.string.appearance_row_language),
+                    // A language's name is written in that language, so the
+                    // two labels do not translate.
+                    subtitle = if (language == AppearanceSettings.LANGUAGE_EN) "English" else "فارسی",
+                    onClick = { languageDialog = true },
+                )
+                SetupNavigationRow(
+                    title = stringResource(R.string.appearance_row_theme),
+                    subtitle = stringResource(
+                        when (themeMode) {
+                            AppearanceSettings.THEME_LIGHT -> R.string.theme_light
+                            AppearanceSettings.THEME_DARK -> R.string.theme_dark
+                            else -> R.string.theme_system
+                        },
+                    ),
+                    onClick = { themeDialog = true },
+                )
+            }
             SetupSection(title = stringResource(R.string.setup_root_advanced_section)) {
                 SetupNavigationRow(
                     title = stringResource(R.string.setup_row_owner),
@@ -121,6 +157,75 @@ private fun SetupRoot(onOpen: (SetupRoute) -> Unit, onBack: () -> Unit) {
             }
         }
     }
+    if (languageDialog) {
+        AppearanceDialog(
+            title = stringResource(R.string.appearance_row_language),
+            options = listOf(
+                "فارسی" to AppearanceSettings.LANGUAGE_FA,
+                "English" to AppearanceSettings.LANGUAGE_EN,
+            ),
+            selected = language,
+            onSelect = { value ->
+                languageDialog = false
+                coroutineScope.launch { appearance.setLanguage(value) }
+            },
+            onDismiss = { languageDialog = false },
+        )
+    }
+    if (themeDialog) {
+        AppearanceDialog(
+            title = stringResource(R.string.appearance_row_theme),
+            options = listOf(
+                stringResource(R.string.theme_system) to AppearanceSettings.THEME_SYSTEM,
+                stringResource(R.string.theme_light) to AppearanceSettings.THEME_LIGHT,
+                stringResource(R.string.theme_dark) to AppearanceSettings.THEME_DARK,
+            ),
+            selected = themeMode,
+            onSelect = { value ->
+                themeDialog = false
+                coroutineScope.launch { appearance.setThemeMode(value) }
+            },
+            onDismiss = { themeDialog = false },
+        )
+    }
+}
+
+/** One choice dialog: a radio list; picking a row saves and closes. */
+@Composable
+private fun AppearanceDialog(
+    title: String,
+    options: List<Pair<String, String>>,
+    selected: String,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title, style = MaterialTheme.typography.titleMedium) },
+        text = {
+            Column {
+                options.forEach { (label, value) ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onSelect(value) }
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = value == selected, onClick = { onSelect(value) })
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.padding(start = 4.dp),
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.setup_cancel)) }
+        },
+    )
 }
 
 /** A screen of the setup flow: the shared bar above one scrollable column. */

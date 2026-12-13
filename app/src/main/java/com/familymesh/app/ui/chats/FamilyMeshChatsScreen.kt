@@ -1,7 +1,12 @@
 package com.familymesh.app.ui.chats
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,8 +23,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -36,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -131,29 +135,6 @@ fun FamilyMeshChatsScreen(
         topBar = {
             MeshTopBar(title = familyName, onOpenSetup = onOpenSetup)
         },
-        floatingActionButton = {
-            NeuSurface(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(CircleShape)
-                    .clickable(onClick = onOpenInvitations),
-                shape = CircleShape,
-                elevation = 8.dp,
-                color = MaterialTheme.colorScheme.primary,
-            ) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = MeshIcons.Plus,
-                        fontFamily = FontAwesomeSolid,
-                        fontSize = 18.sp,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                    )
-                }
-            }
-        },
         containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
         Box(
@@ -166,7 +147,9 @@ fun FamilyMeshChatsScreen(
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(vertical = 6.dp),
+                    // The bottom room keeps the last row clear of the floating
+                    // action button.
+                    contentPadding = PaddingValues(top = 6.dp, bottom = 88.dp),
                 ) {
                     item(key = "search") {
                         ChatsSearchField(
@@ -230,6 +213,47 @@ fun FamilyMeshChatsScreen(
                     }
                 }
             }
+            // The new-invitation control sits low, just above the tab bar, the
+            // way a chat app keeps its one main action under the thumb.
+            if (families.isNotEmpty()) {
+                ChatsFab(onClick = onOpenInvitations)
+            }
+        }
+    }
+}
+
+/** The floating action: a raised disc that sinks under the finger. */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.ChatsFab(onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.9f else 1f,
+        animationSpec = spring(stiffness = Spring.StiffnessMedium),
+        label = "chatsFabScale",
+    )
+    NeuSurface(
+        modifier = Modifier
+            .align(Alignment.BottomEnd)
+            .padding(end = 16.dp, bottom = 4.dp)
+            .size(56.dp)
+            .scale(scale)
+            .clip(CircleShape)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick),
+        shape = CircleShape,
+        elevation = 8.dp,
+        color = MaterialTheme.colorScheme.primary,
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = MeshIcons.Plus,
+                fontFamily = FontAwesomeSolid,
+                fontSize = 18.sp,
+                color = MaterialTheme.colorScheme.onPrimary,
+            )
         }
     }
 }

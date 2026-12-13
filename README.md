@@ -77,9 +77,11 @@ Successful runs publish the `familymesh-debug-apk` artifact for seven days.
 
 Every screen reads its text from `app/src/main/res/values/strings.xml` (Persian,
 the default) and `app/src/main/res/values-en/strings.xml` (English), so no screen
-holds its text inline. The Persian strings are the default for every locale the
-app has not translated, and no screen has been reviewed in an English
-(left-to-right) layout yet.
+holds its text inline. The language is a choice in the app
+(`AppearanceSettings`): the welcome screen offers Persian and English once, and
+the setup list's appearance section switches them at any time. The switch wraps
+the context in the chosen locale, so every screen re-reads its resources and
+the layout mirrors without restarting the app.
 
 ## Fonts
 
@@ -96,7 +98,10 @@ app has not translated, and no screen has been reviewed in an English
 The app follows Telegram's palette in both directions: a white list and blue
 accents in light mode, and a blue-grey dark mode (background `#1A2533`, list and
 bar `#22303E`, incoming bubble `#26343F`, outgoing bubble `#2B5278`) instead of
-a black one. `FamilyMeshTheme` carries both schemes and the chat-only colors
+a black one. The mode is the user's choice, kept in the preferences store
+(`AppearanceSettings`): light, dark, or the system's, picked on the welcome
+screen and in setup, and the activity's theme follows it.
+`FamilyMeshTheme` carries both schemes and the chat-only colors
 (bubbles, composer, date chip, delivered check, online state) that Material does
 not have.
 
@@ -164,7 +169,9 @@ The chat list, a chat, invitations, and setup share one app bar,
 settings control. The app opens on the chat list of the chosen family, a chat
 keeps the conversation in view, and every technical action stays behind the
 chat's header menu. The setup list carries a back action that returns to the
-chat list, so the gear on the chat list is not a one-way door.
+chat list, so the gear on the chat list is not a one-way door. Screen changes
+cross-fade with a small slide, the chat-list action button sits low, just above
+the tab bar, and the tab bar's chips scale under the finger.
 
 Setup is a settings list (`ui/setup/SetupSettingsScreen.kt`), not one long page:
 a row per task opens its own screen — families and authenticated devices, device
@@ -252,11 +259,14 @@ in `GroupFanoutTest`.
 
 ## Help, onboarding, and the lock
 
-A fresh install with no family anywhere opens **Help and about** first —
-what the app is, the six steps that connect two devices, how a chat
-behaves, the security model, and the honest limits — and the empty chat
+A fresh install opens the **Welcome** screen first — what the app is, and the
+two choices made before anything else: the language (Persian or English) and
+the theme (system, light, or dark) — then **Help and about** when no family
+exists anywhere: what the app is, the six steps that connect two devices, how a
+chat behaves, the security model, and the honest limits — and the empty chat
 list offers the invite action and the same help link. The setup list
-carries the help screen as its first row.
+carries the help screen as its first row, and its appearance section holds the
+language and theme choices again.
 
 The app lock opens with the enrolled fingerprint when the user turns
 biometric unlock on (`androidx.biometric`; the activity hosts the prompt),

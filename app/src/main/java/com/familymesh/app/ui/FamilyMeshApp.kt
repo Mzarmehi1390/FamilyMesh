@@ -3,11 +3,26 @@ package com.familymesh.app.ui
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.os.Build
+import android.text.TextUtils
+import android.view.View
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,46 +34,98 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.familymesh.app.R
+import com.familymesh.app.mesh.MeshNotifications
+import com.familymesh.app.mesh.MeshService
 import com.familymesh.app.ui.chats.FamilyMeshChatsScreen
 import com.familymesh.app.ui.invitations.FamilyMeshInvitationsScreen
 import com.familymesh.app.ui.lock.AppLockScreen
 import com.familymesh.app.ui.messaging.FamilyMeshChatScreen
 import com.familymesh.app.ui.setup.SetupHelpScreen
 import com.familymesh.app.ui.setup.SetupSettingsScreen
-import com.familymesh.app.mesh.MeshNotifications
-import com.familymesh.app.mesh.MeshService
-import com.familymesh.core.common.domain.FamilySpaceRepository
+import com.familymesh.app.ui.welcome.WelcomeScreen
 import com.familymesh.core.common.domain.AppLockRepository
+import com.familymesh.core.common.domain.AppearanceSettings
+import com.familymesh.core.common.domain.FamilySpaceRepository
 import com.familymesh.core.designsystem.FontAwesomeSolid
 import com.familymesh.core.designsystem.MeshIcons
 import com.familymesh.core.designsystem.neuRaised
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import java.util.Locale
+import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 /** The app: the chat list, one chat, invitations, and setup. */
 @Composable
 fun FamilyMeshApp() {
+    val appearance: AppearanceSettings = koinInject()
+    val coroutineScope = rememberCoroutineScope()
+    val language by appearance.observeLanguage()
+        .collectAsState(initial = AppearanceSettings.LANGUAGE_FA)
+    // The in-app language: a wrapped context and configuration whose locale is
+    // the chosen one, so every screen reads its own resources through them and
+    // the layout mirrors for Persian.
+    val context = LocalContext.current
+    val configuration = remember(language, context) {
+        Configuration(context.resources.configuration).apply {
+            setLocale(Locale(language))
+        }
+    }
+    val localizedContext = remember(language, context) {
+        context.createConfigurationContext(configuration)
+    }
+    val layoutDirection = remember(language) {
+        if (TextUtils.getLayoutDirectionFromLocale(Locale(language)) ==
+            View.LAYOUT_DIRECTION_RTL
+        ) {
+            LayoutDirection.Rtl
+        } else {
+            LayoutDirection.Ltr
+        }
+    }
+    CompositionLocalProvider(
+        LocalContext provides localizedContext,
+        LocalConfiguration provides configuration,
+        LocalLayoutDirection provides layoutDirection,
+    ) {
+        AppContent(onWelcomeDone = { coroutineScope.launch { appearance.setWelcomeDone() } })
+    }
+}
+
+@Composable
+private fun AppContent(onWelcomeDone: () -> Unit) {
+    val appearance: AppearanceSettings = koinInject()
+    val coroutineScope = rememberCoroutineScope()
+    val welcomeDone by appearance.observeWelcomeDone().collectAsState(initial = null)
+    if (welcomeDone == false) {
+        WelcomeScreen(onDone = onWelcomeDone)
+        return
+    }
     val familySpaceRepository: FamilySpaceRepository = koinInject()
     val families by familySpaceRepository.observeFamilySpaces().collectAsState(initial = emptyList())
     // A first run with no family anywhere opens the guide instead of an empty
@@ -122,27 +189,36 @@ fun FamilyMeshApp() {
                 .padding(innerPadding)
                 .fillMaxSize(),
         ) {
-            when (screen) {
-                null -> Unit
-                Screen.CHATS -> FamilyMeshChatsScreen(
-                    onOpenChat = { familySpaceId, peerDeviceKeyId ->
-                        chatFamilySpaceId = familySpaceId
-                        chatPeerDeviceKeyId = peerDeviceKeyId
-                        screen = Screen.CHAT
-                    },
-                    onOpenInvitations = { screen = Screen.INVITATIONS },
-                    onOpenSetup = { screen = Screen.SETUP },
-                    onOpenHelp = { screen = Screen.HELP },
-                )
-                Screen.CHAT -> FamilyMeshChatScreen(
-                    initialFamilySpaceId = chatFamilySpaceId,
-                    initialPeerDeviceKeyId = chatPeerDeviceKeyId,
-                    onBack = { screen = Screen.CHATS },
-                )
-                Screen.INVITATIONS ->
-                    FamilyMeshInvitationsScreen(onBack = { screen = Screen.CHATS })
-                Screen.SETUP -> SetupSettingsScreen(onBack = { screen = Screen.CHATS })
-                Screen.HELP -> SetupHelpScreen(onBack = { screen = Screen.CHATS })
+            AnimatedContent(
+                targetState = screen,
+                transitionSpec = {
+                    (fadeIn(tween(180)) + slideInVertically(tween(240)) { it / 20 })
+                        .togetherWith(fadeOut(tween(120)))
+                },
+                label = "screen",
+            ) { current ->
+                when (current) {
+                    null -> Unit
+                    Screen.CHATS -> FamilyMeshChatsScreen(
+                        onOpenChat = { familySpaceId, peerDeviceKeyId ->
+                            chatFamilySpaceId = familySpaceId
+                            chatPeerDeviceKeyId = peerDeviceKeyId
+                            screen = Screen.CHAT
+                        },
+                        onOpenInvitations = { screen = Screen.INVITATIONS },
+                        onOpenSetup = { screen = Screen.SETUP },
+                        onOpenHelp = { screen = Screen.HELP },
+                    )
+                    Screen.CHAT -> FamilyMeshChatScreen(
+                        initialFamilySpaceId = chatFamilySpaceId,
+                        initialPeerDeviceKeyId = chatPeerDeviceKeyId,
+                        onBack = { screen = Screen.CHATS },
+                    )
+                    Screen.INVITATIONS ->
+                        FamilyMeshInvitationsScreen(onBack = { screen = Screen.CHATS })
+                    Screen.SETUP -> SetupSettingsScreen(onBack = { screen = Screen.CHATS })
+                    Screen.HELP -> SetupHelpScreen(onBack = { screen = Screen.CHATS })
+                }
             }
         }
     }
@@ -152,28 +228,28 @@ fun FamilyMeshApp() {
 private fun BottomTabs(selected: Screen, onSelect: (Screen) -> Unit) {
     Row(
         modifier = Modifier
-            // Android 15 enforces edge-to-edge, so without this the gesture
-            // navigation bar sits on top of the tabs. On older versions the
-            // inset is zero and nothing changes.
-            .navigationBarsPadding()
             .fillMaxWidth()
+            // The background reaches the screen edge, so the gesture navigation
+            // bar's area reads as part of the bar, not as a panel floating
+            // above it; the raised panel starts above the inset.
             .background(MaterialTheme.colorScheme.background)
+            .navigationBarsPadding()
             .padding(horizontal = 8.dp, vertical = 6.dp)
             .neuRaised(shape = MaterialTheme.shapes.large, elevation = 6.dp)
             .padding(vertical = 4.dp),
     ) {
-            TabItem(
-                glyph = MeshIcons.Chats,
-                label = stringResource(R.string.nav_chats),
-                selected = selected == Screen.CHATS,
-                onClick = { onSelect(Screen.CHATS) },
-            )
-            TabItem(
-                glyph = MeshIcons.Invitations,
-                label = stringResource(R.string.nav_invitations),
-                selected = selected == Screen.INVITATIONS,
-                onClick = { onSelect(Screen.INVITATIONS) },
-            )
+        TabItem(
+            glyph = MeshIcons.Chats,
+            label = stringResource(R.string.nav_chats),
+            selected = selected == Screen.CHATS,
+            onClick = { onSelect(Screen.CHATS) },
+        )
+        TabItem(
+            glyph = MeshIcons.Invitations,
+            label = stringResource(R.string.nav_invitations),
+            selected = selected == Screen.INVITATIONS,
+            onClick = { onSelect(Screen.INVITATIONS) },
+        )
     }
 }
 
@@ -184,35 +260,58 @@ private fun androidx.compose.foundation.layout.RowScope.TabItem(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val color = if (selected) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = when {
+            pressed -> 0.92f
+            selected -> 1.06f
+            else -> 1f
+        },
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "tabScale",
+    )
+    val tint by animateColorAsState(
+        targetValue = if (selected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        animationSpec = tween(180),
+        label = "tabTint",
+    )
+    val chipColor by animateColorAsState(
+        targetValue = if (selected) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surface
+        },
+        animationSpec = tween(180),
+        label = "tabChip",
+    )
     Column(
         modifier = Modifier
             .weight(1f)
             .clip(MaterialTheme.shapes.small)
-            .clickable(onClick = onClick)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
             modifier = Modifier
                 .size(28.dp)
+                .scale(scale)
                 .clip(CircleShape)
-                .background(
-                    if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
-                ),
+                .background(chipColor),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text = glyph, fontFamily = FontAwesomeSolid, fontSize = 15.sp, color = color)
+            Text(text = glyph, fontFamily = FontAwesomeSolid, fontSize = 15.sp, color = tint)
         }
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
-            color = color,
+            color = tint,
         )
     }
 }

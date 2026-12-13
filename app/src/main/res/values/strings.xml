@@ -485,4 +485,16 @@
     <string name="lock_biometric_title">باز کردن با اثر انگشت</string>
     <string name="lock_biometric_negative">استفاده از رمز</string>
     <string name="lock_biometric_failed">اثر انگشت تأیید نشد؛ رمز را وارد کن.</string>
+
+    <!-- Welcome and appearance -->
+    <string name="welcome_tagline">پیام‌رسان خانوادگی؛ رمزگذاری‌شده از سر تا سر، بدون سرور و بدون اینترنت.</string>
+    <string name="welcome_language">زبان</string>
+    <string name="welcome_theme">تم</string>
+    <string name="welcome_start">شروع</string>
+    <string name="appearance_section">ظاهر و زبان</string>
+    <string name="appearance_row_language">زبان برنامه</string>
+    <string name="appearance_row_theme">تم برنامه</string>
+    <string name="theme_system">هماهنگ با سیستم</string>
+    <string name="theme_light">روشن</string>
+    <string name="theme_dark">تیره</string>
 </resources>
