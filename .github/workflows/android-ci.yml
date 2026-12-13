@@ -68,12 +68,12 @@ jobs:
             | while IFS= read -r line; do echo "::error::$line"; done
       # Gradle's console shows only the first line of a test failure, so the
       # JUnit XML reports — which carry the full stack trace — are echoed here
-      # for a failing run.
+      # for a failing run, the message and the topmost frames only.
       - name: Show failed test stacks
         if: failure()
         run: |
           find app/build/test-results -name "TEST-*.xml" -print0 2>/dev/null \
-            | xargs -0 -r grep -A 60 "<failure" || true
+            | xargs -0 -r grep -m 1 -A 35 "<failure" || true
       - name: Assemble debug APK
         run: bash ./gradlew assembleDebug
       - name: Generate Room schema snapshot
