@@ -152,6 +152,7 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Add the family group conversation: one sealed envelope per member, a merged view, sender names, and a whole-family retry (fan-out proven on three linked identities)
 - [x] Draw the interactive surfaces in neomorphism (bubbles, the action button, the setup panels)
 - [x] Lead the setup list with a start-here group and keep the manual ceremony under advanced
+- [x] Fold the agreement-key and recovery cards under advanced in the peer settings
 
 ## Milestone 5 — Hardening and release
 

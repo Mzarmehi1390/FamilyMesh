@@ -141,6 +141,12 @@ acceptance and the finalization, this device's profile and identity, and the
 privacy statements. The chat list can also be searched by peer key or last
 message, and each row carries the time of its last message.
 
+The peer settings screen opens with one sentence: choose the family and tap
+the peer device, and the other cards are status and security. The two everyday
+controls stay in view; the agreement-key cards and the recovery rotation are
+folded under *Advanced*, so a conversation does not open onto six technical
+cards.
+
 The look follows Telegram and the flow follows
 [zemzeme](https://github.com/whisperbit-labs/zemzeme-android), which solves the
 same problem: the home screen is the conversation list, one tap opens a chat, one

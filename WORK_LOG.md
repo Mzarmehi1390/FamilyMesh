@@ -2343,3 +2343,33 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   misses the app bar, the lock screen, and the invitation screen.
 - Next exact action: read the run, then fold the devices, key, rotation, and
   privacy cards under an advanced section and extend the style to the lock screen.
+
+
+
+## 2026-12-13 — Peer settings fits on one screen again
+
+### Work completed
+
+- The peer settings screen now opens with the two controls a conversation
+  needs — the family, the peer device, and the radio that reaches it — and the
+  two agreement-key cards and the recovery rotation are folded under an
+  **Advanced** toggle. That is four technical cards a user no longer scrolls
+  past before sending a message.
+- The hint added in the previous entry stays at the top, so the screen says what
+  to do before anything else; the toggle says *Advanced: keys and rotation* and
+  *Hide advanced* in both languages.
+
+### Verification
+
+- The previous run (`b60f43d`, the hint and the neomorphic sweep) passed.
+  The `verify` job for this push compiles and tests the fold; nothing was seen
+  on a device, so the collapsed state and the toggle are compiled, not opened.
+
+### Limitations and next exact action
+
+- The radio and peer-selection cards still share the screen with the leave and
+  privacy cards; folding those too is the next cut.
+- Neomorphism still misses the app bar, the lock screen, and the invitation
+  screen.
+- Next exact action: read the run, then extend the neomorphic style to the lock
+  screen and review the shadow contrast there.
