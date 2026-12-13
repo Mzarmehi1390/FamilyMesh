@@ -147,6 +147,7 @@
     <string name="nav_chat">Chat</string>
     <string name="nav_invitations">Invitations</string>
     <string name="chat_settings_title">Peer settings</string>
+    <string name="chat_settings_hint">To start, two things are enough: choose the family and tap the peer device. The other cards show status and security and are not needed for an everyday conversation.</string>
     <string name="chat_radio_section">Radio</string>
     <string name="chat_no_conversation">No conversation yet</string>
     <string name="chat_choose_peer_hint">Choose a family and a peer device from the chat menu.</string>

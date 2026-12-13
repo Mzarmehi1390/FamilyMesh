@@ -1670,6 +1670,12 @@ private fun PeerSettingsScreen(
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
+        Text(
+            text = stringResource(R.string.chat_settings_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
 
         SettingsCard(title = stringResource(R.string.chat_radio_section)) {
             Text(

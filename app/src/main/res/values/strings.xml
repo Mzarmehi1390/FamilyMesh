@@ -147,6 +147,7 @@
     <string name="nav_chat">گفت‌وگو</string>
     <string name="nav_invitations">دعوت‌نامه</string>
     <string name="chat_settings_title">تنظیمات همتا</string>
+    <string name="chat_settings_hint">برای شروع فقط دو کار لازم است: خانواده را انتخاب کن و دستگاه همتا را بزن. بقیه‌ی کارت‌ها وضعیت و امنیت را نشان می‌دهند و برای گفت‌وگوی روزمره لازم نیستند.</string>
     <string name="chat_radio_section">مسیر بی‌سیم</string>
     <string name="chat_no_conversation">هنوز گفت‌وگویی نیست</string>
     <string name="chat_choose_peer_hint">از منوی گفت‌وگو، خانواده و دستگاه همتا را انتخاب کن.</string>
