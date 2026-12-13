@@ -119,20 +119,22 @@ The interactive surfaces are drawn in neomorphism
 colour and gets its depth from two tinted shadows — a light one for the
 top-start edge and a dark one for the bottom-end edge — so a conversation
 row, a bubble, the attach and send controls, the chat-list action button,
-and every setup panel look pressed out of the page instead of floating above
-it. The lock screen's unlock control is raised now too; the app bar and
-the settings rows keep their flatter surfaces for now.
+the app bar, and every setup panel look pressed out of the page instead of
+floating above it. The invitation screen keeps plain Material buttons, because
+its rows are codes to copy rather than controls to reach for.
 It is a drawing style only: a control keeps its label, its TalkBack
 description, and its touch target, and the pressed state does not replace a
 click.
 
 ## Accessibility
 
-Every icon control is at least a 48 dp touch target, the app bar's two controls
-carry a TalkBack description from the resources, and the layouts use start/end so
-the platform mirrors them. The review, with what is still below the minimum and
-what a device session must check, is in
-[docs/accessibility.md](docs/accessibility.md).
+Every icon control is at least a 48 dp touch target, the invitation screen's
+action buttons and the peer settings' choice rows are 48 dp rows, the app bar's
+two controls carry a TalkBack description from the resources, a delivery mark is
+announced as its state rather than as its glyph, and a choice row is a selectable
+row with the radio role. The layouts use start/end throughout, so the platform
+mirrors them. The review, with what is still unchecked and what a device session
+must check, is in [docs/accessibility.md](docs/accessibility.md).
 
 ## Screens
 

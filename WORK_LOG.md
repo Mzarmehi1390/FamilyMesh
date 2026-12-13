@@ -2461,3 +2461,53 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   been looked at on a device.
 - Next exact action: read the run, then raise the invitation buttons and give the
   delivery marks a state description.
+
+
+
+## 2026-12-13 — The delivery state compiled, the last small targets, and a raised app bar
+
+### Work completed
+
+- The delivery mark's state description compiled the wrong way in the chat list:
+  `stringResource` sat inside `Modifier.semantics {}`, whose lambda is not a
+  composable function, so `d6294a0` failed `verify` with
+  `@Composable invocations can only happen from the context of a @Composable
+  function` at `FamilyMeshChatsScreen.kt:439`. The label is read in the row's
+  body now and the semantics block only assigns it — what the chat screen
+  already did.
+- The invitation screen's buttons were the last controls under Material's 48 dp:
+  create, copy the invitation, inspect, confirm and store, create the claim,
+  delete, copy the claim, and revoke, plus the family, role, and lifetime
+  choices. Each is a 48 dp row now, and the screen's actions span its width
+  (`ui/invitations/FamilyMeshInvitationsScreen.kt`).
+- A peer settings choice row (a family, a device) was a text row inside a card;
+  it is a 48 dp `selectable` row with `Role.RadioButton`
+  (`ui/messaging/FamilyMeshChatScreen.kt`), so it is announced as a radio
+  button with its chosen state.
+- The app bar is a raised panel now, `neuRaised` with the system's large shape,
+  so every screen's header takes the depth the rows below it have
+  (`ui/components/MeshTopBar.kt`).
+- `docs/accessibility.md` and the README record what changed, and what is now
+  unchecked rather than unmet.
+
+### Verification
+
+- The `verify` job for this push compiles the app, runs the unit tests, and
+  writes the Room schema artifact; the previous run (`74aae0d`) passed. Nothing
+  was seen on a device: the raised app bar and the wider choice rows are
+  compiled, not looked at, and TalkBack was not run.
+
+### Limitations and next exact action
+
+- Neomorphism now covers the chat list, a chat, the peer settings panels, the
+  lock gate, and the app bar; the invitation screen keeps plain Material
+  buttons on purpose, since it is a list of codes to copy.
+- The setup screens' and peer settings' Material buttons keep Material 3's own
+  height; that Material draws them in a 48 dp interactive size is trusted, not
+  measured.
+- The shadow contrast, the English (left-to-right) layout, and every TalkBack
+  claim still need the device session in `docs/accessibility.md`, and the
+  two-phone checklist in `docs/verification.md` still needs two Android 12+
+  phones and the debug APK.
+- Next exact action: run the two-phone checklist, which is the only phase no
+  automated run can reach.

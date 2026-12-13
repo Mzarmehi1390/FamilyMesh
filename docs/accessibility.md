@@ -14,6 +14,12 @@ Material asks for a 48 dp target. These were smaller and are now 48 dp:
   (`ui/messaging/FamilyMeshChatScreen.kt`).
 - The composer's attach control: 40 → **48 dp**, and its send control:
   46 → **48 dp**.
+- The invitation screen's buttons (create, copy the invitation, inspect,
+  confirm and store, create the claim, delete, copy the claim, revoke, and the
+  family, role and lifetime choices): a text-height `OutlinedButton` → **48 dp**
+  (`ui/invitations/FamilyMeshInvitationsScreen.kt`).
+- The peer settings' choice rows (a family, a device): a text row inside a
+  card → a **48 dp** row (`ui/messaging/FamilyMeshChatScreen.kt`).
 
 Already at or above the minimum:
 
@@ -22,10 +28,9 @@ Already at or above the minimum:
 - A setup row is one full-width target (about 56 dp tall).
 - The lock screen's unlock and fingerprint controls are full-width rows.
 
-Still below the minimum, and the next cut: the invitation screen's revoke and
-copy buttons are default-height `OutlinedButton`s (40 dp is not null but their
-height follows the text). The choice rows in the peer settings are text rows
-inside a card, so their target is the text height.
+Not measured: the setup screens' and peer settings' Material buttons, which keep
+Material 3's own height. Material 3 draws its buttons inside a 48 dp interactive
+size, and that is trusted here rather than measured on a device.
 
 ## Labels and state
 
@@ -40,6 +45,9 @@ inside a card, so their target is the text height.
 - The chat screen's empty state and status lines are text, so they are read
   normally.
 - The composer's placeholder is a string resource, so its purpose is read.
+- A peer settings choice row is a `selectable` row with `Role.RadioButton`, so
+  a screen reader announces it as a radio button and says whether it is the
+  chosen family or device, instead of reading it as plain text.
 
 ## Contrast
 
@@ -71,3 +79,8 @@ inside a card, so their target is the text height.
    time.
 5. An English (left-to-right) layout mirrors the rows and keeps the arrows
    pointing outwards.
+6. A peer settings choice row is read as a radio button, and the chosen family
+   or device is the one announced as selected.
+7. The app bar keeps its title's contrast now that it is a raised panel: the
+   panel takes the surface colour and the page colour stays around it, so the
+   title is read against the same colour it was read against before.
