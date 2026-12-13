@@ -183,6 +183,12 @@ class RemovalPropagationServiceTest {
                     requestId: String,
                 ): PendingEnrollmentRequest? = null
 
+                override suspend fun recordVerifiedInvitation(
+                    familySpaceId: String,
+                    requestId: String,
+                    invitationId: String,
+                ): Boolean = false
+
                 override suspend fun findFinalized(
                     familySpaceId: String,
                     requestId: String,

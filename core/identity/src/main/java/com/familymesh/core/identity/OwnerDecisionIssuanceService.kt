@@ -68,6 +68,7 @@ class OwnerDecisionIssuanceService(
                     decidedAtEpochMillis = signed.decidedAtEpochMillis,
                     decisionText = decisionText,
                     recordedAtEpochMillis = recordedAtEpochMillis,
+                    invitationId = signed.invitationId,
                 )
             )
         } catch (_: Exception) {

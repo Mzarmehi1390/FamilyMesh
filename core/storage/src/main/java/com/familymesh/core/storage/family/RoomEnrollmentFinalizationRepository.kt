@@ -36,8 +36,22 @@ class RoomEnrollmentFinalizationRepository(
                 createdAtEpochMillis = it.createdAtEpochMillis,
                 expiresAtEpochMillis = it.expiresAtEpochMillis,
                 receivedAtEpochMillis = it.receivedAtEpochMillis,
+                displayName = it.displayName,
+                invitationId = it.invitationId,
             )
         }
+
+    override suspend fun recordVerifiedInvitation(
+        familySpaceId: String,
+        requestId: String,
+        invitationId: String,
+    ): Boolean {
+        if (invitationId.isBlank() || invitationId.length > MAX_INVITATION_ID_LENGTH) return false
+        if (dao.bindPendingRequestInvitation(familySpaceId, requestId, invitationId) > 0) return true
+        // The update matched no row: the request is gone, or it already holds a
+        // binding. The same invitation again is not an error.
+        return dao.getPendingRequest(familySpaceId, requestId)?.invitationId == invitationId
+    }
 
     override suspend fun findFinalized(
         familySpaceId: String,
@@ -79,5 +93,6 @@ class RoomEnrollmentFinalizationRepository(
     private companion object {
         const val MAX_PUBLIC_KEY_BASE64_LENGTH = 1024
         const val MAX_SIGNATURE_BASE64_LENGTH = 512
+        const val MAX_INVITATION_ID_LENGTH = 128
     }
 }

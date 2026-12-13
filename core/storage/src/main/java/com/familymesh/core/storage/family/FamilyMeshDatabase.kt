@@ -73,6 +73,8 @@ data class PendingEnrollmentRequestEntity(
     val receivedAtEpochMillis: Long,
     @ColumnInfo(defaultValue = "''")
     val displayName: String = "",
+    @ColumnInfo(defaultValue = "''")
+    val invitationId: String = "",
 )
 
 @Entity(
@@ -286,6 +288,20 @@ interface EnrollmentNonceDao {
 
     @Query("DELETE FROM pending_enrollment_requests WHERE familySpaceId = :familySpaceId AND requestId = :requestId")
     suspend fun deletePendingRequest(familySpaceId: String, requestId: String): Int
+
+    /**
+     * Binds the invitation a verified claim named (ADR 0037) and only when the
+     * request is still pending and unbound, so the first binding wins.
+     */
+    @Query(
+        "UPDATE pending_enrollment_requests SET invitationId = :invitationId " +
+            "WHERE familySpaceId = :familySpaceId AND requestId = :requestId AND invitationId = ''"
+    )
+    suspend fun bindPendingRequestInvitation(
+        familySpaceId: String,
+        requestId: String,
+        invitationId: String,
+    ): Int
 
     @Query("SELECT * FROM authenticated_family_devices WHERE familySpaceId = :familySpaceId AND requestId = :requestId LIMIT 1")
     suspend fun getAuthenticatedDevice(familySpaceId: String, requestId: String): AuthenticatedFamilyDeviceEntity?
@@ -578,6 +594,8 @@ data class OwnerIssuedDecisionEntity(
     val decidedAtEpochMillis: Long,
     val decisionText: String,
     val recordedAtEpochMillis: Long,
+    @ColumnInfo(defaultValue = "''")
+    val invitationId: String = "",
 )
 
 @Dao
@@ -614,7 +632,8 @@ interface OwnerDecisionDao {
                 existing.applicantDeviceKeyId == entity.applicantDeviceKeyId &&
                 existing.ownerDeviceKeyId == entity.ownerDeviceKeyId &&
                 existing.decidedAtEpochMillis == entity.decidedAtEpochMillis &&
-                existing.decisionText == entity.decisionText
+                existing.decisionText == entity.decisionText &&
+                existing.invitationId == entity.invitationId
             ) {
                 "ALREADY_RECORDED"
             } else {
@@ -674,7 +693,7 @@ interface FamilySpaceDao {
 
 @Database(
     entities = [FamilySpaceEntity::class, FamilyMemberEntity::class, ConsumedEnrollmentNonceEntity::class, PendingEnrollmentRequestEntity::class, InitialOwnerTrustEntity::class, TrustedInitialOwnerEntity::class, EnrollmentDecisionEntity::class, AuthenticatedFamilyDeviceEntity::class, ConversationEntity::class, ChatMessageEntity::class, PeerAgreementKeyEntity::class, FamilyInvitationEntity::class, ReceivedInvitationEntity::class, ConversationChainEntity::class, OwnerIssuedDecisionEntity::class],
-    version = 15,
+    version = 16,
     exportSchema = true
 )
 abstract class FamilyMeshDatabase : RoomDatabase() {
@@ -921,11 +940,27 @@ abstract class FamilyMeshDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_15_16 = object : Migration(15, 16) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                // No invitation is bound on purpose for rows written before v16:
+                // those requests and decisions were made without a claim
+                // (ADR 0037).
+                database.execSQL(
+                    "ALTER TABLE pending_enrollment_requests " +
+                        "ADD COLUMN invitationId TEXT NOT NULL DEFAULT ''"
+                )
+                database.execSQL(
+                    "ALTER TABLE owner_issued_decisions " +
+                        "ADD COLUMN invitationId TEXT NOT NULL DEFAULT ''"
+                )
+            }
+        }
+
         internal fun migrationsForTesting(): Array<Migration> = arrayOf(
             MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4,
             MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
             MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13,
-            MIGRATION_13_14, MIGRATION_14_15,
+            MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16,
         )
 
         fun create(context: Context): FamilyMeshDatabase =
@@ -937,7 +972,7 @@ abstract class FamilyMeshDatabase : RoomDatabase() {
                 MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4,
                 MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
                 MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13,
-                MIGRATION_13_14, MIGRATION_14_15,
+                MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16,
             ).build()
     }
 }

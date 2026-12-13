@@ -27,6 +27,21 @@ enum class EnrollmentFinalizationResult { FINALIZED, ALREADY_FINALIZED, REQUEST_
 interface EnrollmentFinalizationRepository {
     fun observeAuthenticatedDevices(familySpaceId: String): Flow<List<AuthenticatedFamilyDevice>>
     suspend fun findPendingRequest(familySpaceId: String, requestId: String): PendingEnrollmentRequest?
+
+    /**
+     * Binds the invitation a verified claim named to the pending request
+     * (ADR 0037), and only when the request is still pending.
+     *
+     * The first binding wins: the same invitation again is `true` and writes
+     * nothing, a different invitation is `false` and writes nothing, and a
+     * request that is gone or a failed write is `false`.
+     */
+    suspend fun recordVerifiedInvitation(
+        familySpaceId: String,
+        requestId: String,
+        invitationId: String,
+    ): Boolean
+
     suspend fun findFinalized(
         familySpaceId: String,
         requestId: String,

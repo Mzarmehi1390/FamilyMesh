@@ -20,6 +20,12 @@ enum class EnrollmentDecisionOutcome { APPROVED, REJECTED }
 /**
  * A signed decision about one exact enrollment request. Approval here is a
  * portable owner statement only; it does not create a member or grant access.
+ *
+ * ADR 0037: [invitationId] names the invitation the request was verified
+ * against, and it is signed. A decision that names none keeps the version-1
+ * signed bytes, so every artifact issued before ADR 0037 still verifies; a
+ * decision that names one signs a version-2 payload in a separate domain, so an
+ * invitation can never be stripped off a decision and read as a version-1 one.
  */
 class SignedEnrollmentDecision(
     val familySpaceId: String,
@@ -29,6 +35,8 @@ class SignedEnrollmentDecision(
     val outcome: EnrollmentDecisionOutcome,
     val decidedAtEpochMillis: Long,
     signature: ByteArray,
+    /** The invitation this decision answers (ADR 0037); empty when it answers none. */
+    val invitationId: String = "",
 ) {
     private val signatureValue = signature.copyOf()
     val signature: ByteArray get() = signatureValue.copyOf()
@@ -39,12 +47,20 @@ class SignedEnrollmentDecision(
         require(applicantDeviceKeyId.isNotBlank() && applicantDeviceKeyId.length <= DevicePublicIdentity.MAX_KEY_ID_LENGTH)
         require(ownerDeviceKeyId.isNotBlank() && ownerDeviceKeyId.length <= DevicePublicIdentity.MAX_KEY_ID_LENGTH)
         require(decidedAtEpochMillis >= 0L)
+        require(invitationId.length <= MAX_FIELD_BYTES)
         require(signatureValue.isNotEmpty() && signatureValue.size <= MAX_SIGNATURE_BYTES)
     }
 
-    internal fun signingBytes(): ByteArray = decisionPayload(
-        familySpaceId, requestId, applicantDeviceKeyId, ownerDeviceKeyId, outcome, decidedAtEpochMillis,
-    )
+    internal fun signingBytes(): ByteArray = if (invitationId.isEmpty()) {
+        decisionPayload(
+            familySpaceId, requestId, applicantDeviceKeyId, ownerDeviceKeyId, outcome, decidedAtEpochMillis,
+        )
+    } else {
+        decisionPayloadWithInvitation(
+            familySpaceId, requestId, applicantDeviceKeyId, ownerDeviceKeyId, invitationId, outcome,
+            decidedAtEpochMillis,
+        )
+    }
 
     companion object {
         const val MAX_FIELD_BYTES = 256
@@ -80,12 +96,12 @@ class EnrollmentDecisionSigner(
         }
         val unsigned = SignedEnrollmentDecision(
             request.familySpaceId, request.requestId, request.deviceKeyId,
-            identity.keyId, outcome, decidedAtEpochMillis, byteArrayOf(1),
+            identity.keyId, outcome, decidedAtEpochMillis, byteArrayOf(1), request.invitationId,
         )
         return SignedEnrollmentDecision(
             unsigned.familySpaceId, unsigned.requestId, unsigned.applicantDeviceKeyId,
             unsigned.ownerDeviceKeyId, unsigned.outcome, unsigned.decidedAtEpochMillis,
-            messageSigner.sign(unsigned.signingBytes()),
+            messageSigner.sign(unsigned.signingBytes()), unsigned.invitationId,
         )
     }
 }
@@ -128,19 +144,30 @@ object EnrollmentDecisionVerifier {
 /** Bounded, versioned text envelope for manually transferring a signed decision. */
 object EnrollmentDecisionTextCodec {
     private const val PREFIX = "FMOD1."
-    private const val VERSION = 1
+    private const val VERSION_WITHOUT_INVITATION = 1
+    private const val VERSION_WITH_INVITATION = 2
     private const val MAX_PAYLOAD_BYTES = 2048
     private const val MAX_TEXT_LENGTH = 3000
 
     fun encode(decision: SignedEnrollmentDecision): String {
         val bytes = ByteArrayOutputStream()
         DataOutputStream(bytes).use { out ->
-            out.writeInt(VERSION)
-            out.writeUtf8(decision.familySpaceId, SignedEnrollmentDecision.MAX_FIELD_BYTES)
-            out.writeUtf8(decision.requestId, SignedEnrollmentDecision.MAX_FIELD_BYTES)
-            out.writeUtf8(decision.applicantDeviceKeyId, DevicePublicIdentity.MAX_KEY_ID_LENGTH)
-            out.writeUtf8(decision.ownerDeviceKeyId, DevicePublicIdentity.MAX_KEY_ID_LENGTH)
-            out.writeUtf8(decision.outcome.name, 16)
+            if (decision.invitationId.isEmpty()) {
+                out.writeInt(VERSION_WITHOUT_INVITATION)
+                out.writeUtf8(decision.familySpaceId, SignedEnrollmentDecision.MAX_FIELD_BYTES)
+                out.writeUtf8(decision.requestId, SignedEnrollmentDecision.MAX_FIELD_BYTES)
+                out.writeUtf8(decision.applicantDeviceKeyId, DevicePublicIdentity.MAX_KEY_ID_LENGTH)
+                out.writeUtf8(decision.ownerDeviceKeyId, DevicePublicIdentity.MAX_KEY_ID_LENGTH)
+                out.writeUtf8(decision.outcome.name, 16)
+            } else {
+                out.writeInt(VERSION_WITH_INVITATION)
+                out.writeUtf8(decision.familySpaceId, SignedEnrollmentDecision.MAX_FIELD_BYTES)
+                out.writeUtf8(decision.requestId, SignedEnrollmentDecision.MAX_FIELD_BYTES)
+                out.writeUtf8(decision.applicantDeviceKeyId, DevicePublicIdentity.MAX_KEY_ID_LENGTH)
+                out.writeUtf8(decision.ownerDeviceKeyId, DevicePublicIdentity.MAX_KEY_ID_LENGTH)
+                out.writeUtf8(decision.invitationId, SignedEnrollmentDecision.MAX_FIELD_BYTES)
+                out.writeUtf8(decision.outcome.name, 16)
+            }
             out.writeLong(decision.decidedAtEpochMillis)
             out.writeBounded(decision.signature, SignedEnrollmentDecision.MAX_SIGNATURE_BYTES)
         }
@@ -154,11 +181,19 @@ object EnrollmentDecisionTextCodec {
         val raw = CanonicalBase64Url.decode(text.removePrefix(PREFIX))
         require(raw.isNotEmpty() && raw.size <= MAX_PAYLOAD_BYTES)
         val input = DataInputStream(ByteArrayInputStream(raw))
-        require(input.readInt() == VERSION) { "Unsupported decision version." }
+        val version = input.readInt()
+        require(version == VERSION_WITHOUT_INVITATION || version == VERSION_WITH_INVITATION) {
+            "Unsupported decision version."
+        }
         val family = input.readUtf8(SignedEnrollmentDecision.MAX_FIELD_BYTES)
         val request = input.readUtf8(SignedEnrollmentDecision.MAX_FIELD_BYTES)
         val applicant = input.readUtf8(DevicePublicIdentity.MAX_KEY_ID_LENGTH)
         val owner = input.readUtf8(DevicePublicIdentity.MAX_KEY_ID_LENGTH)
+        val invitation = if (version == VERSION_WITH_INVITATION) {
+            input.readUtf8(SignedEnrollmentDecision.MAX_FIELD_BYTES)
+        } else {
+            ""
+        }
         val outcome = try {
             EnrollmentDecisionOutcome.valueOf(input.readUtf8(16))
         } catch (_: IllegalArgumentException) {
@@ -167,7 +202,9 @@ object EnrollmentDecisionTextCodec {
         val timestamp = input.readLong()
         val signature = input.readBounded(SignedEnrollmentDecision.MAX_SIGNATURE_BYTES)
         require(input.available() == 0) { "Decision contains trailing data." }
-        return SignedEnrollmentDecision(family, request, applicant, owner, outcome, timestamp, signature)
+        return SignedEnrollmentDecision(
+            family, request, applicant, owner, outcome, timestamp, signature, invitation,
+        )
     }
 
     private fun DataOutputStream.writeUtf8(value: String, max: Int) =
@@ -207,6 +244,37 @@ private fun decisionPayload(
         out.write("FamilyMesh:enrollment-decision:v1\u0000".toByteArray(Charsets.UTF_8))
         out.writeInt(1)
         listOf(familySpaceId, requestId, applicantDeviceKeyId, ownerDeviceKeyId, outcome.name).forEach { value ->
+            val encoded = value.toByteArray(Charsets.UTF_8)
+            require(encoded.isNotEmpty() && encoded.size <= SignedEnrollmentDecision.MAX_FIELD_BYTES)
+            out.writeInt(encoded.size)
+            out.write(encoded)
+        }
+        out.writeLong(decidedAtEpochMillis)
+    }
+    return bytes.toByteArray()
+}
+
+/**
+ * The version-2 payload of ADR 0037: the same statement plus the invitation the
+ * request was verified against, under its own domain so it can never be read as a
+ * version-1 decision with the invitation ignored.
+ */
+private fun decisionPayloadWithInvitation(
+    familySpaceId: String,
+    requestId: String,
+    applicantDeviceKeyId: String,
+    ownerDeviceKeyId: String,
+    invitationId: String,
+    outcome: EnrollmentDecisionOutcome,
+    decidedAtEpochMillis: Long,
+): ByteArray {
+    val bytes = ByteArrayOutputStream()
+    DataOutputStream(bytes).use { out ->
+        out.write("FamilyMesh:enrollment-decision:v2\u0000".toByteArray(Charsets.UTF_8))
+        out.writeInt(2)
+        listOf(
+            familySpaceId, requestId, applicantDeviceKeyId, ownerDeviceKeyId, invitationId, outcome.name,
+        ).forEach { value ->
             val encoded = value.toByteArray(Charsets.UTF_8)
             require(encoded.isNotEmpty() && encoded.size <= SignedEnrollmentDecision.MAX_FIELD_BYTES)
             out.writeInt(encoded.size)

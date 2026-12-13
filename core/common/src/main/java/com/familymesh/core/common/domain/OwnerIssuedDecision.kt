@@ -23,6 +23,8 @@ data class OwnerIssuedDecision(
     val decidedAtEpochMillis: Long,
     val decisionText: String,
     val recordedAtEpochMillis: Long,
+    /** The invitation the decision names (ADR 0037); empty when it names none. */
+    val invitationId: String = "",
 ) {
     init {
         require(familySpaceId.isNotBlank() && familySpaceId.length <= MAX_IDENTIFIER_LENGTH)
@@ -42,6 +44,9 @@ data class OwnerIssuedDecision(
         }
         require(recordedAtEpochMillis >= decidedAtEpochMillis) {
             "Recording time must not be earlier than the decision time."
+        }
+        require(invitationId.length <= MAX_IDENTIFIER_LENGTH) {
+            "Invitation ID is too long."
         }
     }
 

@@ -23,6 +23,9 @@ sealed interface EnrollmentFinalizationOutcome {
 
     /** The acceptance names a decision this owner device did not issue. */
     data object OwnerDecisionMismatch : EnrollmentFinalizationOutcome
+
+    /** The decision answers a different invitation than the request records (ADR 0037). */
+    data object InvitationBindingMismatch : EnrollmentFinalizationOutcome
 }
 
 /**
@@ -80,6 +83,12 @@ class EnrollmentFinalizationService(
                 ?: return EnrollmentFinalizationOutcome.OwnerDecisionNotRecorded
             if (issued.decisionText != EnrollmentDecisionTextCodec.encode(acceptance.decision)) {
                 return EnrollmentFinalizationOutcome.OwnerDecisionMismatch
+            }
+            // ADR 0037: the decision must answer exactly the invitation the
+            // request records, and a request that records none must be answered
+            // by a decision that names none.
+            if (request.invitationId != acceptance.decision.invitationId) {
+                return EnrollmentFinalizationOutcome.InvitationBindingMismatch
             }
 
             return mapResult(repository.finalizeEnrollment(

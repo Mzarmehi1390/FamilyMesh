@@ -111,10 +111,50 @@ class EnrollmentDecisionTest {
         }
     }
 
-    private fun signedDecision(at: Long = 300L): SignedEnrollmentDecision {
+    @Test
+    fun decisionWithoutAnInvitationKeepsTheVersionOneEnvelope() {
+        val text = EnrollmentDecisionTextCodec.encode(signedDecision())
+        val version = java.nio.ByteBuffer.wrap(
+            Base64.getUrlDecoder().decode(text.removePrefix("FMOD1.")),
+        ).getInt(0)
+
+        assertEquals(1, version)
+        assertEquals("", EnrollmentDecisionTextCodec.decode(text).invitationId)
+    }
+
+    @Test
+    fun decisionThatAnswersAnInvitationRoundTripsAndVerifies() {
+        val decision = signedDecision(invitationId = "invitation-1")
+        val text = EnrollmentDecisionTextCodec.encode(decision)
+        val version = java.nio.ByteBuffer.wrap(
+            Base64.getUrlDecoder().decode(text.removePrefix("FMOD1.")),
+        ).getInt(0)
+        val decoded = EnrollmentDecisionTextCodec.decode(text)
+
+        assertEquals(2, version)
+        assertEquals("invitation-1", decoded.invitationId)
+        assertTrue(EnrollmentDecisionVerifier.verify(decoded, request, owner, 500L))
+    }
+
+    @Test
+    fun replacingTheInvitationInvalidatesSignature() {
+        val signed = signedDecision(invitationId = "invitation-1")
+        val altered = SignedEnrollmentDecision(
+            signed.familySpaceId, signed.requestId, signed.applicantDeviceKeyId,
+            signed.ownerDeviceKeyId, signed.outcome, signed.decidedAtEpochMillis,
+            signed.signature, "invitation-2",
+        )
+
+        assertFalse(EnrollmentDecisionVerifier.verify(altered, request, owner, 500L))
+    }
+
+    private fun signedDecision(
+        at: Long = 300L,
+        invitationId: String = "",
+    ): SignedEnrollmentDecision {
         val unsigned = SignedEnrollmentDecision(
             request.familySpaceId, request.requestId, request.deviceKeyId,
-            ownerKeyId, EnrollmentDecisionOutcome.APPROVED, at, byteArrayOf(1),
+            ownerKeyId, EnrollmentDecisionOutcome.APPROVED, at, byteArrayOf(1), invitationId,
         )
         val signature = Signature.getInstance("SHA256withECDSA").run {
             initSign(pair.private)
@@ -124,6 +164,7 @@ class EnrollmentDecisionTest {
         return SignedEnrollmentDecision(
             unsigned.familySpaceId, unsigned.requestId, unsigned.applicantDeviceKeyId,
             unsigned.ownerDeviceKeyId, unsigned.outcome, unsigned.decidedAtEpochMillis, signature,
+            invitationId,
         )
     }
 }

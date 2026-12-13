@@ -152,6 +152,33 @@ class EnrollmentFinalizationServiceTest {
         assertNotNull(repository.pending)
     }
 
+    @Test
+    fun aDecisionForAnotherInvitationIsNotFinalized() = runBlocking {
+        val invitationRequest = request.copy(invitationId = "invitation-1")
+        val repository = FakeFinalizationRepository(invitationRequest)
+        val service = service(repository)
+
+        assertEquals(
+            EnrollmentFinalizationOutcome.InvitationBindingMismatch,
+            service.finalize(acceptance(), 500L),
+        )
+        assertNull(repository.finalized)
+        assertNotNull(repository.pending)
+    }
+
+    @Test
+    fun aDecisionThatAnswersTheRecordedInvitationIsFinalized() = runBlocking {
+        val invitationRequest = request.copy(invitationId = "invitation-1")
+        val repository = FakeFinalizationRepository(invitationRequest)
+        val service = service(repository)
+
+        assertEquals(
+            EnrollmentFinalizationOutcome.Finalized,
+            service.finalize(acceptance(invitationId = "invitation-1"), 500L),
+        )
+        assertNotNull(repository.finalized)
+    }
+
     private fun service(
         repository: FakeFinalizationRepository,
         keyManager: DeviceKeyManager = FakeKeyManager(
@@ -165,7 +192,7 @@ class EnrollmentFinalizationServiceTest {
         ledger = ledger,
     )
 
-    private suspend fun acceptance(): SignedEnrollmentAcceptance {
+    private suspend fun acceptance(invitationId: String = ""): SignedEnrollmentAcceptance {
         val decisionUnsigned = SignedEnrollmentDecision(
             request.familySpaceId,
             request.requestId,
@@ -174,6 +201,7 @@ class EnrollmentFinalizationServiceTest {
             EnrollmentDecisionOutcome.APPROVED,
             300L,
             byteArrayOf(1),
+            invitationId,
         )
         val decision = SignedEnrollmentDecision(
             decisionUnsigned.familySpaceId,
@@ -183,6 +211,7 @@ class EnrollmentFinalizationServiceTest {
             decisionUnsigned.outcome,
             decisionUnsigned.decidedAtEpochMillis,
             sign(ownerPair, decisionUnsigned.signingBytes()),
+            decisionUnsigned.invitationId,
         )
         recordedDecisionText = EnrollmentDecisionTextCodec.encode(decision)
         val applicantIdentity = DevicePublicIdentity(applicantKeyId, applicantPair.public.encoded, 200L)
@@ -242,6 +271,14 @@ class EnrollmentFinalizationServiceTest {
 
         override suspend fun findPendingRequest(familySpaceId: String, requestId: String) =
             pending?.takeIf { it.familySpaceId == familySpaceId && it.requestId == requestId }
+
+        override suspend fun recordVerifiedInvitation(
+            familySpaceId: String,
+            requestId: String,
+            invitationId: String,
+        ): Boolean = pending?.let {
+            it.familySpaceId == familySpaceId && it.requestId == requestId
+        } ?: false
 
         override suspend fun findFinalized(
             familySpaceId: String,

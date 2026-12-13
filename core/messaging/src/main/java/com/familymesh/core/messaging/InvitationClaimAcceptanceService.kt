@@ -8,6 +8,7 @@ import com.familymesh.core.common.domain.FamilyAuthorizationService
 import com.familymesh.core.crypto.InvitationClaimVerifier
 import com.familymesh.core.crypto.SignedInvitationClaim
 import com.familymesh.core.crypto.VerifiedInvitationClaim
+import kotlinx.coroutines.CancellationException
 
 /**
  * Checks an invitation claim on the owner device.
@@ -51,8 +52,27 @@ class InvitationClaimAcceptanceService(
             )
         )
         return when (decision) {
-            is FamilyAuthorizationResult.Authorized ->
-                InvitationClaimAcceptanceResult.Verified(verified)
+            is FamilyAuthorizationResult.Authorized -> {
+                // ADR 0037: the request keeps the invitation the claim named,
+                // so the decision issued for it can be bound to that invitation
+                // and finalization can check the two still agree.
+                val recorded = try {
+                    finalization.recordVerifiedInvitation(
+                        familySpaceId = verified.familySpaceId,
+                        requestId = verified.requestId,
+                        invitationId = verified.invitationId,
+                    )
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    false
+                }
+                if (recorded) {
+                    InvitationClaimAcceptanceResult.Verified(verified)
+                } else {
+                    InvitationClaimAcceptanceResult.ClaimNotRecorded
+                }
+            }
             is FamilyAuthorizationResult.Denied -> InvitationClaimAcceptanceResult.InviterNotAuthorized
             is FamilyAuthorizationResult.ActorNotVerified ->
                 InvitationClaimAcceptanceResult.InviterNotAuthorized
@@ -74,6 +94,12 @@ sealed interface InvitationClaimAcceptanceResult {
 
     /** The inviter does not resolve as a member allowed to invite. */
     data object InviterNotAuthorized : InvitationClaimAcceptanceResult
+
+    /**
+     * The claim held, but the request could not keep it (ADR 0037): it is gone,
+     * or it already holds another invitation. Nothing is bound.
+     */
+    data object ClaimNotRecorded : InvitationClaimAcceptanceResult
 
     /** Persistence or the resolver failed; nothing is granted. */
     data object Unavailable : InvitationClaimAcceptanceResult

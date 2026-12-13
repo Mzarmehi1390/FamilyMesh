@@ -108,6 +108,12 @@ class InvitationClaimAcceptanceServiceTest {
                 requestId: String,
             ): PendingEnrollmentRequest? = request
 
+            override suspend fun recordVerifiedInvitation(
+                familySpaceId: String,
+                requestId: String,
+                invitationId: String,
+            ): Boolean = request != null
+
             override suspend fun findFinalized(
                 familySpaceId: String,
                 requestId: String,

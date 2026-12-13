@@ -41,6 +41,7 @@ private fun OwnerIssuedDecisionEntity.toDomain() = OwnerIssuedDecision(
     decidedAtEpochMillis = decidedAtEpochMillis,
     decisionText = decisionText,
     recordedAtEpochMillis = recordedAtEpochMillis,
+    invitationId = invitationId,
 )
 
 private fun OwnerIssuedDecision.toEntity() = OwnerIssuedDecisionEntity(
@@ -52,4 +53,5 @@ private fun OwnerIssuedDecision.toEntity() = OwnerIssuedDecisionEntity(
     decidedAtEpochMillis = decidedAtEpochMillis,
     decisionText = decisionText,
     recordedAtEpochMillis = recordedAtEpochMillis,
+    invitationId = invitationId,
 )
