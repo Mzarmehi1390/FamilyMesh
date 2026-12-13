@@ -2283,3 +2283,36 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   contrast have not been reviewed on a device.
 - Next exact action: read the run, then finish the neomorphic sweep (composer,
   the settings rows, the lock screen) before the two-device checklist is run.
+
+
+
+## 2026-12-13 — The neomorphic sweep, and the logic review closing
+
+### Work completed
+
+- The logic review closed green: `63732cb` passed, so every accepted decision of
+  this session — enrollment, invitations, removal, group, attachments, voice,
+  rotation, recovery, the service, and the Keystore slot correction — is behind
+  a green unit-test run and a debug build.
+- The neomorphic sweep reached the places the user touches most after the first
+  cut: a conversation row is now a raised card, and the attach and send controls
+  of the composer are raised circles, with the send control dimming to the
+  surface colour while the message is empty. `NeuIconSurface` gained a
+  content-alignment parameter so a glyph stays centred.
+- The app bar and the rows inside the setup panel are still flat; that is
+  deliberate for now, so a title bar and a long list do not read as a stack of
+  floating cards.
+
+### Verification
+
+- The `verify` job for this push compiles and tests the sweep; the previous
+  commit (`63732cb`) passed. Nothing was seen on a device, so the row shadow,
+  the button depth, and the dimmed send state are compiled, not reviewed.
+
+### Limitations and next exact action
+
+- Neomorphism still misses the app bar, the lock screen, and the invitation
+  screen; the shadow contrast has not been reviewed with TalkBack or in the
+  English (LTR) layout.
+- Next exact action: read the run, then extend the style to the lock screen and
+  the invitation screen and review the contrast on a device.
