@@ -1,5 +1,30 @@
 # FamilyMesh Work Log
 
+## 2026-02-24 — Family group, onboarding, biometric lock, and its proof
+
+- The family group conversation: a group row at the top of the chat list
+  opens a view with an empty peer slot; the header states one message goes
+  to every member; the view merges every pairwise conversation of the
+  family; sending a text, photo, file, or voice note seals one envelope per
+  enrolled member and reports reached/queued/failed; the queued retry
+  flushes the whole family; incoming group bubbles carry the sender's
+  display name. The cryptography stays the pairwise scheme — no new key
+  material, no schema change.
+- The fan-out is proven by `GroupFanoutTest`: three linked identities, one
+  sender and two members, one envelope per member over its own link, each
+  member storing its own copy with its own message ID.
+- Onboarding: a fresh install with no family opens Help and about first;
+  the empty chat list offers the invite action and the help link directly.
+- Biometric unlock (`androidx.biometric`, activity hosts the prompt) with
+  the PIN as fallback, cleared with the PIN, and the lock re-arms on
+  leaving the foreground.
+- Label sweep finished: no raw enum labels or raw glyph checks remain in
+  any screen; roles, states, and radios use shared Persian/English strings
+  and Font Awesome icons.
+
+## 2026-02-24 — Setup screens review: raw labels and glyphs
+# FamilyMesh Work Log
+
 ## 2026-02-24 — Setup screens review: raw labels and glyphs
 
 - Swept the remaining screens for the raw-label defect class: the

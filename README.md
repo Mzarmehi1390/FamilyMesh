@@ -183,6 +183,26 @@ The message row stores only the attachment metadata; the bytes stay in the
 body until a bubble renders them. Voice notes are recorded as AMR-NB, capped
 at 30 seconds, and play from a play/pause row in their bubble.
 
+The family group conversation sends one sealed envelope to every enrolled
+member of the family (the pairwise scheme unchanged), merges every pairwise
+conversation of that family into one view, and names the sender of each
+incoming bubble from the authenticated-device list; the queued retry
+flushes the whole family. Its fan-out is proven on three linked identities
+in `GroupFanoutTest`.
+
+## Help, onboarding, and the lock
+
+A fresh install with no family anywhere opens **Help and about** first —
+what the app is, the six steps that connect two devices, how a chat
+behaves, the security model, and the honest limits — and the empty chat
+list offers the invite action and the same help link. The setup list
+carries the help screen as its first row.
+
+The app lock opens with the enrolled fingerprint when the user turns
+biometric unlock on (`androidx.biometric`; the activity hosts the prompt),
+with the PIN always kept as the fallback, and the lock re-arms every time
+the app leaves the foreground.
+
 See [Architecture](docs/architecture/overview.md),
 [Device identity and trust](docs/architecture/device-identity-and-trust.md),
 [Membership](docs/architecture/membership-and-invitations.md),

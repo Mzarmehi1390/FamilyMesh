@@ -137,6 +137,8 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Open the fingerprint verification sheet from the chat header
 - [x] Add a PIN app lock with a salted PBKDF2 hash (ADR 0033)
 - [x] Re-ask the PIN when the app leaves the foreground
+- [x] Add biometric unlock with the PIN kept as fallback (`androidx.biometric`)
+- [x] Open the Help and about screen on a fresh install and from the empty chat list
 - [ ] Add biometric unlock, which needs the `androidx.biometric` dependency
 - [x] Draw every icon from Font Awesome 6 Free Solid instead of text glyphs
 - [x] Lighten the dark scheme to Telegram's blue-grey palette
@@ -146,6 +148,7 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Receive in the service itself, so a message arrives with no chat screen open
 - [x] Send and receive photos and files as `FMAK1.` records inside the sealed body (ADR 0034; 48 KiB cap, images downscaled)
 - [x] Record and play voice notes as `FMAK1.` records (AMR-NB, capped at 30 seconds)
+- [x] Add the family group conversation: one sealed envelope per member, a merged view, sender names, and a whole-family retry (fan-out proven on three linked identities)
 
 ## Milestone 5 — Hardening and release
 
