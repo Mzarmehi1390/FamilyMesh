@@ -153,6 +153,7 @@ Build family spaces, conversations, delivery states, accessibility, and localiza
 - [x] Draw the interactive surfaces in neomorphism (bubbles, the action button, the setup panels)
 - [x] Lead the setup list with a start-here group and keep the manual ceremony under advanced
 - [x] Fold the agreement-key and recovery cards under advanced in the peer settings
+- [x] Raise every icon control to a 48 dp touch target and review the screen-reader labels (docs/accessibility.md)
 
 ## Milestone 5 — Hardening and release
 

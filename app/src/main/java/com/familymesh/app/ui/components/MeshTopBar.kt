@@ -83,7 +83,7 @@ private fun TopBarGlyph(
 ) {
     Box(
         modifier = Modifier
-            .size(44.dp)
+            .size(48.dp)
             .clip(CircleShape)
             .semantics { contentDescription = description }
             .clickable(onClick = onClick),

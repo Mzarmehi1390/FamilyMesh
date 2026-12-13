@@ -2431,3 +2431,33 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   (left-to-right) layout on a device.
 - Next exact action: read the run, then draw the invitation screen's create
   action in the same style and write the accessibility review notes.
+
+
+
+## 2026-12-13 — The accessibility review, and three targets below the minimum
+
+### Work completed
+
+- `docs/accessibility.md` records the review: the touch targets, the labels and
+  state a screen reader receives, the contrast of the dark scheme, the direction
+  handling, and the five things a device session must check.
+- Three controls were below Material's 48 dp and are now 48 dp: the app bar's
+  back and settings controls (44 → 48, `ui/components/MeshTopBar.kt`), the chat
+  header's back and menu controls (40 → 48), and the composer's attach (40 → 48)
+  and send (46 → 48) controls.
+- The previous run (`2abd73f`, the lock gate in neomorphism) passed.
+
+### Verification
+
+- The `verify` job for this push compiles and tests the new sizes; nothing was
+  run with TalkBack, so what a screen reader reads is documented, not heard.
+
+### Limitations and next exact action
+
+- The invitation screen's revoke and copy buttons and the choice rows in the peer
+  settings are still under 48 dp; a delivery mark is still read as a glyph rather
+  than as "sent" or "delivered".
+- The neomorphic shadow contrast and the English (left-to-right) layout have not
+  been looked at on a device.
+- Next exact action: read the run, then raise the invitation buttons and give the
+  delivery marks a state description.

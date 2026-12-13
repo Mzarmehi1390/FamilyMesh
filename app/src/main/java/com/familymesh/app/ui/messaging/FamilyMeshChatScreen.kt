@@ -1060,7 +1060,7 @@ private fun ChatTopBar(
         ) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .clickable(onClick = onBack),
                 contentAlignment = Alignment.Center,
@@ -1102,7 +1102,7 @@ private fun ChatTopBar(
             }
             Box(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .clickable(onClick = onToggleSettings),
                 contentAlignment = Alignment.Center,
@@ -1535,7 +1535,7 @@ private fun ChatComposer(
             ) {
                 NeuIconSurface(
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
                         .clickable(onClick = onAttach),
                     shape = CircleShape,
@@ -1569,7 +1569,7 @@ private fun ChatComposer(
                 Spacer(modifier = Modifier.width(8.dp))
                 NeuIconSurface(
                     modifier = Modifier
-                        .size(46.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
                         .clickable(enabled = body.isNotBlank(), onClick = onSend),
                     shape = CircleShape,

@@ -126,6 +126,14 @@ It is a drawing style only: a control keeps its label, its TalkBack
 description, and its touch target, and the pressed state does not replace a
 click.
 
+## Accessibility
+
+Every icon control is at least a 48 dp touch target, the app bar's two controls
+carry a TalkBack description from the resources, and the layouts use start/end so
+the platform mirrors them. The review, with what is still below the minimum and
+what a device session must check, is in
+[docs/accessibility.md](docs/accessibility.md).
+
 ## Screens
 
 The chat list, a chat, invitations, and setup share one app bar,
