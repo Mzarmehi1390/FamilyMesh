@@ -215,14 +215,14 @@ class GroupFanoutTest {
         private val channels = devices.associateWith { Channel<MeshInboundPayload>(capacity = 256) }
 
         fun transportFor(device: String): MeshTransport = object : MeshTransport {
-            private val state = MutableStateFlow(MeshTransportState.RUNNING)
+            override val state: Flow<MeshTransportState> =
+                MutableStateFlow(MeshTransportState.RUNNING)
 
-            override val state: Flow<MeshTransportState> = state
-
-            override fun observePeers(): Flow<List<MeshPeer>> =
-                MutableStateFlow(
-                    devices.filter { it != device }.map { MeshPeer(it, 0L) },
-                )
+            override fun observePeers(): Flow<List<MeshPeer>> {
+                val peers: List<MeshPeer> =
+                    devices.filter { it != device }.map { MeshPeer(it, 0L) }
+                return MutableStateFlow(peers)
+            }
 
             override fun observeInbound(): Flow<MeshInboundPayload> =
                 channels.getValue(device).receiveAsFlow()
