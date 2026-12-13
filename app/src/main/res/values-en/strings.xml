@@ -415,6 +415,14 @@
     <string name="chat_group_no_members">No other member is enrolled in this family yet.</string>
     <string name="chat_group_result">Reached %1$d; %2$d queued; %3$d failed.</string>
 
+    <!-- Key rotation and recovery -->
+    <string name="chat_rotate_section">Key rotation and recovery</string>
+    <string name="chat_rotate_button">Rotate my keys and announce them</string>
+    <string name="chat_rotate_note">After a suspected compromise: run this on BOTH devices; only after both sides rotated do the pairs sit on fresh keys.</string>
+    <string name="chat_rotate_done">Keys rotated and announced; it reached %1$d device(s). Run it on the other device too.</string>
+    <string name="chat_rotate_no_peer">No peer was reachable; the prepared key was discarded.</string>
+    <string name="chat_rotate_failed">The key rotation failed.</string>
+
     <!-- Help and about -->
     <string name="setup_row_help">Help and about</string>
     <string name="setup_row_help_sub">How this app works and how to connect people</string>

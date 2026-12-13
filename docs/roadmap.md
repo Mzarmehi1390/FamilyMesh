@@ -97,6 +97,7 @@ Select and document reviewed cryptographic building blocks, key lifecycle, and m
 - [x] Switch the send, receive, and receipt services to the ratchet when the runtime provides it
 - [ ] Add a Diffie-Hellman ratchet and rotate the chains on device removal
 - [x] Rotate the pairwise key on membership change (ADR 0035)
+- [x] Add post-compromise recovery: mutual on-demand rotation without re-enrollment (ADR 0036)
 - [ ] Add Android instrumentation coverage for Keystore ECDH
 - [ ] Threat-model the complete message path before claiming production security
 

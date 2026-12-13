@@ -914,6 +914,22 @@ fun FamilyMeshChatScreen(
                 },
                 keyStatus = keyStatus,
                 receivedCount = receivedCount,
+                onRotateKeys = {
+                    scope.launch {
+                        val delivered = runtime.rotateAndBroadcast(
+                            familySpaceId = familySpaceId,
+                            nowEpochMillis = System.currentTimeMillis(),
+                        )
+                        keyStatus = when {
+                            delivered > 0 ->
+                                context.getString(R.string.chat_rotate_done, delivered)
+                            delivered == 0 ->
+                                context.getString(R.string.chat_rotate_no_peer)
+                            else ->
+                                context.getString(R.string.chat_rotate_failed)
+                        }
+                    }
+                },
             )
         } else {
             Box(
@@ -1630,6 +1646,7 @@ private fun PeerSettingsScreen(
     importedBindingText: String,
     onImportedBindingChange: (String) -> Unit,
     onAcceptPeerKey: () -> Unit,
+    onRotateKeys: () -> Unit,
     keyStatus: String?,
     receivedCount: Int,
 ) {
@@ -1788,6 +1805,15 @@ private fun PeerSettingsScreen(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+
+        SettingsCard(
+            title = stringResource(R.string.chat_rotate_section),
+            subtitle = stringResource(R.string.chat_rotate_note),
+        ) {
+            OutlinedButton(onClick = onRotateKeys, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.chat_rotate_button))
+            }
         }
 
         SettingsCard(title = stringResource(R.string.chat_privacy_title)) {

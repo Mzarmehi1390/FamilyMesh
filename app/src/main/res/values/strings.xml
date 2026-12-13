@@ -415,6 +415,14 @@
     <string name="chat_group_no_members">عضو دیگری در این خانواده ثبت نشده است.</string>
     <string name="chat_group_result">به %1$d نفر رسید؛ %2$d در صف؛ %3$d ناموفق.</string>
 
+    <!-- Key rotation and recovery -->
+    <string name="chat_rotate_section">چرخش کلید و بازیابی پس از نفوذ</string>
+    <string name="chat_rotate_button">چرخش کلیدهای من و اعلام به اعضا</string>
+    <string name="chat_rotate_note">پس از نفوذ احتمالی: این کار را روی هر دو دستگاه اجرا کن؛ فقط پس از چرخش هر دو طرف، گفت‌وگو روی کلیدهای تازه می‌نشیند.</string>
+    <string name="chat_rotate_done">کلیدها چرخید و اعلام شد؛ به %1$d دستگاه رسید. کار را روی دستگاه دیگر هم اجرا کن.</string>
+    <string name="chat_rotate_no_peer">هیچ همتایی در دسترس نبود؛ کلید آماده دور ریخته شد.</string>
+    <string name="chat_rotate_failed">چرخش کلید انجام نشد.</string>
+
     <!-- Help and about -->
     <string name="setup_row_help">راهنما و درباره</string>
     <string name="setup_row_help_sub">این برنامه چطور کار می‌کند و چطور افراد را به هم وصل کنی</string>

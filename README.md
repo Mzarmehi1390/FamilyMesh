@@ -165,7 +165,12 @@ new keys are established. A removal does rotate the pairwise keys now (ADR
 agreement key, announce its signed binding in a `REKEY` message sealed with
 the pair it replaces, then commit and reset every ratchet chain — and a peer
 that misses the announcement falls out of sync until its pair is
-re-established out of band. A local message store, a send/receive pipeline, sealed
+re-established out of band. Post-compromise recovery (ADR 0036) reuses the
+same machinery on demand: *Rotate my keys* in a chat's settings runs the
+two-phase rotation and announces it, and the user runs it **on both
+devices** — after both commit, every pair sits on ECDH(new, new), which no
+leaked old key material exposes. It is a deliberate recovery without
+re-enrollment, not an automatic ratchet. A local message store, a send/receive pipeline, sealed
 delivery receipts, and a background retry pass for queued messages exist, so
 `DELIVERED` means the peer stored the message. Bluetooth LE and Wi-Fi Direct
 links implement the transport contract over the same bounded link frame, but
