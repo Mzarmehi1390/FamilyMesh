@@ -55,6 +55,7 @@ import com.familymesh.core.common.domain.messaging.MessagingRepository
 import com.familymesh.core.designsystem.AvatarShape
 import com.familymesh.core.designsystem.FontAwesomeSolid
 import com.familymesh.core.designsystem.MeshIcons
+import com.familymesh.core.designsystem.NeuSurface
 import com.familymesh.core.designsystem.chatColors
 import java.util.Date
 import kotlinx.coroutines.flow.first
@@ -128,13 +129,26 @@ fun FamilyMeshChatsScreen(
             MeshTopBar(title = familyName, onOpenSetup = onOpenSetup)
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = onOpenInvitations,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
+            NeuSurface(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onOpenInvitations),
                 shape = CircleShape,
+                elevation = 8.dp,
+                color = MaterialTheme.colorScheme.primary,
             ) {
-                Text(MeshIcons.Plus, fontFamily = FontAwesomeSolid, fontSize = 18.sp)
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = MeshIcons.Plus,
+                        fontFamily = FontAwesomeSolid,
+                        fontSize = 18.sp,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                }
             }
         },
         containerColor = MaterialTheme.colorScheme.background,

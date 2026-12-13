@@ -31,6 +31,7 @@ import com.familymesh.app.R
 import com.familymesh.app.ui.components.MeshTopBar
 import com.familymesh.core.designsystem.FontAwesomeSolid
 import com.familymesh.core.designsystem.MeshIcons
+import com.familymesh.core.designsystem.NeuSurface
 
 /** The setup destinations, one screen each. */
 enum class SetupRoute {
@@ -74,7 +75,7 @@ private fun SetupRoot(onOpen: (SetupRoute) -> Unit, onBack: () -> Unit) {
                 .padding(innerPadding)
                 .padding(vertical = 8.dp),
         ) {
-            SetupSection(title = stringResource(R.string.setup_root_family_section)) {
+            SetupSection(title = stringResource(R.string.setup_root_start_section)) {
                 SetupNavigationRow(
                     title = stringResource(R.string.setup_row_help),
                     subtitle = stringResource(R.string.setup_row_help_sub),
@@ -91,6 +92,13 @@ private fun SetupRoot(onOpen: (SetupRoute) -> Unit, onBack: () -> Unit) {
                     onClick = { onOpen(SetupRoute.ENROLLMENT) },
                 )
                 SetupNavigationRow(
+                    title = stringResource(R.string.lock_row_title),
+                    subtitle = stringResource(R.string.lock_row_sub),
+                    onClick = { onOpen(SetupRoute.LOCK) },
+                )
+            }
+            SetupSection(title = stringResource(R.string.setup_root_advanced_section)) {
+                SetupNavigationRow(
                     title = stringResource(R.string.setup_row_owner),
                     subtitle = stringResource(R.string.setup_row_owner_sub),
                     onClick = { onOpen(SetupRoute.OWNER) },
@@ -100,17 +108,10 @@ private fun SetupRoot(onOpen: (SetupRoute) -> Unit, onBack: () -> Unit) {
                     subtitle = stringResource(R.string.setup_row_finalize_sub),
                     onClick = { onOpen(SetupRoute.FINALIZE) },
                 )
-            }
-            SetupSection(title = stringResource(R.string.setup_root_device_section)) {
                 SetupNavigationRow(
                     title = stringResource(R.string.setup_row_device),
                     subtitle = stringResource(R.string.setup_row_device_sub),
                     onClick = { onOpen(SetupRoute.DEVICE) },
-                )
-                SetupNavigationRow(
-                    title = stringResource(R.string.lock_row_title),
-                    subtitle = stringResource(R.string.lock_row_sub),
-                    onClick = { onOpen(SetupRoute.LOCK) },
                 )
                 SetupNavigationRow(
                     title = stringResource(R.string.setup_row_privacy),
@@ -153,7 +154,11 @@ fun SetupSection(title: String, content: @Composable ColumnScope.() -> Unit) {
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(start = 16.dp, top = 14.dp, bottom = 6.dp),
         )
-        Surface(color = MaterialTheme.colorScheme.surface) {
+        NeuSurface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            elevation = 6.dp,
+        ) {
             Column(modifier = Modifier.fillMaxWidth(), content = content)
         }
     }

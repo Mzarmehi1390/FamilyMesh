@@ -351,6 +351,8 @@
     <string name="setup_footer">No server · everything on this device · there is no backup</string>
     <string name="setup_local_id_row">Local ID: %1$s…</string>
     <string name="setup_root_family_section">Family</string>
+    <string name="setup_root_start_section">Start here</string>
+    <string name="setup_root_advanced_section">Advanced · manual ceremony and security</string>
     <string name="setup_root_device_section">This device</string>
     <string name="setup_row_families">Families</string>
     <string name="setup_row_families_sub">Create a family · initial owner · authenticated devices</string>

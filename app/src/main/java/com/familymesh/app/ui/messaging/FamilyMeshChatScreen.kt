@@ -98,6 +98,7 @@ import com.familymesh.core.designsystem.BubbleShapeOutgoing
 import com.familymesh.core.designsystem.ComposerShape
 import com.familymesh.core.designsystem.FontAwesomeSolid
 import com.familymesh.core.designsystem.MeshIcons
+import com.familymesh.core.designsystem.NeuSurface
 import com.familymesh.core.designsystem.chatColors
 import com.familymesh.core.identity.DeviceKeyManager
 import com.familymesh.core.messaging.AgreementKeyAcceptanceResult
@@ -1208,10 +1209,10 @@ private fun ChatBubble(message: ChatMessage, sender: String?, onCopy: () -> Unit
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (message.outgoing) Arrangement.End else Arrangement.Start,
     ) {
-        Surface(
+        NeuSurface(
             color = if (message.outgoing) colors.bubbleOutgoing else colors.bubbleIncoming,
             shape = if (message.outgoing) BubbleShapeOutgoing else BubbleShapeIncoming,
-            shadowElevation = 1.dp,
+            elevation = 3.dp,
             modifier = if (attachment == null) {
                 baseModifier.clickable(onClick = onCopy)
             } else {
