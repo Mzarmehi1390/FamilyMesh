@@ -1513,7 +1513,7 @@ private fun ChatBubble(
 
 /** The quoted message inside a reply bubble: the name is display text. */
 @Composable
-private fun ReplyQuoteCard(quote: ReplyQuote) {
+private fun ReplyQuoteCard(quote: ReplyQuoteCodec.Quote) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
