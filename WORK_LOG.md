@@ -2316,3 +2316,30 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
   English (LTR) layout.
 - Next exact action: read the run, then extend the style to the lock screen and
   the invitation screen and review the contrast on a device.
+
+
+
+## 2026-12-13 — Saying what a conversation needs first
+
+### Work completed
+
+- The peer settings screen now starts with one sentence a user can act on:
+  choose a family and tap a peer device, and the other cards show status and
+  security and are not needed for an everyday conversation. The nine cards are
+  unchanged; the screen no longer opens with no explanation of which two of them
+  start a conversation.
+- The previous run (`96772a4`, the neomorphic sweep) passed, so every change of
+  this session is behind a green unit-test run and a debug build.
+
+### Verification
+
+- The `verify` job for this push compiles and tests it. Nothing was seen on a
+  device, so the new sentence and the card order are compiled, not reviewed.
+
+### Limitations and next exact action
+
+- The technical cards are still in the same list as the two everyday ones; folding
+  them under an advanced section is the next step, and the neomorphism still
+  misses the app bar, the lock screen, and the invitation screen.
+- Next exact action: read the run, then fold the devices, key, rotation, and
+  privacy cards under an advanced section and extend the style to the lock screen.
