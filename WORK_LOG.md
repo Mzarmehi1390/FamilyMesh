@@ -1,5 +1,26 @@
 # FamilyMesh Work Log
 
+## 2026-02-24 — Real neomorphism, Android 15 nav-bar insets, and one fewer tab
+
+- `neuRaised` rewritten to draw true neomorphic depth: the shape is drawn twice
+  on the native canvas with a `BlurMaskFilter` — a light shadow offset toward
+  the top-start edge and a dark one toward the bottom-end edge — then filled
+  with the surface colour, so a control reads as pressed out of the page
+  instead of carrying a Material elevation shadow. A pressed surface now takes
+  the inset look: the same shadows are drawn clipped inside the shape, so the
+  edges sink, and `NeuButton` answers a press by sinking inward instead of a
+  Material ripple. Shadow colours stay in the palette (light and dark schemes).
+- The bottom tab bar takes `navigationBarsPadding()`, so on Android 15, where
+  edge-to-edge is enforced, the gesture navigation bar no longer sits on top of
+  the tabs; on older versions the inset is zero. The lock gate, drawn outside
+  the Scaffold, clears the system bars itself.
+- The setup tab is gone from the tab bar: setup stays reachable from the gear
+  on the chat list header, and the two everyday destinations (chats,
+  invitations) are what remain.
+- README's neomorphism section describes the new drawing and the insets.
+
+# FamilyMesh Work Log
+
 ## 2026-02-24 — Family group, onboarding, biometric lock, and its proof
 
 - The family group conversation: a group row at the top of the chat list

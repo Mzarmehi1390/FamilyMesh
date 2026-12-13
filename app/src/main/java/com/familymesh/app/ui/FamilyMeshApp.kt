@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -151,6 +152,10 @@ fun FamilyMeshApp() {
 private fun BottomTabs(selected: Screen, onSelect: (Screen) -> Unit) {
     Row(
         modifier = Modifier
+            // Android 15 enforces edge-to-edge, so without this the gesture
+            // navigation bar sits on top of the tabs. On older versions the
+            // inset is zero and nothing changes.
+            .navigationBarsPadding()
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 8.dp, vertical = 6.dp)
@@ -168,12 +173,6 @@ private fun BottomTabs(selected: Screen, onSelect: (Screen) -> Unit) {
                 label = stringResource(R.string.nav_invitations),
                 selected = selected == Screen.INVITATIONS,
                 onClick = { onSelect(Screen.INVITATIONS) },
-            )
-            TabItem(
-                glyph = MeshIcons.Settings,
-                label = stringResource(R.string.nav_setup),
-                selected = selected == Screen.SETUP,
-                onClick = { onSelect(Screen.SETUP) },
             )
     }
 }

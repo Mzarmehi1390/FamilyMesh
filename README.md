@@ -119,12 +119,16 @@ while a radio runs.
 
 The interactive surfaces are drawn in neomorphism
 (`core/designsystem/.../Neumorphism.kt`): a control keeps the background
-colour and gets its depth from two tinted shadows — a light one for the
-top-start edge and a dark one for the bottom-end edge — so a conversation
-row, a bubble, the attach and send controls, the chat-list action button,
-the app bar, the tab bar, the chat's own header and search panel, the peer
-settings panels, the setup panels, and the lock gate look pressed out of the
-page instead of floating above it. The accent actions are raised too: `NeuButton` in the design system is the
+colour and gets its depth from two soft, offset shadows drawn with a blur — a
+light one under the top-start edge and a dark one under the bottom-end edge —
+so a conversation row, a bubble, the attach and send controls, the chat-list
+action button, the app bar, the tab bar, the chat's own header and search
+panel, the peer settings panels, the setup panels, and the lock gate look
+pressed out of the page instead of floating above it. A pressed surface takes
+the inset look: the same shadows turn inward and the edges sink, which is how
+`NeuButton` answers a press instead of a Material ripple. The bottom tab bar
+clears Android 15's gesture navigation bar (`navigationBarsPadding`), and the
+lock gate, which is drawn outside the scaffold, clears the system bars itself. The accent actions are raised too: `NeuButton` in the design system is the
 primary action of a screen (create the identity, create a family, run the
 enrollment ceremony, finalize, set the PIN, enable a radio, start a chat,
 create and store an invitation), and it keeps `LocalContentColor`, so its

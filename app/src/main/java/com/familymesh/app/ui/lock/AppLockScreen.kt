@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -99,6 +100,9 @@ fun AppLockScreen(onUnlocked: () -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                // The gate is drawn outside the Scaffold, so on Android 15's
+                // edge-to-edge layout it must clear the system bars itself.
+                .systemBarsPadding()
                 .padding(horizontal = 32.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,

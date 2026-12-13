@@ -1,27 +1,42 @@
 package com.familymesh.core.designsystem
 
+import android.graphics.BlurMaskFilter
+import android.graphics.Paint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.MaterialTheme
 
 /**
- * Neomorphism: a surface keeps the background colour and gets its depth from a
- * light shadow on one side and a dark shadow on the other, so the element looks
- * pressed out of the page instead of floating above it.
+ * Neomorphism: a surface keeps the background colour and gets its depth from
+ * two soft, offset shadows — a light one under the top-start edge and a dark
+ * one under the bottom-end edge — so the element looks pressed out of the page
+ * instead of floating above it. A pressed surface takes the inset look: the
+ * same shadows turn inward, so the edges appear to sink into the page.
  *
  * It is a drawing style, nothing more: it does not change what a control does,
  * and every control keeps its accessible label and its touch target.
@@ -34,25 +49,73 @@ fun Modifier.neuRaised(
     pressed: Boolean = false,
 ): Modifier {
     val dark = isSystemInDarkTheme()
-    val lightShadow = if (dark) {
-        Color.White.copy(alpha = 0.18f)
-    } else {
-        Color.White.copy(alpha = 0.95f)
+    // The shadows stay in the palette: a lighter blue-grey for the lit edge and
+    // a near-black for the shaded edge in dark mode, white and a cool grey in
+    // light mode.
+    val lightShadow = if (dark) Color(0xFF3B5065) else Color(0xFFFFFFFF)
+    val darkShadow = if (dark) Color(0xFF101A24) else Color(0xFFBCC5D1)
+    val surfaceArgb = color.toArgb()
+    return this.drawBehind {
+        drawNeuShape(shape, elevation, pressed, lightShadow, darkShadow, surfaceArgb)
     }
-    val darkShadow = if (dark) {
-        Color.Black.copy(alpha = 0.55f)
-    } else {
-        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f)
+}
+
+private fun DrawScope.drawNeuShape(
+    shape: Shape,
+    elevation: Dp,
+    pressed: Boolean,
+    lightShadow: Color,
+    darkShadow: Color,
+    surfaceArgb: Int,
+) {
+    val distance = elevation.toPx()
+    if (distance <= 0f || size.width <= 0f || size.height <= 0f) {
+        return
     }
-    return this
-        .shadow(
-            elevation = if (pressed) elevation / 3 else elevation,
-            shape = shape,
-            clip = false,
-            ambientColor = lightShadow,
-            spotColor = darkShadow,
-        )
-        .background(if (pressed) MaterialTheme.colorScheme.surfaceVariant else color, shape)
+    val path = shape.toAndroidPath(this)
+    drawIntoCanvas { canvas ->
+        val native = canvas.nativeCanvas
+        val shadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL
+            maskFilter = BlurMaskFilter(distance * 1.2f, BlurMaskFilter.Blur.NORMAL)
+        }
+        val offset = distance * 0.6f
+        fun drawShadow(shadowColor: Color, dx: Float, dy: Float) {
+            shadow.color = shadowColor.toArgb()
+            native.save()
+            native.translate(dx, dy)
+            native.drawPath(path, shadow)
+            native.restore()
+        }
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL
+            color = surfaceArgb
+        }
+        if (pressed) {
+            // Inset: fill first, then shade the inner edges with the shadows
+            // clipped to the shape, so the surface looks sunk rather than flat.
+            native.drawPath(path, fill)
+            native.save()
+            native.clipPath(path)
+            drawShadow(darkShadow, -offset, -offset)
+            drawShadow(lightShadow, offset, offset)
+            native.restore()
+        } else {
+            drawShadow(lightShadow, -offset, -offset)
+            drawShadow(darkShadow, offset, offset)
+            native.drawPath(path, fill)
+        }
+    }
+}
+
+private fun Shape.toAndroidPath(scope: DrawScope): android.graphics.Path {
+    val outline = createOutline(scope.size, scope.layoutDirection, scope)
+    val composePath = when (outline) {
+        is Outline.Generic -> outline.path
+        is Outline.Rectangle -> Path().apply { addRect(outline.rect) }
+        is Outline.Rounded -> Path().apply { addRoundRect(outline.roundRect) }
+    }
+    return composePath.asAndroidPath()
 }
 
 /** A neomorphic container, for a row, a card, a bubble, or a bar. */
@@ -97,9 +160,10 @@ fun NeuIconSurface(
  * A raised button, the shape a screen's primary action takes.
  *
  * It is [neuRaised] with the click on top, so it keeps Material's 48 dp target
- * and its pressed state while dropping Material's container. The content keeps
- * reading `LocalContentColor`, so a `Text` inside stays legible on the accent
- * colour without every call site naming a colour.
+ * while dropping Material's container and ripple: pressing sinks the slab
+ * inward instead. The content keeps reading `LocalContentColor`, so a `Text`
+ * inside stays legible on the accent colour without every call site naming a
+ * colour.
  */
 @Composable
 fun NeuButton(
@@ -111,17 +175,29 @@ fun NeuButton(
     elevation: Dp = 6.dp,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
     Box(
         modifier = modifier
             .heightIn(min = 48.dp)
             .then(
                 if (enabled) {
-                    Modifier.neuRaised(shape = shape, elevation = elevation, color = color)
+                    Modifier.neuRaised(
+                        shape = shape,
+                        elevation = if (pressed) elevation / 2 else elevation,
+                        color = color,
+                        pressed = pressed,
+                    )
                 } else {
                     Modifier.background(MaterialTheme.colorScheme.surfaceVariant, shape)
                 }
             )
-            .clickable(enabled = enabled, onClick = onClick),
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                enabled = enabled,
+                onClick = onClick,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(
