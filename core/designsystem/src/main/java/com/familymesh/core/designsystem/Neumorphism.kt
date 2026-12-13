@@ -5,6 +5,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -78,10 +79,12 @@ fun NeuIconSurface(
     shape: Shape = MaterialTheme.shapes.medium,
     elevation: Dp = 6.dp,
     color: Color = MaterialTheme.colorScheme.surface,
+    contentAlignment: Alignment = Alignment.Center,
     content: @Composable BoxScope.() -> Unit,
 ) {
     Box(
         modifier = modifier.neuRaised(shape = shape, elevation = elevation, color = color),
+        contentAlignment = contentAlignment,
         content = content,
     )
 }

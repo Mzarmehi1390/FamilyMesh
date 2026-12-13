@@ -98,6 +98,7 @@ import com.familymesh.core.designsystem.BubbleShapeOutgoing
 import com.familymesh.core.designsystem.ComposerShape
 import com.familymesh.core.designsystem.FontAwesomeSolid
 import com.familymesh.core.designsystem.MeshIcons
+import com.familymesh.core.designsystem.NeuIconSurface
 import com.familymesh.core.designsystem.NeuSurface
 import com.familymesh.core.designsystem.chatColors
 import com.familymesh.core.identity.DeviceKeyManager
@@ -1532,12 +1533,13 @@ private fun ChatComposer(
                     .padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.Bottom,
             ) {
-                Box(
+                NeuIconSurface(
                     modifier = Modifier
                         .size(40.dp)
                         .clip(CircleShape)
                         .clickable(onClick = onAttach),
-                    contentAlignment = Alignment.Center,
+                    shape = CircleShape,
+                    elevation = 4.dp,
                 ) {
                     Text(
                         text = MeshIcons.Paperclip,
@@ -1565,13 +1567,18 @@ private fun ChatComposer(
                     ),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                FilledIconButton(
-                    onClick = onSend,
-                    enabled = body.isNotBlank(),
-                    modifier = Modifier.size(46.dp),
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                    ),
+                NeuIconSurface(
+                    modifier = Modifier
+                        .size(46.dp)
+                        .clip(CircleShape)
+                        .clickable(enabled = body.isNotBlank(), onClick = onSend),
+                    shape = CircleShape,
+                    elevation = 5.dp,
+                    color = if (body.isNotBlank()) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant
+                    },
                 ) {
                     Text(
                         text = MeshIcons.Send,

@@ -361,11 +361,19 @@ private fun ChatListRow(
     onClick: () -> Unit,
 ) {
     val colors = chatColors
+    NeuSurface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 3.dp)
+            .clip(MaterialTheme.shapes.extraLarge)
+            .clickable(onClick = onClick),
+        shape = MaterialTheme.shapes.extraLarge,
+        elevation = 6.dp,
+    ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -443,6 +451,7 @@ private fun ChatListRow(
                 )
             }
         }
+    }
     }
 }
 
