@@ -110,6 +110,7 @@ import com.familymesh.core.designsystem.MeshIcons
 import com.familymesh.core.designsystem.NeuIconSurface
 import com.familymesh.core.designsystem.NeuSurface
 import com.familymesh.core.designsystem.chatColors
+import com.familymesh.core.designsystem.neuRaised
 import com.familymesh.core.identity.DeviceKeyManager
 import com.familymesh.core.messaging.AgreementKeyAcceptanceResult
 import com.familymesh.core.messaging.MessageDeliveryResult
@@ -1118,13 +1119,15 @@ private fun ChatTopBar(
     val searchLabel = stringResource(
         if (searchOpen) R.string.chat_search_close else R.string.chat_search
     )
-    Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 8.dp, vertical = 6.dp)
+            .neuRaised(shape = MaterialTheme.shapes.large, elevation = 6.dp)
+            .padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
             Box(
                 modifier = Modifier
                     .size(48.dp)
@@ -1196,7 +1199,6 @@ private fun ChatTopBar(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-        }
     }
 }
 
@@ -1239,8 +1241,19 @@ private fun PeerVerificationSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Button(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.chat_settings_title))
+            NeuSurface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clickable(onClick = onOpenSettings),
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.primary,
+            ) {
+                Text(
+                    text = stringResource(R.string.chat_settings_title),
+                    modifier = Modifier.align(Alignment.Center),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                )
             }
         }
     }
@@ -1970,9 +1983,10 @@ private fun SettingsCard(
     subtitle: String? = null,
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
-    Card(
+    NeuSurface(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = MaterialTheme.shapes.large,
+        elevation = 4.dp,
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -2148,7 +2162,9 @@ private fun ChatSearchRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = 10.dp, vertical = 6.dp)
+            .neuRaised(shape = MaterialTheme.shapes.large, elevation = 4.dp)
+            .padding(horizontal = 4.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         OutlinedTextField(

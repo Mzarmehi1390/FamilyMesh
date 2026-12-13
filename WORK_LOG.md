@@ -2757,3 +2757,42 @@ Refresh run #41864521401 job conclusions. Check the seven authentic JSON files i
 - Next exact action: reply and forward, which need a quoted message in the
   bubble and a new send path, or the two-device checklist in
   `docs/verification.md`, which is the only phase no automated run reaches.
+
+
+
+## 2026-12-13 — The neomorphic sweep closes on every surface
+
+### Work completed
+
+- Three surfaces were still flat while the rest of the app was raised:
+  a chat's own header (`ChatTopBar`) kept a Material `Surface` with
+  `shadowElevation = 2.dp`, the tab bar kept a `Surface` with 10 dp, and the
+  peer settings' cards were Material `Card`s. All three are `neuRaised` now,
+  with the page colour around them, so a chat, the app shell, and the settings
+  panels take the same depth as the rows beside them.
+- The accent actions are raised too: a chat's empty-state settings action was a
+  filled Material `Button` and is a raised primary slab with the same 48 dp
+  target, and the message search panel is a raised row instead of a bare field
+  on a flat strip.
+- `README.md` now states the rule and the exceptions: the containers and the
+  accent actions are raised, and text fields, dialogs, sheets, small inline
+  buttons, and the invitation screen's copy buttons stay Material because an
+  input, a modal, and a code to hand over need Material's own affordances.
+  Six `docs/accessibility.md` claims are untouched: every changed control
+  keeps its 48 dp target, its label, and its role.
+
+### Verification
+
+- The `verify` job for this push compiles every changed screen; the new depth
+  and the two-tone shadows were not looked at on a phone, so what is claimed
+  here is that the code path is the same `neuRaised` the rows already use,
+  not that the result was seen.
+
+### Limitations and next exact action
+
+- The setup screens' and peer settings' Material buttons are still Material:
+  converting them needs a shared raised-button component, which is the next
+  visual cut rather than a per-call-site edit.
+- Next exact action: add that component and use it for the primary action of
+  each setup screen, then run the two-device checklist in
+  `docs/verification.md`.

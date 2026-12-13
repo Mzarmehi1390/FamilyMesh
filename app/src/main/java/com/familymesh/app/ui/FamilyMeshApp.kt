@@ -49,6 +49,7 @@ import com.familymesh.core.common.domain.FamilySpaceRepository
 import com.familymesh.core.common.domain.AppLockRepository
 import com.familymesh.core.designsystem.FontAwesomeSolid
 import com.familymesh.core.designsystem.MeshIcons
+import com.familymesh.core.designsystem.neuRaised
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -148,12 +149,14 @@ fun FamilyMeshApp() {
 
 @Composable
 private fun BottomTabs(selected: Screen, onSelect: (Screen) -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 10.dp) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 6.dp),
-        ) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 8.dp, vertical = 6.dp)
+            .neuRaised(shape = MaterialTheme.shapes.large, elevation = 6.dp)
+            .padding(vertical = 4.dp),
+    ) {
             TabItem(
                 glyph = MeshIcons.Chats,
                 label = stringResource(R.string.nav_chats),
@@ -172,7 +175,6 @@ private fun BottomTabs(selected: Screen, onSelect: (Screen) -> Unit) {
                 selected = selected == Screen.SETUP,
                 onClick = { onSelect(Screen.SETUP) },
             )
-        }
     }
 }
 
