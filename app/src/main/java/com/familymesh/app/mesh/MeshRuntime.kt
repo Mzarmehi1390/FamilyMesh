@@ -120,7 +120,6 @@ class MeshRuntime(
                 transport = it
                 this.radio = radio
             }
-        }
         val sender = MessageSendService(
             transport = current,
             cipherSuite = cipherSuite,
@@ -392,7 +391,8 @@ class MeshRuntime(
                 val endpoint = relayEndpointSource()
                     ?: throw IllegalStateException("No relay endpoint is configured.")
                 InternetRelayTransport(endpoint, localDeviceKeyId)
-            }        }
+            }
+    }
 
     private companion object {
         const val RETRY_INTERVAL_MILLIS = 30_000L
