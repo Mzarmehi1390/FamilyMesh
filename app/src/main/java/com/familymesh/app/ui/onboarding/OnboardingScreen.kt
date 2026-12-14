@@ -216,7 +216,7 @@ fun OnboardingScreen(
                                         // On a fresh install there is no signing key yet. Create one
                                         // here instead of dead-ending: a new key is only created when
                                         // none exists, and an existing key is never replaced.
-                                        val ensured = ensurePublicIdentity(deviceKeyManager)
+                                        val ensured = deviceKeyManager.ensurePublicIdentity()
                                         val keyId = ensured?.keyId
                                         if (keyId == null) {
                                             status = context.getString(R.string.no_device_identity)
@@ -286,29 +286,34 @@ fun OnboardingScreen(
                     }
                     NeuButton(
                         onClick = {
-                            val device = identity
                             val familyId = createdFamilyId
-                            if (device == null || familyId == null) {
+                            if (familyId == null) {
                                 status = context.getString(R.string.no_device_identity)
                             } else {
                                 coroutineScope.launch {
                                     busy = true
                                     try {
                                         val createdAt = System.currentTimeMillis()
-                                        val invitation = invitationRepository.createInvitation(
-                                            familySpaceId = familyId,
-                                            role = FamilyRole.MEMBER,
-                                            createdAtEpochMillis = createdAt,
-                                            expiresAtEpochMillis =
-                                                createdAt + 24L * 60L * 60L * 1000L,
-                                        )
-                                        val signed = invitationSigner.sign(invitation, device)
-                                        inviteText =
-                                            SignedFamilyInvitationTextCodec.encode(signed)
-                                        status = context.getString(
-                                            R.string.invitation_created,
-                                            signed.inviterKeyFingerprint().take(16),
-                                        )
+                                        val device = deviceKeyManager.ensurePublicIdentity()
+                                        if (device == null) {
+                                            status =
+                                                context.getString(R.string.no_device_identity)
+                                        } else {
+                                            val invitation = invitationRepository.createInvitation(
+                                                familySpaceId = familyId,
+                                                role = FamilyRole.MEMBER,
+                                                createdAtEpochMillis = createdAt,
+                                                expiresAtEpochMillis =
+                                                    createdAt + 24L * 60L * 60L * 1000L,
+                                            )
+                                            val signed = invitationSigner.sign(invitation, device)
+                                            inviteText =
+                                                SignedFamilyInvitationTextCodec.encode(signed)
+                                            status = context.getString(
+                                                R.string.invitation_created,
+                                                signed.inviterKeyFingerprint().take(16),
+                                            )
+                                        }
                                     } catch (_: Exception) {
                                         status = context.getString(
                                             R.string.invitation_create_failed,

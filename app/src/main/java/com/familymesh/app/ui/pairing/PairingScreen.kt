@@ -220,9 +220,8 @@ private fun OwnerFlow(onRestart: () -> Unit) {
                             coroutineScope.launch {
                                 busy = true
                                 try {
-                                    val identity = ensurePublicIdentity(deviceKeyManager)
-                                    val keyId = identity?.keyId
-                                    if (family == null || keyId == null) {
+                                    val identity = deviceKeyManager.ensurePublicIdentity()
+                                    if (family == null || identity == null) {
                                         status = context.getString(R.string.pairing_error_generic)
                                     } else {
                                         val now = System.currentTimeMillis().coerceAtLeast(0L)
@@ -355,7 +354,7 @@ private fun OwnerFlow(onRestart: () -> Unit) {
                             coroutineScope.launch {
                                 busy = true
                                 try {
-                                    val identity = ensurePublicIdentity(deviceKeyManager)
+                                    val identity = deviceKeyManager.ensurePublicIdentity()
                                     if (identity == null) {
                                         status = context.getString(R.string.pairing_error_generic)
                                     } else {
@@ -607,7 +606,7 @@ private fun GuestFlow(onRestart: () -> Unit) {
                         coroutineScope.launch {
                             busy = true
                             try {
-                                val identity = ensurePublicIdentity(deviceKeyManager)
+                                val identity = deviceKeyManager.ensurePublicIdentity()
                                 if (identity == null) {
                                     status = context.getString(R.string.pairing_error_generic)
                                 } else {
@@ -657,7 +656,7 @@ private fun GuestFlow(onRestart: () -> Unit) {
                         status = null
                         try {
                             val decision = EnrollmentDecisionTextCodec.decode(scanned.trim())
-                            val identity = ensurePublicIdentity(deviceKeyManager)
+                            val identity = deviceKeyManager.ensurePublicIdentity()
                             if (identity == null) {
                                 status = context.getString(R.string.pairing_error_generic)
                             } else {

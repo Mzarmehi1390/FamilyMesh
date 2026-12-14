@@ -392,6 +392,5 @@ private enum class Screen {
     CHAT,
     INVITATIONS,
     SETUP,
-    HELP,
     ONBOARDING,
 }
