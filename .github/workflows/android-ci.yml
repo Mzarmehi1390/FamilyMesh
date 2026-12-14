@@ -73,8 +73,12 @@ jobs:
         if: failure()
         run: |
           find app/build/test-results -name "TEST-*.xml" -print0 2>/dev/null \
-            | xargs -0 -r grep -m 1 -A 30 "<failure" \
-            | while IFS= read -r line; do echo "::error::${line:0:250}"; done || true
+            | xargs -0 -r grep -m 1 -o 'message="[^"]\{0,180\}' \
+            | while IFS= read -r line; do echo "::error::${line:0:200}"; done || true
+          find app/build/test-results -name "TEST-*.xml" -print0 2>/dev/null \
+            | xargs -0 -r grep -m 1 -A 20 "<failure" \
+            | grep -E "at (com|kotlinx|java)" | head -8 \
+            | while IFS= read -r line; do echo "::error::${line:0:200}"; done || true
       - name: Assemble debug APK
         run: bash ./gradlew assembleDebug
       - name: Generate Room schema snapshot
