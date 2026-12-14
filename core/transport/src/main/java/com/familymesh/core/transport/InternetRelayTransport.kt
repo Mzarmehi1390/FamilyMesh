@@ -32,11 +32,13 @@ import okio.ByteString.Companion.toByteString
  * Wire format (binary WebSocket messages):
  *
  * ```
- * [1 byte version][2 bytes sender-ID length][sender ID][payload]
+ * [1 byte version][2 bytes sender-ID length][sender ID]
+ * [2 bytes target-ID length][target ID][payload]
  * ```
  *
- * The relay only needs the recipient; the recipient reads the sender from the
- * frame itself, and the message layer compares that claim with the envelope
+ * The sender and the target both ride the frame: the relay routes by the
+ * target, and the recipient reads the sender from the frame itself. The
+ * message layer compares that claim with the envelope
  * sender exactly as it does for BLE and Wi-Fi Direct. A relay that strips the
  * header or substitutes bytes produces a refusal, not a readable message.
  *
@@ -159,10 +161,17 @@ class InternetRelayTransport(
         if (bytes.size < 3) return null
         if (bytes[0] != FRAME_VERSION.toByte()) return null
         val senderLength = ((bytes[1].toInt() and 0xFF) shl 8) or (bytes[2].toInt() and 0xFF)
-        if (senderLength <= 0 || bytes.size < 3 + senderLength) return null
+        if (senderLength <= 0 || bytes.size < 3 + senderLength + 2) return null
         val senderId = String(bytes, 3, senderLength, Charsets.UTF_8)
         if (senderId.isBlank() || senderId.length > MeshPeer.MAX_ID_LENGTH) return null
-        val payload = bytes.copyOfRange(3 + senderLength, bytes.size)
+        var offset = 3 + senderLength
+        // The target rides the frame too; this device already knows it is the
+        // recipient, so it is skipped, not trusted.
+        val targetLength = ((bytes[offset].toInt() and 0xFF) shl 8) or (bytes[offset + 1].toInt() and 0xFF)
+        offset += 2
+        if (targetLength <= 0 || bytes.size < offset + targetLength) return null
+        offset += targetLength
+        val payload = bytes.copyOfRange(offset, bytes.size)
         return ParsedFrame(senderId, payload)
     }
 
