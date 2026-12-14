@@ -1,7 +1,9 @@
 package com.familymesh.app.ui.messaging
 
 import android.Manifest
+import android.bluetooth.BluetoothAdapter
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaPlayer
@@ -84,6 +86,7 @@ import com.familymesh.app.R
 import com.familymesh.app.mesh.MeshEvent
 import com.familymesh.app.mesh.MeshRadio
 import com.familymesh.app.mesh.MeshRuntime
+import com.familymesh.app.mesh.isBluetoothEnabled
 import com.familymesh.core.common.domain.DeviceRemovalResult
 import com.familymesh.core.common.domain.DeviceRemovalService
 import com.familymesh.core.common.domain.EnrollmentFinalizationRepository
@@ -204,9 +207,14 @@ fun FamilyMeshChatScreen(
         }
     }
 
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestMultiplePermissions(),
-    ) {
+    // The Bluetooth start, as one value so the launchers and the button can
+    // all reach it: ask for the permissions, then open the radio.
+    val bluetoothPermissions = arrayOf(
+        Manifest.permission.BLUETOOTH_SCAN,
+        Manifest.permission.BLUETOOTH_ADVERTISE,
+        Manifest.permission.BLUETOOTH_CONNECT,
+    )
+    val startBluetoothRadio: () -> Unit = {
         scope.launch {
             val started = runtime.start()
             transport = started ?: runtime.activeTransport()
@@ -218,6 +226,37 @@ fun FamilyMeshChatScreen(
                 transport = transport,
                 onText = R.string.chat_radio_bt_on,
             )
+        }
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) { granted ->
+        if (granted.values.any { it }) {
+            startBluetoothRadio()
+        } else {
+            radioStatus = bluetoothOffText
+        }
+    }
+
+    val enableBluetoothLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult(),
+    ) {
+        if (isBluetoothEnabled(context)) {
+            permissionLauncher.launch(bluetoothPermissions)
+        } else {
+            radioStatus = bluetoothOffText
+        }
+    }
+
+    fun startBluetooth() {
+        // The adapter state is checked before anything else: an off Bluetooth
+        // says so plainly, and the system's enable prompt is one tap away.
+        if (isBluetoothEnabled(context)) {
+            permissionLauncher.launch(bluetoothPermissions)
+        } else {
+            radioStatus = bluetoothOffText
+            enableBluetoothLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
         }
     }
 
@@ -383,16 +422,6 @@ fun FamilyMeshChatScreen(
 
     LaunchedEffect(chatItems.size) {
         if (chatItems.isNotEmpty()) listState.animateScrollToItem(0)
-    }
-
-    fun startBluetooth() {
-        permissionLauncher.launch(
-            arrayOf(
-                Manifest.permission.BLUETOOTH_SCAN,
-                Manifest.permission.BLUETOOTH_ADVERTISE,
-                Manifest.permission.BLUETOOTH_CONNECT,
-            )
-        )
     }
 
     fun startWifiDirect() {

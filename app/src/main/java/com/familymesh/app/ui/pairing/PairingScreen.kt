@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.familymesh.app.R
 import com.familymesh.app.ui.components.ensurePublicIdentity
+import com.familymesh.app.ui.components.createSignedInvitationText
 import com.familymesh.app.ui.qr.QrCodeDialog
 import com.familymesh.app.ui.qr.QrScannerScreen
 import com.familymesh.app.ui.setup.SetupScreen
@@ -43,7 +44,6 @@ import com.familymesh.core.identity.EnrollmentFinalizationService
 import com.familymesh.core.identity.OwnerDecisionIssuanceResult
 import com.familymesh.core.identity.OwnerDecisionIssuanceService
 import com.familymesh.core.crypto.FamilyInvitationSigner
-import com.familymesh.core.crypto.SignedFamilyInvitationTextCodec
 import com.familymesh.core.messaging.FamilyPairingService
 import com.familymesh.core.messaging.InvitationAcceptanceResult
 import com.familymesh.core.messaging.InvitationOnboardingResult
@@ -224,17 +224,19 @@ private fun OwnerFlow(onRestart: () -> Unit) {
                                     if (family == null || identity == null) {
                                         status = context.getString(R.string.pairing_error_generic)
                                     } else {
-                                        val now = System.currentTimeMillis().coerceAtLeast(0L)
-                                        val invitation = invitationRepository.createInvitation(
+                                        val artifact = createSignedInvitationText(
+                                            repository = invitationRepository,
+                                            signer = invitationSigner,
+                                            identity = identity,
                                             familySpaceId = family.id,
                                             role = FamilyRole.MEMBER,
-                                            createdAtEpochMillis = now,
-                                            expiresAtEpochMillis = now +
-                                                24L * 60L * 60L * 1000L,
+                                            lifetimeMillis = 24L * 60L * 60L * 1000L,
+                                            nowEpochMillis = System.currentTimeMillis()
+                                                .coerceAtLeast(0L),
                                         )
-                                        val signed = invitationSigner.sign(invitation, identity)
-                                        invitationText = SignedFamilyInvitationTextCodec.encode(signed)
-                                        ownFingerprint = signed.inviterKeyFingerprint()
+                                        invitationText = artifact.text
+                                        ownFingerprint = artifact.invitation
+                                            .inviterKeyFingerprint()
                                         status = context.getString(R.string.pairing_owner_invite_ready)
                                         step = OwnerStep.RECEIVE
                                     }
@@ -375,14 +377,9 @@ private fun OwnerFlow(onRestart: () -> Unit) {
                                                         .coerceAtLeast(0L),
                                                 )
                                             ) {
-                                                is OwnerDecisionIssuanceResult.Issued -> {
-                                                    decisionText = issued.decisionText
-                                                    status = context.getString(
-                                                        R.string.pairing_owner_decision_ready,
-                                                    )
-                                                    showQr = true
-                                                    step = OwnerStep.FINALIZE
-                                                }
+                                                // Both outcomes carry the same
+                                                // artifact to show the guest.
+                                                is OwnerDecisionIssuanceResult.Issued,
                                                 is OwnerDecisionIssuanceResult.AlreadyIssued -> {
                                                     decisionText = issued.decisionText
                                                     status = context.getString(

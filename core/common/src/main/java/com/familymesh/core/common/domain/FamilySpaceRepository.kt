@@ -14,6 +14,9 @@ interface FamilySpaceRepository {
 
     suspend fun createFamilySpace(name: String, createdAtEpochMillis: Long): FamilySpace
 
+    /** Renames one family space on this device; it tells no other device. */
+    suspend fun renameFamilySpace(familySpaceId: String, name: String): Boolean
+
     /** Adds a local member-list entry only; this does not authenticate or authorize a device. */
     suspend fun addLocalMember(
         familySpaceId: String,

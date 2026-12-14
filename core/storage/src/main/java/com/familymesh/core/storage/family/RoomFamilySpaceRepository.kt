@@ -36,6 +36,12 @@ class RoomFamilySpaceRepository(
         return familySpace
     }
 
+    override suspend fun renameFamilySpace(familySpaceId: String, name: String): Boolean {
+        val renamed = name.trim()
+        return familySpaceId.isNotBlank() && renamed.isNotEmpty() &&
+            dao.renameFamilySpace(familySpaceId, renamed) == 1
+    }
+
     override suspend fun deleteFamilySpace(familySpaceId: String): Boolean =
         familySpaceId.isNotBlank() && dao.deleteFamilySpace(familySpaceId) == 1
 

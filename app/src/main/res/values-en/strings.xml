@@ -390,6 +390,10 @@
     <string name="setup_root_device_section">This device</string>
     <string name="setup_row_families">Families</string>
     <string name="setup_row_families_sub">Create a family · initial owner · authenticated devices</string>
+    <string name="setup_row_invitations_sub">Create and accept invitations by hand, with text or code</string>
+    <string name="family_rename_row">Rename family</string>
+    <string name="family_rename_confirm">Save name</string>
+    <string name="family_rename_saved">Family name saved</string>
     <string name="setup_row_enrollment">Device enrollment</string>
     <string name="setup_row_enrollment_sub">Create and check a request · invitation claim</string>
     <string name="setup_row_owner">Owner and trust</string>

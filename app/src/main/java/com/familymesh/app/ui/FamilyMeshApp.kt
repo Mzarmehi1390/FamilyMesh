@@ -146,14 +146,22 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
     val appearance: AppearanceSettings = koinInject()
     val coroutineScope = rememberCoroutineScope()
     val welcomeDone by appearance.observeWelcomeDone().collectAsState(initial = null)
+    val onboardingDone by appearance.observeOnboardingDone().collectAsState(initial = null)
     val familySpaceRepository: FamilySpaceRepository = koinInject()
     val families by familySpaceRepository.observeFamilySpaces().collectAsState(initial = emptyList())
     // A first run with no family anywhere opens the guide instead of an empty
     // list; once a family exists, the chat list is the home screen again.
     var screen by remember { mutableStateOf<Screen?>(null) }
-    LaunchedEffect(families.isNotEmpty()) {
+    // The guided onboarding runs once: after it finished (or the user left it
+    // to join a family by invitation) the app opens on the chat list, even
+    // before a family exists, and the + button reopens the ceremony.
+    LaunchedEffect(families.isNotEmpty(), onboardingDone == true) {
         if (screen == null) {
-            screen = if (families.isEmpty()) Screen.ONBOARDING else Screen.CHATS
+            screen = if (families.isNotEmpty() || onboardingDone == true) {
+                Screen.CHATS
+            } else {
+                Screen.ONBOARDING
+            }
         }
     }
     var chatFamilySpaceId by remember { mutableStateOf("") }
@@ -169,6 +177,15 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
     val notificationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { }
+    val bluetoothPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { granted ->
+        // A granted permission is enough to hold the foreground service type;
+        // the radio itself starts inside the service.
+        if (granted.values.any { it }) {
+            runCatching { context.startForegroundService(Intent(context, MeshService::class.java)) }
+        }
+    }
     LaunchedEffect(Unit) {
         MeshNotifications.ensureChannels(context)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -177,12 +194,20 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
         ) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
-        // The service needs Bluetooth permission to hold its foreground type.
-        // Without it the chat screen still opens the radio itself, so the start
-        // is skipped rather than refused by the system.
-        val bluetoothGranted = context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) ==
-            PackageManager.PERMISSION_GRANTED
-        if (bluetoothGranted) {
+        // The Bluetooth permissions are asked on the first run, so the radio
+        // works without the user finding a radio button first; the chat
+        // screen asks again for anything that was refused here.
+        val bluetoothNeeded = arrayOf(
+            Manifest.permission.BLUETOOTH_SCAN,
+            Manifest.permission.BLUETOOTH_ADVERTISE,
+            Manifest.permission.BLUETOOTH_CONNECT,
+        )
+        val missing = bluetoothNeeded.filter {
+            context.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missing.isNotEmpty()) {
+            bluetoothPermission.launch(missing.toTypedArray())
+        } else {
             runCatching { context.startForegroundService(Intent(context, MeshService::class.java)) }
         }
     }
@@ -247,7 +272,7 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
                             chatPeerDeviceKeyId = peerDeviceKeyId
                             screen = Screen.CHAT
                         },
-                        onOpenInvitations = { screen = Screen.INVITATIONS },
+                        onOpenPairing = { pairingOpen = true },
                         onOpenSetup = { screen = Screen.SETUP },
                         onOpenHelp = { helpOpen = true },
                     )
@@ -261,11 +286,20 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
                     Screen.SETUP -> SetupSettingsScreen(
                         onBack = { screen = Screen.CHATS },
                         onOpenPairing = { pairingOpen = true },
+                        onOpenInvitations = { screen = Screen.INVITATIONS },
                     )
                     Screen.ONBOARDING -> OnboardingScreen(
-                        onDone = { screen = Screen.CHATS },
+                        onDone = {
+                            coroutineScope.launch { appearance.setOnboardingDone() }
+                            screen = Screen.CHATS
+                        },
                         onOpenHelp = { helpOpen = true },
-                        onOpenInvitations = { pairingOpen = true },
+                        onOpenInvitations = {
+                            // Leaving the guide to join by invitation is
+                            // finishing the guide: it never runs again.
+                            coroutineScope.launch { appearance.setOnboardingDone() }
+                            pairingOpen = true
+                        },
                     )
                 }
             }
@@ -313,10 +347,10 @@ private fun BottomTabs(selected: Screen, onSelect: (Screen) -> Unit) {
             onClick = { onSelect(Screen.CHATS) },
         )
         TabItem(
-            glyph = MeshIcons.Invitations,
-            label = stringResource(R.string.nav_invitations),
-            selected = selected == Screen.INVITATIONS,
-            onClick = { onSelect(Screen.INVITATIONS) },
+            glyph = MeshIcons.Settings,
+            label = stringResource(R.string.nav_setup),
+            selected = selected == Screen.SETUP,
+            onClick = { onSelect(Screen.SETUP) },
         )
     }
 }

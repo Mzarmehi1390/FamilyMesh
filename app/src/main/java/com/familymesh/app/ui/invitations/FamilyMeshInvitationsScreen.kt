@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.familymesh.app.R
 import com.familymesh.app.ui.components.MeshTopBar
 import com.familymesh.app.ui.components.SelectedText
+import com.familymesh.app.ui.components.createSignedInvitationText
 import com.familymesh.app.ui.qr.QrCodeDialog
 import com.familymesh.app.ui.qr.QrScannerScreen
 import com.familymesh.core.common.domain.FamilyRole
@@ -44,7 +45,6 @@ import com.familymesh.core.common.domain.invitation.InvitationRepository
 import com.familymesh.core.common.domain.invitation.InvitationState
 import com.familymesh.core.common.domain.invitation.ReceivedInvitationRepository
 import com.familymesh.core.crypto.FamilyInvitationSigner
-import com.familymesh.core.crypto.SignedFamilyInvitationTextCodec
 import com.familymesh.core.identity.DeviceKeyManager
 import com.familymesh.core.identity.EnrollmentProofTextCodec
 import com.familymesh.core.designsystem.NeuButton
@@ -204,18 +204,19 @@ fun FamilyMeshInvitationsScreen(onBack: () -> Unit) {
                                     status = context.getString(R.string.no_device_identity)
                                     return@launch
                                 }
-                                val createdAt = System.currentTimeMillis()
-                                val invitation = invitationRepository.createInvitation(
+                                val artifact = createSignedInvitationText(
+                                    repository = invitationRepository,
+                                    signer = invitationSigner,
+                                    identity = identity,
                                     familySpaceId = familySpaceId,
                                     role = role,
-                                    createdAtEpochMillis = createdAt,
-                                    expiresAtEpochMillis = createdAt + lifetimeHours * 60L * 60L * 1000L,
+                                    lifetimeMillis = lifetimeHours * 60L * 60L * 1000L,
+                                    nowEpochMillis = System.currentTimeMillis(),
                                 )
-                                val signed = invitationSigner.sign(invitation, identity)
-                                lastText = SignedFamilyInvitationTextCodec.encode(signed)
+                                lastText = artifact.text
                                 status = context.getString(
                                     R.string.invitation_created,
-                                    signed.inviterKeyFingerprint().take(16),
+                                    artifact.invitation.inviterKeyFingerprint().take(16),
                                 )
                             } catch (_: Exception) {
                                 status = context.getString(R.string.invitation_create_failed)

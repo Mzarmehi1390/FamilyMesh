@@ -34,12 +34,12 @@ import com.familymesh.core.common.domain.FamilySpaceRepository
 import com.familymesh.core.common.domain.InitialOwnerTrustRepository
 import com.familymesh.core.common.domain.invitation.InvitationRepository
 import com.familymesh.core.crypto.FamilyInvitationSigner
-import com.familymesh.core.crypto.SignedFamilyInvitationTextCodec
 import com.familymesh.core.designsystem.NeuButton
 import com.familymesh.core.designsystem.NeuSurface
 import com.familymesh.core.identity.DeviceKeyManager
 import com.familymesh.core.storage.LocalProfileRepository
 import com.familymesh.app.ui.components.ensurePublicIdentity
+import com.familymesh.app.ui.components.createSignedInvitationText
 import com.familymesh.app.ui.qr.QrCodeDialog
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -79,6 +79,9 @@ fun OnboardingScreen(
     LaunchedEffect(profile) {
         val saved = profile?.displayName.orEmpty()
         if (displayName.isBlank() && saved.isNotBlank()) displayName = saved
+        // A name this device already holds was asked for once; the guide
+        // resumes at the family step instead of asking for it again.
+        if (saved.isNotBlank() && step == 1) step = 2
     }
 
     Surface(color = MaterialTheme.colorScheme.background) {
@@ -293,25 +296,26 @@ fun OnboardingScreen(
                                 coroutineScope.launch {
                                     busy = true
                                     try {
-                                        val createdAt = System.currentTimeMillis()
                                         val device = deviceKeyManager.ensurePublicIdentity()
                                         if (device == null) {
                                             status =
                                                 context.getString(R.string.no_device_identity)
                                         } else {
-                                            val invitation = invitationRepository.createInvitation(
+                                            val artifact = createSignedInvitationText(
+                                                repository = invitationRepository,
+                                                signer = invitationSigner,
+                                                identity = device,
                                                 familySpaceId = familyId,
                                                 role = FamilyRole.MEMBER,
-                                                createdAtEpochMillis = createdAt,
-                                                expiresAtEpochMillis =
-                                                    createdAt + 24L * 60L * 60L * 1000L,
+                                                lifetimeMillis = 24L * 60L * 60L * 1000L,
+                                                nowEpochMillis = System.currentTimeMillis(),
                                             )
-                                            val signed = invitationSigner.sign(invitation, device)
-                                            inviteText =
-                                                SignedFamilyInvitationTextCodec.encode(signed)
+                                            inviteText = artifact.text
                                             status = context.getString(
                                                 R.string.invitation_created,
-                                                signed.inviterKeyFingerprint().take(16),
+                                                artifact.invitation
+                                                    .inviterKeyFingerprint()
+                                                    .take(16),
                                             )
                                         }
                                     } catch (_: Exception) {

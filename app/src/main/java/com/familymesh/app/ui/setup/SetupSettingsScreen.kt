@@ -72,10 +72,19 @@ enum class SetupRoute {
  * own, the way a chat app keeps its technical work out of the conversation.
  */
 @Composable
-fun SetupSettingsScreen(onBack: () -> Unit, onOpenPairing: () -> Unit = {}) {
+fun SetupSettingsScreen(
+    onBack: () -> Unit,
+    onOpenPairing: () -> Unit = {},
+    onOpenInvitations: () -> Unit = {},
+) {
     var route by remember { mutableStateOf<SetupRoute?>(null) }
     when (route) {
-        null -> SetupRoot(onOpen = { route = it }, onOpenPairing = onOpenPairing, onBack = onBack)
+        null -> SetupRoot(
+            onOpen = { route = it },
+            onOpenPairing = onOpenPairing,
+            onOpenInvitations = onOpenInvitations,
+            onBack = onBack,
+        )
         SetupRoute.FAMILIES -> SetupFamiliesScreen(onBack = { route = null })
         SetupRoute.ENROLLMENT -> SetupEnrollmentScreen(onBack = { route = null })
         SetupRoute.OWNER -> SetupOwnerScreen(onBack = { route = null })
@@ -91,6 +100,7 @@ fun SetupSettingsScreen(onBack: () -> Unit, onOpenPairing: () -> Unit = {}) {
 private fun SetupRoot(
     onOpen: (SetupRoute) -> Unit,
     onOpenPairing: () -> Unit,
+    onOpenInvitations: () -> Unit,
     onBack: () -> Unit,
 ) {
     val appearance: AppearanceSettings = koinInject()
@@ -154,6 +164,11 @@ private fun SetupRoot(
             // The manual ceremony folds away: the everyday surface is the chat
             // list, one chat, and the + button, not six technical screens.
             SetupAdvancedSection(title = stringResource(R.string.setup_root_advanced_section)) {
+                SetupNavigationRow(
+                    title = stringResource(R.string.nav_invitations),
+                    subtitle = stringResource(R.string.setup_row_invitations_sub),
+                    onClick = onOpenInvitations,
+                )
                 SetupNavigationRow(
                     title = stringResource(R.string.setup_row_families),
                     subtitle = stringResource(R.string.setup_row_families_sub),

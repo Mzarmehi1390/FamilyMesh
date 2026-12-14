@@ -390,6 +390,10 @@
     <string name="setup_root_device_section">این دستگاه</string>
     <string name="setup_row_families">خانواده‌ها</string>
     <string name="setup_row_families_sub">ساخت خانواده · مالک اول · دستگاه‌های تأییدشده</string>
+    <string name="setup_row_invitations_sub">ساخت و پذیرش دستی دعوت‌نامه، با متن یا کد</string>
+    <string name="family_rename_row">تغییر نام خانواده</string>
+    <string name="family_rename_confirm">ذخیره نام</string>
+    <string name="family_rename_saved">نام خانواده ذخیره شد</string>
     <string name="setup_row_enrollment">ثبت دستگاه</string>
     <string name="setup_row_enrollment_sub">ساخت و بررسی درخواست · ادعای دعوت</string>
     <string name="setup_row_owner">مالک و اعتماد</string>

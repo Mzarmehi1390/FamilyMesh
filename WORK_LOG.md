@@ -1,5 +1,27 @@
 # FamilyMesh Work Log
 
+## 2026-02-25 — The first run runs once, and Bluetooth asks for itself
+
+- **Onboarding became a one-time path.** A persisted `onboardingDone` flag
+  (`AppearanceSettings`, DataStore key `appearance_onboarding_done`) closes the
+  guide for good: once it finished — or the user left it to join a family by
+  invitation — the app opens on the chat list even before a family exists, and
+  the + button reopens the ceremony. The guide itself no longer re-asks for a
+  name the device already holds; it resumes at the family step.
+- **Bluetooth stopped depending on luck.** The app asks for the three
+  Bluetooth permissions on the first launch (the foreground service starts the
+  moment any of them is granted), and the radio button checks the adapter
+  first: Bluetooth off says so plainly and raises the system's enable prompt,
+  then requests the permissions and starts.
+- **One invitation entry, one way to make it.** The bottom bar carries Chats
+  and Settings; the + button opens the guided pairing directly, and the manual
+  invitations screen moved under Settings → Advanced. `createSignedInvitationText`
+  (new `InvitationFactory`) replaces the three copies of create-sign-encode in
+  onboarding, pairing, and the manual list, and the owner's decision branches
+  for issued and already-issued artifacts merged into one.
+- **Families are editable.** `FamilySpaceRepository.renameFamilySpace` (a
+  plain UPDATE, no migration) and a rename dialog on each family row.
+
 ## 2026-02-25 — Crypto hardening and the internet relay client
 
 - **PBKDF2 raised to 600,000 iterations** (OWASP's 2023 floor for

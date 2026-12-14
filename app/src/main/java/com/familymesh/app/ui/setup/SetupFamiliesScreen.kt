@@ -67,6 +67,8 @@ fun SetupFamiliesScreen(onBack: () -> Unit) {
     var selectedFamilySpaceId by remember { mutableStateOf("") }
     var bootstrapFamilySpaceId by remember { mutableStateOf<String?>(null) }
     var isEstablishingOwner by remember { mutableStateOf(false) }
+    var renamingFamilyId by remember { mutableStateOf<String?>(null) }
+    var renameDraft by remember { mutableStateOf("") }
     val authenticatedDevices by finalizationRepository
         .observeAuthenticatedDevices(selectedFamilySpaceId)
         .collectAsState(initial = emptyList())
@@ -113,6 +115,10 @@ fun SetupFamiliesScreen(onBack: () -> Unit) {
                             displayName.isNotBlank(),
                         onSelect = { selectedFamilySpaceId = space.id },
                         onEstablishOwner = { bootstrapFamilySpaceId = space.id },
+                        onRename = {
+                            renamingFamilyId = space.id
+                            renameDraft = space.name
+                        },
                     )
                 }
             }
@@ -219,6 +225,49 @@ fun SetupFamiliesScreen(onBack: () -> Unit) {
         }
     }
 
+    renamingFamilyId?.let { familyId ->
+        val targetSpace = families.firstOrNull { it.id == familyId }
+        AlertDialog(
+            onDismissRequest = { renamingFamilyId = null },
+            title = { Text(stringResource(R.string.family_rename_row)) },
+            text = {
+                OutlinedTextField(
+                    value = renameDraft,
+                    onValueChange = { renameDraft = it.take(FamilySpace.MAX_NAME_LENGTH) },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.setup_family_name_label)) },
+                    singleLine = true,
+                )
+            },
+            confirmButton = {
+                NeuButton(
+                    enabled = renameDraft.isNotBlank(),
+                    onClick = {
+                        coroutineScope.launch {
+                            val saved = runCatching {
+                                familySpaceRepository.renameFamilySpace(
+                                    familySpaceId = familyId,
+                                    name = renameDraft,
+                                )
+                            }.getOrDefault(false)
+                            snackbarHostState.showSnackbar(
+                                context.getString(
+                                    if (saved) R.string.family_rename_saved
+                                    else R.string.setup_family_create_failed,
+                                )
+                            )
+                            renamingFamilyId = null
+                        }
+                    },
+                ) { Text(stringResource(R.string.family_rename_confirm)) }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { renamingFamilyId = null }) {
+                    Text(stringResource(R.string.setup_cancel))
+                }
+            },
+        )
+    }
     bootstrapFamilySpaceId?.let { familyId ->
         val targetSpace = families.firstOrNull { it.id == familyId }
         AlertDialog(
@@ -286,6 +335,7 @@ private fun FamilyRow(
     canEstablishOwner: Boolean,
     onSelect: () -> Unit,
     onEstablishOwner: () -> Unit,
+    onRename: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -303,6 +353,9 @@ private fun FamilyRow(
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        OutlinedButton(onClick = onRename, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.family_rename_row))
+        }
         if (ownerKeyId == null) {
             OutlinedButton(
                 onClick = onEstablishOwner,

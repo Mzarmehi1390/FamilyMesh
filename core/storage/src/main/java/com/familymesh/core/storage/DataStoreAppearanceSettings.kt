@@ -46,9 +46,19 @@ class DataStoreAppearanceSettings(
         dataStore.edit { preferences -> preferences[welcomeDoneKey] = true }
     }
 
+    override fun observeOnboardingDone(): Flow<Boolean> =
+        dataStore.data
+            .catch { emit(emptyPreferences()) }
+            .map { it[onboardingDoneKey] == true }
+
+    override suspend fun setOnboardingDone() {
+        dataStore.edit { preferences -> preferences[onboardingDoneKey] = true }
+    }
+
     private companion object {
         val languageKey = stringPreferencesKey("appearance_language")
         val themeModeKey = stringPreferencesKey("appearance_theme")
         val welcomeDoneKey = booleanPreferencesKey("appearance_welcome_done")
+        val onboardingDoneKey = booleanPreferencesKey("appearance_onboarding_done")
     }
 }

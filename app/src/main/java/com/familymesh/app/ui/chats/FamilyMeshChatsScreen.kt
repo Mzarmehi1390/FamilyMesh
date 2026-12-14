@@ -78,7 +78,7 @@ import org.koin.compose.koinInject
 @Composable
 fun FamilyMeshChatsScreen(
     onOpenChat: (familySpaceId: String, peerDeviceKeyId: String) -> Unit,
-    onOpenInvitations: () -> Unit,
+    onOpenPairing: () -> Unit,
     onOpenSetup: () -> Unit,
     onOpenHelp: () -> Unit,
 ) {
@@ -143,7 +143,7 @@ fun FamilyMeshChatsScreen(
                 .fillMaxSize(),
         ) {
             if (families.isEmpty()) {
-                EmptyChats(onStart = onOpenInvitations, onHelp = onOpenHelp)
+                EmptyChats(onStart = onOpenPairing, onHelp = onOpenHelp)
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -178,7 +178,7 @@ fun FamilyMeshChatsScreen(
                     }
                     if (visibleRows.isEmpty()) {
                         item(key = "empty") {
-                            if (query.isBlank()) EmptyChats(onStart = onOpenInvitations, onHelp = onOpenHelp) else NoMatch(noMatchText)
+                            if (query.isBlank()) EmptyChats(onStart = onOpenPairing, onHelp = onOpenHelp) else NoMatch(noMatchText)
                         }
                     }
                     items(visibleRows, key = { it.first.deviceKeyId }) { (device, chat) ->
@@ -216,7 +216,7 @@ fun FamilyMeshChatsScreen(
             // The new-invitation control sits low, just above the tab bar, the
             // way a chat app keeps its one main action under the thumb.
             if (families.isNotEmpty()) {
-                ChatsFab(onClick = onOpenInvitations)
+                ChatsFab(onClick = onOpenPairing)
             }
         }
     }

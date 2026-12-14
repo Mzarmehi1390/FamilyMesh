@@ -22,6 +22,15 @@ interface AppearanceSettings {
 
     suspend fun setWelcomeDone()
 
+    /**
+     * Whether the guided first run finished (or the user left it to join a
+     * family by invitation). Once true, the app opens on the chat list even
+     * before a family exists, and the + button reopens the ceremony.
+     */
+    fun observeOnboardingDone(): Flow<Boolean>
+
+    suspend fun setOnboardingDone()
+
     companion object {
         const val LANGUAGE_FA = "fa"
         const val LANGUAGE_EN = "en"

@@ -694,6 +694,9 @@ interface FamilySpaceDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertFamilySpace(entity: FamilySpaceEntity)
 
+    @Query("UPDATE family_spaces SET name = :name WHERE id = :familySpaceId")
+    suspend fun renameFamilySpace(familySpaceId: String, name: String): Int
+
     @Query("DELETE FROM family_spaces WHERE id = :familySpaceId")
     suspend fun deleteFamilySpace(familySpaceId: String): Int
 
