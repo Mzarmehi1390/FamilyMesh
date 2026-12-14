@@ -30,6 +30,7 @@ import com.familymesh.core.transport.BleMeshTransport
 import com.familymesh.core.transport.InternetRelayTransport
 import com.familymesh.core.transport.LanTcpMeshTransport
 import com.familymesh.core.transport.MeshInboundPayload
+import com.familymesh.core.transport.MeshSendResult
 import com.familymesh.core.transport.MeshTransport
 import com.familymesh.core.transport.MeshTransportState
 import com.familymesh.app.mesh.Libp2pMeshTransport
@@ -82,6 +83,7 @@ class MeshRuntime(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Mutex()
     private val eventFlow = MutableSharedFlow<MeshEvent>(extraBufferCapacity = EVENT_BUFFER)
+    private val pairingFlow = MutableSharedFlow<PairingArtifact>(extraBufferCapacity = EVENT_BUFFER)
     private val seenRelays = LinkedHashSet<String>()
     private var inboundJob: Job? = null
     private var retryJob: Job? = null
@@ -94,6 +96,24 @@ class MeshRuntime(
 
     /** What the inbound loop did with a payload, for a screen that is open. */
     val events: SharedFlow<MeshEvent> = eventFlow.asSharedFlow()
+
+    /**
+     * Signed pairing artifacts arriving on a link, dispatched to the pairing
+     * UI instead of the message pipeline (ADR 0042): a join code, an owner
+     * decision, or an acceptance — each a signed public text that verifies
+     * itself, so it travels unsealed by design.
+     */
+    val pairingMessages: SharedFlow<PairingArtifact> = pairingFlow.asSharedFlow()
+
+    /**
+     * Sends one signed pairing artifact to one peer over the active link.
+     * False means the peer's link is not up yet; the caller retries.
+     */
+    suspend fun sendPairingArtifact(peerDeviceKeyId: String, text: String): Boolean {
+        val current = transport ?: return false
+        return current.send(peerDeviceKeyId, text.toByteArray(Charsets.UTF_8)) ==
+            MeshSendResult.Sent
+    }
 
     /** The peer whose chat is on screen: a message from it raises no notification. */
     @Volatile
@@ -305,6 +325,16 @@ class MeshRuntime(
             null
         }
         if (header == null) {
+            // A signed pairing artifact rides the link unsealed on purpose
+            // (ADR 0042): it verifies itself, so it goes to the pairing UI.
+            val text = String(payload, Charsets.UTF_8).trim()
+            if (text.startsWith("FMJOIN1.") ||
+                text.startsWith("FMOD1.") ||
+                text.startsWith("FMJA1.")
+            ) {
+                pairingFlow.tryEmit(PairingArtifact(inbound.peerDeviceKeyId, text))
+                return Route.Drop
+            }
             // Not a sealed envelope this device can route: the decrypt loop
             // reports it, exactly as it did before relaying existed.
             return Route.ForSelf(inbound)
@@ -502,6 +532,12 @@ class MeshRuntime(
         const val SEEN_RELAY_CAPACITY = 512
     }
 }
+
+/** One signed pairing artifact that arrived on a link (ADR 0042). */
+data class PairingArtifact(
+    val senderDeviceKeyId: String,
+    val text: String,
+)
 
 /** The serverless link this installation can carry. */
 enum class MeshRadio {

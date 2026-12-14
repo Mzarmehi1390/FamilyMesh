@@ -214,6 +214,15 @@ fun FamilyMeshChatScreen(
         Manifest.permission.BLUETOOTH_ADVERTISE,
         Manifest.permission.BLUETOOTH_CONNECT,
     )
+    // Android's back button closes what is on top first: the verification
+    // sheet, the settings, and then the chat itself.
+    androidx.activity.compose.BackHandler {
+        when {
+            showVerification -> showVerification = false
+            showSettings -> showSettings = false
+            else -> onBack()
+        }
+    }
     val startBluetoothRadio: () -> Unit = {
         scope.launch {
             val started = runtime.start()

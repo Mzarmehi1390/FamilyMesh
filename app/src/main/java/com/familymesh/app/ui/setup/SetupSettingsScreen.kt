@@ -74,6 +74,11 @@ fun SetupSettingsScreen(
     onOpenInvitations: () -> Unit = {},
 ) {
     var route by remember { mutableStateOf<SetupRoute?>(null) }
+    // Android's back button follows the screen stack: a sub-screen closes to
+    // the settings list, and the list closes to the chat list.
+    androidx.activity.compose.BackHandler {
+        if (route != null) route = null else onBack()
+    }
     when (route) {
         null -> SetupRoot(
             onOpen = { route = it },

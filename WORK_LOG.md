@@ -1,5 +1,20 @@
 # FamilyMesh Work Log
 
+## 2026-02-25 — One scan, one tap: the ceremony rides the mesh (ADR 0042)
+
+- **The pairing ceremony is now one scan per side plus one tap.** After the
+  guest scans the invitation once, the guest's signed join code, the owner's
+  one-tap decision, and the guest's signed acceptance all travel over the
+  running radio (`MeshRuntime.pairingMessages` / `sendPairingArtifact`, with
+  retries until the link is up) instead of four QRs. Every artifact stays the
+  same signed text the same services verify.
+- **The "not allowed to invite" bug is fixed:** the guided onboarding now
+  pins the owner it establishes — the pin is the only thing the membership
+  resolver reads, and its absence refused the owner's own invitations.
+- **Android's back button follows the screen stack now**: setup sub-screens
+  close to the settings list, the chat closes to the chat list, and the
+  verification sheet and settings close before the chat does.
+
 ## 2026-02-25 — The review round: shadows, one settings entry, one guide
 
 - **The white shadows in dark mode are gone, and they were a real bug:**

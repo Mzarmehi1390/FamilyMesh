@@ -78,6 +78,12 @@
     <string name="chat_radio_wifi_on">وای‌فای دایرکت فعال است؛ دستگاه‌های خانواده را جست‌وجو می‌کند.</string>
     <string name="chat_radio_lan_on">تونل شبکهٔ محلی فعال است؛ گوشی‌های روی همین وای‌فای خودشان همدیگر را پیدا می‌کنند.</string>
     <string name="chat_radio_p2p_on">اتصال P2P فعال است؛ از طریق شبکهٔ DHT عمومی همدیگر را پیدا می‌کنید.</string>
+    <string name="pairing_owner_waiting">کد دعوت را به مهمان نشان بده؛ درخواستش خودش از راه بی‌سیم می‌رسد.</string>
+    <string name="pairing_owner_sent">تأیید ارسال شد؛ منتظر امضای مهمان…</string>
+    <string name="pairing_owner_finished">مهمان به خانواده اضافه شد.</string>
+    <string name="pairing_guest_sending">در حال اتصال و ارسال درخواست…</string>
+    <string name="pairing_guest_sent">درخواست ارسال شد؛ منتظر تأیید مالک…</string>
+    <string name="pairing_guest_joined">به خانواده اضافه شدی! حالا می‌توانی چت کنی.</string>
     <string name="chat_radio_already_active">یک مسیر بی‌سیم از قبل فعال است (%1$s)؛ برای تغییر، برنامه را ببند و باز کن.</string>
     <string name="chat_radio_no_identity">ابتدا در صفحه اصلی هویت دستگاه را بساز.</string>
     <string name="chat_radio_failed">روشن نشد؛ مجوزها و وضعیت رادیو را بررسی کن، سپس دوباره امتحان کن.</string>

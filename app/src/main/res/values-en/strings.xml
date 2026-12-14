@@ -78,6 +78,12 @@
     <string name="chat_radio_wifi_on">Wi-Fi Direct is on; discovering family devices.</string>
     <string name="chat_radio_lan_on">The local-network tunnel is on; phones on this Wi-Fi find each other on their own.</string>
     <string name="chat_radio_p2p_on">The P2P link is on; you find each other through the public DHT network.</string>
+    <string name="pairing_owner_waiting">Show the invite to the guest; their request arrives over the radio on its own.</string>
+    <string name="pairing_owner_sent">The approval was sent; waiting for the guest\'s signature…</string>
+    <string name="pairing_owner_finished">The guest joined the family.</string>
+    <string name="pairing_guest_sending">Connecting and sending the request…</string>
+    <string name="pairing_guest_sent">The request was sent; waiting for the owner\'s approval…</string>
+    <string name="pairing_guest_joined">You joined the family! You can chat now.</string>
     <string name="chat_radio_already_active">A radio is already running (%1$s); close and reopen the app to change it.</string>
     <string name="chat_radio_no_identity">Create the device identity on the setup screen first.</string>
     <string name="chat_radio_failed">The radio did not start. Check its permissions and state, then try again.</string>
