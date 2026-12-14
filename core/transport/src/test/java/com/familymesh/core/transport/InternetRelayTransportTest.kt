@@ -70,18 +70,24 @@ class InternetRelayTransportTest {
         )
 
         runBlocking {
+            // Subscribe before start(): the relay answers the hello within
+            // milliseconds, and a SharedFlow without replay drops a frame that
+            // no collector is on yet.
+            val received = CompletableDeferred<MeshInboundPayload>()
+            val collectJob = launch {
+                transport.observeInbound().collect { received.complete(it) }
+            }
             try {
                 transport.start()
                 assertEquals(MeshTransportState.RUNNING, transport.state.first())
 
-                val inbound = withTimeout(10_000L) {
-                    transport.observeInbound().first { it.peerDeviceKeyId != "device-guest" }
-                }
+                val inbound = withTimeout(10_000L) { received.await() }
 
                 assertEquals("device-owner", inbound.peerDeviceKeyId)
                 assertTrue(knownPayload.contentEquals(inbound.payload))
             } finally {
                 transport.stop()
+                collectJob.cancel()
             }
         }
     }

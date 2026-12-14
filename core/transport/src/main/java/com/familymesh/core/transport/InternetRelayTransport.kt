@@ -70,8 +70,10 @@ class InternetRelayTransport(
     override suspend fun start() {
         if (stateFlow.value == MeshTransportState.RUNNING) return
         stateFlow.value = MeshTransportState.STOPPED
+        // A refused or dead relay surfaces as an exception inside the opening;
+        // the contract is fail-closed, not a crash.
         val opened = withTimeoutOrNull(connectTimeoutMillis) {
-            openWebSocket()
+            runCatching { openWebSocket() }.getOrNull()
         } ?: run {
             stateFlow.value = MeshTransportState.FAILED
             return
