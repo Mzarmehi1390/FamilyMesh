@@ -173,7 +173,7 @@ class InternetRelayTransport(
         require(targetBytes.isNotEmpty() && targetBytes.size <= MAX_ID_BYTES) {
             "Relay frame target ID is empty or too long."
         }
-        require(payload.isNotEmpty() && payload.size <= MeshFrameCodec.MAX_PAYLOAD_BYTES) {
+        require(payload.size in 0..MeshFrameCodec.MAX_PAYLOAD_BYTES) {
             "Relay payload is empty or too large."
         }
         val out = ByteArray(1 + 2 + senderBytes.size + 2 + targetBytes.size + payload.size)
