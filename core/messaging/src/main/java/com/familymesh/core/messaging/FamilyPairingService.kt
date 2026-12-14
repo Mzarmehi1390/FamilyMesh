@@ -127,7 +127,7 @@ class FamilyPairingService(
         }
         if (!familyKnown) return ReceivedJoinCodeResult.UnknownFamily
 
-        return when (
+        when (
             proofAcceptance.accept(
                 proof = decoded.proof,
                 identity = decoded.identity,
