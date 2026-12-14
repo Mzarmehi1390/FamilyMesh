@@ -1,6 +1,7 @@
 package com.familymesh.core.transport
 
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
 import okhttp3.OkHttpClient
 import okhttp3.WebSocket
