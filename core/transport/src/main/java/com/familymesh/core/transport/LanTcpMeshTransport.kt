@@ -415,21 +415,18 @@ class LanTcpMeshTransport(
         const val DEFAULT_TCP_PORT = 8992
         const val DEFAULT_DISCOVERY_PORT = 8993
         const val BROADCAST_ADDRESS = "255.255.255.255"
-    }
-
-    private companion object {
-        const val INBOUND_CAPACITY = 64
-        const val ANNOUNCE_INTERVAL_MILLIS = 4_000L
-        const val DIAL_ATTEMPTS = 3
-        const val DIAL_TIMEOUT_MILLIS = 3_000
-        const val DIAL_RETRY_MILLIS = 1_000L
+        private const val INBOUND_CAPACITY = 64
+        private const val ANNOUNCE_INTERVAL_MILLIS = 4_000L
+        private const val DIAL_ATTEMPTS = 3
+        private const val DIAL_TIMEOUT_MILLIS = 3_000
+        private const val DIAL_RETRY_MILLIS = 1_000L
 
         /**
          * One frame that only announces the sender identity, with the same
          * reserved transfer ID and payload the Wi-Fi Direct transport uses,
          * so a real transfer is never mistaken for it.
          */
-        val HELLO_FRAME = MeshFrame(
+        private val HELLO_FRAME = MeshFrame(
             transferId = ByteArray(MeshFrameCodec.TRANSFER_ID_LENGTH_BYTES) { index ->
                 (0xa0 + index).toByte()
             },
