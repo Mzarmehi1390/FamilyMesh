@@ -30,15 +30,9 @@ fun SetupHelpScreen(onBack: () -> Unit) {
 
             SetupSection(stringResource(R.string.help_connect_section)) {
                 SetupRowContent {
-                    HelpStep(
-                        1,
-                        stringResource(R.string.help_connect_step1),
-                    )
+                    HelpStep(1, stringResource(R.string.help_connect_step1))
                     HelpStep(2, stringResource(R.string.help_connect_step2))
                     HelpStep(3, stringResource(R.string.help_connect_step3))
-                    HelpStep(4, stringResource(R.string.help_connect_step4))
-                    HelpStep(5, stringResource(R.string.help_connect_step5))
-                    HelpStep(6, stringResource(R.string.help_connect_step6))
                     HelpParagraph(stringResource(R.string.help_connect_note))
                 }
             }

@@ -479,22 +479,19 @@
     <string name="help_title">Help and about</string>
     <string name="help_step_row">%1$d.</string>
     <string name="help_what_section">What this app is</string>
-    <string name="help_what_text">FamilyMesh is a family messenger that works without a server: messages travel directly between your own phones over Bluetooth or Wi-Fi Direct, and nothing passes through the internet or any machine but your own devices.</string>
+    <string name="help_what_text">FamilyMesh is a family messenger that works without a server: messages travel directly between your own phones — over Bluetooth, over the local-network tunnel when both share one Wi-Fi, or over a direct serverless internet connection. Nothing passes through any machine but your own devices.</string>
     <string name="help_what_no_server">Because there is no server, nothing is stored on any account; everything lives only on the devices themselves.</string>
     <string name="help_connect_section">How people connect</string>
-    <string name="help_connect_step1">The family admin creates a family under Families and makes themselves the initial owner.</string>
-    <string name="help_connect_step2">The admin creates an invitation under Invitations and sends its text outside the app (for example by SMS).</string>
-    <string name="help_connect_step3">The invitee inspects the invitation there and confirms the admin\'s fingerprint over another channel.</string>
-    <string name="help_connect_step4">The invitee creates a signed enrollment request under Device enrollment and sends it with the invitation claim to the admin.</string>
-    <string name="help_connect_step5">The admin accepts the request on the owner screen and returns the decision; the invitee accepts and finalizes it.</string>
-    <string name="help_connect_step6">Both now see each other in the chat list. Open the chat\'s header menu, enable Bluetooth, and send a message.</string>
+    <string name="help_connect_step1">The family owner taps + on the home screen; the invite code appears on the spot.</string>
+    <string name="help_connect_step2">The new member taps Scan in their own app and reads that code once — that is the only move.</string>
+    <string name="help_connect_step3">Both phones wait a few seconds; the request and the approval exchange themselves over the radio, and the new member appears in the chat list.</string>
     <string name="help_connect_note">This ceremony happens once per device; after that, chatting is as simple as any other messenger.</string>
     <string name="help_chat_section">Chatting</string>
     <string name="help_chat_text">Messages queue until the peer is reachable, and the check and double-check show delivery. Enable the radio from the chat\'s header menu; while the app is open, new messages arrive and notify you even with no chat screen open.</string>
     <string name="help_chat_attachments">The paperclip sends photos and files (up to 48 KiB), and the voice option records up to 30 seconds.</string>
     <string name="help_security_section">Security</string>
     <string name="help_security_text">Every message is end-to-end encrypted; keys stay inside the phone (Keystore) and each used message key is discarded. No automatic backup of messages is taken.</string>
-    <string name="help_security_fingerprint">Trusting a device only happens by comparing its key fingerprint over another channel; a name or a picture is never proof of trust.</string>
+    <string name="help_security_fingerprint">The invitation carries the owner\'s digital signature, and every device joins by the chain that signature starts; a name or a picture is never proof of trust.</string>
     <string name="help_limits_section">Limits</string>
     <string name="help_limits_text">Removing a device is local first and then announced from the owner to the rest; a device that misses the announcement falls out of sync and must be invited and enrolled again. A lost device\'s messages are not recoverable. Bluetooth and Wi-Fi Direct run one at a time.</string>
 

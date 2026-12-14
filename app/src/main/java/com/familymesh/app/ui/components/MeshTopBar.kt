@@ -44,9 +44,9 @@ fun MeshTopBar(
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 8.dp, vertical = 6.dp)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
             .neuRaised(shape = MaterialTheme.shapes.large, elevation = 6.dp)
-            .padding(start = if (onBack == null) 8.dp else 0.dp, end = 4.dp),
+            .padding(start = if (onBack == null) 8.dp else 0.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {

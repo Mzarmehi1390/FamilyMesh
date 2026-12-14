@@ -127,6 +127,11 @@ fun AppLockScreen(onUnlocked: () -> Unit) {
                 label = { Text(stringResource(R.string.lock_pin_hint)) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
+                // The PIN is digits only; the numeric pad is the right
+                // keyboard for it, not the full text keyboard.
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword,
+                ),
             )
             NeuSurface(
                 modifier = Modifier

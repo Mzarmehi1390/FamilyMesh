@@ -70,6 +70,9 @@ fun OnboardingScreen(
 
     var step by remember { mutableStateOf(1) }
     val profile by profileRepository.profile.collectAsState(initial = null)
+    // The name is not asked here: it lives in settings (This device) and the
+    // profile the device already holds is what the owner record and the join
+    // code read.
     var displayName by remember { mutableStateOf("") }
     var familyName by remember { mutableStateOf("") }
     var createdFamilyId by remember { mutableStateOf<String?>(null) }
@@ -82,9 +85,6 @@ fun OnboardingScreen(
     LaunchedEffect(profile) {
         val saved = profile?.displayName.orEmpty()
         if (displayName.isBlank() && saved.isNotBlank()) displayName = saved
-        // A name this device already holds was asked for once; the guide
-        // resumes at the family step instead of asking for it again.
-        if (saved.isNotBlank() && step == 1) step = 2
     }
 
     Surface(color = MaterialTheme.colorScheme.background) {
@@ -105,46 +105,6 @@ fun OnboardingScreen(
             Spacer(modifier = Modifier.height(24.dp))
             when (step) {
                 1 -> {
-                    Text(
-                        text = stringResource(R.string.onboarding_name_title),
-                        style = MaterialTheme.typography.headlineSmall,
-                        textAlign = TextAlign.Center,
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(R.string.onboarding_name_sub),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                    Spacer(modifier = Modifier.height(20.dp))
-                    OutlinedTextField(
-                        value = displayName,
-                        onValueChange = { displayName = it.take(40) },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(R.string.setup_display_name_label)) },
-                        singleLine = true,
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    NeuButton(
-                        onClick = {
-                            coroutineScope.launch {
-                                busy = true
-                                try {
-                                    profileRepository.updateDisplayName(displayName.trim())
-                                    step = 2
-                                } catch (_: Exception) {
-                                    status = context.getString(R.string.onboarding_name_failed)
-                                } finally {
-                                    busy = false
-                                }
-                            }
-                        },
-                        enabled = !busy && profile != null && displayName.isNotBlank(),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(stringResource(R.string.welcome_start)) }
-                }
-                2 -> {
                     Text(
                         text = stringResource(R.string.onboarding_family_title),
                         style = MaterialTheme.typography.headlineSmall,
@@ -177,7 +137,7 @@ fun OnboardingScreen(
                                     )
                                     createdFamilyId = space.id
                                     createdFamilyName = space.name
-                                    step = 3
+                                    step = 2
                                 } catch (_: Exception) {
                                     status = context.getString(R.string.setup_family_create_failed)
                                 } finally {
@@ -193,7 +153,7 @@ fun OnboardingScreen(
                         Text(stringResource(R.string.onboarding_join_with_invitation))
                     }
                 }
-                3 -> {
+                2 -> {
                     Text(
                         text = stringResource(R.string.onboarding_owner_title, createdFamilyName),
                         style = MaterialTheme.typography.headlineSmall,
@@ -276,7 +236,7 @@ fun OnboardingScreen(
                                                     R.string.setup_owner_already_established
                                                 },
                                             )
-                                            step = 4
+                                            step = 3
                                         }
                                     } catch (_: Exception) {
                                         status = context.getString(R.string.setup_owner_failed)
@@ -290,7 +250,7 @@ fun OnboardingScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(R.string.setup_confirm_owner)) }
                 }
-                else -> {
+                3 -> {
                     Text(
                         text = stringResource(R.string.onboarding_invite_title),
                         style = MaterialTheme.typography.headlineSmall,

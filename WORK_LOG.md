@@ -1,5 +1,23 @@
 # FamilyMesh Work Log
 
+## 2026-02-25 — The polish pass from the second review
+
+- **The lock no longer lags:** `verifyPin`/`setPin` ran their six hundred
+  thousand PBKDF2 rounds on the caller's thread — the main thread — and froze
+  the gate; both moved to `Dispatchers.IO` in the repository. The PIN field
+  now opens the numeric pad, not the full text keyboard.
+- **The first run no longer asks for a display name.** The name lives in
+  settings → This device, and the onboarding reads the profile it already
+  holds for the owner record and the join code.
+- **Overlays own the tab bar:** the help and pairing screens are full-screen
+  overlays, so the bottom bar now hides while they are open — and any tab tap
+  closes an overlay first, so a tap never lands behind it.
+- **The guide matches the app:** the connect steps shrank to the one-scan
+  ceremony, the "what this app is" text names the three radios (Bluetooth,
+  the LAN tunnel, serverless P2P), and the security paragraph describes the
+  signed-invitation chain instead of a manual fingerprint comparison.
+- The top bar gained breathing room (12/10 dp).
+
 ## 2026-02-25 — One QR, zero extra steps (ADR 0042 amendment)
 
 - **The invitation itself is the approval.** The owner no longer taps

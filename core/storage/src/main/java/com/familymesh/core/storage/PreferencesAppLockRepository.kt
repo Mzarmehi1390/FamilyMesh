@@ -9,9 +9,11 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.familymesh.core.common.domain.AppLockPinPolicy
 import com.familymesh.core.common.domain.AppLockRepository
 import java.util.Base64
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 /**
  * The app lock's salt and hash in the small settings store (ADR 0033).
@@ -32,8 +34,8 @@ class PreferencesAppLockRepository(
         dataStore.edit { preferences -> preferences[biometricKey] = enabled }
     }
 
-    override suspend fun setPin(pin: String): Boolean {
-        if (!AppLockPinPolicy.isValidPin(pin)) return false
+    override suspend fun setPin(pin: String): Boolean = withContext(Dispatchers.IO) {
+        if (!AppLockPinPolicy.isValidPin(pin)) return@withContext false
         val salt = AppLockPinPolicy.newSalt()
         val hash = AppLockPinPolicy.derive(pin, salt)
         dataStore.edit { preferences ->
@@ -41,15 +43,17 @@ class PreferencesAppLockRepository(
             preferences[hashKey] = Base64.getEncoder().encodeToString(hash)
             preferences[iterationsKey] = AppLockPinPolicy.DEFAULT_ITERATIONS
         }
-        return true
+        true
     }
 
-    override suspend fun verifyPin(pin: String): Boolean {
+    // Six hundred thousand PBKDF2 rounds take close to a second; they must
+    // never run on the caller's thread, or the lock gate freezes the UI.
+    override suspend fun verifyPin(pin: String): Boolean = withContext(Dispatchers.IO) {
         val preferences = dataStore.data.first()
-        val salt = preferences[saltKey]?.let(::decode) ?: return false
-        val expected = preferences[hashKey]?.let(::decode) ?: return false
+        val salt = preferences[saltKey]?.let(::decode) ?: return@withContext false
+        val expected = preferences[hashKey]?.let(::decode) ?: return@withContext false
         val iterations = preferences[iterationsKey] ?: AppLockPinPolicy.DEFAULT_ITERATIONS
-        return AppLockPinPolicy.verify(pin, salt, expected, iterations)
+        AppLockPinPolicy.verify(pin, salt, expected, iterations)
     }
 
     override suspend fun clearPin() {

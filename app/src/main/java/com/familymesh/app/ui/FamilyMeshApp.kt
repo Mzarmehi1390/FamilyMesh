@@ -238,8 +238,18 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
     }
     Scaffold(
         bottomBar = {
-            if (screen != Screen.CHAT) {
-                BottomTabs(selected = screen ?: Screen.CHATS, onSelect = { screen = it })
+            // An overlay owns the whole screen while it is open, including
+            // the tab bar's job: it hides the bar, and any tab that still
+            // fires closes the overlay first, so a tap never lands behind it.
+            if (screen != Screen.CHAT && !helpOpen && !pairingOpen) {
+                BottomTabs(
+                    selected = screen ?: Screen.CHATS,
+                    onSelect = {
+                        helpOpen = false
+                        pairingOpen = false
+                        screen = it
+                    },
+                )
             }
         },
         containerColor = MaterialTheme.colorScheme.background,
