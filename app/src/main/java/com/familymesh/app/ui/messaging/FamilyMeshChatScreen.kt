@@ -448,6 +448,21 @@ fun FamilyMeshChatScreen(
         }
     }
 
+    fun startP2p() {
+        scope.launch {
+            val started = runtime.start(MeshRadio.P2P)
+            transport = started ?: runtime.activeTransport()
+            radioStatus = radioStatusFor(
+                context = context,
+                started = started != null,
+                active = runtime.activeRadio(),
+                requested = MeshRadio.P2P,
+                transport = transport,
+                onText = R.string.chat_radio_p2p_on,
+            )
+        }
+    }
+
     fun sendRelayEndpoint(endpoint: String) {
         scope.launch {
             relaySettings.setEndpoint(endpoint)
@@ -798,6 +813,7 @@ fun FamilyMeshChatScreen(
             radioStatus = radioStatus,
             onStartBluetooth = { startBluetooth() },
             onStartLan = { startLan() },
+            onStartP2p = { startP2p() },
             onStartRelay = { startRelayRadio() },
             onDismiss = { showVerification = false },
             onOpenSettings = {
@@ -952,6 +968,7 @@ fun FamilyMeshChatScreen(
                 onStartBluetooth = { startBluetooth() },
                 onStartWifiDirect = { startWifiDirect() },
                 onStartLan = { startLan() },
+                onStartP2p = { startP2p() },
                 onStartRelay = { startRelayRadio() },
                 families = families.map { it.id to it.name },
                 familySpaceId = familySpaceId,
@@ -1451,6 +1468,7 @@ private fun PeerVerificationSheet(
     radioStatus: String,
     onStartBluetooth: () -> Unit,
     onStartLan: () -> Unit,
+    onStartP2p: () -> Unit,
     onStartRelay: () -> Unit,
     onDismiss: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -1493,6 +1511,10 @@ private fun PeerVerificationSheet(
                 onClick = onStartLan,
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.chat_enable_lan)) }
+            OutlinedButton(
+                onClick = onStartP2p,
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.chat_enable_p2p)) }
             OutlinedButton(
                 onClick = onStartRelay,
                 modifier = Modifier.fillMaxWidth(),
@@ -1811,6 +1833,7 @@ private fun radioStatusFor(
                 when (active) {
                     MeshRadio.WIFI_DIRECT -> R.string.radio_label_wifi
                     MeshRadio.LAN_TCP -> R.string.radio_label_lan
+                    MeshRadio.P2P -> R.string.radio_label_p2p
                     MeshRadio.INTERNET_RELAY -> R.string.radio_label_relay
                     else -> R.string.radio_label_bt
                 },
@@ -2113,6 +2136,7 @@ private fun PeerSettingsScreen(
     onStartBluetooth: () -> Unit,
     onStartWifiDirect: () -> Unit,
     onStartLan: () -> Unit,
+    onStartP2p: () -> Unit,
     onStartRelay: () -> Unit,
     families: List<Pair<String, String>>,
     familySpaceId: String,
@@ -2173,12 +2197,20 @@ private fun PeerSettingsScreen(
                 OutlinedButton(onClick = onStartLan, modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.chat_enable_lan))
                 }
-                OutlinedButton(onClick = onStartRelay, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.chat_enable_relay))
+                OutlinedButton(onClick = onStartP2p, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.chat_enable_p2p))
                 }
+            }
+            OutlinedButton(onClick = onStartRelay, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.chat_enable_relay))
             }
             Text(
                 text = stringResource(R.string.chat_lan_note),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = stringResource(R.string.chat_p2p_note),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

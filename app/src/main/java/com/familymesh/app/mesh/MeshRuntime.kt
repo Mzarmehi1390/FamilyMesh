@@ -29,6 +29,7 @@ import com.familymesh.core.transport.InternetRelayTransport
 import com.familymesh.core.transport.LanTcpMeshTransport
 import com.familymesh.core.transport.MeshTransport
 import com.familymesh.core.transport.MeshTransportState
+import com.familymesh.app.mesh.Libp2pMeshTransport
 import com.familymesh.core.transport.WifiDirectMeshTransport
 import java.util.Base64
 import kotlinx.coroutines.CoroutineScope
@@ -389,6 +390,7 @@ class MeshRuntime(
             MeshRadio.BLUETOOTH_LE -> BleMeshTransport(context, localDeviceKeyId)
             MeshRadio.WIFI_DIRECT -> WifiDirectMeshTransport(context, localDeviceKeyId)
             MeshRadio.LAN_TCP -> LanTcpMeshTransport(localDeviceKeyId)
+            MeshRadio.P2P -> Libp2pMeshTransport(context, localDeviceKeyId) { familyIds() }
             MeshRadio.INTERNET_RELAY -> {
                 val endpoint = relayEndpointSource.invoke()
                     ?: throw IllegalStateException("No relay endpoint is configured.")
@@ -413,6 +415,13 @@ enum class MeshRadio {
      * it reaches only devices on the same network.
      */
     LAN_TCP,
+
+    /**
+     * The direct internet path (ADR 0040): libp2p DHT discovery on public
+     * bootstrap nodes and one GossipSub topic per family. No relay server of
+     * our own, nothing to configure.
+     */
+    P2P,
 
     /**
      * The internet relay (ADR 0038). Requires a configured endpoint; without

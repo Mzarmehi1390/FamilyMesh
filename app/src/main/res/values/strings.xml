@@ -77,6 +77,7 @@
     <string name="chat_radio_bt_on">بلوتوث فعال است؛ دستگاه‌های خانواده را جست‌وجو می‌کند.</string>
     <string name="chat_radio_wifi_on">وای‌فای دایرکت فعال است؛ دستگاه‌های خانواده را جست‌وجو می‌کند.</string>
     <string name="chat_radio_lan_on">تونل شبکهٔ محلی فعال است؛ گوشی‌های روی همین وای‌فای خودشان همدیگر را پیدا می‌کنند.</string>
+    <string name="chat_radio_p2p_on">اتصال P2P فعال است؛ از طریق شبکهٔ DHT عمومی همدیگر را پیدا می‌کنید.</string>
     <string name="chat_radio_already_active">یک مسیر بی‌سیم از قبل فعال است (%1$s)؛ برای تغییر، برنامه را ببند و باز کن.</string>
     <string name="chat_radio_no_identity">ابتدا در صفحه اصلی هویت دستگاه را بساز.</string>
     <string name="chat_radio_failed">روشن نشد؛ مجوزها و وضعیت رادیو را بررسی کن، سپس دوباره امتحان کن.</string>
@@ -85,6 +86,7 @@
     <string name="radio_label_bt">بلوتوث</string>
     <string name="radio_label_wifi">وای‌فای دایرکت</string>
     <string name="radio_label_lan">شبکهٔ محلی</string>
+    <string name="radio_label_p2p">P2P</string>
     <string name="chat_radio_one_path">هر بار فقط یک مسیر بی‌سیم اجرا می‌شود؛ پس از انتخاب، تا راه‌اندازی دوباره همان مسیر می‌ماند.</string>
     <string name="chat_family">خانواده</string>
     <string name="chat_create_family_first">ابتدا در صفحه اصلی یک خانواده بساز.</string>
@@ -589,7 +591,9 @@
     <string name="radio_label_relay">اینترنت</string>
     <string name="chat_enable_relay">اتصال با اینترنت</string>
     <string name="chat_enable_lan">تونل شبکهٔ محلی</string>
+    <string name="chat_enable_p2p">اینترنت بدون سرور (P2P)</string>
     <string name="chat_lan_note">روی همین وای‌فای، گوشی‌ها بدون هیچ سروری همدیگر را پیدا می‌کنند و مستقیم به هم تونل می‌زنند. برای گوشی‌ای که روی شبکهٔ دیگری است، مسیر اینترنت لازم است.</string>
+    <string name="chat_p2p_note">مانند زمزمه، اتصال مستقیم اینترنتی بدون سرور خودمان: پیدا شدن از طریق گره‌های عمومی DHT و کانال خانواده. متن پیام‌ها برای شبکه قابل خواندن نیست.</string>
     <string name="chat_relay_note">وقتی همتا در برد بلوتوث و وای‌فای نیست، پیام‌ها از یک سرور رلهٔ بی‌طرف عبور می‌کنند؛ متن هیچ پیامی برای سرور قابل خواندن نیست.</string>
     <string name="chat_relay_endpoint_label">آدرس سرور رله</string>
     <string name="chat_relay_endpoint_saved">آدرس رله ذخیره شد.</string>

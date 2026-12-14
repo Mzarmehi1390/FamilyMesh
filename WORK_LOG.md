@@ -1,5 +1,19 @@
 # FamilyMesh Work Log
 
+## 2026-02-25 — The internet path, the Zemzeme way
+
+- **Libp2p joined as the serverless internet transport (ADR 0040).** The same
+  `golib.aar` the open-source Zemzeme app ships wraps go-libp2p: peers find
+  each other on the public DHT bootstrap network and deliver sealed envelopes
+  on one GossipSub topic per family. No relay server of our own, nothing to
+  configure. Wire line `FMW1|<device key ID>|<base64 envelope>`, refused when
+  any part deviates; a recent-hash cache suppresses gossip duplicates.
+  `MeshRadio.P2P` joined the runtime and the radio cards; the relay stays as
+  the blocked-network fallback.
+- The owner decision's merged branch (Kotlin does not smart-cast an `is A,
+  is B` branch) became a local shared function, the last compile error from
+  the LAN commit.
+
 ## 2026-02-25 — The serverless local-network tunnel
 
 - **New `LanTcpMeshTransport` (ADR 0039)**: phones on one Wi-Fi find each

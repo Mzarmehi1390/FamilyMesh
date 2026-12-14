@@ -53,6 +53,10 @@ dependencies {
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
+    // P2P over the internet through libp2p (gomobile), the same library the
+    // open-source Zemzeme app ships: DHT discovery on public bootstrap nodes
+    // and direct connections, no relay server of our own.
+    implementation(files("libs/golib.aar"))
     testImplementation(libs.junit)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.robolectric)
