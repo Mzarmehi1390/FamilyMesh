@@ -73,7 +73,7 @@ jobs:
         if: failure()
         run: |
           find app/build/test-results -name "TEST-*.xml" -print0 2>/dev/null \
-            | xargs -0 -r grep -m 1 -A 12 "<failure" \
+            | xargs -0 -r grep -m 1 -A 30 "<failure" \
             | while IFS= read -r line; do echo "::error::${line:0:250}"; done || true
       - name: Assemble debug APK
         run: bash ./gradlew assembleDebug

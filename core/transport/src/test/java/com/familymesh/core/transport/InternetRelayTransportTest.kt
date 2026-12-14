@@ -103,9 +103,15 @@ class InternetRelayTransportTest {
                     owner.observeInbound().collect { received.complete(it) }
                 }
 
-                // Give the relay a moment to register both hello frames.
-                delay(500)
-                val result = guest.send("device-owner", payload)
+                // The relay registers each socket when its hello arrives; the
+                // registration races this device's first send, so the send is
+                // retried until the peer's socket is on file.
+                var result: MeshSendResult = MeshSendResult.PeerUnavailable
+                val deadline = System.currentTimeMillis() + 10_000L
+                while (result != MeshSendResult.Sent && System.currentTimeMillis() < deadline) {
+                    result = guest.send("device-owner", payload)
+                    if (result != MeshSendResult.Sent) delay(100)
+                }
                 assertEquals("send result; guest state ${guest.state.value}", MeshSendResult.Sent, result)
 
                 val inbound = withTimeout(10_000L) { received.await() }
