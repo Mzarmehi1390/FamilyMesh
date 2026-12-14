@@ -183,7 +183,8 @@ Required gates:
 - [ ] Add Room migration and transactional persistence tests on Android
 - [x] Implement a BLE transport and a Wi-Fi Direct transport over one shared link frame (ADR 0017, ADR 0030)
 - [ ] Verify a real message exchange between two devices over either transport
-- [ ] Implement the secure internet relay client and host the relay server (design: ADR 0038; needs a hosted WebSocket endpoint)
+- [x] Implement the internet relay client (ADR 0038): `InternetRelayTransport`, `MeshRadio.INTERNET_RELAY`, the endpoint setting, and the route test
+- [ ] Deploy the relay server (a stateless WebSocket relay per ADR 0038) and point the endpoint setting at it
 - [x] Reduce the membership ceremony to a guided pairing screen: four scans, one join code carrying the request and its claim (`FMJOIN1.`), the owner approving with one tap (same signed artifacts, same verifications)
 
 A draft COSE v2 profile and migration considerations are documented in

@@ -38,15 +38,18 @@ so pairing and messaging work over the internet as well.
    connection. Because payloads are end-to-end, the operator learns only
    channel IDs, sizes, and timings.
 
-## Why now, and what is missing
+## Status update — client implemented (2026-02-25)
 
-The client side is a `MeshTransport` implementation plus a channel-ID
-exchange that rides inside the same QR the pairing ceremony already prints.
-What is genuinely missing is a hosted endpoint: a small stateless WebSocket
-relay (any cloud runtime, a few hundred lines) that this device-side code can
-point at. Building the server is not possible from this repository alone; the
-design above is the contract such a server must satisfy, and a future ADR will
-record the concrete deployment.
+`InternetRelayTransport` in `:core:transport` implements the client half of
+this design over OkHttp WebSockets: binary frames `[version][sender-ID
+length][sender ID][payload]`, a hello frame that registers the device's key ID
+with the relay, peers learned from inbound frames, a failed-closed start
+without an endpoint, and no relay-specific crypto. `MeshRadio.INTERNET_RELAY`
+exists, the endpoint is a persisted setting (`RelaySettings`) asked in a
+dialog on first use, and the manifest carries `android.permission.INTERNET`.
+The route test in `InternetRelayTransportTest` proves two transports exchange
+exact bytes through a fake relay. The relay server itself still needs to be
+deployed; without it, choosing the internet radio fails closed.
 
 ## Consequences
 

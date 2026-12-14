@@ -19,10 +19,13 @@ import com.familymesh.core.common.domain.invitation.InvitationRepository
 import com.familymesh.core.common.domain.invitation.ReceivedInvitationRepository
 import com.familymesh.core.common.domain.messaging.MessagingRepository
 import com.familymesh.core.common.domain.messaging.MessageDeletionStore
+import com.familymesh.app.mesh.RelayEndpointSource
 import com.familymesh.core.common.domain.messaging.ConversationChainRepository
 import com.familymesh.core.common.domain.messaging.PeerAgreementKeyRepository
 import com.familymesh.core.storage.FamilyMeshPreferences
 import com.familymesh.core.storage.DataStoreAppearanceSettings
+import com.familymesh.core.storage.DataStoreRelaySettings
+import com.familymesh.core.storage.RelaySettings
 import com.familymesh.core.storage.LocalProfileRepository
 import com.familymesh.core.storage.PreferencesAppLockRepository
 import com.familymesh.core.storage.family.FamilyMeshDatabase
@@ -77,6 +80,7 @@ val appModule = module {
     single<DeviceKeySecurityInfoProvider> { get<AndroidKeystoreDeviceKeyManager>() }
     single<DeviceMessageSigner> { get<AndroidKeystoreDeviceKeyManager>() }
     single { FamilyMeshPreferences(androidContext()) }
+    single<RelaySettings> { DataStoreRelaySettings(get<FamilyMeshPreferences>().dataStore) }
     single { LocalProfileRepository(get<FamilyMeshPreferences>().dataStore) }
     single<AppLockRepository> { PreferencesAppLockRepository(get<FamilyMeshPreferences>().dataStore) }
     single<AppearanceSettings> { DataStoreAppearanceSettings(get<FamilyMeshPreferences>().dataStore) }
@@ -169,6 +173,7 @@ val appModule = module {
             finalization = get(),
             familySpaces = get(),
             noticeAcceptance = get(),
+            relayEndpointSource = RelayEndpointSource { get<RelaySettings>().endpoint() },
         )
     }
 }

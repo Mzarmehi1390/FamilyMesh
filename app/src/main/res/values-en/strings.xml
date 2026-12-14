@@ -578,4 +578,13 @@
     <string name="pairing_error_invitation">This invitation is not valid or has expired.</string>
     <string name="pairing_error_decision">This approval did not read, or is not addressed to this device.</string>
     <string name="pairing_error_acceptance">The signed acceptance is not valid.</string>
+
+    <!-- Internet relay -->
+    <string name="radio_label_relay">Internet</string>
+    <string name="chat_enable_relay">Connect over the internet</string>
+    <string name="chat_relay_note">When the peer is out of Bluetooth and Wi-Fi range, messages pass through a neutral relay server; no message text is ever readable to the server.</string>
+    <string name="chat_relay_endpoint_label">Relay server address</string>
+    <string name="chat_relay_endpoint_saved">The relay address was saved.</string>
+    <string name="chat_relay_needs_endpoint">Enter the relay server address to connect over the internet.</string>
+    <string name="chat_relay_on">Connected over the internet.</string>
 </resources>

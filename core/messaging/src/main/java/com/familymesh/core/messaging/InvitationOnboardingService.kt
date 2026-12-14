@@ -43,7 +43,7 @@ class InvitationOnboardingService(
         }
         val normalizedConfirmed = normalize(confirmedFingerprint)
         if (normalizedConfirmed.isEmpty() ||
-            normalizedConfirmed != normalize(accepted.inviterKeyFingerprint)
+            !fingerprintsMatch(confirmedFingerprint, accepted.inviterKeyFingerprint)
         ) {
             return InvitationOnboardingResult.FingerprintMismatch
         }
@@ -67,6 +67,13 @@ class InvitationOnboardingService(
 
     private fun normalize(fingerprint: String): String =
         fingerprint.filter { it.isLetterOrDigit() }.lowercase()
+
+    /** Constant-time compare, so a wrong fingerprint reveals nothing. */
+    private fun fingerprintsMatch(left: String, right: String): Boolean =
+        java.security.MessageDigest.isEqual(
+            normalize(left).toByteArray(Charsets.UTF_8),
+            normalize(right).toByteArray(Charsets.UTF_8),
+        )
 }
 
 sealed interface InvitationOnboardingResult {

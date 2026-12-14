@@ -25,6 +25,7 @@ import com.familymesh.core.messaging.RekeySendResult
 import com.familymesh.core.messaging.RemovalNoticeAcceptanceResult
 import com.familymesh.core.messaging.RemovalNoticeAcceptanceService
 import com.familymesh.core.transport.BleMeshTransport
+import com.familymesh.core.transport.InternetRelayTransport
 import com.familymesh.core.transport.MeshTransport
 import com.familymesh.core.transport.MeshTransportState
 import com.familymesh.core.transport.WifiDirectMeshTransport
@@ -70,6 +71,8 @@ class MeshRuntime(
     private val finalization: EnrollmentFinalizationRepository,
     private val familySpaces: FamilySpaceRepository,
     private val noticeAcceptance: RemovalNoticeAcceptanceService,
+    /** The relay endpoint source; a blank or absent endpoint fails closed. */
+    private val relayEndpointSource: RelayEndpointSource,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Mutex()
@@ -116,8 +119,7 @@ class MeshRuntime(
             ?: createTransport(radio, identity.keyId).also {
                 transport = it
                 this.radio = radio
-            }
-        val sender = MessageSendService(
+            }        val sender = MessageSendService(
             transport = current,
             cipherSuite = cipherSuite,
             repository = repository,
@@ -384,6 +386,11 @@ class MeshRuntime(
         when (radio) {
             MeshRadio.BLUETOOTH_LE -> BleMeshTransport(context, localDeviceKeyId)
             MeshRadio.WIFI_DIRECT -> WifiDirectMeshTransport(context, localDeviceKeyId)
+            MeshRadio.INTERNET_RELAY -> {
+                val endpoint = relayEndpointSource()
+                    ?: throw IllegalStateException("No relay endpoint is configured.")
+                InternetRelayTransport(endpoint, localDeviceKeyId)
+            }
         }
 
     private companion object {
@@ -396,6 +403,12 @@ class MeshRuntime(
 enum class MeshRadio {
     BLUETOOTH_LE,
     WIFI_DIRECT,
+
+    /**
+     * The internet relay (ADR 0038). Requires a configured endpoint; without
+     * one, `start()` fails closed and the other radios stay the way to talk.
+     */
+    INTERNET_RELAY,
 }
 
 /** What the inbound loop did with one payload, for an open screen to show. */

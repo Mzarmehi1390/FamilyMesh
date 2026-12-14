@@ -98,10 +98,17 @@ class InvitationClaimIssuanceService(
         confirmed.role == invitation.role &&
         confirmed.expiresAtEpochMillis == invitation.expiresAtEpochMillis &&
         confirmed.inviterDeviceKeyId == invitation.inviterDeviceKeyId &&
-        normalize(confirmed.inviterKeyFingerprint) == normalize(invitation.inviterKeyFingerprint())
+        fingerprintsMatch(confirmed.inviterKeyFingerprint, invitation.inviterKeyFingerprint())
 
     private fun normalize(fingerprint: String): String =
         fingerprint.filter { it.isLetterOrDigit() }.lowercase()
+
+    /** Constant-time compare, so a tampered fingerprint reveals nothing. */
+    private fun fingerprintsMatch(left: String, right: String): Boolean =
+        java.security.MessageDigest.isEqual(
+            normalize(left).toByteArray(Charsets.UTF_8),
+            normalize(right).toByteArray(Charsets.UTF_8),
+        )
 }
 
 sealed interface InvitationClaimIssuanceResult {

@@ -121,6 +121,7 @@ import com.familymesh.core.messaging.OutgoingMessageResult
 import com.familymesh.core.messaging.RemovalNoticeAcceptanceResult
 import com.familymesh.core.messaging.RemovalPropagationResult
 import com.familymesh.core.messaging.RemovalPropagationService
+import com.familymesh.core.storage.RelaySettings
 import com.familymesh.core.transport.MeshSendResult
 import com.familymesh.core.transport.MeshTransport
 import java.io.ByteArrayOutputStream
@@ -233,6 +234,33 @@ fun FamilyMeshChatScreen(
                 requested = MeshRadio.WIFI_DIRECT,
                 transport = transport,
                 onText = R.string.chat_radio_wifi_on,
+            )
+        }
+    }
+
+    // The relay endpoint: read from the persisted relay settings, and ask for
+    // it in a dialog when the user enables the internet radio without one.
+    val relaySettings: RelaySettings = koinInject()
+    val relayEndpoint by relaySettings.observeEndpoint().collectAsState(initial = "")
+    var relayEndpointDraft by remember { mutableStateOf("") }
+    var showRelayDialog by remember { mutableStateOf(false) }
+
+    fun startRelayRadio() {
+        scope.launch {
+            val endpoint = relayEndpoint.trim()
+            if (endpoint.isBlank()) {
+                showRelayDialog = true
+                return@launch
+            }
+            val started = runtime.start(MeshRadio.INTERNET_RELAY)
+            transport = started ?: runtime.activeTransport()
+            radioStatus = radioStatusFor(
+                context = context,
+                started = started != null,
+                active = runtime.activeRadio(),
+                requested = MeshRadio.INTERNET_RELAY,
+                transport = transport,
+                onText = R.string.chat_relay_on,
             )
         }
     }
@@ -376,6 +404,13 @@ fun FamilyMeshChatScreen(
         wifiDirectLauncher.launch(permissions)
     }
 
+    fun sendRelayEndpoint(endpoint: String) {
+        scope.launch {
+            relaySettings.setEndpoint(endpoint)
+            radioStatus = context.getString(R.string.chat_relay_endpoint_saved)
+            startRelayRadio()
+        }
+    }
     fun sendAttachmentBytes(kind: MessageAttachmentKind, name: String, bytes: ByteArray) {
         scope.launch {
             val service = runtime.sendService()
@@ -718,6 +753,7 @@ fun FamilyMeshChatScreen(
             myKeyText = ownBindingText,
             radioStatus = radioStatus,
             onStartBluetooth = { startBluetooth() },
+            onStartRelay = { startRelayRadio() },
             onDismiss = { showVerification = false },
             onOpenSettings = {
                 showVerification = false
@@ -762,6 +798,45 @@ fun FamilyMeshChatScreen(
                     ) {
                         Text(stringResource(R.string.chat_attach_voice))
                     }
+                }
+            },
+        )
+    }
+
+    if (showRelayDialog) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showRelayDialog = false },
+            title = { Text(stringResource(R.string.chat_relay_endpoint_label)) },
+            text = {
+                Column {
+                    Text(
+                        text = stringResource(R.string.chat_relay_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = relayEndpointDraft,
+                        onValueChange = { relayEndpointDraft = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(R.string.chat_relay_endpoint_label)) },
+                        singleLine = true,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = relayEndpointDraft.startsWith("wss://") ||
+                        relayEndpointDraft.startsWith("ws://"),
+                    onClick = {
+                        showRelayDialog = false
+                        sendRelayEndpoint(relayEndpointDraft)
+                    },
+                ) { Text(stringResource(R.string.welcome_start)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRelayDialog = false }) {
+                    Text(stringResource(R.string.chat_cancel))
                 }
             },
         )
@@ -831,6 +906,7 @@ fun FamilyMeshChatScreen(
                 radioStatus = radioStatus,
                 onStartBluetooth = { startBluetooth() },
                 onStartWifiDirect = { startWifiDirect() },
+                onStartRelay = { startRelayRadio() },
                 families = families.map { it.id to it.name },
                 familySpaceId = familySpaceId,
                 onSelectFamily = { familySpaceId = it },
@@ -1676,8 +1752,11 @@ private fun radioStatusFor(
         context.getString(
             R.string.chat_radio_already_active,
             context.getString(
-                if (active == MeshRadio.WIFI_DIRECT) R.string.radio_label_wifi
-                else R.string.radio_label_bt
+                when (active) {
+                    MeshRadio.WIFI_DIRECT -> R.string.radio_label_wifi
+                    MeshRadio.INTERNET_RELAY -> R.string.radio_label_relay
+                    else -> R.string.radio_label_bt
+                },
             ),
         )
     transport == null -> context.getString(R.string.chat_radio_no_identity)
@@ -1976,6 +2055,7 @@ private fun PeerSettingsScreen(
     radioStatus: String,
     onStartBluetooth: () -> Unit,
     onStartWifiDirect: () -> Unit,
+    onStartRelay: () -> Unit,
     families: List<Pair<String, String>>,
     familySpaceId: String,
     onSelectFamily: (String) -> Unit,
@@ -2031,6 +2111,14 @@ private fun PeerSettingsScreen(
                     Text(stringResource(R.string.chat_enable_wifi))
                 }
             }
+            OutlinedButton(onClick = onStartRelay, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.chat_enable_relay))
+            }
+            Text(
+                text = stringResource(R.string.chat_relay_note),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Text(
                 text = stringResource(R.string.chat_radio_one_path),
                 style = MaterialTheme.typography.labelSmall,

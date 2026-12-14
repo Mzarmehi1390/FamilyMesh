@@ -578,4 +578,13 @@
     <string name="pairing_error_invitation">این دعوت‌نامه معتبر نیست یا منقضی شده است.</string>
     <string name="pairing_error_decision">این تصمیم تأیید خوانده نشد یا به این دستگاه نیست.</string>
     <string name="pairing_error_acceptance">پذیرش امضاشده معتبر نیست.</string>
+
+    <!-- Internet relay -->
+    <string name="radio_label_relay">اینترنت</string>
+    <string name="chat_enable_relay">اتصال با اینترنت</string>
+    <string name="chat_relay_note">وقتی همتا در برد بلوتوث و وای‌فای نیست، پیام‌ها از یک سرور رلهٔ بی‌طرف عبور می‌کنند؛ متن هیچ پیامی برای سرور قابل خواندن نیست.</string>
+    <string name="chat_relay_endpoint_label">آدرس سرور رله</string>
+    <string name="chat_relay_endpoint_saved">آدرس رله ذخیره شد.</string>
+    <string name="chat_relay_needs_endpoint">برای اتصال اینترنتی، آدرس سرور رله را وارد کن.</string>
+    <string name="chat_relay_on">اتصال اینترنتی برقرار شد.</string>
 </resources>

@@ -13,7 +13,13 @@ object AppLockPinPolicy {
     const val MIN_PIN_LENGTH = 6
     const val MAX_PIN_LENGTH = 12
     const val SALT_LENGTH = 16
-    const val DEFAULT_ITERATIONS = 120_000
+
+    /**
+     * OWASP's 2023 floor for PBKDF2-HMAC-SHA256. Only newly set PINs pay the
+     * higher cost: the stored iteration count travels with each hash, so an
+     * existing PIN keeps verifying at the count it was stretched with.
+     */
+    const val DEFAULT_ITERATIONS = 600_000
     const val KEY_LENGTH_BITS = 256
     private const val ALGORITHM = "PBKDF2WithHmacSHA256"
 

@@ -1,5 +1,33 @@
 # FamilyMesh Work Log
 
+## 2026-02-25 — Crypto hardening and the internet relay client
+
+- **PBKDF2 raised to 600,000 iterations** (OWASP's 2023 floor for
+  PBKDF2-HMAC-SHA256). Existing PINs keep their stored count and verify
+  unchanged; only newly set PINs pay the higher cost.
+- **Fingerprint comparisons became constant-time** where the user's typed or
+  confirmed fingerprint is checked: the onboarding service and the claim
+  issuance service now compare through `MessageDigest.isEqual`.
+- **The internet relay client is implemented** (ADR 0038):
+  `InternetRelayTransport` in `:core:transport` carries the same opaque
+  payloads as BLE and Wi-Fi Direct over an OkHttp WebSocket — binary frames
+  `[version][sender-ID length][sender ID][payload]`, a hello that registers
+  the device's key ID, peers learned from inbound frames, ping keepalives,
+  and a failed-closed start when no endpoint is configured. No
+  relay-specific crypto; the sealed envelope and signatures remain the only
+  trust.
+- `MeshRadio.INTERNET_RELAY` joined the runtime: the endpoint comes from a
+  new persisted `RelaySettings` (`DataStoreRelaySettings`), asked in a dialog
+  on first use and stored under Advanced's radio card, and the manifest
+  carries `INTERNET`. The radio card in the chat explains what the relay is
+  and is not.
+- Route test: `InternetRelayTransportTest` proves two transports exchange
+  exact bytes through a fake relay (MockWebServer). The relay server itself
+  still needs to be deployed; until then, choosing the internet radio fails
+  closed with the other radios untouched.
+
+# FamilyMesh Work Log
+
 ## 2026-02-25 — The pairing ceremony becomes one guided screen
 
 - The user's verdict: making a family and joining one was the hardest thing in
