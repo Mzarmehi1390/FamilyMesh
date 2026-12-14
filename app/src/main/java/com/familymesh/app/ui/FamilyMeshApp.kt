@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -156,6 +157,10 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
     }
     var chatFamilySpaceId by remember { mutableStateOf("") }
     var chatPeerDeviceKeyId by remember { mutableStateOf("") }
+    // The screen the help screen returns to, so opening help from the guided
+    // first run comes back to the guide instead of dropping the user into a
+    // chat list they have not set up yet.
+    var helpOpen by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val notificationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -194,9 +199,10 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
         AppLockScreen(onUnlocked = { unlocked = true })
         return
     }
-    // The lock gates everything, including the welcome screen: no screen shows
-    // until the PIN or the fingerprint verifies (ADR 0033).
-    if (welcomeDone == false) {
+    // The welcome screen runs once: null means "never shown", false means "shown
+    // but not finished", true means "finished". Any value that is not true
+    // opens it, so a fresh install (null) does not skip straight to onboarding.
+    if (welcomeDone != true) {
         WelcomeScreen(onDone = onWelcomeDone)
         return
     }
@@ -239,7 +245,7 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
                         },
                         onOpenInvitations = { screen = Screen.INVITATIONS },
                         onOpenSetup = { screen = Screen.SETUP },
-                        onOpenHelp = { screen = Screen.HELP },
+                        onOpenHelp = { helpOpen = true },
                     )
                     Screen.CHAT -> FamilyMeshChatScreen(
                         initialFamilySpaceId = chatFamilySpaceId,
@@ -249,12 +255,22 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
                     Screen.INVITATIONS ->
                         FamilyMeshInvitationsScreen(onBack = { screen = Screen.CHATS })
                     Screen.SETUP -> SetupSettingsScreen(onBack = { screen = Screen.CHATS })
-                    Screen.HELP -> SetupHelpScreen(onBack = { screen = Screen.CHATS })
                     Screen.ONBOARDING -> OnboardingScreen(
                         onDone = { screen = Screen.CHATS },
-                        onOpenHelp = { screen = Screen.HELP },
+                        onOpenHelp = { helpOpen = true },
                         onOpenInvitations = { screen = Screen.INVITATIONS },
                     )
+                }
+            }
+            // Help sits above whatever the user was doing, so closing it returns
+            // to that exact screen — including the guided first run, whose step
+            // lives inside its own composition and would otherwise be lost.
+            if (helpOpen) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background,
+                ) {
+                    SetupHelpScreen(onBack = { helpOpen = false })
                 }
             }
         }

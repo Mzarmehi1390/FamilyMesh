@@ -38,8 +38,8 @@ import com.familymesh.core.crypto.SignedFamilyInvitationTextCodec
 import com.familymesh.core.designsystem.NeuButton
 import com.familymesh.core.designsystem.NeuSurface
 import com.familymesh.core.identity.DeviceKeyManager
-import com.familymesh.core.identity.DevicePublicIdentity
 import com.familymesh.core.storage.LocalProfileRepository
+import com.familymesh.app.ui.components.ensurePublicIdentity
 import com.familymesh.app.ui.qr.QrCodeDialog
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -68,7 +68,6 @@ fun OnboardingScreen(
     var step by remember { mutableStateOf(1) }
     val profile by profileRepository.profile.collectAsState(initial = null)
     var displayName by remember { mutableStateOf("") }
-    var identity by remember { mutableStateOf<DevicePublicIdentity?>(null) }
     var familyName by remember { mutableStateOf("") }
     var createdFamilyId by remember { mutableStateOf<String?>(null) }
     var createdFamilyName by remember { mutableStateOf("") }
@@ -80,9 +79,6 @@ fun OnboardingScreen(
     LaunchedEffect(profile) {
         val saved = profile?.displayName.orEmpty()
         if (displayName.isBlank() && saved.isNotBlank()) displayName = saved
-    }
-    LaunchedEffect(deviceKeyManager) {
-        identity = runCatching { deviceKeyManager.getPublicIdentity() }.getOrNull()
     }
 
     Surface(color = MaterialTheme.colorScheme.background) {
@@ -210,31 +206,39 @@ fun OnboardingScreen(
                     Spacer(modifier = Modifier.height(20.dp))
                     NeuButton(
                         onClick = {
-                            val keyId = identity?.keyId
                             val familyId = createdFamilyId
-                            if (keyId == null || familyId == null) {
+                            if (familyId == null) {
                                 status = context.getString(R.string.no_device_identity)
                             } else {
                                 coroutineScope.launch {
                                     busy = true
                                     try {
-                                        val established = initialOwnerTrustRepository
-                                            .establishInitialOwner(
-                                                familySpaceId = familyId,
-                                                ownerDeviceKeyId = keyId,
-                                                displayName = displayName.trim(),
-                                                establishedAtEpochMillis = System
-                                                    .currentTimeMillis()
-                                                    .coerceAtLeast(0L),
+                                        // On a fresh install there is no signing key yet. Create one
+                                        // here instead of dead-ending: a new key is only created when
+                                        // none exists, and an existing key is never replaced.
+                                        val ensured = ensurePublicIdentity(deviceKeyManager)
+                                        val keyId = ensured?.keyId
+                                        if (keyId == null) {
+                                            status = context.getString(R.string.no_device_identity)
+                                        } else {
+                                            val established = initialOwnerTrustRepository
+                                                .establishInitialOwner(
+                                                    familySpaceId = familyId,
+                                                    ownerDeviceKeyId = keyId,
+                                                    displayName = displayName.trim(),
+                                                    establishedAtEpochMillis = System
+                                                        .currentTimeMillis()
+                                                        .coerceAtLeast(0L),
                                             )
-                                        status = context.getString(
-                                            if (established) {
-                                                R.string.setup_owner_established
-                                            } else {
-                                                R.string.setup_owner_already_established
-                                            },
-                                        )
-                                        step = 4
+                                            status = context.getString(
+                                                if (established) {
+                                                    R.string.setup_owner_established
+                                                } else {
+                                                    R.string.setup_owner_already_established
+                                                },
+                                            )
+                                            step = 4
+                                        }
                                     } catch (_: Exception) {
                                         status = context.getString(R.string.setup_owner_failed)
                                     } finally {
@@ -243,7 +247,7 @@ fun OnboardingScreen(
                                 }
                             }
                         },
-                        enabled = !busy && identity != null,
+                        enabled = !busy && createdFamilyId != null,
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(R.string.setup_confirm_owner)) }
                 }
@@ -344,7 +348,6 @@ fun OnboardingScreen(
             TextButton(
                 onClick = onOpenHelp,
                 modifier = Modifier.fillMaxWidth(),
-                enabled = step <= 2,
             ) {
                 Text(
                     text = stringResource(R.string.onboarding_more),
