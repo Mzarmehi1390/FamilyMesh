@@ -27,22 +27,24 @@ class InternetRelayTransportTest {
     private val server = MockWebServer()
 
     /** A minimal relay: registers sockets by their hello sender and forwards. */
-    private fun startRelay() {
+    private fun startRelay(connections: Int = 2) {
         val sockets = ConcurrentHashMap<String, WebSocket>()
-        server.enqueue(
-            MockResponse().withWebSocketUpgrade(object : WebSocketListener() {
-                override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
-                    val parsed = parse(bytes.toByteArray()) ?: return
-                    // The hello frame is empty-payload with target == sender.
-                    if (parsed.targetId == parsed.senderId && parsed.payload.isEmpty()) {
+        repeat(connections) {
+            server.enqueue(
+                MockResponse().withWebSocketUpgrade(object : WebSocketListener() {
+                    override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
+                        val parsed = parse(bytes.toByteArray()) ?: return
+                        // The hello frame is empty-payload with target == sender.
+                        if (parsed.targetId == parsed.senderId && parsed.payload.isEmpty()) {
+                            sockets[parsed.senderId] = webSocket
+                            return
+                        }
                         sockets[parsed.senderId] = webSocket
-                        return
+                        sockets[parsed.targetId]?.send(bytes)
                     }
-                    sockets[parsed.senderId] = webSocket
-                    sockets[parsed.targetId]?.send(bytes)
-                }
-            }),
-        )
+                }),
+            )
+        }
         server.start()
     }
 
@@ -66,7 +68,7 @@ class InternetRelayTransportTest {
 
     @After
     fun tearDown() {
-        server.shutdown()
+        runCatching { server.shutdown() }
     }
 
     @Test

@@ -7,5 +7,6 @@ package com.familymesh.app.mesh
  * fails closed.
  */
 fun interface RelayEndpointSource {
-    operator fun invoke(): String?
+    suspend fun invoke(): String?
 }
+

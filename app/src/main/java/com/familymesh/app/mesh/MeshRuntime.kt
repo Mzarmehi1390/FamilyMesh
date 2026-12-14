@@ -119,7 +119,9 @@ class MeshRuntime(
             ?: createTransport(radio, identity.keyId).also {
                 transport = it
                 this.radio = radio
-            }        val sender = MessageSendService(
+            }
+        }
+        val sender = MessageSendService(
             transport = current,
             cipherSuite = cipherSuite,
             repository = repository,
@@ -382,7 +384,7 @@ class MeshRuntime(
         )
     }
 
-    private fun createTransport(radio: MeshRadio, localDeviceKeyId: String): MeshTransport =
+    private suspend fun createTransport(radio: MeshRadio, localDeviceKeyId: String): MeshTransport =
         when (radio) {
             MeshRadio.BLUETOOTH_LE -> BleMeshTransport(context, localDeviceKeyId)
             MeshRadio.WIFI_DIRECT -> WifiDirectMeshTransport(context, localDeviceKeyId)
@@ -390,8 +392,7 @@ class MeshRuntime(
                 val endpoint = relayEndpointSource()
                     ?: throw IllegalStateException("No relay endpoint is configured.")
                 InternetRelayTransport(endpoint, localDeviceKeyId)
-            }
-        }
+            }        }
 
     private companion object {
         const val RETRY_INTERVAL_MILLIS = 30_000L

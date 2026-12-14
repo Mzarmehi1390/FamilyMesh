@@ -1404,6 +1404,7 @@ private fun PeerVerificationSheet(
     myKeyText: String,
     radioStatus: String,
     onStartBluetooth: () -> Unit,
+    onStartRelay: () -> Unit,
     onDismiss: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
@@ -1441,6 +1442,10 @@ private fun PeerVerificationSheet(
                 onClick = onStartBluetooth,
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.chat_enable_bt)) }
+            OutlinedButton(
+                onClick = onStartRelay,
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.chat_enable_relay)) }
             if (myKeyText.isNotBlank()) {
                 Text(
                     stringResource(R.string.chat_my_key_section),
