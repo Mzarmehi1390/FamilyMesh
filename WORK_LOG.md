@@ -1,5 +1,21 @@
 # FamilyMesh Work Log
 
+## 2026-02-25 — The serverless local-network tunnel
+
+- **New `LanTcpMeshTransport` (ADR 0039)**: phones on one Wi-Fi find each
+  other with a UDP broadcast announce (key ID + TCP port, magic `FMLN`) and
+  open a direct TCP tunnel per found device — no server, no endpoint, no
+  configuration. The tunnel carries the same bounded link frames as BLE and
+  Wi-Fi Direct, bound to a device key ID by a hello; a deterministic rule
+  (greater key ID keeps its dial) collapses the double-dial case to one
+  tunnel. `MeshRadio.LAN_TCP` joined the runtime and the radio cards.
+- Honest boundary, recorded in the ADR: two phones on *different* networks
+  cannot find each other with zero infrastructure (NAT needs a rendezvous),
+  so the relay stays the cross-network path; the LAN tunnel covers the
+  same-network case completely serverless.
+- `FamilyLeaveServiceTest`'s fake family repository learned
+  `renameFamilySpace`, the interface member the previous commit added.
+
 ## 2026-02-25 — The first run runs once, and Bluetooth asks for itself
 
 - **Onboarding became a one-time path.** A persisted `onboardingDone` flag

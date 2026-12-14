@@ -433,6 +433,21 @@ fun FamilyMeshChatScreen(
         wifiDirectLauncher.launch(permissions)
     }
 
+    fun startLan() {
+        scope.launch {
+            val started = runtime.start(MeshRadio.LAN_TCP)
+            transport = started ?: runtime.activeTransport()
+            radioStatus = radioStatusFor(
+                context = context,
+                started = started != null,
+                active = runtime.activeRadio(),
+                requested = MeshRadio.LAN_TCP,
+                transport = transport,
+                onText = R.string.chat_radio_lan_on,
+            )
+        }
+    }
+
     fun sendRelayEndpoint(endpoint: String) {
         scope.launch {
             relaySettings.setEndpoint(endpoint)
@@ -782,6 +797,7 @@ fun FamilyMeshChatScreen(
             myKeyText = ownBindingText,
             radioStatus = radioStatus,
             onStartBluetooth = { startBluetooth() },
+            onStartLan = { startLan() },
             onStartRelay = { startRelayRadio() },
             onDismiss = { showVerification = false },
             onOpenSettings = {
@@ -935,6 +951,7 @@ fun FamilyMeshChatScreen(
                 radioStatus = radioStatus,
                 onStartBluetooth = { startBluetooth() },
                 onStartWifiDirect = { startWifiDirect() },
+                onStartLan = { startLan() },
                 onStartRelay = { startRelayRadio() },
                 families = families.map { it.id to it.name },
                 familySpaceId = familySpaceId,
@@ -1433,6 +1450,7 @@ private fun PeerVerificationSheet(
     myKeyText: String,
     radioStatus: String,
     onStartBluetooth: () -> Unit,
+    onStartLan: () -> Unit,
     onStartRelay: () -> Unit,
     onDismiss: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -1471,6 +1489,10 @@ private fun PeerVerificationSheet(
                 onClick = onStartBluetooth,
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.chat_enable_bt)) }
+            OutlinedButton(
+                onClick = onStartLan,
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.chat_enable_lan)) }
             OutlinedButton(
                 onClick = onStartRelay,
                 modifier = Modifier.fillMaxWidth(),
@@ -1788,6 +1810,7 @@ private fun radioStatusFor(
             context.getString(
                 when (active) {
                     MeshRadio.WIFI_DIRECT -> R.string.radio_label_wifi
+                    MeshRadio.LAN_TCP -> R.string.radio_label_lan
                     MeshRadio.INTERNET_RELAY -> R.string.radio_label_relay
                     else -> R.string.radio_label_bt
                 },
@@ -2089,6 +2112,7 @@ private fun PeerSettingsScreen(
     radioStatus: String,
     onStartBluetooth: () -> Unit,
     onStartWifiDirect: () -> Unit,
+    onStartLan: () -> Unit,
     onStartRelay: () -> Unit,
     families: List<Pair<String, String>>,
     familySpaceId: String,
@@ -2145,9 +2169,19 @@ private fun PeerSettingsScreen(
                     Text(stringResource(R.string.chat_enable_wifi))
                 }
             }
-            OutlinedButton(onClick = onStartRelay, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.chat_enable_relay))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onStartLan, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.chat_enable_lan))
+                }
+                OutlinedButton(onClick = onStartRelay, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.chat_enable_relay))
+                }
             }
+            Text(
+                text = stringResource(R.string.chat_lan_note),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Text(
                 text = stringResource(R.string.chat_relay_note),
                 style = MaterialTheme.typography.labelSmall,

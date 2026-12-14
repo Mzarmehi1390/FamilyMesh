@@ -26,6 +26,7 @@ import com.familymesh.core.messaging.RemovalNoticeAcceptanceResult
 import com.familymesh.core.messaging.RemovalNoticeAcceptanceService
 import com.familymesh.core.transport.BleMeshTransport
 import com.familymesh.core.transport.InternetRelayTransport
+import com.familymesh.core.transport.LanTcpMeshTransport
 import com.familymesh.core.transport.MeshTransport
 import com.familymesh.core.transport.MeshTransportState
 import com.familymesh.core.transport.WifiDirectMeshTransport
@@ -387,6 +388,7 @@ class MeshRuntime(
         when (radio) {
             MeshRadio.BLUETOOTH_LE -> BleMeshTransport(context, localDeviceKeyId)
             MeshRadio.WIFI_DIRECT -> WifiDirectMeshTransport(context, localDeviceKeyId)
+            MeshRadio.LAN_TCP -> LanTcpMeshTransport(localDeviceKeyId)
             MeshRadio.INTERNET_RELAY -> {
                 val endpoint = relayEndpointSource.invoke()
                     ?: throw IllegalStateException("No relay endpoint is configured.")
@@ -404,6 +406,13 @@ class MeshRuntime(
 enum class MeshRadio {
     BLUETOOTH_LE,
     WIFI_DIRECT,
+
+    /**
+     * The direct local-network tunnel (ADR 0039): UDP discovery on one
+     * Wi-Fi and a TCP tunnel per found device. No server, no configuration;
+     * it reaches only devices on the same network.
+     */
+    LAN_TCP,
 
     /**
      * The internet relay (ADR 0038). Requires a configured endpoint; without

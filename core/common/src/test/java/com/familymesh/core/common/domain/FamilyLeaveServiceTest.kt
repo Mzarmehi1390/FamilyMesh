@@ -118,6 +118,11 @@ class FamilyLeaveServiceTest {
             createdAtEpochMillis: Long,
         ): FamilySpace = throw UnsupportedOperationException("Not used by this test.")
 
+        override suspend fun renameFamilySpace(
+            familySpaceId: String,
+            name: String,
+        ): Boolean = throw UnsupportedOperationException("Not used by this test.")
+
         override suspend fun addLocalMember(
             familySpaceId: String,
             displayName: String,
