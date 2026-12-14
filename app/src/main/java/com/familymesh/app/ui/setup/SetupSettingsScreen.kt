@@ -72,10 +72,10 @@ enum class SetupRoute {
  * own, the way a chat app keeps its technical work out of the conversation.
  */
 @Composable
-fun SetupSettingsScreen(onBack: () -> Unit) {
+fun SetupSettingsScreen(onBack: () -> Unit, onOpenPairing: () -> Unit = {}) {
     var route by remember { mutableStateOf<SetupRoute?>(null) }
     when (route) {
-        null -> SetupRoot(onOpen = { route = it }, onBack = onBack)
+        null -> SetupRoot(onOpen = { route = it }, onOpenPairing = onOpenPairing, onBack = onBack)
         SetupRoute.FAMILIES -> SetupFamiliesScreen(onBack = { route = null })
         SetupRoute.ENROLLMENT -> SetupEnrollmentScreen(onBack = { route = null })
         SetupRoute.OWNER -> SetupOwnerScreen(onBack = { route = null })
@@ -88,7 +88,11 @@ fun SetupSettingsScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun SetupRoot(onOpen: (SetupRoute) -> Unit, onBack: () -> Unit) {
+private fun SetupRoot(
+    onOpen: (SetupRoute) -> Unit,
+    onOpenPairing: () -> Unit,
+    onBack: () -> Unit,
+) {
     val appearance: AppearanceSettings = koinInject()
     val coroutineScope = rememberCoroutineScope()
     val language by appearance.observeLanguage()
@@ -106,6 +110,11 @@ private fun SetupRoot(onOpen: (SetupRoute) -> Unit, onBack: () -> Unit) {
                 .padding(vertical = 8.dp),
         ) {
             SetupSection(title = stringResource(R.string.setup_root_start_section)) {
+                SetupNavigationRow(
+                    title = stringResource(R.string.pairing_title),
+                    subtitle = stringResource(R.string.pairing_role_title),
+                    onClick = onOpenPairing,
+                )
                 SetupNavigationRow(
                     title = stringResource(R.string.setup_row_help),
                     subtitle = stringResource(R.string.setup_row_help_sub),

@@ -71,6 +71,7 @@ import com.familymesh.app.ui.invitations.FamilyMeshInvitationsScreen
 import com.familymesh.app.ui.lock.AppLockScreen
 import com.familymesh.app.ui.messaging.FamilyMeshChatScreen
 import com.familymesh.app.ui.onboarding.OnboardingScreen
+import com.familymesh.app.ui.pairing.PairingScreen
 import com.familymesh.app.ui.setup.SetupHelpScreen
 import com.familymesh.app.ui.setup.SetupSettingsScreen
 import com.familymesh.app.ui.welcome.WelcomeScreen
@@ -161,6 +162,9 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
     // first run comes back to the guide instead of dropping the user into a
     // chat list they have not set up yet.
     var helpOpen by remember { mutableStateOf(false) }
+    // Pairing is the same kind of overlay: opening it from onboarding or from
+    // the setup list must not discard the screen underneath.
+    var pairingOpen by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val notificationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -254,11 +258,14 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
                     )
                     Screen.INVITATIONS ->
                         FamilyMeshInvitationsScreen(onBack = { screen = Screen.CHATS })
-                    Screen.SETUP -> SetupSettingsScreen(onBack = { screen = Screen.CHATS })
+                    Screen.SETUP -> SetupSettingsScreen(
+                        onBack = { screen = Screen.CHATS },
+                        onOpenPairing = { pairingOpen = true },
+                    )
                     Screen.ONBOARDING -> OnboardingScreen(
                         onDone = { screen = Screen.CHATS },
                         onOpenHelp = { helpOpen = true },
-                        onOpenInvitations = { screen = Screen.INVITATIONS },
+                        onOpenInvitations = { pairingOpen = true },
                     )
                 }
             }
@@ -271,6 +278,14 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
                     color = MaterialTheme.colorScheme.background,
                 ) {
                     SetupHelpScreen(onBack = { helpOpen = false })
+                }
+            }
+            if (pairingOpen) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background,
+                ) {
+                    PairingScreen(onBack = { pairingOpen = false })
                 }
             }
         }

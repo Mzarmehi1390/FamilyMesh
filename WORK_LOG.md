@@ -1,5 +1,36 @@
 # FamilyMesh Work Log
 
+## 2026-02-25 — The pairing ceremony becomes one guided screen
+
+- The user's verdict: making a family and joining one was the hardest thing in
+  the app — five artifacts, four screens, copy-paste between phones. The
+  whole ceremony now lives in **PairingScreen**: pick a role once (*I made
+  this family* / *I have an invitation*), then every step is one scan or one
+  button — invite → scan the guest's code → accept → scan the acceptance for
+  the owner; scan the invitation → compare fingerprints → show the join code →
+  scan the approval → show the acceptance for the guest.
+- The applicant's request and its invitation claim now travel inside a single
+  `FMJOIN1.` join code (`PairingBundleCodec`): the owner device scans once and
+  reads "who wants in, and who invited them". Both halves are the exact signed
+  texts the existing services verify — `FamilyPairingService.receiveJoinCode`
+  stores the request through the same proof-acceptance path and checks the
+  claim against the inviter's authority, and nothing is approved without the
+  owner's tap and a signed decision (ADRs 0029/0037 untouched).
+- `FamilyPairingService.buildJoinCode` builds the guest's single code from a
+  confirmed invitation; typed results for every refusal.
+- The pairing screen opens as an overlay from onboarding ("I have an
+  invitation"), from the setup list's first row, and stays out of the screen
+  stack, so the screen underneath is never discarded.
+- ADR 0038 records the secure internet relay design: one more untrusted
+  `MeshTransport` over WebSocket, opaque channel IDs, no server trust, pairing
+  and messages riding the same signed envelopes. Implementation waits on a
+  hosted relay endpoint; the app stays offline-first either way.
+- Tests: `PairingBundleCodecTest` (round-trip of both halves, refusal of wrong
+  prefix, missing half, swapped order, corrupted half).
+
+# FamilyMesh Work Log
+# FamilyMesh Work Log
+
 ## 2026-02-24 — The ease pass, step 5: the guided first run
 
 - A fresh install with no family anywhere now opens a guided flow instead of

@@ -86,6 +86,17 @@ run is the welcome's sequel: name, family, owner, first invitation, one screen
 at a time, help one tap away. The remaining checks are the two-device
 checklist in [verification.md](verification.md).
 
+Pairing has since become one guided ceremony of its own
+([PairingScreen](../app/src/main/java/com/familymesh/app/ui/pairing/PairingScreen.kt)):
+the user picks a role once — *I made this family* or *I have an invitation* —
+and then every step is one scan or one button. The applicant's request and its
+invitation claim travel inside a single `FMJOIN1.` join code
+([PairingBundleCodec](../core/crypto/src/main/java/com/familymesh/core/crypto/PairingBundleCodec.kt)),
+so the owner device scans once instead of receiving two artifacts by hand.
+The artifacts are the same signed texts as before; only the hand relay is gone.
+The screens still exist under *Advanced* for anyone who wants to see the
+pieces.
+
 A chat is searchable now: the magnifier in a chat's header opens a field that
 keeps the messages whose text — or whose attachment's file name — contains the
 query, with a count next to it and the newest match in view.

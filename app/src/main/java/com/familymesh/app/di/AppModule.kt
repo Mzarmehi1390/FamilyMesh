@@ -66,6 +66,7 @@ import com.familymesh.core.crypto.InvitationClaimSigner
 import com.familymesh.core.messaging.InvitationClaimAcceptanceService
 import com.familymesh.core.messaging.InvitationClaimIssuanceService
 import com.familymesh.core.messaging.ConversationRatchetService
+import com.familymesh.core.messaging.FamilyPairingService
 import com.familymesh.core.messaging.InvitationOnboardingService
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
@@ -123,6 +124,15 @@ val appModule = module {
         RoomReceivedInvitationRepository(get<FamilyMeshDatabase>().receivedInvitationDao())
     }
     single { InvitationOnboardingService(get(), get()) }
+    single {
+        FamilyPairingService(
+            messageSigner = get<DeviceMessageSigner>(),
+            claimIssuance = get(),
+            proofAcceptance = get<DeviceEnrollmentProofAcceptanceService>(),
+            claimAcceptance = get(),
+            familySpaces = get(),
+        )
+    }
     single<ConversationChainRepository> {
         RoomConversationChainRepository(get<FamilyMeshDatabase>().conversationChainDao())
     }
