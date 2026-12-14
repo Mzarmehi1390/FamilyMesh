@@ -9,7 +9,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.heightIn
@@ -52,12 +51,15 @@ fun Modifier.neuRaised(
     color: Color = MaterialTheme.colorScheme.surface,
     pressed: Boolean = false,
 ): Modifier {
-    val dark = isSystemInDarkTheme()
-    // The shadows stay in the palette: a lighter blue-grey for the lit edge and
-    // a near-black for the shaded edge in dark mode, white and a cool grey in
-    // light mode.
-    val lightShadow = if (dark) Color(0xFF3B5065) else Color(0xFFFFFFFF)
-    val darkShadow = if (dark) Color(0xFF101A24) else Color(0xFFBCC5D1)
+    // The dark flag is the app's own choice (LocalDarkTheme), not the
+    // system's: an in-app dark theme on a light system must still draw dark
+    // shadows, or every edge glows white and stings the eyes.
+    val dark = LocalDarkTheme.current
+    // The shadows stay in the palette: a slightly lighter blue-grey for the
+    // lit edge and a near-black for the shaded edge in dark mode, white and
+    // a cool grey in light mode.
+    val lightShadow = if (dark) Color(0xFF2E4156) else Color(0xFFFFFFFF)
+    val darkShadow = if (dark) Color(0xFF111C27) else Color(0xFFBCC5D1)
     val surfaceArgb = color.toArgb()
     return this.drawBehind {
         drawNeuShape(shape, elevation, pressed, lightShadow, darkShadow, surfaceArgb)

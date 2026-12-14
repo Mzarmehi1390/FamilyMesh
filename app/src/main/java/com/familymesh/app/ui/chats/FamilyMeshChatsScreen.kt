@@ -79,7 +79,6 @@ import org.koin.compose.koinInject
 fun FamilyMeshChatsScreen(
     onOpenChat: (familySpaceId: String, peerDeviceKeyId: String) -> Unit,
     onOpenPairing: () -> Unit,
-    onOpenSetup: () -> Unit,
     onOpenHelp: () -> Unit,
 ) {
     val familySpaceRepository: FamilySpaceRepository = koinInject()
@@ -133,7 +132,9 @@ fun FamilyMeshChatsScreen(
 
     Scaffold(
         topBar = {
-            MeshTopBar(title = familyName, onOpenSetup = onOpenSetup)
+            // Settings lives in the bottom tab; the bar carries no gear, so
+            // there is one way to reach it, not two.
+            MeshTopBar(title = familyName)
         },
         containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->

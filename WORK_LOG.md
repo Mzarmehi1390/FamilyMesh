@@ -1,5 +1,21 @@
 # FamilyMesh Work Log
 
+## 2026-02-25 — The review round: shadows, one settings entry, one guide
+
+- **The white shadows in dark mode are gone, and they were a real bug:**
+  `neuRaised` read the system's dark flag instead of the app's, so the
+  in-app dark theme on a light system drew light-mode shadows on the dark
+  palette. `FamilyMeshTheme` now publishes `LocalDarkTheme` and the
+  neumorphic shadows follow the app's choice; the dark lit edge also cooled
+  from 0xFF3B5065 to 0xFF2E4156, closer to the surface it rises from.
+- **One settings entry:** the gear left the chat list's top bar — settings
+  lives in the bottom tab alone.
+- **The guide no longer reopens on every launch:** the onboarding gate used
+  to fire on the settings store's first (still-empty) read and pin the guide
+  open; it now waits for the persisted flag to load before it decides.
+- CI is green on the relay, LAN tunnel, libp2p transport, and multi-hop
+  relaying commits.
+
 ## 2026-02-25 — Multi-hop relaying, battery, and automatic radio choice
 
 - **Store-and-forward relaying (ADR 0041).** A device whose links do not

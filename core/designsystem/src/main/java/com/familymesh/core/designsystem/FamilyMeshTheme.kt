@@ -212,6 +212,13 @@ private val FamilyMeshTypography = Typography(
 
 private val LocalChatColors = staticCompositionLocalOf { LightChatColors }
 
+/**
+ * Whether the app is drawing its dark palette — the app's own choice, not the
+ * system's. Surfaces and shadows must follow this, so an in-app dark theme on
+ * a light system still draws dark shadows.
+ */
+val LocalDarkTheme = staticCompositionLocalOf { false }
+
 /** Applies the light or dark FamilyMesh theme, including its chat colors. */
 @Composable
 fun FamilyMeshTheme(
@@ -219,6 +226,7 @@ fun FamilyMeshTheme(
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(
+        LocalDarkTheme provides darkTheme,
         LocalChatColors provides if (darkTheme) DarkChatColors else LightChatColors,
     ) {
         MaterialTheme(

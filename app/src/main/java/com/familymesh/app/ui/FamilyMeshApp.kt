@@ -154,9 +154,11 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
     var screen by remember { mutableStateOf<Screen?>(null) }
     // The guided onboarding runs once: after it finished (or the user left it
     // to join a family by invitation) the app opens on the chat list, even
-    // before a family exists, and the + button reopens the ceremony.
-    LaunchedEffect(families.isNotEmpty(), onboardingDone == true) {
-        if (screen == null) {
+    // before a family exists, and the + button reopens the ceremony. The
+    // gate waits for the flag to load, so the first (still-empty) read does
+    // not pin the guide open on every later launch.
+    LaunchedEffect(families.isNotEmpty(), onboardingDone) {
+        if (screen == null && onboardingDone != null) {
             screen = if (families.isNotEmpty() || onboardingDone == true) {
                 Screen.CHATS
             } else {
@@ -273,7 +275,6 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
                             screen = Screen.CHAT
                         },
                         onOpenPairing = { pairingOpen = true },
-                        onOpenSetup = { screen = Screen.SETUP },
                         onOpenHelp = { helpOpen = true },
                     )
                     Screen.CHAT -> FamilyMeshChatScreen(

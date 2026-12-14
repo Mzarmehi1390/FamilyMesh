@@ -41,6 +41,7 @@ import com.familymesh.core.storage.LocalProfileRepository
 import com.familymesh.app.ui.components.ensurePublicIdentity
 import com.familymesh.app.ui.components.createSignedInvitationText
 import com.familymesh.app.ui.qr.QrCodeDialog
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -61,6 +62,8 @@ fun OnboardingScreen(
     val profileRepository: LocalProfileRepository = koinInject()
     val familySpaceRepository: FamilySpaceRepository = koinInject()
     val initialOwnerTrustRepository: InitialOwnerTrustRepository = koinInject()
+    val initialOwnerPinRepository: com.familymesh.core.common.domain.InitialOwnerPinRepository =
+        koinInject()
     val invitationRepository: InvitationRepository = koinInject()
     val invitationSigner: FamilyInvitationSigner = koinInject()
     val deviceKeyManager: DeviceKeyManager = koinInject()
@@ -233,6 +236,39 @@ fun OnboardingScreen(
                                                         .currentTimeMillis()
                                                         .coerceAtLeast(0L),
                                             )
+                                            // The pin is what the membership resolver
+                                            // reads: without it this device's own
+                                            // invitations are refused with "not
+                                            // authorized", so the owner pins itself
+                                            // right here, the moment it established.
+                                            val trust = initialOwnerTrustRepository
+                                                .observeInitialOwners()
+                                                .first()
+                                                .firstOrNull { it.familySpaceId == familyId }
+                                            val pinned = if (trust != null && ensured != null) {
+                                                try {
+                                                    initialOwnerPinRepository.pinInitialOwner(
+                                                        familySpaceId = trust.familySpaceId,
+                                                        ownerMemberId = trust.ownerMemberId,
+                                                        ownerDeviceKeyId = trust.ownerDeviceKeyId,
+                                                        ownerPublicKeyBase64 = java.util.Base64
+                                                            .getEncoder()
+                                                            .encodeToString(ensured.publicKeyBytes),
+                                                        establishedAtEpochMillis =
+                                                            trust.establishedAtEpochMillis,
+                                                        confirmedFingerprint =
+                                                            trust.ownerDeviceKeyId,
+                                                        pinnedAtEpochMillis = System
+                                                            .currentTimeMillis()
+                                                            .coerceAtLeast(0L),
+                                                    )
+                                                    true
+                                                } catch (_: Exception) {
+                                                    false
+                                                }
+                                            } else {
+                                                false
+                                            }
                                             status = context.getString(
                                                 if (established) {
                                                     R.string.setup_owner_established

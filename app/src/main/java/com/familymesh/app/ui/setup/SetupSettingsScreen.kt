@@ -57,10 +57,6 @@ import org.koin.compose.koinInject
 
 /** The setup destinations, one screen each. */
 enum class SetupRoute {
-    FAMILIES,
-    ENROLLMENT,
-    OWNER,
-    FINALIZE,
     DEVICE,
     PRIVACY,
     LOCK,
@@ -85,10 +81,6 @@ fun SetupSettingsScreen(
             onOpenInvitations = onOpenInvitations,
             onBack = onBack,
         )
-        SetupRoute.FAMILIES -> SetupFamiliesScreen(onBack = { route = null })
-        SetupRoute.ENROLLMENT -> SetupEnrollmentScreen(onBack = { route = null })
-        SetupRoute.OWNER -> SetupOwnerScreen(onBack = { route = null })
-        SetupRoute.FINALIZE -> SetupFinalizeScreen(onBack = { route = null })
         SetupRoute.DEVICE -> SetupDeviceScreen(onBack = { route = null })
         SetupRoute.PRIVACY -> SetupPrivacyScreen(onBack = { route = null })
         SetupRoute.LOCK -> SetupLockScreen(onBack = { route = null })
@@ -140,6 +132,11 @@ private fun SetupRoot(
                     subtitle = stringResource(R.string.lock_row_sub),
                     onClick = { onOpen(SetupRoute.LOCK) },
                 )
+                SetupNavigationRow(
+                    title = stringResource(R.string.setup_row_privacy),
+                    subtitle = stringResource(R.string.setup_row_privacy_sub),
+                    onClick = { onOpen(SetupRoute.PRIVACY) },
+                )
             }
             SetupSection(title = stringResource(R.string.appearance_section)) {
                 SetupNavigationRow(
@@ -159,40 +156,6 @@ private fun SetupRoot(
                         },
                     ),
                     onClick = { themeDialog = true },
-                )
-            }
-            // The manual ceremony folds away: the everyday surface is the chat
-            // list, one chat, and the + button, not six technical screens.
-            SetupAdvancedSection(title = stringResource(R.string.setup_root_advanced_section)) {
-                SetupNavigationRow(
-                    title = stringResource(R.string.nav_invitations),
-                    subtitle = stringResource(R.string.setup_row_invitations_sub),
-                    onClick = onOpenInvitations,
-                )
-                SetupNavigationRow(
-                    title = stringResource(R.string.setup_row_families),
-                    subtitle = stringResource(R.string.setup_row_families_sub),
-                    onClick = { onOpen(SetupRoute.FAMILIES) },
-                )
-                SetupNavigationRow(
-                    title = stringResource(R.string.setup_row_enrollment),
-                    subtitle = stringResource(R.string.setup_row_enrollment_sub),
-                    onClick = { onOpen(SetupRoute.ENROLLMENT) },
-                )
-                SetupNavigationRow(
-                    title = stringResource(R.string.setup_row_owner),
-                    subtitle = stringResource(R.string.setup_row_owner_sub),
-                    onClick = { onOpen(SetupRoute.OWNER) },
-                )
-                SetupNavigationRow(
-                    title = stringResource(R.string.setup_row_finalize),
-                    subtitle = stringResource(R.string.setup_row_finalize_sub),
-                    onClick = { onOpen(SetupRoute.FINALIZE) },
-                )
-                SetupNavigationRow(
-                    title = stringResource(R.string.setup_row_privacy),
-                    subtitle = stringResource(R.string.setup_row_privacy_sub),
-                    onClick = { onOpen(SetupRoute.PRIVACY) },
                 )
             }
         }
