@@ -30,13 +30,13 @@ import com.familymesh.app.ui.components.ensurePublicIdentity
 import com.familymesh.app.ui.qr.QrCodeDialog
 import com.familymesh.app.ui.qr.QrScannerScreen
 import com.familymesh.app.ui.setup.SetupScreen
-import com.familymesh.core.common.domain.EnrollmentDecisionOutcome
 import com.familymesh.core.common.domain.EnrollmentFinalizationRepository
 import com.familymesh.core.identity.DeviceKeyManager
 import com.familymesh.core.identity.DeviceMessageSigner
 import com.familymesh.core.identity.DevicePublicIdentity
 import com.familymesh.core.identity.EnrollmentAcceptanceSigner
 import com.familymesh.core.identity.EnrollmentAcceptanceTextCodec
+import com.familymesh.core.identity.EnrollmentDecisionOutcome
 import com.familymesh.core.identity.EnrollmentDecisionTextCodec
 import com.familymesh.core.identity.EnrollmentFinalizationOutcome
 import com.familymesh.core.identity.EnrollmentFinalizationService
@@ -529,7 +529,7 @@ private fun GuestFlow(onRestart: () -> Unit) {
                                 invitationText = scanned.trim()
                                 inviterFingerprint = accepted.inviterKeyFingerprint
                                 familySpaceId = accepted.invitation.familySpaceId
-                                invitationId = accepted.invitation.invitationId
+                                invitationId = accepted.invitation.id
                                 status = null
                                 step = GuestStep.CONFIRM
                             }
