@@ -79,10 +79,12 @@ Still missing for a Telegram-like flow, in the order they matter:
 The ease pass is otherwise delivered: the chat is alive (an unread count, the
 peer's read state as sealed receipts, and reply with a rendered quote), the
 pairing rides QR instead of copied text, the setup list folds its ceremony
-behind *Advanced*, and the header sheet now carries the radio on its surface —
-verify the peer by tapping the header, search from the header's magnifier, and
-start the radio without ever opening the technical settings. The one ease item
-still open is the guided first run.
+behind *Advanced*, the header sheet carries the radio on its surface — verify
+the peer by tapping the header, search from the header's magnifier, and start
+the radio without ever opening the technical settings — and the guided first
+run is the welcome's sequel: name, family, owner, first invitation, one screen
+at a time, help one tap away. The remaining checks are the two-device
+checklist in [verification.md](verification.md).
 
 A chat is searchable now: the magnifier in a chat's header opens a field that
 keeps the messages whose text — or whose attachment's file name — contains the

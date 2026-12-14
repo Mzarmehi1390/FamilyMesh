@@ -281,10 +281,11 @@ in `GroupFanoutTest`.
 
 A fresh install opens the **Welcome** screen first — what the app is, and the
 two choices made before anything else: the language (Persian or English) and
-the theme (system, light, or dark) — then **Help and about** when no family
-exists anywhere: what the app is, the six steps that connect two devices, how a
-chat behaves, the security model, and the honest limits — and the empty chat
-list offers the invite action and the same help link. The setup list
+the theme (system, light, or dark) — then the **guided first run** when no
+family exists anywhere: your name, create a family or join with an invitation,
+the owner decision in plain words, and the first invitation shown as text and
+QR, one screen at a time, with **Help and about** one tap away and never in
+the way. The setup list
 carries the help screen as its first row, and its appearance section holds the
 language and theme choices again.
 

@@ -514,4 +514,17 @@
     <string name="qr_camera_needed">The camera permission is needed to scan</string>
     <string name="qr_camera_request">Grant camera access</string>
     <string name="qr_close">Close</string>
+
+    <!-- Guided first run -->
+    <string name="onboarding_name_title">What is your name?</string>
+    <string name="onboarding_name_sub">This name shows beside your messages; it is display text only, recorded nowhere else.</string>
+    <string name="onboarding_name_failed">Saving the name failed; try again.</string>
+    <string name="onboarding_family_title">Create or join a family</string>
+    <string name="onboarding_family_sub">A family space is where your private chats live. If you already have an invitation, join with it.</string>
+    <string name="onboarding_join_with_invitation">I have an invitation</string>
+    <string name="onboarding_owner_title">Make this device the owner of %1$s?</string>
+    <string name="onboarding_invite_title">The first invitation</string>
+    <string name="onboarding_invite_sub">Send this code or QR to the person who should join the family; it is valid for 24 hours.</string>
+    <string name="onboarding_done">Done</string>
+    <string name="onboarding_more">Learn more</string>
 </resources>

@@ -514,4 +514,17 @@
     <string name="qr_camera_needed">برای اسکن، اجازهٔ دوربین لازم است</string>
     <string name="qr_camera_request">دادن اجازهٔ دوربین</string>
     <string name="qr_close">بستن</string>
+
+    <!-- Guided first run -->
+    <string name="onboarding_name_title">اسمت چیه؟</string>
+    <string name="onboarding_name_sub">این نام کنار پیام‌هایت دیده می‌شود؛ فقط یک متن نمایشی است و هیچ‌جا ثبت نمی‌شود.</string>
+    <string name="onboarding_name_failed">ذخیره‌ی نام انجام نشد؛ دوباره تلاش کن.</string>
+    <string name="onboarding_family_title">خانواده بساز یا بپیوند</string>
+    <string name="onboarding_family_sub">یک خانواده فضا گفت‌وگوهای خصوصی شماست. اگر دعوت‌نامه داری، با آن بپیوند.</string>
+    <string name="onboarding_join_with_invitation">دعوت‌نامه دارم</string>
+    <string name="onboarding_owner_title">این دستگاه مالک خانواده\u200cی %1$s شود؟</string>
+    <string name="onboarding_invite_title">اولین دعوت‌نامه</string>
+    <string name="onboarding_invite_sub">این کد یا QR را برای کسی بفرست که باید به خانواده بپیوندد؛ اعتبارش ۲۴ ساعت است.</string>
+    <string name="onboarding_done">تمام شد</string>
+    <string name="onboarding_more">بیشتر بدان</string>
 </resources>

@@ -1,5 +1,21 @@
 # FamilyMesh Work Log
 
+## 2026-02-24 — The ease pass, step 5: the guided first run
+
+- A fresh install with no family anywhere now opens a guided flow instead of
+  the help screen: **your name** (saved to the device-local profile), **create
+  a family or join with an invitation** (the join path hands over to the
+  invitations tab, the create path continues), **the owner decision** in plain
+  words with the same warning the setup screen carries, and **the first
+  invitation** created inline and shown as text and QR. The help screen stays
+  one tap away from the footer for the first two steps, and "Done" lands on
+  the chat list. The technical screens still exist; this is only the path
+  through them, and the join path never invents a family.
+- This closes the ease pass recorded in `docs/ux.md`; the remaining checks are
+  the two-device checklist in `docs/verification.md`.
+
+# FamilyMesh Work Log
+
 ## 2026-02-24 — The ease pass, step 4: the everyday actions on the header sheet
 
 - The peer sheet the header opens now carries the radio on its surface — its

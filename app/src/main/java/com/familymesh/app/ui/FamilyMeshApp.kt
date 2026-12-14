@@ -69,6 +69,7 @@ import com.familymesh.app.ui.chats.FamilyMeshChatsScreen
 import com.familymesh.app.ui.invitations.FamilyMeshInvitationsScreen
 import com.familymesh.app.ui.lock.AppLockScreen
 import com.familymesh.app.ui.messaging.FamilyMeshChatScreen
+import com.familymesh.app.ui.onboarding.OnboardingScreen
 import com.familymesh.app.ui.setup.SetupHelpScreen
 import com.familymesh.app.ui.setup.SetupSettingsScreen
 import com.familymesh.app.ui.welcome.WelcomeScreen
@@ -150,7 +151,7 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
     var screen by remember { mutableStateOf<Screen?>(null) }
     LaunchedEffect(families.isNotEmpty()) {
         if (screen == null) {
-            screen = if (families.isEmpty()) Screen.HELP else Screen.CHATS
+            screen = if (families.isEmpty()) Screen.ONBOARDING else Screen.CHATS
         }
     }
     var chatFamilySpaceId by remember { mutableStateOf("") }
@@ -249,6 +250,11 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
                         FamilyMeshInvitationsScreen(onBack = { screen = Screen.CHATS })
                     Screen.SETUP -> SetupSettingsScreen(onBack = { screen = Screen.CHATS })
                     Screen.HELP -> SetupHelpScreen(onBack = { screen = Screen.CHATS })
+                    Screen.ONBOARDING -> OnboardingScreen(
+                        onDone = { screen = Screen.CHATS },
+                        onOpenHelp = { screen = Screen.HELP },
+                        onOpenInvitations = { screen = Screen.INVITATIONS },
+                    )
                 }
             }
         }
@@ -356,4 +362,5 @@ private enum class Screen {
     INVITATIONS,
     SETUP,
     HELP,
+    ONBOARDING,
 }
