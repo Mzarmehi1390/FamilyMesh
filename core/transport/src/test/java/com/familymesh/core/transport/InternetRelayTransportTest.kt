@@ -84,8 +84,16 @@ class InternetRelayTransportTest {
             try {
                 guest.start()
                 owner.start()
-                assertEquals(MeshTransportState.RUNNING, guest.state.first())
-                assertEquals(MeshTransportState.RUNNING, owner.state.first())
+                assertEquals(
+                    "guest state",
+                    MeshTransportState.RUNNING,
+                    guest.state.first(),
+                )
+                assertEquals(
+                    "owner state",
+                    MeshTransportState.RUNNING,
+                    owner.state.first(),
+                )
 
                 val received = CompletableDeferred<MeshInboundPayload>()
                 val collectJob = launch {
@@ -98,7 +106,7 @@ class InternetRelayTransportTest {
                 // Give the relay a moment to register both hello frames.
                 delay(500)
                 val result = guest.send("device-owner", payload)
-                assertEquals(MeshSendResult.Sent, result)
+                assertEquals("send result; guest state ${guest.state.value}", MeshSendResult.Sent, result)
 
                 val inbound = withTimeout(10_000L) { received.await() }
                 assertEquals("device-guest", inbound.peerDeviceKeyId)
