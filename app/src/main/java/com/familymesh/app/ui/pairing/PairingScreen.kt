@@ -33,11 +33,11 @@ import com.familymesh.app.ui.setup.SetupScreen
 import com.familymesh.core.common.domain.EnrollmentFinalizationRepository
 import com.familymesh.core.common.domain.FamilyRole
 import com.familymesh.core.common.domain.FamilySpaceRepository
+import com.familymesh.core.common.domain.InitialOwnerPinRepository
 import com.familymesh.core.common.domain.invitation.InvitationRepository
 import com.familymesh.core.common.domain.invitation.ReceivedInvitationRepository
 import com.familymesh.core.crypto.FamilyInvitationSigner
 import com.familymesh.core.designsystem.NeuButton
-import com.familymesh.core.designsystem.NeuSurface
 import com.familymesh.core.identity.DeviceKeyManager
 import com.familymesh.core.identity.DeviceMessageSigner
 import com.familymesh.core.identity.EnrollmentAcceptanceSigner
@@ -62,22 +62,29 @@ import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 /**
- * The whole membership ceremony in one move: the owner shows the invitation
- * QR once, the guest scans it once, and from then on the two phones talk to
- * each other over the running mesh — the guest's signed request, the owner's
- * one-tap decision, and the guest's signed acceptance all travel on the radio
- * (ADR 0042). One scan on each side, one tap on the owner, nothing to copy.
+ * The whole membership ceremony in ONE scan, with no other step (ADR 0042):
+ * a device with a pinned family shows its invitation QR and accepts any guest
+ * whose signed request verifies against that invitation — the freshly signed
+ * invitation itself is the approval. A device without one scans that QR, and
+ * everything else (request, decision, acceptance, finalization) travels over
+ * the running radio on its own.
  */
 @Composable
 fun PairingScreen(onBack: () -> Unit) {
-    var mode by remember { mutableStateOf<PairingMode?>(null) }
-    BackHandler {
-        if (mode != null) {
-            mode = null
-        } else {
-            onBack()
-        }
-    }
+    BackHandler { onBack() }
+    // The screen IS the role: no chooser. A device that holds the family's
+    // pinned owner invites; every other device joins. Both states read the
+    // same persisted facts, so the choice is never asked again.
+    val familySpaces: FamilySpaceRepository = koinInject()
+    val pins: InitialOwnerPinRepository = koinInject()
+    val families by familySpaces.observeFamilySpaces().collectAsState(initial = emptyList())
+    val trustedOwners by pins.observeTrustedOwners().collectAsState(initial = emptyList())
+    // Both lists start at their empty defaults; the join screen waits for the
+    // persisted values to arrive instead of flashing before the choice.
+    val appearance: com.familymesh.core.common.domain.AppearanceSettings = koinInject()
+    val onboardingDone by appearance.observeOnboardingDone().collectAsState(initial = null)
+    val familiesLoaded = families.isNotEmpty() || onboardingDone != null
+    val isOwner = trustedOwners.any { owner -> families.any { it.id == owner.familySpaceId } }
     SetupScreen(title = stringResource(R.string.pairing_title), onBack = onBack) { innerPadding ->
         Column(
             modifier = Modifier
@@ -86,48 +93,13 @@ fun PairingScreen(onBack: () -> Unit) {
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            when (mode) {
-                null -> RoleChooser(
-                    onOwner = { mode = PairingMode.OWNER },
-                    onGuest = { mode = PairingMode.GUEST },
-                )
-                PairingMode.OWNER -> OwnerFlow()
-                PairingMode.GUEST -> GuestFlow()
+            if (isOwner) {
+                OwnerFlow()
+            } else if (familiesLoaded) {
+                GuestFlow()
             }
         }
     }
-}
-
-private enum class PairingMode { OWNER, GUEST }
-
-@Composable
-private fun RoleChooser(onOwner: () -> Unit, onGuest: () -> Unit) {
-    Text(
-        text = stringResource(R.string.pairing_role_title),
-        style = MaterialTheme.typography.titleMedium,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    NeuButton(onClick = onOwner, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.pairing_role_owner))
-    }
-    Text(
-        text = stringResource(R.string.pairing_role_owner_sub),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    NeuButton(onClick = onGuest, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.pairing_role_guest))
-    }
-    Text(
-        text = stringResource(R.string.pairing_role_guest_sub),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth(),
-    )
 }
 
 /** One big step label, the way the guide names each move. */
@@ -177,10 +149,10 @@ private const val ARTIFACT_SEND_RETRIES = 40
 private const val ARTIFACT_SEND_RETRY_MILLIS = 500L
 
 // ---------------------------------------------------------------------------
-// Owner: show the invite QR once, confirm with one tap, done.
+// Owner: create the invite, show the QR, accept the guest automatically.
 // ---------------------------------------------------------------------------
 
-private enum class OwnerStep { CREATE_INVITE, WAIT_REQUEST, CONFIRM, WAIT_ACCEPTANCE, DONE }
+private enum class OwnerStep { CREATE_INVITE, WAIT_REQUEST, WAIT_ACCEPTANCE, DONE }
 
 @Composable
 private fun OwnerFlow() {
@@ -200,11 +172,6 @@ private fun OwnerFlow() {
     var step by remember { mutableStateOf(OwnerStep.CREATE_INVITE) }
     var invitationText by remember { mutableStateOf("") }
     var showInviteDialog by remember { mutableStateOf(false) }
-    var guestName by remember { mutableStateOf("") }
-    var guestFingerprint by remember { mutableStateOf("") }
-    var pendingRequestId by remember { mutableStateOf("") }
-    var pendingFamilyId by remember { mutableStateOf("") }
-    var applicantKeyId by remember { mutableStateOf("") }
     var status by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
 
@@ -222,12 +189,51 @@ private fun OwnerFlow() {
                         )
                     ) {
                         is ReceivedJoinCodeResult.Ready -> {
-                            guestName = result.displayName
-                            guestFingerprint = result.applicantKeyFingerprint
-                            pendingRequestId = result.requestId
-                            pendingFamilyId = result.familySpaceId
-                            status = null
-                            step = OwnerStep.CONFIRM
+                            // The invitation this device just signed is the
+                            // approval: a guest whose signed request verifies
+                            // against it is admitted without another tap.
+                            val stored = finalizationRepository.findPendingRequest(
+                                result.familySpaceId,
+                                result.requestId,
+                            )
+                            if (stored == null) {
+                                status = context.getString(R.string.pairing_error_request)
+                            } else {
+                                val issued = decisionIssuance.issue(
+                                    request = stored,
+                                    outcome = EnrollmentDecisionOutcome.APPROVED,
+                                    decidedAtEpochMillis = System.currentTimeMillis()
+                                        .coerceAtLeast(0L),
+                                )
+                                val decisionText = when (issued) {
+                                    is OwnerDecisionIssuanceResult.Issued -> issued.decisionText
+                                    is OwnerDecisionIssuanceResult.AlreadyIssued -> issued.decisionText
+                                    else -> null
+                                }
+                                if (decisionText == null) {
+                                    status = context.getString(R.string.pairing_error_generic)
+                                } else {
+                                    var sent = false
+                                    repeat(ARTIFACT_SEND_RETRIES) {
+                                        if (runtime.sendPairingArtifact(
+                                                stored.deviceKeyId,
+                                                decisionText,
+                                            )
+                                        ) {
+                                            sent = true
+                                            return@repeat
+                                        }
+                                        delay(ARTIFACT_SEND_RETRY_MILLIS)
+                                    }
+                                    if (sent) {
+                                        status = null
+                                        step = OwnerStep.WAIT_ACCEPTANCE
+                                    } else {
+                                        status =
+                                            context.getString(R.string.pairing_error_generic)
+                                    }
+                                }
+                            }
                         }
                         else -> status = context.getString(R.string.pairing_error_request)
                     }
@@ -245,7 +251,7 @@ private fun OwnerFlow() {
                     if (outcome == EnrollmentFinalizationOutcome.Finalized ||
                         outcome == EnrollmentFinalizationOutcome.AlreadyFinalized
                     ) {
-                        status = context.getString(R.string.pairing_owner_finished)
+                        status = null
                         step = OwnerStep.DONE
                     } else {
                         status = context.getString(R.string.pairing_error_acceptance)
@@ -290,6 +296,10 @@ private fun OwnerFlow() {
                                             nowEpochMillis = System.currentTimeMillis(),
                                         )
                                         invitationText = artifact.text
+                                        // The QR shows itself: the owner's only
+                                        // move is holding the code to the guest.
+                                        showInviteDialog = true
+                                        status = null
                                         step = OwnerStep.WAIT_REQUEST
                                     }
                                 } catch (_: Exception) {
@@ -302,9 +312,6 @@ private fun OwnerFlow() {
                         enabled = !busy && families.isNotEmpty(),
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(R.string.pairing_owner_create_invite)) }
-                    if (families.isEmpty()) {
-                        StatusText(stringResource(R.string.pairing_owner_needs_family))
-                    }
                     StatusText(status)
                 }
                 OwnerStep.WAIT_REQUEST -> {
@@ -316,84 +323,6 @@ private fun OwnerFlow() {
                     ) { Text(stringResource(R.string.qr_show)) }
                     StatusText(status)
                 }
-                OwnerStep.CONFIRM -> {
-                    StepTitle(stringResource(R.string.pairing_owner_step_confirm, guestName))
-                    NeuSurface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.large,
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Text(
-                                stringResource(
-                                    R.string.pairing_guest_fingerprint_value,
-                                    guestFingerprint,
-                                ),
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        }
-                    }
-                    NeuButton(
-                        onClick = {
-                            coroutineScope.launch {
-                                busy = true
-                                try {
-                                    val stored = finalizationRepository.findPendingRequest(
-                                        pendingFamilyId,
-                                        pendingRequestId,
-                                    )
-                                    if (stored == null) {
-                                        status = context.getString(R.string.pairing_error_request)
-                                    } else {
-                                        applicantKeyId = stored.deviceKeyId
-                                        val issued = decisionIssuance.issue(
-                                            request = stored,
-                                            outcome = EnrollmentDecisionOutcome.APPROVED,
-                                            decidedAtEpochMillis = System.currentTimeMillis()
-                                                .coerceAtLeast(0L),
-                                        )
-                                        val decisionText = when (issued) {
-                                            is OwnerDecisionIssuanceResult.Issued -> issued.decisionText
-                                            is OwnerDecisionIssuanceResult.AlreadyIssued -> issued.decisionText
-                                            else -> null
-                                        }
-                                        if (decisionText == null) {
-                                            status = context.getString(R.string.pairing_error_generic)
-                                        } else {
-                                            var sent = false
-                                            repeat(ARTIFACT_SEND_RETRIES) {
-                                                if (runtime.sendPairingArtifact(
-                                                        applicantKeyId,
-                                                        decisionText,
-                                                    )
-                                                ) {
-                                                    sent = true
-                                                    return@repeat
-                                                }
-                                                delay(ARTIFACT_SEND_RETRY_MILLIS)
-                                            }
-                                            if (sent) {
-                                                status = context.getString(R.string.pairing_owner_sent)
-                                                step = OwnerStep.WAIT_ACCEPTANCE
-                                            } else {
-                                                status =
-                                                    context.getString(R.string.pairing_error_generic)
-                                            }
-                                        }
-                                    }
-                                } finally {
-                                    busy = false
-                                }
-                            }
-                        },
-                        enabled = !busy,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(stringResource(R.string.pairing_owner_accept)) }
-                    StatusText(status)
-                }
                 OwnerStep.WAIT_ACCEPTANCE -> {
                     StepTitle(stringResource(R.string.pairing_owner_step_finalize))
                     StatusText(stringResource(R.string.pairing_owner_sent))
@@ -401,16 +330,8 @@ private fun OwnerFlow() {
                 }
                 OwnerStep.DONE -> {
                     StepTitle(stringResource(R.string.pairing_owner_finished))
-                    StatusText(status)
                 }
             }
-            OutlinedButton(
-                onClick = {
-                    step = OwnerStep.CREATE_INVITE
-                    status = null
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.pairing_change_role)) }
         }
     }
     if (showInviteDialog && invitationText.isNotBlank()) {
@@ -419,7 +340,7 @@ private fun OwnerFlow() {
 }
 
 // ---------------------------------------------------------------------------
-// Guest: scan the invite once; the request flies to the owner on the radio.
+// Guest: scan the invite once; everything else is automatic.
 // ---------------------------------------------------------------------------
 
 private enum class GuestStep { SCAN, WAIT_DECISION, DONE }
@@ -465,7 +386,7 @@ private fun GuestFlow() {
                         delay(ARTIFACT_SEND_RETRY_MILLIS)
                     }
                     if (sent) {
-                        status = context.getString(R.string.pairing_guest_joined)
+                        status = null
                         step = GuestStep.DONE
                     } else {
                         status = context.getString(R.string.pairing_error_generic)
@@ -574,15 +495,7 @@ private fun GuestFlow() {
             }
             GuestStep.DONE -> {
                 StepTitle(stringResource(R.string.pairing_guest_joined))
-                StatusText(status)
             }
         }
-        OutlinedButton(
-            onClick = {
-                step = GuestStep.SCAN
-                status = null
-            },
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text(stringResource(R.string.pairing_change_role)) }
     }
 }

@@ -3,6 +3,23 @@
 Date: 2026-02-25
 Status: Accepted
 
+## Amendment (2026-02-25, same day): fully automatic approval
+
+The family's review removed the last two manual moves, and both are sound:
+
+- **The freshly signed invitation is the approval.** The owner device no
+  longer taps an accept button: a join code is admitted when its claim
+  verifies against an invitation the device itself created and is showing at
+  that moment, and the owner decision the ceremony requires is then issued
+  and sent automatically. The approval step was redundant with the signature
+  the owner's device already put on that invitation; an automatic decision
+  cannot outlive it, because every later check (inviter authority, invitation
+  window, ledger binding, finalization signatures) still runs.
+- **The screen IS the role.** No role chooser: a device whose database pins
+  it as a family's owner opens the invite flow, and every other device opens
+  the scan flow. The choice reads the same persisted facts every time, so it
+  is never asked.
+
 ## Context
 
 The pairing ceremony was four QR scans (ADR 0022/0037): the invite, the join

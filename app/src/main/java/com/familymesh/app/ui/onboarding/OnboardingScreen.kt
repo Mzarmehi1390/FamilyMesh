@@ -55,7 +55,7 @@ import org.koin.compose.koinInject
 fun OnboardingScreen(
     onDone: () -> Unit,
     onOpenHelp: () -> Unit,
-    onOpenInvitations: () -> Unit,
+    onOpenPairing: () -> Unit,
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -189,7 +189,7 @@ fun OnboardingScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(R.string.setup_create_family_title)) }
                     Spacer(modifier = Modifier.height(8.dp))
-                    TextButton(onClick = onOpenInvitations, modifier = Modifier.fillMaxWidth()) {
+                    TextButton(onClick = onOpenPairing, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.onboarding_join_with_invitation))
                     }
                 }

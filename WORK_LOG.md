@@ -1,5 +1,19 @@
 # FamilyMesh Work Log
 
+## 2026-02-25 — One QR, zero extra steps (ADR 0042 amendment)
+
+- **The invitation itself is the approval.** The owner no longer taps
+  anything: a guest's verified join code is answered automatically, because
+  the invitation the device created and is showing is already the signed
+  consent. Every signature, window, ledger, and finalization check still
+  runs; only the redundant tap left.
+- **The screen is the role.** No chooser: a pinned owner opens the invite
+  flow, everyone else the scan flow, from every entry point (the + button,
+  the onboarding's join path, and settings).
+- **The QR shows itself** the moment the invite is created, and the manual
+  invitations screen left the navigation — one path into the app, one way to
+  connect.
+
 ## 2026-02-25 — One scan, one tap: the ceremony rides the mesh (ADR 0042)
 
 - **The pairing ceremony is now one scan per side plus one tap.** After the

@@ -71,7 +71,6 @@ enum class SetupRoute {
 fun SetupSettingsScreen(
     onBack: () -> Unit,
     onOpenPairing: () -> Unit = {},
-    onOpenInvitations: () -> Unit = {},
 ) {
     var route by remember { mutableStateOf<SetupRoute?>(null) }
     // Android's back button follows the screen stack: a sub-screen closes to
@@ -83,7 +82,6 @@ fun SetupSettingsScreen(
         null -> SetupRoot(
             onOpen = { route = it },
             onOpenPairing = onOpenPairing,
-            onOpenInvitations = onOpenInvitations,
             onBack = onBack,
         )
         SetupRoute.DEVICE -> SetupDeviceScreen(onBack = { route = null })
@@ -97,7 +95,6 @@ fun SetupSettingsScreen(
 private fun SetupRoot(
     onOpen: (SetupRoute) -> Unit,
     onOpenPairing: () -> Unit,
-    onOpenInvitations: () -> Unit,
     onBack: () -> Unit,
 ) {
     val appearance: AppearanceSettings = koinInject()

@@ -67,7 +67,6 @@ import com.familymesh.app.R
 import com.familymesh.app.mesh.MeshNotifications
 import com.familymesh.app.mesh.MeshService
 import com.familymesh.app.ui.chats.FamilyMeshChatsScreen
-import com.familymesh.app.ui.invitations.FamilyMeshInvitationsScreen
 import com.familymesh.app.ui.lock.AppLockScreen
 import com.familymesh.app.ui.messaging.FamilyMeshChatScreen
 import com.familymesh.app.ui.onboarding.OnboardingScreen
@@ -282,12 +281,9 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
                         initialPeerDeviceKeyId = chatPeerDeviceKeyId,
                         onBack = { screen = Screen.CHATS },
                     )
-                    Screen.INVITATIONS ->
-                        FamilyMeshInvitationsScreen(onBack = { screen = Screen.CHATS })
                     Screen.SETUP -> SetupSettingsScreen(
                         onBack = { screen = Screen.CHATS },
                         onOpenPairing = { pairingOpen = true },
-                        onOpenInvitations = { screen = Screen.INVITATIONS },
                     )
                     Screen.ONBOARDING -> OnboardingScreen(
                         onDone = {
@@ -295,7 +291,7 @@ private fun AppContent(onWelcomeDone: () -> Unit) {
                             screen = Screen.CHATS
                         },
                         onOpenHelp = { helpOpen = true },
-                        onOpenInvitations = {
+                        onOpenPairing = {
                             // Leaving the guide to join by invitation is
                             // finishing the guide: it never runs again.
                             coroutineScope.launch { appearance.setOnboardingDone() }
@@ -425,7 +421,6 @@ private fun androidx.compose.foundation.layout.RowScope.TabItem(
 private enum class Screen {
     CHATS,
     CHAT,
-    INVITATIONS,
     SETUP,
     ONBOARDING,
 }
