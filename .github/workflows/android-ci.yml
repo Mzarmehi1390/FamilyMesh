@@ -66,6 +66,9 @@ jobs:
           grep -hE "^(e: |.*error:|.*FAILED$|.*Exception)" "$RUNNER_TEMP/gradle.log" 2>/dev/null \
             | head -20 \
             | while IFS= read -r line; do echo "::error::$line"; done
+          find app/build/test-results -name "TEST-*.xml" -print0 2>/dev/null \
+            | xargs -0 -r grep -m 1 -o 'message="[^"]\{0,160\}' \
+            | while IFS= read -r line; do echo "::error::e: TEST $line"; done || true
       # Gradle's console shows only the first line of a test failure, so the
       # JUnit XML reports — which carry the full stack trace — are echoed as
       # short annotations: the message and the topmost frames.
