@@ -388,7 +388,7 @@ class MeshRuntime(
             MeshRadio.BLUETOOTH_LE -> BleMeshTransport(context, localDeviceKeyId)
             MeshRadio.WIFI_DIRECT -> WifiDirectMeshTransport(context, localDeviceKeyId)
             MeshRadio.INTERNET_RELAY -> {
-                val endpoint = relayEndpointSource()
+                val endpoint = relayEndpointSource.invoke()
                     ?: throw IllegalStateException("No relay endpoint is configured.")
                 InternetRelayTransport(endpoint, localDeviceKeyId)
             }
