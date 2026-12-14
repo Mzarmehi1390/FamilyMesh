@@ -282,9 +282,9 @@ fun OnboardingScreen(
                     }
                     NeuButton(
                         onClick = {
-                            val keyId = identity?.keyId
+                            val device = identity
                             val familyId = createdFamilyId
-                            if (keyId == null || familyId == null) {
+                            if (device == null || familyId == null) {
                                 status = context.getString(R.string.no_device_identity)
                             } else {
                                 coroutineScope.launch {
