@@ -1,5 +1,22 @@
 # FamilyMesh Work Log
 
+## 2026-02-25 — Multi-hop relaying, battery, and automatic radio choice
+
+- **Store-and-forward relaying (ADR 0041).** A device whose links do not
+  include the recipient now carries the envelope onward: `MeshRuntime` routes
+  every inbound payload first, wraps relayed copies in `MeshRelayFrame`
+  (`FMF1` magic, TTL, sealed envelope untouched), re-broadcasts to every
+  other link, and drops repeats and expired hops. The sealed envelope's own
+  header names the recipient, so no wire change for direct sends and no
+  decryption anywhere on the path. The `tryEmit`-on-a-Channel compile error
+  from the libp2p commit became `trySend`.
+- **The radio chooses itself.** The foreground service starts Bluetooth when
+  the adapter is on and the local-network tunnel when it is not — the app
+  still connects over the shared Wi-Fi on its own, with no button.
+- **Battery:** the LAN tunnel announces every 4 s until the first link
+  exists, then every 15 s until the mesh empties again — the listener is
+  passive, discovery is what costs.
+
 ## 2026-02-25 — The internet path, the Zemzeme way
 
 - **Libp2p joined as the serverless internet transport (ADR 0040).** The same

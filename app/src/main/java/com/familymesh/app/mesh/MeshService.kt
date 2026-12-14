@@ -64,7 +64,14 @@ class MeshService : Service() {
 
     private suspend fun startRadioIfPermitted() {
         if (!hasBluetoothPermission()) return
-        GlobalContext.get().get<MeshRuntime>().start(MeshRadio.BLUETOOTH_LE)
+        val runtime = GlobalContext.get().get<MeshRuntime>()
+        // Bluetooth when the adapter is on; the local-network tunnel when it
+        // is not, so the app still connects over the shared Wi-Fi on its own.
+        if (isBluetoothEnabled(this)) {
+            if (runtime.start(MeshRadio.BLUETOOTH_LE) != null) return
+        }
+        runtime.stop()
+        runtime.start(MeshRadio.LAN_TCP)
     }
 
     private fun hasBluetoothPermission(): Boolean =

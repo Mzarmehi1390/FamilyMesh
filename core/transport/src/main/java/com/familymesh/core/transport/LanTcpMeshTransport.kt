@@ -116,9 +116,17 @@ class LanTcpMeshTransport(
             }
         }
         announceJob = scope.launch {
+            // Announce fast until the first link exists, slower once the mesh
+            // is up: the listener is passive, discovery is what costs battery.
+            var interval = ANNOUNCE_FAST_MILLIS
             while (isActive && stateFlow.value == MeshTransportState.RUNNING) {
                 broadcastAnnounce(announcer)
-                delay(ANNOUNCE_INTERVAL_MILLIS)
+                delay(interval)
+                interval = if (synchronized(linkLock) { links.isNotEmpty() }) {
+                    ANNOUNCE_SLOW_MILLIS
+                } else {
+                    ANNOUNCE_FAST_MILLIS
+                }
             }
         }
         listenerJob = scope.launch {
@@ -416,7 +424,8 @@ class LanTcpMeshTransport(
         const val DEFAULT_DISCOVERY_PORT = 8993
         const val BROADCAST_ADDRESS = "255.255.255.255"
         private const val INBOUND_CAPACITY = 64
-        private const val ANNOUNCE_INTERVAL_MILLIS = 4_000L
+        private const val ANNOUNCE_FAST_MILLIS = 4_000L
+        private const val ANNOUNCE_SLOW_MILLIS = 15_000L
         private const val DIAL_ATTEMPTS = 3
         private const val DIAL_TIMEOUT_MILLIS = 3_000
         private const val DIAL_RETRY_MILLIS = 1_000L

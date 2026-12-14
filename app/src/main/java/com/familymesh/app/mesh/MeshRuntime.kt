@@ -10,12 +10,14 @@ import com.familymesh.core.crypto.AgreementKeyBindingTextCodec
 import com.familymesh.core.crypto.MessageCipherSuite
 import com.familymesh.core.crypto.SignedDeviceRemovalNoticeTextCodec
 import com.familymesh.core.identity.DeviceKeyManager
+import com.familymesh.core.crypto.SealedMessageTextCodec
 import com.familymesh.core.messaging.AgreementKeyAcceptanceResult
 import com.familymesh.core.messaging.AgreementKeyAcceptanceService
 import com.familymesh.core.messaging.AgreementKeyRotationResult
 import com.familymesh.core.messaging.AgreementKeyRotationService
 import com.familymesh.core.messaging.ConversationRatchetService
 import com.familymesh.core.messaging.IncomingMessageResult
+import com.familymesh.core.messaging.MeshRelayFrame
 import com.familymesh.core.messaging.MessageDeliveryService
 import com.familymesh.core.messaging.MessageReceiveService
 import com.familymesh.core.messaging.MessageReceiptService
@@ -79,6 +81,7 @@ class MeshRuntime(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Mutex()
     private val eventFlow = MutableSharedFlow<MeshEvent>(extraBufferCapacity = EVENT_BUFFER)
+    private val seenRelays = LinkedHashSet<String>()
     private var inboundJob: Job? = null
     private var retryJob: Job? = null
     private var transport: MeshTransport? = null
@@ -253,26 +256,119 @@ class MeshRuntime(
     }
 
     /**
-     * The one loop that reads the transport. A payload belongs to whichever
-     * family it is addressed to, so each family is tried in turn; a family that
-     * does not match returns [IncomingMessageResult.OtherFamily] before anything
-     * is decrypted.
+     * The one loop that reads the transport. Every payload is routed first
+     * (ADR 0041): a relay record or an envelope whose header names another
+     * member rides onward through the remaining links; only a record for
+     * this device reaches the decrypt loop. Each family is tried in turn;
+     * a family that does not match returns [IncomingMessageResult.OtherFamily]
+     * before anything is decrypted.
      */
     private suspend fun receiveInbound(current: MeshTransport) {
         current.observeInbound().collect { inbound ->
             val receivedAt = System.currentTimeMillis()
-            val receiver = receiveService ?: return@collect
-            for (familySpaceId in familyIds()) {
-                val result = receiver.receive(
-                    familySpaceId = familySpaceId,
-                    inbound = inbound,
-                    nowEpochMillis = receivedAt,
-                )
-                if (result is IncomingMessageResult.OtherFamily) continue
-                handle(familySpaceId, inbound.peerDeviceKeyId, result, receivedAt)
-                return@collect
+            when (val route = route(inbound)) {
+                is Route.ForSelf -> handleForSelf(route, receivedAt)
+                is Route.Forward -> forward(current, inbound.peerDeviceKeyId, route)
+                Route.Drop -> Unit
             }
         }
+    }
+
+    /** What this device does with one inbound payload. */
+    private sealed interface Route {
+        /** The envelope is addressed to this device; it enters the decrypt loop. */
+        data class ForSelf(val inbound: MeshInboundPayload) : Route
+
+        /** The envelope is for another member; the record rides onward. */
+        data class Forward(val record: ByteArray, val recipientKeyId: String) : Route
+
+        /** The journey is over, the copy is a repeat, or the record is malformed. */
+        data object Drop : Route
+    }
+
+    private suspend fun route(inbound: MeshInboundPayload): Route {
+        val localKeyId = runCatching { deviceKeyManager.getPublicIdentity()?.keyId }
+            .getOrNull() ?: return Route.Drop
+        var payload = inbound.payload
+        var ttl = DEFAULT_HOP_TTL
+        var relayed = false
+        if (MeshRelayFrame.isRelayRecord(payload)) {
+            val record = MeshRelayFrame.decode(payload) ?: return Route.Drop
+            payload = record.payloadBytes
+            ttl = record.ttl
+            relayed = true
+        }
+        val header = try {
+            SealedMessageTextCodec.decode(String(payload, Charsets.UTF_8))
+        } catch (_: Exception) {
+            null
+        }
+        if (header == null) {
+            // Not a sealed envelope this device can route: the decrypt loop
+            // reports it, exactly as it did before relaying existed.
+            return Route.ForSelf(inbound)
+        }
+        if (header.recipientDeviceKeyId == localKeyId) {
+            // A relay record arrives through the relayer's link, so its claim
+            // cannot be the author; the envelope's own binding is what the
+            // receive loop verifies, and that binding names the author.
+            val claim = if (relayed) {
+                header.senderDeviceKeyId
+            } else {
+                inbound.peerDeviceKeyId
+            }
+            return Route.ForSelf(MeshInboundPayload(claim, payload))
+        }
+        if (ttl <= 0) return Route.Drop
+        val marker = header.recipientDeviceKeyId + "|" + header.messageId
+        if (!markRelayed(marker)) return Route.Drop
+        return Route.Forward(
+            MeshRelayFrame.encode(ttl - 1, payload),
+            header.recipientDeviceKeyId,
+        )
+    }
+
+    private suspend fun handleForSelf(
+        route: Route.ForSelf,
+        receivedAt: Long,
+    ) {
+        val receiver = receiveService ?: return
+        val claim = route.inbound.peerDeviceKeyId
+        for (familySpaceId in familyIds()) {
+            val result = receiver.receive(
+                familySpaceId = familySpaceId,
+                inbound = route.inbound,
+                nowEpochMillis = receivedAt,
+            )
+            if (result is IncomingMessageResult.OtherFamily) continue
+            handle(familySpaceId, claim, result, receivedAt)
+            return
+        }
+    }
+
+    /** Sends one relayed copy to every link except the one it came from. */
+    private suspend fun forward(
+        current: MeshTransport,
+        lastHopDeviceKeyId: String,
+        route: Route.Forward,
+    ) {
+        val peers = runCatching { current.observePeers().first() }.getOrDefault(emptyList())
+        for (peer in peers) {
+            if (peer.deviceKeyId == lastHopDeviceKeyId) continue
+            current.send(peer.deviceKeyId, route.record)
+        }
+    }
+
+    private fun markRelayed(marker: String): Boolean = synchronized(seenRelays) {
+        if (!seenRelays.add(marker)) return false
+        if (seenRelays.size > SEEN_RELAY_CAPACITY) {
+            val iterator = seenRelays.iterator()
+            if (iterator.hasNext()) {
+                iterator.next()
+                iterator.remove()
+            }
+        }
+        return true
     }
 
     private suspend fun familyIds(): List<String> =
@@ -401,6 +497,8 @@ class MeshRuntime(
     private companion object {
         const val RETRY_INTERVAL_MILLIS = 30_000L
         const val EVENT_BUFFER = 16
+        const val DEFAULT_HOP_TTL = 3
+        const val SEEN_RELAY_CAPACITY = 512
     }
 }
 

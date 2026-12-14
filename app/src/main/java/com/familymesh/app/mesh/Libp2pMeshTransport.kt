@@ -195,7 +195,7 @@ class Libp2pMeshTransport(
             val hash = payload.contentHashCode()
             val fresh = synchronized(recentHashes) { recentHashes.add(hash) }
             if (fresh) {
-                inboundChannel.tryEmit(
+                inboundChannel.trySend(
                     MeshInboundPayload(peerDeviceKeyId = senderKeyId, payload = payload),
                 )
             }
