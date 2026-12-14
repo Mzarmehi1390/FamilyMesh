@@ -298,7 +298,7 @@ fun OnboardingScreen(
                                             expiresAtEpochMillis =
                                                 createdAt + 24L * 60L * 60L * 1000L,
                                         )
-                                        val signed = invitationSigner.sign(invitation, identity)
+                                        val signed = invitationSigner.sign(invitation, device)
                                         inviteText =
                                             SignedFamilyInvitationTextCodec.encode(signed)
                                         status = context.getString(
