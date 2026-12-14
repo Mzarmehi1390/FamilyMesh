@@ -86,9 +86,16 @@ class InternetRelayTransportTest {
                 assertEquals(MeshTransportState.RUNNING, transport.state.first())
 
                 val inbound = withTimeout(10_000L) { received.await() }
-
-                assertEquals("device-owner", inbound.peerDeviceKeyId)
-                assertTrue(knownPayload.contentEquals(inbound.payload))
+                // Short, prefixed messages so the CI annotation extraction
+                // shows exactly which expectation broke and with what.
+                if (inbound.peerDeviceKeyId != "device-owner") {
+                    throw AssertionError("S:${inbound.peerDeviceKeyId}")
+                }
+                if (!knownPayload.contentEquals(inbound.payload)) {
+                    throw AssertionError(
+                        "P:${inbound.payload.size}:${inbound.payload.decodeToString().take(40)}",
+                    )
+                }
             } finally {
                 transport.stop()
                 collectJob.cancel()
