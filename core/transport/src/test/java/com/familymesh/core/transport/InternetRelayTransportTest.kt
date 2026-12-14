@@ -1,6 +1,7 @@
 package com.familymesh.core.transport
 
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.first
@@ -74,9 +75,10 @@ class InternetRelayTransportTest {
         runBlocking {
             // Subscribe before start(): the relay answers the hello within
             // milliseconds, and a SharedFlow without replay drops a frame that
-            // no collector is on yet.
+            // no collector is on yet. UNDISPATCHED guarantees the collect has
+            // subscribed before start() can emit anything.
             val received = CompletableDeferred<MeshInboundPayload>()
-            val collectJob = launch {
+            val collectJob = launch(start = CoroutineStart.UNDISPATCHED) {
                 transport.observeInbound().collect { received.complete(it) }
             }
             try {
