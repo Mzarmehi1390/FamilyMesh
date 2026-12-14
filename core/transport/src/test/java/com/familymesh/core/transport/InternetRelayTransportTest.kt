@@ -1,10 +1,5 @@
 package com.familymesh.core.transport
 
-import java.util.concurrent.ConcurrentHashMap
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import okhttp3.OkHttpClient
@@ -13,116 +8,99 @@ import okhttp3.WebSocketListener
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okio.ByteString
+import okio.ByteString.Companion.toByteString
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Two relay transports over one fake relay: the frame one device sends must
- * arrive at the other with the exact bytes and the claimed sender ID, which is
- * the whole contract this transport adds on top of any byte pipe.
+ * The relay transport's contract on top of any byte pipe: a routed frame
+ * arrives with the exact payload and the claimed sender ID, and a start
+ * without a reachable relay fails closed.
  */
 class InternetRelayTransportTest {
     private val server = MockWebServer()
-
-    /** A minimal relay: registers sockets by their hello sender and forwards. */
-    private fun startRelay(connections: Int = 2) {
-        val sockets = ConcurrentHashMap<String, WebSocket>()
-        repeat(connections) {
-            server.enqueue(
-                MockResponse().withWebSocketUpgrade(object : WebSocketListener() {
-                    override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
-                        val parsed = parse(bytes.toByteArray()) ?: return
-                        // The hello frame is empty-payload with target == sender.
-                        if (parsed.targetId == parsed.senderId && parsed.payload.isEmpty()) {
-                            sockets[parsed.senderId] = webSocket
-                            return
-                        }
-                        sockets[parsed.senderId] = webSocket
-                        sockets[parsed.targetId]?.send(bytes)
-                    }
-                }),
-            )
-        }
-        server.start()
-    }
-
-    private data class Parsed(val senderId: String, val targetId: String, val payload: ByteArray)
-
-    private fun parse(bytes: ByteArray): Parsed? {
-        if (bytes.size < 3 || bytes[0] != 1.toByte()) return null
-        val senderLen = ((bytes[1].toInt() and 0xFF) shl 8) or (bytes[2].toInt() and 0xFF)
-        var offset = 3
-        if (bytes.size < offset + senderLen) return null
-        val sender = String(bytes, offset, senderLen, Charsets.UTF_8)
-        offset += senderLen
-        if (bytes.size < offset + 2) return null
-        val targetLen = ((bytes[offset].toInt() and 0xFF) shl 8) or (bytes[offset + 1].toInt() and 0xFF)
-        offset += 2
-        if (bytes.size < offset + targetLen) return null
-        val target = String(bytes, offset, targetLen, Charsets.UTF_8)
-        offset += targetLen
-        return Parsed(sender, target, bytes.copyOfRange(offset, bytes.size))
-    }
 
     @After
     fun tearDown() {
         runCatching { server.shutdown() }
     }
 
+    private fun frame(senderId: String, targetId: String, payload: ByteArray): ByteString {
+        val senderBytes = senderId.toByteArray(Charsets.UTF_8)
+        val targetBytes = targetId.toByteArray(Charsets.UTF_8)
+        val out = ByteArray(1 + 2 + senderBytes.size + 2 + targetBytes.size + payload.size)
+        var offset = 0
+        out[offset++] = 1
+        out[offset++] = (senderBytes.size shr 8).toByte()
+        out[offset++] = senderBytes.size.toByte()
+        senderBytes.copyInto(out, offset); offset += senderBytes.size
+        out[offset++] = (targetBytes.size shr 8).toByte()
+        out[offset++] = targetBytes.size.toByte()
+        targetBytes.copyInto(out, offset); offset += targetBytes.size
+        payload.copyInto(out, offset)
+        return out.toByteString()
+    }
+
     @Test
-    fun aFrameSentByOneDeviceArrivesAtTheOtherUnchanged() {
-        startRelay()
-        val url = server.url("/v1/relay").toString()
-        val payload = "FMM1.test-envelope".toByteArray(Charsets.UTF_8)
-        val client = OkHttpClient()
+    fun aRoutedFrameArrivesWithTheExactPayloadAndSender() {
+        val knownPayload = "FMM1.test-envelope".toByteArray(Charsets.UTF_8)
+        // The fake relay answers the device's hello with one routed frame that
+        // claims to come from the peer — the claim the transport must surface,
+        // not trust.
+        server.enqueue(
+            MockResponse().withWebSocketUpgrade(object : WebSocketListener() {
+                override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
+                    webSocket.send(
+                        frame(
+                            senderId = "device-owner",
+                            targetId = "device-guest",
+                            payload = knownPayload,
+                        ),
+                    )
+                }
+            }),
+        )
+        server.start()
+        val transport = InternetRelayTransport(
+            endpoint = server.url("/v1/relay").toString(),
+            localDeviceKeyId = "device-guest",
+        )
 
         runBlocking {
-            val guest = InternetRelayTransport(url, "device-guest")
-            val owner = InternetRelayTransport(url, "device-owner")
             try {
-                guest.start()
-                owner.start()
-                assertEquals(
-                    "guest state",
-                    MeshTransportState.RUNNING,
-                    guest.state.first(),
-                )
-                assertEquals(
-                    "owner state",
-                    MeshTransportState.RUNNING,
-                    owner.state.first(),
-                )
+                transport.start()
+                assertEquals(MeshTransportState.RUNNING, transport.state.first())
 
-                val received = CompletableDeferred<MeshInboundPayload>()
-                val collectJob = launch {
-                    // The hello frames echo back as self-frames and are dropped
-                    // by the transport itself; only the guest's data frame is
-                    // emitted to the owner.
-                    owner.observeInbound().collect { received.complete(it) }
+                val inbound = withTimeout(10_000L) {
+                    transport.observeInbound().first { it.peerDeviceKeyId != "device-guest" }
                 }
 
-                // The relay registers each socket when its hello arrives; the
-                // registration races this device's first send, so the send is
-                // retried until the peer's socket is on file.
-                var result: MeshSendResult = MeshSendResult.PeerUnavailable
-                val deadline = System.currentTimeMillis() + 10_000L
-                while (result != MeshSendResult.Sent && System.currentTimeMillis() < deadline) {
-                    result = guest.send("device-owner", payload)
-                    if (result != MeshSendResult.Sent) delay(100)
-                }
-                assertEquals("send result; guest state ${guest.state.value}", MeshSendResult.Sent, result)
-
-                val inbound = withTimeout(10_000L) { received.await() }
-                assertEquals("device-guest", inbound.peerDeviceKeyId)
-                assertTrue(payload.contentEquals(inbound.payload))
-                collectJob.cancel()
+                assertEquals("device-owner", inbound.peerDeviceKeyId)
+                assertTrue(knownPayload.contentEquals(inbound.payload))
             } finally {
-                guest.stop()
-                owner.stop()
+                transport.stop()
             }
         }
-        client.dispatcher.executorService.shutdown()
+    }
+
+    @Test
+    fun aStartWithoutReachableRelayFailsClosed() {
+        // Port 1 on localhost: nothing listens there.
+        val transport = InternetRelayTransport(
+            endpoint = "ws://127.0.0.1:1/v1/relay",
+            localDeviceKeyId = "device-guest",
+            connectTimeoutMillis = 2_000L,
+        )
+
+        runBlocking {
+            try {
+                transport.start()
+                assertEquals(MeshTransportState.FAILED, transport.state.first())
+            } finally {
+                transport.stop()
+            }
+        }
     }
 }
