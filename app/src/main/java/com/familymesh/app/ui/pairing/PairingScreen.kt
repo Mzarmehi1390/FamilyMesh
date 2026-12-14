@@ -369,6 +369,18 @@ private fun OwnerFlow(onRestart: () -> Unit) {
                                         if (stored == null) {
                                             status = context.getString(R.string.pairing_error_request)
                                         } else {
+                                            // Both outcomes carry the same artifact
+                                            // to show the guest; Kotlin will not
+                                            // smart-cast a merged branch, so the
+                                            // shared body lives in one local path.
+                                            fun showDecision(text: String) {
+                                                decisionText = text
+                                                status = context.getString(
+                                                    R.string.pairing_owner_decision_ready,
+                                                )
+                                                showQr = true
+                                                step = OwnerStep.FINALIZE
+                                            }
                                             when (
                                                 val issued = decisionIssuance.issue(
                                                     request = stored,
@@ -377,17 +389,10 @@ private fun OwnerFlow(onRestart: () -> Unit) {
                                                         .coerceAtLeast(0L),
                                                 )
                                             ) {
-                                                // Both outcomes carry the same
-                                                // artifact to show the guest.
-                                                is OwnerDecisionIssuanceResult.Issued,
-                                                is OwnerDecisionIssuanceResult.AlreadyIssued -> {
-                                                    decisionText = issued.decisionText
-                                                    status = context.getString(
-                                                        R.string.pairing_owner_decision_ready,
-                                                    )
-                                                    showQr = true
-                                                    step = OwnerStep.FINALIZE
-                                                }
+                                                is OwnerDecisionIssuanceResult.Issued ->
+                                                    showDecision(issued.decisionText)
+                                                is OwnerDecisionIssuanceResult.AlreadyIssued ->
+                                                    showDecision(issued.decisionText)
                                                 OwnerDecisionIssuanceResult.NoLocalOwner ->
                                                     status = context.getString(
                                                         R.string.pairing_error_no_owner,
