@@ -29,6 +29,7 @@ import com.familymesh.core.messaging.RemovalNoticeAcceptanceService
 import com.familymesh.core.transport.BleMeshTransport
 import com.familymesh.core.transport.InternetRelayTransport
 import com.familymesh.core.transport.LanTcpMeshTransport
+import com.familymesh.core.transport.MeshInboundPayload
 import com.familymesh.core.transport.MeshTransport
 import com.familymesh.core.transport.MeshTransportState
 import com.familymesh.app.mesh.Libp2pMeshTransport
