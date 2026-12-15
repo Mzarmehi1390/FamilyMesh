@@ -115,16 +115,6 @@ private fun SetupRoot(
         ) {
             SetupSection(title = stringResource(R.string.setup_root_start_section)) {
                 SetupNavigationRow(
-                    title = stringResource(R.string.pairing_title),
-                    subtitle = stringResource(R.string.pairing_role_title),
-                    onClick = onOpenPairing,
-                )
-                SetupNavigationRow(
-                    title = stringResource(R.string.setup_row_help),
-                    subtitle = stringResource(R.string.setup_row_help_sub),
-                    onClick = { onOpen(SetupRoute.HELP) },
-                )
-                SetupNavigationRow(
                     title = stringResource(R.string.setup_row_device),
                     subtitle = stringResource(R.string.setup_row_device_sub),
                     onClick = { onOpen(SetupRoute.DEVICE) },
@@ -158,6 +148,15 @@ private fun SetupRoot(
                         },
                     ),
                     onClick = { themeDialog = true },
+                )
+            }
+            // The guide is content, not a setting: it sits quietly at the
+            // bottom, out of the way of the everyday rows.
+            SetupSection(title = stringResource(R.string.setup_row_help)) {
+                SetupNavigationRow(
+                    title = stringResource(R.string.help_title),
+                    subtitle = stringResource(R.string.setup_row_help_sub),
+                    onClick = { onOpen(SetupRoute.HELP) },
                 )
             }
         }

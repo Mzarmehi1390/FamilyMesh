@@ -34,6 +34,7 @@ import com.familymesh.core.common.domain.EnrollmentFinalizationRepository
 import com.familymesh.core.common.domain.FamilyRole
 import com.familymesh.core.common.domain.FamilySpaceRepository
 import com.familymesh.core.common.domain.InitialOwnerPinRepository
+import com.familymesh.core.common.domain.InitialOwnerTrustRepository
 import com.familymesh.core.common.domain.invitation.InvitationRepository
 import com.familymesh.core.common.domain.invitation.ReceivedInvitationRepository
 import com.familymesh.core.crypto.FamilyInvitationSigner
@@ -145,7 +146,7 @@ private fun ScanButton(label: String, onResult: (String) -> Unit) {
     }
 }
 
-private const val ARTIFACT_SEND_RETRIES = 40
+private const val ARTIFACT_SEND_RETRIES = 120
 private const val ARTIFACT_SEND_RETRY_MILLIS = 500L
 
 // ---------------------------------------------------------------------------
@@ -167,6 +168,8 @@ private fun OwnerFlow() {
     val decisionIssuance: OwnerDecisionIssuanceService = koinInject()
     val finalizationRepository: EnrollmentFinalizationRepository = koinInject()
     val finalizationService: EnrollmentFinalizationService = koinInject()
+    val establishedOwners: InitialOwnerTrustRepository = koinInject()
+    val ownerPins: InitialOwnerPinRepository = koinInject()
 
     val families by familySpaces.observeFamilySpaces().collectAsState(initial = emptyList())
     var step by remember { mutableStateOf(OwnerStep.CREATE_INVITE) }
@@ -286,6 +289,40 @@ private fun OwnerFlow() {
                                     if (family == null || identity == null) {
                                         status = context.getString(R.string.pairing_error_generic)
                                     } else {
+                                        // An install from before the pin fix holds
+                                        // an established but unpinned owner — the
+                                        // exact cause of the old "not allowed to
+                                        // invite" error. Healing it here is
+                                        // idempotent and needs no user step.
+                                        val pinnedAlready = ownerPins
+                                            .observeTrustedOwners()
+                                            .first()
+                                            .any { it.familySpaceId == family.id }
+                                        if (!pinnedAlready) {
+                                            val trust = establishedOwners
+                                                .observeInitialOwners()
+                                                .first()
+                                                .firstOrNull { it.familySpaceId == family.id }
+                                            if (trust != null) {
+                                                runCatching {
+                                                    ownerPins.pinInitialOwner(
+                                                        familySpaceId = trust.familySpaceId,
+                                                        ownerMemberId = trust.ownerMemberId,
+                                                        ownerDeviceKeyId = trust.ownerDeviceKeyId,
+                                                        ownerPublicKeyBase64 = java.util.Base64
+                                                            .getEncoder()
+                                                            .encodeToString(identity.publicKeyBytes),
+                                                        establishedAtEpochMillis =
+                                                            trust.establishedAtEpochMillis,
+                                                        confirmedFingerprint =
+                                                            trust.ownerDeviceKeyId,
+                                                        pinnedAtEpochMillis = System
+                                                            .currentTimeMillis()
+                                                            .coerceAtLeast(0L),
+                                                    )
+                                                }
+                                            }
+                                        }
                                         val artifact = createSignedInvitationText(
                                             repository = invitationRepository,
                                             signer = invitationSigner,
@@ -419,21 +456,30 @@ private fun GuestFlow() {
                                 status = context.getString(R.string.pairing_error_invitation)
                                 return@launch
                             }
-                            when (
-                                onboarding.confirmAndStore(
-                                    text = scanned,
-                                    confirmedFingerprint = accepted.inviterKeyFingerprint,
-                                    nowEpochMillis = now,
-                                )
-                            ) {
-                                is InvitationOnboardingResult.Stored -> Unit
-                                else -> {
-                                    status = context.getString(R.string.pairing_error_generic)
-                                    return@launch
-                                }
-                            }
                             val familySpaceId = accepted.invitation.familySpaceId
                             val invitationId = accepted.invitation.id
+                            // A retry after a failed send finds the invitation
+                            // already stored: re-scanning the same code must
+                            // continue the ceremony, not refuse it.
+                            val alreadyStored = receivedInvitations.findReceivedInvitation(
+                                familySpaceId,
+                                invitationId,
+                            )
+                            if (alreadyStored == null) {
+                                when (
+                                    onboarding.confirmAndStore(
+                                        text = scanned,
+                                        confirmedFingerprint = accepted.inviterKeyFingerprint,
+                                        nowEpochMillis = now,
+                                    )
+                                ) {
+                                    is InvitationOnboardingResult.Stored -> Unit
+                                    else -> {
+                                        status = context.getString(R.string.pairing_error_generic)
+                                        return@launch
+                                    }
+                                }
+                            }
                             val inviterDeviceKeyId = receivedInvitations.findReceivedInvitation(
                                 familySpaceId,
                                 invitationId,

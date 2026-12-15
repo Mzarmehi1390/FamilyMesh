@@ -1,5 +1,22 @@
 # FamilyMesh Work Log
 
+## 2026-02-25 — The third review round: healing old installs, softer light
+
+- **"Not allowed to invite" on an owner's phone, for good:** the guided
+  onboarding gained the pin in the previous round, but installs that had
+  already created a family kept the established-but-unpinned owner. The
+  invite flow now heals itself — an established owner without a pin is
+  pinned on the spot, idempotently, before the invitation is built.
+- **"It didn't work, try again" on the guest:** re-scanning the same code
+  after a failed send refused the ceremony (the invitation row already
+  existed); a retry now continues it, and the request/decision/acceptance
+  send windows widened from 20 to 60 seconds for slow Bluetooth discovery.
+- **Settings' top rows are gone:** the pairing row left settings (the + is
+  the entry) and the guide moved to a quiet row at the bottom. The list now
+  reads: This device, Lock, Privacy, Language, Theme, Guide.
+- **Light-mode shadows cooled** from 0xFFBCC5D1 to 0xFFD5DBE2, close to the
+  page colour, so the dark edge reads as depth rather than a hard outline.
+
 ## 2026-02-25 — The polish pass from the second review
 
 - **The lock no longer lags:** `verifyPin`/`setPin` ran their six hundred

@@ -56,10 +56,11 @@ fun Modifier.neuRaised(
     // shadows, or every edge glows white and stings the eyes.
     val dark = LocalDarkTheme.current
     // The shadows stay in the palette: a slightly lighter blue-grey for the
-    // lit edge and a near-black for the shaded edge in dark mode, white and
-    // a cool grey in light mode.
+    // lit edge and a near-black for the shaded edge in dark mode; in light
+    // mode white and a soft cool grey close to the page colour, so the dark
+    // edge reads as depth, not as a hard outline that stings the eyes.
     val lightShadow = if (dark) Color(0xFF2E4156) else Color(0xFFFFFFFF)
-    val darkShadow = if (dark) Color(0xFF111C27) else Color(0xFFBCC5D1)
+    val darkShadow = if (dark) Color(0xFF111C27) else Color(0xFFD5DBE2)
     val surfaceArgb = color.toArgb()
     return this.drawBehind {
         drawNeuShape(shape, elevation, pressed, lightShadow, darkShadow, surfaceArgb)
